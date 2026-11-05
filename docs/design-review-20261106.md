@@ -100,8 +100,10 @@ predictor fit while this work is pending.
 The completed current-body check measured **104.44 decisions/s serial versus
 83.72/s with four threads**, with exact actions/observations/final-state parity
 and 8/8 two-second teacher completions per schedule. Scope peak was 3.74 GiB
-under a 4 GiB cap. Four threads were slower; separate-process scaling is being
-measured before selecting the collection backend. At the measured serial loop
+under a 4 GiB cap. Four threads were slower. A follow-up four-process check completed the same
+eight cases with exact parity at **227.31 decisions/s** (2.18× serial), peak
+5.82 GiB under an 8 GiB cap. This is the initial collection backend. Projecting
+that short-run rate gives about 1.96 h for 1.6M decisions, before overhead. At the measured serial loop
 rate alone, 1.6M rows would take about 4.26 h, excluding setup and rejected cases.
 These short teacher cases do not establish learner recovery.
 

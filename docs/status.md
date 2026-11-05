@@ -21,12 +21,14 @@ serial/four-thread teacher benchmark: 104.44 versus 83.72 decisions/s, exact
 trajectory parity, 8/8 short teacher cases per schedule. Four threads were slower.
 Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 
-**In progress:** four separate worker-process scaling check and the common-data
-architecture comparison design.
+**Also completed:** four separate worker processes reached 227.31 decisions/s
+(2.18× serial), exact parity on eight cases, peak 5.82 GiB. The benchmark and its
+watcher have exited; no training/GPU job is running. A same-thread review is queued
+for the next collection/training milestone.
 The1.6M-row bank and MLP/GRU/null-graph training are not launched yet. Check
 [current handoff](../ops/next-review-request.md) before starting jobs.
 
-**Next:** select a measured collection backend, scale workers when justified; collect a larger diverse
+**Next:** use the measured four-process collection backend; collect a larger diverse
 teacher/student-state bank; compare phase-free MLP, GRU and graph fairly; run
 paired 100+ case physical evaluations and native recovery-data search. Keep learned
 motor commands through the fly graph in the main research track. The separate

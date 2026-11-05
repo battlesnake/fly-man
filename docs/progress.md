@@ -1,3 +1,22 @@
+## 6 November 01:28 — process scaling passed; collection backend selected
+
+Four spawned teacher processes COMPLETED 800 new decisions, all eight two-second
+cases, exact actions/observations/final-state parity with the saved serial fixture.
+No repeated serial/threaded physics. Collection 227.3066 decisions/s over 3.5195 s,
+2.176x serial; parallel setup 9.8355 s. Whole scope 20.4617 s, peak 6,103,696 KiB
+(5.82 GiB), normal exit 0 under 8 GiB. Full report/pipeline receipt:
+artifacts/verification/parallel-teacher-process-20261106. This qualifies four
+processes for this collection fixture, not 16-process scaling or robust recovery.
+At that short-run loop rate 1.6M decisions cost about 1.96 h before setup, failures
+and longer-episode overhead. Use persistent workers and stream sequence shards.
+
+Both host AIRA sections are empty; no training/GPU work remains active. The
+process watcher delivered its same-thread review at 01:26:12 and exited. Its
+queued continuation must reuse these COMPLETE results and move to common-bank
+collection/matched actor training, never rerun the benchmarks or predictor fits.
+The larger bank and new actor fits have not started. Retained pins/finals remain
+unchanged. Source baseline 3416189 and follow-up 48580bb are committed; no push.
+
 ## 6 November 01:26 — teacher thread benchmark complete; process scaling queued
 
 The worker-pool repair COMPLETED 1,600 native decisions. All eight two-second

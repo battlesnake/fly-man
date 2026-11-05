@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Human Fly wind-down at 08:15 Estonia time
+
+[Timer]
+OnCalendar=*-*-* 08:15:00 Europe/Tallinn
+AccuracySec=1s
+Persistent=true
+Unit=human-fly-wrap-up.service
+
+[Install]
+WantedBy=timers.target

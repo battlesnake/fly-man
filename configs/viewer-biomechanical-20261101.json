@@ -1,0 +1,98 @@
+[
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/development/sequence-0.1/seed-105",
+    "label": "Retained 300k \u00b7 sequence-0.1 \u00b7 105",
+    "group": "Centroidal PPO matched development",
+    "reason": "Selected best duration comparison from the 12-trial comparison. Candidate-minus-parent duration change: +9.86 s. The candidate initial screen failed. No extra-step claim. This recording is the retained parent. Fall at 6.14 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/recovery/centroidal-ppo-20261101/development/sequence-0.1/seed-105",
+    "label": "Centroidal PPO \u00b7 sequence-0.1 \u00b7 105",
+    "group": "Centroidal PPO matched development",
+    "reason": "Selected best duration comparison from the 12-trial comparison. Candidate-minus-parent duration change: +9.86 s. The candidate initial screen failed. No extra-step claim. This recording is an experimental candidate, not a promoted controller. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/development/sequence-0.1/seed-103",
+    "label": "Retained 300k \u00b7 sequence-0.1 \u00b7 103",
+    "group": "Centroidal PPO matched development",
+    "reason": "Selected worst duration comparison from the 12-trial comparison. Candidate-minus-parent duration change: -6.70 s. The candidate initial screen failed. No extra-step claim. This recording is the retained parent. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/recovery/centroidal-ppo-20261101/development/sequence-0.1/seed-103",
+    "label": "Centroidal PPO \u00b7 sequence-0.1 \u00b7 103",
+    "group": "Centroidal PPO matched development",
+    "reason": "Selected worst duration comparison from the 12-trial comparison. Candidate-minus-parent duration change: -6.70 s. The candidate initial screen failed. No extra-step claim. This recording is an experimental candidate, not a promoted controller. Fall at 9.30 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/back-shove/seed-113",
+    "label": "Retained 300k \u00b7 back-shove \u00b7 113",
+    "group": "Impulse-data 310k matched development",
+    "reason": "Selected best duration comparison from the 50-trial comparison. Candidate-minus-parent duration change: +8.44 s. The candidate expanded review failed. No extra-step claim. This recording is the retained parent. Fall at 7.56 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/recovery/impulse-preserved-20261101/expanded-development/candidate/back-shove/seed-113",
+    "label": "Impulse-data 310k \u00b7 back-shove \u00b7 113",
+    "group": "Impulse-data 310k matched development",
+    "reason": "Selected best duration comparison from the 50-trial comparison. Candidate-minus-parent duration change: +8.44 s. The candidate expanded review failed. No extra-step claim. This recording is an experimental candidate, not a promoted controller. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/sequence-0.1/seed-116",
+    "label": "Retained 300k \u00b7 sequence-0.1 \u00b7 116",
+    "group": "Impulse-data 310k matched development",
+    "reason": "Selected worst duration comparison from the 50-trial comparison. Candidate-minus-parent duration change: -7.66 s. The candidate expanded review failed. No extra-step claim. This recording is the retained parent. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/recovery/impulse-preserved-20261101/expanded-development/candidate/sequence-0.1/seed-116",
+    "label": "Impulse-data 310k \u00b7 sequence-0.1 \u00b7 116",
+    "group": "Impulse-data 310k matched development",
+    "reason": "Selected worst duration comparison from the 50-trial comparison. Candidate-minus-parent duration change: -7.66 s. The candidate expanded review failed. No extra-step claim. This recording is an experimental candidate, not a promoted controller. Fall at 8.34 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/sequence-1.0/seed-119",
+    "label": "Retained 300k \u00b7 sequence-1.0 \u00b7 119",
+    "group": "Impulse-data 310k matched development",
+    "reason": "Selected worst gentle-sequence comparison from the 50-trial comparison. Candidate-minus-parent duration change: -6.50 s. The candidate expanded review failed. No extra-step claim. This recording is the retained parent. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/recovery/impulse-preserved-20261101/expanded-development/candidate/sequence-1.0/seed-119",
+    "label": "Impulse-data 310k \u00b7 sequence-1.0 \u00b7 119",
+    "group": "Impulse-data 310k matched development",
+    "reason": "Selected worst gentle-sequence comparison from the 50-trial comparison. Candidate-minus-parent duration change: -6.50 s. The candidate expanded review failed. No extra-step claim. This recording is an experimental candidate, not a promoted controller. Fall at 9.50 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/fullbody/impulse-teacher-20261101/episodes/calm/seed-440",
+    "label": "Human teacher \u00b7 calm \u00b7 440",
+    "group": "Conventional teacher: examples and limits",
+    "reason": "Training-start teacher demonstration or failure; not fly control. Matched nominal impulse pair is 100 N \u00d7 0.1 s versus 20 N \u00d7 0.5 s; the longer back shove is 20 N \u00d7 1 s. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/fullbody/impulse-teacher-20261101/episodes/right-jab-10Ns/seed-440",
+    "label": "Human teacher \u00b7 right-jab-10Ns \u00b7 440",
+    "group": "Conventional teacher: examples and limits",
+    "reason": "Training-start teacher demonstration or failure; not fly control. Matched nominal impulse pair is 100 N \u00d7 0.1 s versus 20 N \u00d7 0.5 s; the longer back shove is 20 N \u00d7 1 s. Fall at 2.84 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/fullbody/impulse-teacher-20261101/episodes/right-sustained-10Ns/seed-440",
+    "label": "Human teacher \u00b7 right-sustained-10Ns \u00b7 440",
+    "group": "Conventional teacher: examples and limits",
+    "reason": "Training-start teacher demonstration or failure; not fly control. Matched nominal impulse pair is 100 N \u00d7 0.1 s versus 20 N \u00d7 0.5 s; the longer back shove is 20 N \u00d7 1 s. Fall at 3.38 s; 1.50 s recorded after the fall."
+  },
+  {
+    "path": "artifacts/fullbody/impulse-teacher-20261101/episodes/back-jab-10Ns/seed-440",
+    "label": "Human teacher \u00b7 back-jab-10Ns \u00b7 440",
+    "group": "Conventional teacher: examples and limits",
+    "reason": "Training-start teacher demonstration or failure; not fly control. Matched nominal impulse pair is 100 N \u00d7 0.1 s versus 20 N \u00d7 0.5 s; the longer back shove is 20 N \u00d7 1 s. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/fullbody/impulse-teacher-20261101/episodes/calm/seed-442",
+    "label": "Human teacher \u00b7 calm \u00b7 442",
+    "group": "Conventional teacher: examples and limits",
+    "reason": "Training-start teacher demonstration or failure; not fly control. Matched nominal impulse pair is 100 N \u00d7 0.1 s versus 20 N \u00d7 0.5 s; the longer back shove is 20 N \u00d7 1 s. Observed through 16.00 s without a detected fall."
+  },
+  {
+    "path": "artifacts/fullbody/impulse-teacher-20261101/episodes/back-sustained-20Ns/seed-442",
+    "label": "Human teacher \u00b7 back-sustained-20Ns \u00b7 442",
+    "group": "Conventional teacher: examples and limits",
+    "reason": "Training-start teacher demonstration or failure; not fly control. Matched nominal impulse pair is 100 N \u00d7 0.1 s versus 20 N \u00d7 0.5 s; the longer back shove is 20 N \u00d7 1 s. Observed through 16.00 s without a detected fall."
+  }
+]

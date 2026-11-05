@@ -1,0 +1,87 @@
+"""Actual new sampler/data/resume checks; all engineering weights excluded."""
+import copy
+import json
+from pathlib import Path
+import time
+
+import mujoco
+import numpy as np
+import torch
+
+from human_fly.foot_predictor import QUAL,FEATURES,FootPredictor,dataset,feature
+from human_fly.intervention_predictor import COLLECTION
+from human_fly.short_predictor import ShortPredictor,digest
+from scripts.qualify_short_predictor import equal
+from scripts.review_intervention_predictor import native_metrics,NATIVE
+
+
+def main():
+    torch.set_num_threads(1);QUAL.mkdir(parents=True,exist_ok=False);started=time.monotonic()
+    report=dict(passed=False,actual_ensemble_iterations=0,member_updates=0,physical_decisions=0,actor_updates=0,production_weights=False)
+    try:
+        rows,norms,meta=dataset();source=json.loads((COLLECTION/'report.json').read_text());n=meta['original_fit_windows']
+        assert meta['validation_seeds']==[24,25,32] and not np.isin(rows['fit']['seed'],[24,25,32]).any()
+        for key in ('x','y'):
+            a=rows['fit']['raw_'+key][:n].astype(np.float64);b=rows['fit']['raw_'+key][n:].astype(np.float64)
+            mean=(a.mean(0)+b.mean(0))/2;second=(np.mean(a*a,0)+np.mean(b*b,0))/2
+            np.testing.assert_allclose(norms[key+'_mean'],mean,rtol=1e-6,atol=1e-7)
+            np.testing.assert_allclose(norms[key+'_std'],np.maximum(np.sqrt(np.maximum(second-mean*mean,0)),.01),rtol=1e-6,atol=1e-7)
+        model=mujoco.MjModel.from_binary_path('artifacts/verification/free-root-20261104/model.mjb')
+        groups=json.loads(Path('configs/fullbody-muscle-groups.json').read_text())['groups'];reps=np.array([g[0] for g in groups]);bodies=[model.body(s).id for s in ('humerus_r','humerus_l','thoracic1')]
+        indices=np.linspace(0,len(source['rows'])-1,12,dtype=int)
+        for index in indices:
+            row=source['rows'][int(index)];p=Path(row['path'])/'traces.npz';assert digest(p)==row['trace_sha256']
+            with np.load(p) as a:
+                actual=feature(a['qpos'][0],a['qvel'][0],a['act'][0],a['controls'],a['force'],a['force_body'],reps,bodies)
+                target=np.r_[(a['heel'][-1]-a['heel'][0]).reshape(-1),a['qvel'][-1,:3]-a['qvel'][0,:3]].astype(np.float32)
+            np.testing.assert_array_equal(actual,rows['fit']['raw_x'][n+index]);np.testing.assert_allclose(target,rows['fit']['raw_y'][n+index],atol=1e-7,rtol=0)
+        learner=FootPredictor(rows,norms,meta);fresh=learner.checkpoint();reference=ShortPredictor(rows,norms,meta)
+        initial_error=0.
+        with torch.inference_mode():
+            for actual,old in zip(learner.models,reference.models):
+                assert not torch.count_nonzero(actual[0].weight[:,2341:])
+                torch.testing.assert_close(actual[0].weight[:,:2341],old[0].weight,rtol=0,atol=0)
+                for j in (0,64,512):
+                    x=torch.from_numpy(rows['fit']['x'][j:j+16])
+                    delta=float((actual(x)-old(x[:,:2341])).abs().max());initial_error=max(initial_error,delta)
+                    torch.testing.assert_close(actual(x),old(x[:,:2341]),rtol=1e-6,atol=1e-6)
+        assert all(not o['state'] for o in fresh['optimizers']);del reference
+        def update(item):
+            row=item.update();report['actual_ensemble_iterations']+=1;report['member_updates']+=3;assert row['mixture_counts']==[32,32];return row
+        for _ in range(16):update(learner)
+        split=learner.checkpoint();torch.save(split,QUAL/'engineering-16.pt')
+        expected_rows=[update(learner) for _ in range(16)];expected=learner.checkpoint()
+        restored=FootPredictor(rows,norms,meta);restored.restore(torch.load(QUAL/'engineering-16.pt',map_location='cpu',weights_only=True));equal(split,restored.checkpoint())
+        actual_rows=[update(restored) for _ in range(16)];equal(expected_rows,actual_rows);equal(expected,restored.checkpoint())
+        for optimizer in expected['optimizers']:assert all(float(s['step'])==32 for s in optimizer['state'].values())
+        for patch in (dict(algorithm='wrong'),dict(sampler='wrong'),dict(metadata={}),dict(fit_device='cuda'),dict(models=[]),dict(updates=-1)):
+            try:restored.restore({**expected,**patch})
+            except ValueError:pass
+            else:raise AssertionError('Wrong method/data accepted')
+        changed=copy.deepcopy(expected);changed['norms']['x_std'][0]+=1
+        try:restored.restore(changed)
+        except ValueError:pass
+        else:raise AssertionError('Changed normalizers accepted')
+        previous=json.loads((NATIVE/'report.json').read_text())
+        with np.load(NATIVE/'comparison.npz') as a:
+            result,_=native_metrics(a['prediction'],a['actual'],np.array([c['initial_velocity'] for c in previous['cases']]),a['stratum'],previous['physical_falls'])
+        for key in ('passed','accuracy_passed','predicted_improvers','confirmed_improvers','tiny_effect_count'):assert result[key]==previous[key],key
+        for key in ('effect_error_ratio_median','effect_error_ratio_p90','improvement_spearman','confirmed_fraction'):np.testing.assert_allclose(result[key],previous[key],rtol=0,atol=1e-12)
+        pins={}
+        for p in ('configs/retained-controller.json','configs/readout-recovery-candidate.json'):
+            pin=json.loads(Path(p).read_text());assert digest(pin['checkpoint'])==pin['checkpoint_sha256'];pins[p]=digest(p)
+        paths=['scripts/start_foot_predictor.py','scripts/foot_predictor_review_alarm.py','human_fly/foot_predictor.py','human_fly/predictor_feet.py','human_fly/foot_feedback.py','human_fly/steps.py',
+            'scripts/train_foot_predictor.py','scripts/review_foot_predictor.py','scripts/qualify_foot_predictor.py',
+            'scripts/check_foot_predictor_launcher.py','ops/foot-predictor-20261105.md','human_fly/intervention_predictor.py','human_fly/short_predictor.py','scripts/train_intervention_predictor.py',
+            'scripts/review_intervention_predictor.py','scripts/qualify_intervention_predictor.py','scripts/check_intervention_predictor_launcher.py',
+            'scripts/collect_predictor_interventions.py','scripts/qualify_short_predictor.py','human_fly/runtime.py','ops/intervention-predictor-20261105.md']
+        report.update(passed=True,metadata=meta,mixture=[32,32],weighted_fit_normalization=True,actual_trace_rows_checked=12,
+            exact_optimizer_rng_continuation=True,fresh_initializer_maximum_output_difference=initial_error,zero_initial_feature_weights=True,old_native_gate_metrics_reproduced=True,
+            engineering_weights_excluded=True,source_sha256={p:digest(p) for p in paths},feature_report_sha256=digest(FEATURES/'report.json'),
+            retained_pin_sha256=pins,elapsed_seconds=time.monotonic()-started)
+    except BaseException as exc:
+        report['error']=repr(exc);(QUAL/'failure.json').write_text(json.dumps(dict(error=repr(exc)))+'\n');raise
+    finally:(QUAL/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report),flush=True)
+
+
+if __name__=='__main__':main()

@@ -1,0 +1,87 @@
+# Human Fly working instructions
+
+## Temporary GPU hold — until 5 November 2026, 01:00 Europe/Tallinn
+
+The user is gaming. Do not launch any project GPU work before
+**2026-11-05 01:00 Europe/Tallinn**, including CUDA, GPU rendering and hardware
+video encoding. This overrides the normal 00:30 night start for this date.
+CPU-only work may continue with modest resource use. See
+[the temporary hold](ops/gpu-hold.md). After expiry, existing budgets and time
+limits apply; check for any later pause first. Do not stop unrelated jobs.
+
+## Work resumed — 3 November 2026, 01:31 Europe/Tallinn
+
+The user explicitly resumed work after the gaming pause. Continue research,
+iteration and training under the limits below. The primary objective is stable
+feedback and task progress under unpredictable disturbances; teacher resemblance
+and exact trajectory matching are secondary. Separate simulator repeat
+sensitivity from controller fragility. Preserve historical evaluations and use
+physical task/recovery outcomes to decide whether changes improve the controller.
+See `ops/work-paused.md` for the archived pause state and latest progress for work
+completed since resumption.
+
+## Work authorization and GPU hours
+
+- The user updated the unthrottled intensive RTX 5080 window on **2026-10-30**
+  to **00:30–08:30 Europe/Tallinn**. Modest CPU/light GPU work and ordinary
+  rendering/transcoding remain permitted during the day.
+- **Paced heavy daytime GPU training is also authorized** if aggregate project
+  VRAM stays below **10,000,000,000 bytes** and the loop frequently yields the GPU.
+  Use the verified `--gpu-daytime` supervisor path with bounded jobs and a 9 GB
+  watchdog target. On **2026-11-01**, the user chose **5 ms work / 10 ms pause**
+  for daytime after reporting no noticeable desktop impact. These are now the
+  `--gpu-daytime` defaults. The user also confirmed unthrottled GPU use during
+  the night window: use `--gpu`, with pacing disabled, under the overnight limits.
+  Every pause must follow CUDA synchronization, and work targets are cooperative.
+  A host sleep without draining queued CUDA work is insufficient. Preserve desktop
+  responsiveness; reduce batch size or increase pauses if needed.
+- For the autonomous overnight batch, start winding down at 08:15, release GPU
+  compute resources and finish its report before 08:30. Check actual local time;
+  do not hard-code a UTC offset. Explicitly requested daytime work may continue.
+- During the window, all project processes together may use at most **8 GB of
+  VRAM on the local RTX 5080**, including rendering and CUDA overhead. Treat this
+  conservatively as 8,000,000,000 bytes; aim below 7 GB to leave headroom.
+- Before the first GPU experiment, establish allocator limits, aggregate process
+  monitoring, and a project-only shutdown path. A framework allocator limit or
+  AIRA reservation alone is not proof of total VRAM usage. If the budget cannot
+  be maintained, use CPU or a smaller experiment. Do not use other GPUs or paid
+  compute without separate authorization.
+- Bound every long-running job with a timeout. Overnight GPU compute must finish
+  by 08:25 with shutdown margin; separately authorized paced daytime jobs have
+  their own bounded deadlines. CPU jobs can run outside that window. Checkpoint
+  periodically and do not leave unbounded or detached training jobs running.
+- Continue from the repository plans and record actual results, failures,
+  next steps, and artifacts in `docs/progress.md` as implementation begins.
+- Do not spawn sub-agents unless explicitly authorized separately.
+
+## Biomechanics and learning objectives
+
+- The user's **2026-11-01** priority is mechanics-based recovery: desired COM
+  momentum, feasible foot placement/timing, and coordinated shoulder/arm/torso
+  motion. Read [biomechanics recovery](docs/biomechanics-recovery.md) before the
+  next objective or observation experiment.
+- Use human balance strategies to generate testable objectives, accounting for
+  gait phase, active contacts, friction and reach. Permit temporary arm/trunk
+  counter-rotation; neither exact teacher poses nor zero angular momentum at
+  every instant is the objective. Internal arm motion redistributes momentum;
+  external ground/contact forces provide whole-body braking.
+- Preserve the retained controller, calm gates and final-test separation. Verify
+  measurement timing before using the new momentum diagnostics in learning, and
+  distinguish physical hypotheses from measured recovery improvements.
+
+## Heavy job execution
+
+Prefix potentially heavy commands with `aira confine --` (adding supported
+resource and timeout options before `--`) so they run under `aira.slice`.
+
+## Temporary files
+
+Use a task-specific directory under `/home/mark/tmp`, which points at the scratch
+disk. Do not put task files at its top level or under `/tmp`. If expected older
+temporary files are missing after the disk migration, inspect `/home/mark/tmp-old`.
+Keep durable source, documentation, and manifests in this repository.
+
+## Schedule
+
+See [overnight operation](docs/overnight-operation.md). The local timers wake this
+existing conversation; they do not grant additional permissions or GPU capacity.

@@ -1,0 +1,84 @@
+# Current — 5 November 15:11 Europe/Tallinn
+
+Continue the user's authorized daytime work. Check actual time, later messages,
+ops/work-paused.md, ops/gpu-hold.md and latest progress. Inspect BOTH owned AIRA
+scopes and queued requests. No duplicates or sub-agents. All current work is CPU.
+
+The student-state16384 fit is COMPLETE/REJECTED:6/8 calm6s,3/8 mild6s;30s gate
+closed. Root artifacts/repertoire/student-coverage-fit-20261105. All60 main
+viewer playback/camera checks and selected success/fall inspection are complete.
+Optional last-frame fresh-browser starts failed; preserve that explicit limit.
+Its sixteen-run COM/arm/clearance audit is complete,with no new physics.
+Do not resume the rejected actor,repeat review or choose intermediates.
+
+Post-pulse teacher-data collection and review are COMPLETE and data admission
+FAILED:16/31 available branches of32 potential,3200 individually passing rows
+NOT admitted.8265 finite native decisions; no optimizer. Early takeover passes
+7/8 at+.02s versus1/7 at+1.2s,with different end horizons. This does not prove
+late states mechanically unrecoverable. Its3200-row audit,16-run software viewer
+and selected success/fall inspection are complete. Root
+artifacts/teaching/disturbed-student-coverage-20261105. Matched calm TRAINING
+controls are also complete:6/8 calm versus1/8 pushed;five calm completers fall
+when pushed. Exact pre-pulse state/action prefixes. Do not repeat these jobs.
+
+The explicit sixteen-feature balance archive PASSED at14:29:16000 aligned
+previously qualified training rows,12 invariance/nonmutation examples,no new
+physics/teacher/actor/optimizer. Root artifacts/verification/free-balance-archive-20261105;
+archive SHA a9779d2a4b8d4723934315094fe5e4e2191de3c1d534583bb1f3718dfebf7e2a.
+Scope6.37s,peak435568KiB. The prepared archive watcher was NOT armed because
+completion was inspected directly. Do not rerun the archive or arm that watcher.
+
+Read ops/free-balance-fit-20261105.md. The new2320-input interface/fitter/reviewer
+are implemented. Extra16 encoder columns startzero; split2304+16 dot products
+preserve old numeric calculation. Every motor command still passes through the
+fly graph. Actor has physical state/commands only,no reference/clock/phase/load.
+New features: COM velocity,angular momentum,heel-relative positions,clearance,
+upright cosine,pelvis height. These are derived from existing state,not new
+privileged information. All original signed wiring staysfixed.
+
+Method-specific qualification is COMPLETE/PASSED: 80 native engineering
+ decisions, 48 discarded optimizer updates, exact initial/native and 12 online
+ observation matches, exact original/mixed optimizer/RNG restore, unchanged
+ graph buffers and full/compiled agreement. Report SHA
+ e2e5f55671bce4f134ab8f7f59fcb22eba57f0929d3728ff53e289823bf9ca7b.
+ Actual zero-update CLI launch/resume/incomplete-review refusal also PASSED.
+ Do not repeat completed qualification or use engineering weights.
+
+First segment COMPLETE as a normal deadline, NOT the fixed endpoint:
+8496/16384updates, checkpoint56bb334d0bf1a21586873004a68f900814f652b5f988099cb52739009c60b99c.
+Runtime completed0; all source/qualification/archive and retained-pin hashes
+verified. Receipt resume-1-verification.json in pilot. No intermediate physical
+review. First segment1500.25learner seconds,peak802732KiB. Old watcher delivered.
+
+Same-endpoint continuation ACTIVE from15:09:54 under
+human-fly-free-balance-resume1-20261105,AIRA supervisor1229528,session92195.
+Segment artifacts/repertoire/free-balance-fit-20261105/training-resume-1;
+console artifacts/runtime/free-balance-resume1-20261105-console.log. Actual
+runtime20261105T150954-1232907.jsonl,host supervisor1232907/startticks1518729.
+First resumed report8704updates confirms continuation from8496. No warmup repeat
+or intermediate physical review. CPU2GiB,one thread,1500/1560/1590/1620s,
+noCUDA. At15:10:52 memory.current738213888,peak854261760,max2147483648bytes.
+
+New watcher human-fly-free-balance-review-resume1-20261105.service is VERIFIED
+ACTIVE against the exact host runtime. Wakes on result/failure/exit or15:38:54
+Tallinn; cancels on changed pause marker. Receipts resume1-review-host-dry-run.json
+and resume1-review-armed.json in pilot. Old watcher inactive. Do not duplicate.
+Normal deadline resumes only this same16384 endpoint via scripts.train_free_balance_fit
+--output <new training-resume-N> --resume <verified checkpoint> --seconds1500,
+exact optimizer/RNG/source restore. Failed/signalled actors cannot use ordinary
+deadline handling or be selected. Check actual result and scope before work.
+
+At full endpoint scripts.review_free_balance_fit --training <completed segment>
+uses the new observation/split-encoder with unchanged gates:calm6s>=6/8,
+then mild6s>=6/8,then calm30s>=6/8,zeroinvalids throughout. All required.
+Preserve full falls,compare saved student-fit outcomes,build scripts.build_free_balance_preview --output
+artifacts/repertoire/free-balance-fit-20261105/viewer, check its actual clip count
+with scripts/check_mocap_preview.mjs in software/loopback-HTTP mode, and inspect
+success/failure screenshots. The viewer builder is prepared, not yet run on this
+unfinished candidate. No robust recovery/repertoire claim from short screens.
+Both retained pins and unopened final tests stay unchanged. Later task-only
+learning ends teacher/reference losses. Keep researching measured failures.
+
+Daytime heavy GPU,if separately used,needs verified5ms work/10ms synchronized
+pauses,<10GB aggregate. Night limits remain in AGENTS.md. Use AIRA,bounded jobs,
+task scratch under/home/mark/tmp. Save actual costs/results/ownership in progress.

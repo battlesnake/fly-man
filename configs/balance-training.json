@@ -1,0 +1,13 @@
+{
+  "wind": {"max_newtons": 5.0, "correlation_seconds": 0.6},
+  "push_choices": [
+    null,
+    {"location":"right_shoulder","force_world_newtons":[0,50,0],"start_seconds":1.2,"duration_seconds":0.06},
+    {"location":"right_shoulder","force_world_newtons":[0,10,0],"start_seconds":1.8,"duration_seconds":0.3},
+    {"location":"left_shoulder","force_world_newtons":[0,-50,0],"start_seconds":1.6,"duration_seconds":0.06},
+    {"location":"left_shoulder","force_world_newtons":[0,-5,0],"start_seconds":1.0,"duration_seconds":0.6},
+    {"location":"upper_back","force_world_newtons":[50,0,0],"start_seconds":1.4,"duration_seconds":0.06},
+    {"location":"upper_back","force_world_newtons":[5,0,0],"start_seconds":1.0,"duration_seconds":0.6},
+    {"location":"chest","force_world_newtons":[-10,0,0],"start_seconds":1.8,"duration_seconds":0.3}
+  ]
+}

@@ -1,0 +1,212 @@
+[
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-endurance-dev/calm/seed-100",
+    "label": "Fly 250k \u00b7 calm \u00b7 34.38 s before fall",
+    "group": "Long walks and eventual falls",
+    "reason": "Longest calm example among four longer development starts; includes its eventual fall and complete aftermath. It does not establish sustained walking. Fall at 34.38 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/calm/seed-100",
+    "label": "Teacher \u00b7 calm \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/shoulder-right-jab/seed-100",
+    "label": "Teacher \u00b7 shoulder-right-jab \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. Fall at 5.32 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/shoulder-right-shove/seed-100",
+    "label": "Teacher \u00b7 shoulder-right-shove \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. Fall at 4.30 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/shoulder-left-jab/seed-100",
+    "label": "Teacher \u00b7 shoulder-left-jab \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/back-shove/seed-100",
+    "label": "Teacher \u00b7 back-shove \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/back-long-shove/seed-100",
+    "label": "Teacher \u00b7 back-long-shove \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-diagnostics-20261030/wind/seed-100",
+    "label": "Teacher \u00b7 wind \u00b7 100",
+    "group": "Articulated teacher",
+    "reason": "Released full-body teacher; matched development start, not the fly actor. Fall at 6.00 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-upper-replay/shoulder-left-jab/seed-100",
+    "label": "Upper feedback removed \u00b7 shoulder-left-jab \u00b7 100",
+    "group": "Upper-body feedback comparison",
+    "reason": "Calm upper-body muscle commands replayed; the same leg feedback law remains active. Compare the matching teacher run. Fall at 8.80 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-upper-replay/back-shove/seed-100",
+    "label": "Upper feedback removed \u00b7 back-shove \u00b7 100",
+    "group": "Upper-body feedback comparison",
+    "reason": "Calm upper-body muscle commands replayed; the same leg feedback law remains active. Compare the matching teacher run. Fall at 10.60 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/graph-100k-dev/calm/seed-103",
+    "label": "graph-100k \u00b7 calm \u00b7 103",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 4 development starts in this scenario; selection is for inspection, not a held-out success rate. Fall at 4.12 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/graph-100k-dev/shoulder-right-jab/seed-103",
+    "label": "graph-100k \u00b7 shoulder-right-jab \u00b7 103",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 4 development starts in this scenario; selection is for inspection, not a held-out success rate. Fall at 2.38 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/graph-100k-dev/back-shove/seed-103",
+    "label": "graph-100k \u00b7 back-shove \u00b7 103",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 4 development starts in this scenario; selection is for inspection, not a held-out success rate. Fall at 2.76 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/calm/seed-100",
+    "label": "grouped-round2-250k \u00b7 calm \u00b7 100",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 4 development starts in this scenario; selection is for inspection, not a held-out success rate. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/shoulder-right-jab/seed-100",
+    "label": "grouped-round2-250k \u00b7 shoulder-right-jab \u00b7 100",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 4 development starts in this scenario; selection is for inspection, not a held-out success rate. Fall at 3.36 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-101",
+    "label": "grouped-round2-250k \u00b7 back-shove \u00b7 101",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 4 development starts in this scenario; selection is for inspection, not a held-out success rate. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/round2-ppo-40960-dev/calm/seed-102",
+    "label": "round2-ppo-40960 \u00b7 calm \u00b7 102",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 10 development starts in this scenario; selection is for inspection, not a held-out success rate. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/round2-ppo-40960-dev/shoulder-right-jab/seed-104",
+    "label": "round2-ppo-40960 \u00b7 shoulder-right-jab \u00b7 104",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 10 development starts in this scenario; selection is for inspection, not a held-out success rate. Fall at 4.30 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/round2-ppo-40960-dev/back-shove/seed-102",
+    "label": "round2-ppo-40960 \u00b7 back-shove \u00b7 102",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 10 development starts in this scenario; selection is for inspection, not a held-out success rate. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/conservative-50k-dev/calm/seed-103",
+    "label": "conservative-50k \u00b7 calm \u00b7 103",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 10 development starts in this scenario; selection is for inspection, not a held-out success rate. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/conservative-50k-dev/shoulder-right-jab/seed-104",
+    "label": "conservative-50k \u00b7 shoulder-right-jab \u00b7 104",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 10 development starts in this scenario; selection is for inspection, not a held-out success rate. Fall at 4.50 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/conservative-50k-dev/back-shove/seed-102",
+    "label": "conservative-50k \u00b7 back-shove \u00b7 102",
+    "group": "Fly graph candidates",
+    "reason": "Preferred valid no-fall run, otherwise longest pre-fall duration among 10 development starts in this scenario; selection is for inspection, not a held-out success rate. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-100",
+    "label": "Fly 250k \u00b7 full feedback \u00b7 back shove \u00b7 100",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched 10 N\u00b7s back-shove baseline for the replay interventions. These starts were selected because their calm baseline remains valid without falling through 11.70 s. Fall at 11.14 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-upper-replay/back-shove/seed-100",
+    "label": "Fly 250k \u00b7 torso/arm feedback removed \u00b7 100",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm torso/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism. Fall at 3.22 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-arms-replay/back-shove/seed-100",
+    "label": "Fly 250k \u00b7 shoulder/arm feedback removed \u00b7 100",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm shoulder/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism. Fall at 8.30 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 full feedback \u00b7 back shove \u00b7 102",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched 10 N\u00b7s back-shove baseline for the replay interventions. These starts were selected because their calm baseline remains valid without falling through 11.70 s. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-upper-replay/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 torso/arm feedback removed \u00b7 102",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm torso/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism. Fall at 2.92 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-arms-replay/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 shoulder/arm feedback removed \u00b7 102",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm shoulder/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-103",
+    "label": "Fly 250k \u00b7 full feedback \u00b7 back shove \u00b7 103",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched 10 N\u00b7s back-shove baseline for the replay interventions. These starts were selected because their calm baseline remains valid without falling through 11.70 s. No fall detected through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-upper-replay/back-shove/seed-103",
+    "label": "Fly 250k \u00b7 torso/arm feedback removed \u00b7 103",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm torso/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism. Fall at 3.66 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-arms-replay/back-shove/seed-103",
+    "label": "Fly 250k \u00b7 shoulder/arm feedback removed \u00b7 103",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm shoulder/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism. Fall at 11.42 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-endurance-dev/back-shove/seed-101",
+    "label": "Fly 250k \u00b7 extended back-shove run \u00b7 101",
+    "group": "Long walks and eventual falls",
+    "reason": "Extended observation of the same frozen policy and physical start. Short-run prefixes are bit-identical; the later fall remains visible. Fall at 33.16 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-endurance-dev/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 extended back-shove run \u00b7 102",
+    "group": "Long walks and eventual falls",
+    "reason": "Extended observation of the same frozen policy and physical start. Short-run prefixes are bit-identical; the later fall remains visible. Fall at 31.18 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-ppo-50k-endurance-dev/gentle-left-jab/seed-103",
+    "label": "Fly PPO 50k \u00b7 gentle left jab \u00b7 eventual fall",
+    "group": "Long walks and eventual falls",
+    "reason": "An earlier 11.70 s recovery-band example falls at 22.34 s under extended observation. This is not an immediate reflex: the band departure occurs well after the force pulse. Fall at 22.34 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-arms-replay/back-shove/seed-100",
+    "label": "Teacher \u00b7 shoulder/arm feedback removed \u00b7 100",
+    "group": "Teacher arm comparison",
+    "reason": "Only the 122 shoulder/arm channels replay calm commands; torso and leg feedback remain active. Compare the teacher back-shove baseline at the same seed. No fall detected through 11.70 s."
+  }
+]

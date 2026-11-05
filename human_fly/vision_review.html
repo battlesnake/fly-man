@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human Fly · room vision calibration</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10181f;color:#e2edf3}body{max-width:1180px;margin:36px auto;padding:0 20px}h1{font-size:30px;margin-bottom:12px}p{max-width:950px;line-height:1.6;color:#b9cbd8}a{color:#78d7c5}select,button{font:inherit;color:inherit;background:#263947;border:1px solid #607987;border-radius:6px;padding:9px}label{display:inline-block;margin:12px 22px 16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}figure{margin:0;background:#1c2933;border:1px solid #334956;border-radius:10px;padding:12px}img{display:block;width:100%;aspect-ratio:1}figcaption{font-size:14px;color:#aebfcd;margin:12px 0 4px}.pixel img.actor{image-rendering:pixelated}#details{font:14px monospace;background:#192b35;padding:18px;border-radius:8px}input{accent-color:#78d7c5}
+</style>
+<body class="pixel"><h1>What the fly-man could see</h1>
+<p>This is a room and sensor calibration fixture. No human or learned visual policy is running here. Both large images use the same camera and geometry. The actor receives only the small RGB array; labels in this page are inspection metadata.</p>
+<label>View <select id="scene"></select></label><label><input type="checkbox" id="noise" checked> Slight seeded noise</label><label><input type="checkbox" id="pixels" checked> Show sensor pixels</label>
+<div class="grid">
+<figure><img id="material" alt="Room material preview"><figcaption>Material preview · 256 × 256. Simple placeholder surfaces, not the final audience artwork.</figcaption></figure>
+<figure><img id="raw" alt="Simplified scene before downsampling"><figcaption>Simplified actor scene · 256 × 256. Geometry and occlusion are shared.</figcaption></figure>
+<figure><img class="actor" id="small" alt="Exact small RGB sensor preview"><figcaption>Actor image · 64 × 64. Blur → area averaging → optional bounded noise. Enlarged for inspection.</figcaption></figure>
+</div>
+<p id="details"></p>
+<p>The left opening has no pane; the central door and right window contain physical glass collision proxies. Horizontal bands are fixed at world heights. Close/far object pairs use the same location and camera, with similar authored colours. Reduced pixel differences at distance do not establish that a trained policy will confuse them.</p>
+<p><a href="manifest.json">Calibration measurements and contact checks</a> · <a id="array">Exact float32 actor input (.npy)</a> · <a href="../../review/index.html">Walking progress</a></p>
+<script>
+const cases=__CASES__,scene=document.querySelector('#scene');
+for(const item of cases){const option=document.createElement('option');option.value=item.name;option.textContent=item.name;scene.append(option)}
+function update(){const item=cases.find(x=>x.name===scene.value),noisy=document.querySelector('#noise').checked;
+document.querySelector('#material').src=item.name+'/material-preview.png';document.querySelector('#raw').src=item.name+'/semantic-raw.png';
+document.querySelector('#small').src=item.name+(noisy?'/actor-noisy.png':'/actor-clean.png');
+document.querySelector('#array').href=item.name+'/actor-input.npy';document.querySelector('#array').textContent='Saved noisy float32 input (.npy)';
+document.querySelector('#details').textContent='Camera: '+item.camera+' · noise: '+(noisy?'uniform ±2/255, seed '+item.noise_seed:'disabled')+' · physics state unchanged across image passes';
+document.body.classList.toggle('pixel',document.querySelector('#pixels').checked)}
+for(const element of document.querySelectorAll('select,input'))element.addEventListener('change',update);update();
+</script></body></html>

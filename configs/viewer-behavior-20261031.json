@@ -1,0 +1,110 @@
+[
+  {
+    "path": "artifacts/fullbody/curriculum-preparation-20261031/calibration/sequence-0.1/seed-105",
+    "label": "Baseline \u00b7 sequence-0.1 \u00b7 105",
+    "group": "Retained baseline",
+    "reason": "Baseline survived four tiny loads; no new learning and no departed stability band. No fall through 16.00 s. 4 actual pulses; sequence stable through observation horizon."
+  },
+  {
+    "path": "artifacts/fullbody/curriculum-preparation-20261031/calibration/calm/seed-105",
+    "label": "Baseline \u00b7 calm \u00b7 105",
+    "group": "Retained baseline",
+    "reason": "Matched baseline calm recording; the disturbed counterpart surviving longer does not establish a general benefit. Fall at 9.74 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/curriculum-preparation-20261031/calibration/sequence-0.1/seed-100",
+    "label": "Baseline \u00b7 sequence-0.1 \u00b7 100",
+    "group": "Retained baseline",
+    "reason": "Baseline failure after all four tiny pulses; compare its matched calm run. Fall at 10.04 s; aftermath included. 4 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/curriculum-preparation-20261031/calibration/calm/seed-100",
+    "label": "Baseline \u00b7 calm \u00b7 100",
+    "group": "Retained baseline",
+    "reason": "Matched calm baseline for the four-pulse failure. No fall through 16.00 s."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/full/development/sequence-0.1/seed-102",
+    "label": "full pilot \u00b7 sequence-0.1 \u00b7 102",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Best observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. No fall through 16.00 s. 4 actual pulses; sequence stable through observation horizon."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/full/development/calm/seed-102",
+    "label": "full pilot \u00b7 calm \u00b7 102",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Best observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. No fall through 16.00 s."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/full/development/sequence-0.1/seed-101",
+    "label": "full pilot \u00b7 sequence-0.1 \u00b7 101",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Worst observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 3.78 s; aftermath included. 2 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/full/development/calm/seed-101",
+    "label": "full pilot \u00b7 calm \u00b7 101",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Worst observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 4.92 s; aftermath included."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/readout/development/sequence-0.1/seed-102",
+    "label": "readout pilot \u00b7 sequence-0.1 \u00b7 102",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Best observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 15.98 s; aftermath included. 4 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/readout/development/calm/seed-102",
+    "label": "readout pilot \u00b7 calm \u00b7 102",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Best observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 10.32 s; aftermath included."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/readout/development/sequence-0.1/seed-101",
+    "label": "readout pilot \u00b7 sequence-0.1 \u00b7 101",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Worst observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 5.34 s; aftermath included. 3 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/readout/development/calm/seed-101",
+    "label": "readout pilot \u00b7 calm \u00b7 101",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Worst observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 7.42 s; aftermath included."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/preserved-readout/development/sequence-0.1/seed-102",
+    "label": "preserved-readout pilot \u00b7 sequence-0.1 \u00b7 102",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Best observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. No fall through 16.00 s. 4 actual pulses; sequence recovery not established."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/preserved-readout/development/calm/seed-102",
+    "label": "preserved-readout pilot \u00b7 calm \u00b7 102",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Best observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. No fall through 16.00 s."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/preserved-readout/development/sequence-0.1/seed-101",
+    "label": "preserved-readout pilot \u00b7 sequence-0.1 \u00b7 101",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Worst observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 6.08 s; aftermath included. 3 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/behavior-comparison-20261031/preserved-readout/development/calm/seed-101",
+    "label": "preserved-readout pilot \u00b7 calm \u00b7 101",
+    "group": "Failed initial screen; not promoted",
+    "reason": "Worst observed sequence and matching calm start, selected from six development starts. Failed initial screen; not promoted. Fall at 4.10 s; aftermath included."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-student-prep-20261030/sequence-varied/seed-103",
+    "label": "Baseline \u00b7 sequence-varied \u00b7 103",
+    "group": "Stronger diagnostic failures",
+    "reason": "Previously recorded baseline stress test. Stronger loads were retained as failure diagnostics; this is not a newly trained response. Fall at 3.88 s; aftermath included. 2 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-student-prep-20261030/sequence-very-strong/seed-103",
+    "label": "Baseline \u00b7 sequence-very-strong \u00b7 103",
+    "group": "Stronger diagnostic failures",
+    "reason": "Previously recorded baseline stress test. Stronger loads were retained as failure diagnostics; this is not a newly trained response. Fall at 2.24 s; aftermath included. 1 actual pulses; sequence fell or invalid."
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "format": "human-fly-development-recovery-candidate-v1",
+  "date": "2026-11-02",
+  "checkpoint": "artifacts/recovery/impact-readout-supervised-20261102/training/checkpoint-004096.pt",
+  "checkpoint_sha256": "80bfffd9b69023f1169a429ea2a0fc16479a027704fd51be7cc359a5fa675b18",
+  "parent_checkpoint_sha256": "2e3f9dc68d23872a007b1f1be45061e4e64423119ae47c887bbb4712e11b07d0",
+  "algorithm": "supervised_impact_readout",
+  "updates": 4096,
+  "actor_version": "graph-impact-readout-v1",
+  "impact_cue_version": "external-load-trace-v1",
+  "decision_evidence": "artifacts/recovery/impact-readout-supervised-20261102/impact-review.json",
+  "legacy_decision_evidence": "artifacts/recovery/impact-readout-supervised-20261102/review.json",
+  "status": "Passed separate native development gates; retained 300k and qualified input fit preserved.",
+  "scope": "Privileged actual-load cue gates graph-output adaptation. Calm exact; gentle 4/10 to 5/10, back-shove survival 5/10 to 7/10 and recovery 4/10 to 6/10. All lateral jabs still fall; pairwise regressions remain. No final-test or extra-step claim."
+}

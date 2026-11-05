@@ -1,0 +1,11 @@
+[
+  {"path":"artifacts/stage0/candidate-graph-test-long/seed-1017","label":"Best walk · 11.70 s","reason":"Highest return among the 20 fresh-seed graph trials","group":"Successful walks"},
+  {"path":"artifacts/stage0/candidate-graph-test-long/seed-1006","label":"Typical walk · 11.70 s","reason":"Nearest median return in the same fresh-seed batch","group":"Successful walks"},
+  {"path":"artifacts/stage0/candidate-graph-dev-endurance/seed-102","label":"Long tracking failure · 24.34 s","reason":"Longest recorded graph endurance trial; stopped on pose error","group":"Long tracking failures"},
+  {"path":"artifacts/stage0/candidate-graph-dev-endurance/seed-104","label":"Long tracking failure · 13.58 s","reason":"Second longest graph endurance trial; stopped on pose error","group":"Long tracking failures"},
+  {"path":"artifacts/stage0/candidate-graph-dev-push/seed-104","label":"Best pushed walk · 11.70 s","reason":"Highest return among the three successful pushed graph trials","group":"Sideways push"},
+  {"path":"artifacts/stage0/candidate-graph-dev-push/seed-103","label":"Pushed walk · seed 103","reason":"Another successful graph trial with a 2 N·s lateral push","group":"Sideways push"},
+  {"path":"artifacts/stage0/candidate-graph-dev-push/seed-102","label":"Pushed walk · seed 102","reason":"Successful graph trial with a 2 N·s lateral push","group":"Sideways push"},
+  {"path":"artifacts/stage0/candidate-teacher-dev-push/seed-104","label":"Teacher · same push, seed 104","reason":"Matched teacher comparison for the best pushed graph trial","group":"Teacher comparison"},
+  {"path":"artifacts/stage0/candidate-graph-test-long/seed-1003","label":"Early tracking failure · 3.28 s","reason":"Worst return in the fresh-seed graph batch; final pelvis height 0.923 m","group":"Long tracking failures"}
+]

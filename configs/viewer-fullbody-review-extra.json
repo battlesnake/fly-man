@@ -1,0 +1,86 @@
+[
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-100",
+    "label": "Fly 250k \u00b7 full feedback \u00b7 back shove \u00b7 100",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched 10 N\u00b7s back-shove baseline for the replay interventions. These starts were selected because their calm baseline remains valid without falling through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-upper-replay/back-shove/seed-100",
+    "label": "Fly 250k \u00b7 torso/arm feedback removed \u00b7 100",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm torso/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-arms-replay/back-shove/seed-100",
+    "label": "Fly 250k \u00b7 shoulder/arm feedback removed \u00b7 100",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm shoulder/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 full feedback \u00b7 back shove \u00b7 102",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched 10 N\u00b7s back-shove baseline for the replay interventions. These starts were selected because their calm baseline remains valid without falling through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-upper-replay/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 torso/arm feedback removed \u00b7 102",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm torso/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-arms-replay/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 shoulder/arm feedback removed \u00b7 102",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm shoulder/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-dev/back-shove/seed-103",
+    "label": "Fly 250k \u00b7 full feedback \u00b7 back shove \u00b7 103",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched 10 N\u00b7s back-shove baseline for the replay interventions. These starts were selected because their calm baseline remains valid without falling through 11.70 s."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-upper-replay/back-shove/seed-103",
+    "label": "Fly 250k \u00b7 torso/arm feedback removed \u00b7 103",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm torso/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-250k-arms-replay/back-shove/seed-103",
+    "label": "Fly 250k \u00b7 shoulder/arm feedback removed \u00b7 103",
+    "group": "Fly feedback comparisons",
+    "reason": "Matched calm shoulder/arm muscle commands replayed; all other muscle channels retain the same fly feedback law. This is a net closed-loop intervention, not an isolated momentum mechanism."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-endurance-dev/calm/seed-100",
+    "label": "Fly 250k \u00b7 calm \u00b7 34.38 s before fall",
+    "group": "Long walks and eventual falls",
+    "reason": "Longest calm example among four longer development starts; includes its eventual fall and complete aftermath. It does not establish sustained walking."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-endurance-dev/back-shove/seed-101",
+    "label": "Fly 250k \u00b7 extended back-shove run \u00b7 101",
+    "group": "Long walks and eventual falls",
+    "reason": "Extended observation of the same frozen policy and physical start. Short-run prefixes are bit-identical; the later fall remains visible."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-round2-250k-endurance-dev/back-shove/seed-102",
+    "label": "Fly 250k \u00b7 extended back-shove run \u00b7 102",
+    "group": "Long walks and eventual falls",
+    "reason": "Extended observation of the same frozen policy and physical start. Short-run prefixes are bit-identical; the later fall remains visible."
+  },
+  {
+    "path": "artifacts/fullbody/grouped-ppo-50k-endurance-dev/gentle-left-jab/seed-103",
+    "label": "Fly PPO 50k \u00b7 gentle left jab \u00b7 eventual fall",
+    "group": "Long walks and eventual falls",
+    "reason": "An earlier 11.70 s recovery-band example falls at 22.34 s under extended observation. This is not an immediate reflex: the band departure occurs well after the force pulse."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-arms-replay/back-shove/seed-100",
+    "label": "Teacher \u00b7 shoulder/arm feedback removed \u00b7 100",
+    "group": "Teacher arm comparison",
+    "reason": "Only the 122 shoulder/arm channels replay calm commands; torso and leg feedback remain active. Compare the teacher back-shove baseline at the same seed."
+  }
+]

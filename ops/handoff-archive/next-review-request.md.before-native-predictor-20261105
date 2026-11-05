@@ -1,0 +1,69 @@
+# Current — 5 November 16:07 Europe/Tallinn
+
+Continue authorized daytime work. Check actual time, later messages, pauses and
+both owned AIRA scopes/queued requests. No duplicates or sub-agents. CPU only.
+
+The explicit-balance fit is COMPLETE/REJECTED:16,384 updates, endpoint492ff228…,
+6/8 calm6s and3/8 mild6s, no aggregate gain;30s gate remains closed. All4858 native
+decisions finite. The32-run comparison, full falls and software-browser/selected
+image checks are COMPLETE. Two browser startup failures are preserved; a third
+instrumented attempt passed, without establishing cause. Do not resume this
+actor, select intermediates or repeat physics/gallery. Root
+artifacts/repertoire/free-balance-fit-20261105; pipeline-complete.json.
+The prior student fit, takeover-data audit/gallery and matched calm controls are
+complete as recorded in progress. Failed post-pulse teacher labels remain excluded.
+
+The separate transition audit PASSED:40 saved training episodes,9952 finite
+transitions, seeds24/25/32 held out across every family. No new physics/optimizer.
+Root artifacts/dynamics/transition-audit-20261105. Failed student transitions are
+dynamics observations, never imitation labels. No development40–47/final starts.
+All sources and arrays sealed; do not repeat. The archived stratum post-pulse
+means pulse-onset-or-later, including active force. Held-out200ms constant-qvel
+heel error is about16cm median. No contact/touchdown truth exists in this dataset.
+
+Read ops/short-dynamics-predictor-20261105.md. Three analysis-only MLPs predict
+200ms heel displacement/root-velocity change from physical state and ten actual
+grouped-command/force samples. Future commands are explicit candidate-sequence
+inputs; offline accuracy can benefit from feedback-command correlations. Native
+candidate-action testing is mandatory before any planning or policy gradients.
+This is NOT a motor actor and changes no controller. All later learned motor
+commands must continue through the fly graph.
+
+The actual48-iteration/144-member-update qualification PASSED: exact16→32
+optimizer/RNG continuation, fit-only normalizers, baseline reproduction and
+refusals. Report artifacts/verification/short-predictor-20261105/report.json,
+SHA220e9644eb0335dc01d09b93766bfcb7c87f277b34cf4b53916410c4789fb316.
+Actual zero-update CLI launch/resume/incomplete-review refusal PASSED too.
+All engineering checkpoints excluded. Do not repeat completed preparation.
+
+Fresh fixed20,000 ensemble iterations/60,000 member updates is ACTIVE from16:04:48:
+artifacts/dynamics/short-predictor-20261105/training, scope
+human-fly-short-predictor-training-20261105,AIRA supervisor1825601/session20048.
+Runtimeartifacts/runtime/20261105T160448-1825631.jsonl; host1825631/startticks1848202.
+Console artifacts/runtime/short-predictor-training-20261105-console.log.
+Latest saved process observation 8192/20000 at2026-11-05T16:07:34.666799+02:00.
+No intermediate physical/prediction selection. CPU2GiB, one thread,noCUDA,
+900/960/990/1020s learner/runtime/outer/AIRA. Both owned sections checked;
+one running scope, no queued work. Actual cap2147483648bytes,peak746680320bytes.
+
+Completion watcher human-fly-short-predictor-review-20261105.service is VERIFIED
+ACTIVE, bound to exact runtime identity. Wakes on result/failure/exit or
+2026-11-05T16:23:48.996084+02:00, cancels on changed pause marker. Receipts review-host-dry-run.json
+and review-armed.json in pilot. Never duplicate training/watcher. A normal deadline
+may continue ONLY the same endpoint via scripts.train_short_predictor --output
+<new training-resume-N> --resume <verified checkpoint> --seconds900, exact
+optimizer/RNG/source restore. Failed/signalled runs cannot use deadline handling.
+
+At COMPLETE endpoint run scripts.review_short_predictor --training <completed>
+under CPU2GiB/runtime180/outer210/AIRA240s. Report every declared held-out200ms
+median/p90 heel/velocity and baseline-improvement gate, per-seed results, tails,
+member spread and artificial zero-command sensitivity. No contact/native proposal
+validation exists, so this cannot establish the full world-model gate, controller
+improvement or recovery. A pass permits only a separately declared native action
+validation. Preserve retained pins and unopened final tests; continue measured
+iteration on failure. No new model-fit objective, source or data change mid-run.
+
+Daytime heavyGPU requires verified synchronized5ms work/10ms pauses and<10GB
+aggregate; this method is CPU-only. Night limits remain in AGENTS.md. Use bounded
+AIRA jobs and task scratch under/home/mark/tmp. Respect later pauses and record
+actual results/costs/artifacts/ownership in progress.md.

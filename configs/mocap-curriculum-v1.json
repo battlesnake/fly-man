@@ -1,0 +1,22 @@
+{
+  "version": "public-bvh-repertoire-candidates-v1",
+  "training_speed_range": [0.9, 1.1],
+  "development_speeds": [0.93, 1.07],
+  "scope": "Candidate reference inventory; none is automatically admitted as a physical skill.",
+  "clips": [
+    {"id":"walk", "category":"normal", "skill":"walk_forward", "source":"Male2_B3_Walk.bvh", "split":"train"},
+    {"id":"side_left", "category":"normal", "skill":"step_left", "source":"Male2_B22_SideStepLeft.bvh", "split":"train"},
+    {"id":"side_right", "category":"normal", "skill":"step_right", "source":"Male2_B23_SideStepRight.bvh", "split":"train"},
+    {"id":"crouch", "category":"normal", "skill":"crouch", "source":"Male2_A7_Crouch.bvh", "split":"train"},
+    {"id":"walking_other_subject", "category":"normal", "skill":"walk_forward", "source":"Male1_B3_Walk.bvh", "split":"development"},
+    {"id":"basketball", "category":"sport", "skill":"sport_shuffle", "source":"06_01.bvh", "split":"train"},
+    {"id":"run", "category":"sport", "skill":"run_forward", "source":"Male2_C3_Run.bvh", "split":"train"},
+    {"id":"quick_side", "category":"sport", "skill":"sport_shuffle", "source":"Male2_C24_QuickSidestepLeft.bvh", "split":"development"},
+    {"id":"dance_steps", "category":"dance", "skill":"dance_side", "source":"05_11.bvh", "split":"train"},
+    {"id":"dance_other", "category":"dance", "skill":"dance_pivot", "source":"05_12.bvh", "split":"development"},
+    {"id":"jab_left", "category":"martial_arts", "skill":"jab_left", "source":"Male2_E1_JabLeft.bvh", "split":"train"},
+    {"id":"jab_right", "category":"martial_arts", "skill":"jab_right", "source":"Male2_E2_JabRight.bvh", "split":"train"},
+    {"id":"stance", "category":"martial_arts", "skill":"martial_stance", "source":"Male2_D15_SwitchStance.bvh", "split":"train"},
+    {"id":"tai_chi", "category":"martial_arts", "skill":"martial_stance", "source":"12_01.bvh", "split":"development"}
+  ]
+}

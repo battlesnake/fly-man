@@ -1,0 +1,17 @@
+{
+  "format": "human-fly-development-recovery-candidate-v1",
+  "date": "2026-11-02",
+  "checkpoint": "artifacts/recovery/impact-supervised-20261102/training/checkpoint-004096.pt",
+  "checkpoint_sha256": "b17cf91ef5337ee19cc5ca9ff5404a1195c5be29d7a5ddef4314a15536e1bb28",
+  "parent_checkpoint_sha256": "2e3f9dc68d23872a007b1f1be45061e4e64423119ae47c887bbb4712e11b07d0",
+  "algorithm": "supervised_impact_input",
+  "updates": 4096,
+  "actor_version": "centroidal-impact-actor-v1",
+  "impact_cue_version": "external-load-trace-v1",
+  "decision_evidence": "artifacts/recovery/impact-supervised-20261102/impact-review.json",
+  "legacy_decision_evidence": "artifacts/recovery/impact-supervised-20261102/review.json",
+  "review": "artifacts/impact-learning-review-20261102/index.html",
+  "viewer": "artifacts/three-viewer-impact-learning-20261102/index.html",
+  "status": "Passed separately predeclared development recovery gates; not promoted to retained initializer.",
+  "scope": "Privileged actual external-load sensing activates extra graph input; frozen original gait. Back-shove recovery 4/10 to 6/10; all ten lateral jabs still fall. Exact calm trajectories, but some individual repeated-push starts regress. No final-test or extra-step claim."
+}

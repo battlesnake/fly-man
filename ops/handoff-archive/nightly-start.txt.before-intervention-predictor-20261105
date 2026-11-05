@@ -1,0 +1,40 @@
+# Current — 5 November 16:22 Europe/Tallinn
+
+Check time, later messages, pause markers and BOTH owned AIRA scopes/queued jobs.
+No sub-agents or duplicate active continuations. Authorized daytime CPU work.
+
+The short predictor COMPLETED20,000 ensemble iterations/60,000 member updates;
+all offline held-out prediction gates PASS. Root artifacts/dynamics/short-predictor-20261105,
+endpoint8659c4c2…,review/report.json and pipeline-complete.json. Median200ms heel
+errors6–9mm versus~16cm baseline; pushed p90~3.7cm. This is offline forecast
+accuracy only. Do not resume training, repeat qualification/review or select
+intermediates. Original fit uses7269 fit/1791 validation windows,9952 saved
+transitions, seeds24/25/32 held out across every family. Dataset/archive checks
+are complete and sealed; no development/final tests. Future recorded commands
+can carry outcome correlations; native interventions must test this.
+
+The separate native intervention diagnostic is queued/active under
+human-fly-short-predictor-native-20261105. Read
+ops/short-predictor-native-test-20261105.md; entry scripts.test_short_predictor_native.
+Console artifacts/runtime/short-predictor-native-20261105-console.log,
+root artifacts/dynamics/short-predictor-native-20261105. Check actual status before
+launching. This active continuation is handling it; do not duplicate.
+32 held-out TRAINING states ×4 fixed command sequences,1320 decisions including
+baseline/repeat checks. No optimizer,actor or teacher calls. First baseline parity
+must pass before modified commands. Changed actions remain fixed diagnostics,
+not a deployed controller or policy update. CPU2GiB,one thread,runtime300/outer330/
+AIRA360s. Inspect all paired effects, action ranking, geometry/contact/force
+records, invalids and falls; create plots from saved output. Preserve failures.
+A pass here still lacks contact prediction and sustained recovery evidence.
+
+The explicit-balance controller fit/review/32-run gallery is COMPLETE/REJECTED:
+6/8 calm and3/8 mild,30s gate closed. All earlier student-fit/takeover/calm
+controls are complete; failed teacher data remains excluded from imitation.
+Do not repeat them. Both retained pins and unopened final tests are unchanged.
+All deployed learned motor commands must pass through the graph. Continue
+measured research/iteration after failures, rather than another identical fit.
+
+Use AIRA,bounded jobs and task scratch under/home/mark/tmp. GPU daytime requires
+verified synchronized5/10ms pacing and<10GB aggregate; this method uses CPU only.
+Night limits in AGENTS.md still apply. Update actual outcomes/costs/artifacts/
+ownership and next steps in progress.md; honor any later pause.

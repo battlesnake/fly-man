@@ -1,0 +1,152 @@
+[
+  {
+    "path": "artifacts/balance/baseline/back-shove/seed-102",
+    "label": "back shove \u00b7 seed 102",
+    "reason": "20 N / 0.5 s; no fall within 12 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/back-shove/seed-104",
+    "label": "back shove \u00b7 seed 104",
+    "reason": "20 N / 0.5 s; no fall within 12 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/back-jab/seed-102",
+    "label": "back jab \u00b7 seed 102",
+    "reason": "100 N / 0.1 s; fall at 2.90 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/back-jab/seed-104",
+    "label": "back jab \u00b7 seed 104",
+    "reason": "100 N / 0.1 s; fall at 2.88 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-right-jab/seed-102",
+    "label": "shoulder right jab \u00b7 seed 102",
+    "reason": "100 N / 0.1 s; fall at 2.52 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-right-jab/seed-104",
+    "label": "shoulder right jab \u00b7 seed 104",
+    "reason": "100 N / 0.1 s; fall at 2.50 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-right-shove/seed-102",
+    "label": "shoulder right shove \u00b7 seed 102",
+    "reason": "20 N / 0.5 s; fall at 2.66 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-right-shove/seed-104",
+    "label": "shoulder right shove \u00b7 seed 104",
+    "reason": "20 N / 0.5 s; fall at 2.56 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-left-jab/seed-102",
+    "label": "shoulder left jab \u00b7 seed 102",
+    "reason": "100 N / 0.1 s; fall at 2.42 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-left-jab/seed-104",
+    "label": "shoulder left jab \u00b7 seed 104",
+    "reason": "100 N / 0.1 s; fall at 5.86 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-left-shove/seed-102",
+    "label": "shoulder left shove \u00b7 seed 102",
+    "reason": "20 N / 0.5 s; fall at 4.56 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/shoulder-left-shove/seed-104",
+    "label": "shoulder left shove \u00b7 seed 104",
+    "reason": "20 N / 0.5 s; fall at 3.10 s. Original pose-error score retained separately.",
+    "group": "Shoulder pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/back-long-shove/seed-102",
+    "label": "back long shove \u00b7 seed 102",
+    "reason": "20 N / 1 s; fall at 3.08 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/back-long-shove/seed-104",
+    "label": "back long shove \u00b7 seed 104",
+    "reason": "20 N / 1 s; fall at 3.10 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/chest-backward-jab/seed-102",
+    "label": "chest backward jab \u00b7 seed 102",
+    "reason": "100 N / 0.1 s; no fall within 12 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/chest-backward-jab/seed-104",
+    "label": "chest backward jab \u00b7 seed 104",
+    "reason": "100 N / 0.1 s; fall at 9.66 s. Original pose-error score retained separately.",
+    "group": "Back and chest pushes"
+  },
+  {
+    "path": "artifacts/balance/baseline/wind/seed-102",
+    "label": "wind \u00b7 seed 102",
+    "reason": "gentle wind; fall at 6.08 s. Original pose-error score retained separately.",
+    "group": "Gentle wind"
+  },
+  {
+    "path": "artifacts/balance/baseline/wind/seed-104",
+    "label": "wind \u00b7 seed 104",
+    "reason": "gentle wind; fall at 6.44 s. Original pose-error score retained separately.",
+    "group": "Gentle wind"
+  },
+  {
+    "path": "artifacts/balance/baseline/calm/seed-102",
+    "label": "calm \u00b7 seed 102",
+    "reason": "no push; full continuation; fall at 25.26 s. Original pose-error score retained separately.",
+    "group": "Full natural falls"
+  },
+  {
+    "path": "artifacts/balance/baseline/calm/seed-104",
+    "label": "calm \u00b7 seed 104",
+    "reason": "no push; full continuation; fall at 14.80 s. Original pose-error score retained separately.",
+    "group": "Full natural falls"
+  },
+  {
+    "path": "artifacts/balance/wind-pilot/wind/seed-102",
+    "label": "After training \u00b7 wind \u00b7 102",
+    "reason": "105k disturbance-training pilot; compare the same scenario and seed at 100k. Development example, not a fresh test.",
+    "group": "After disturbance training"
+  },
+  {
+    "path": "artifacts/balance/wind-pilot/back-jab/seed-102",
+    "label": "After training \u00b7 back jab \u00b7 102",
+    "reason": "105k disturbance-training pilot; compare the same scenario and seed at 100k. Development example, not a fresh test.",
+    "group": "After disturbance training"
+  },
+  {
+    "path": "artifacts/balance/wind-pilot/shoulder-right-shove/seed-102",
+    "label": "After training \u00b7 shoulder right shove \u00b7 102",
+    "reason": "105k disturbance-training pilot; compare the same scenario and seed at 100k. Development example, not a fresh test.",
+    "group": "After disturbance training"
+  },
+  {
+    "path": "artifacts/balance/wind-pilot/calm/seed-102",
+    "label": "After training \u00b7 calm \u00b7 102",
+    "reason": "105k disturbance-training pilot; compare the same scenario and seed at 100k. Development example, not a fresh test.",
+    "group": "After disturbance training"
+  },
+  {
+    "path": "artifacts/balance/wind-pilot/back-long-shove/seed-104",
+    "label": "After training \u00b7 back long shove \u00b7 104",
+    "reason": "105k disturbance-training pilot; compare the same scenario and seed at 100k. Development example, not a fresh test.",
+    "group": "After disturbance training"
+  }
+]

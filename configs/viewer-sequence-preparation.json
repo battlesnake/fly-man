@@ -1,0 +1,50 @@
+[
+  {
+    "path": "artifacts/fullbody/sequences-student-prep-20261030/sequence-gentle/seed-100",
+    "label": "Fly 250k \u00b7 sequence-gentle \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-student-prep-20261030/sequence-varied/seed-100",
+    "label": "Fly 250k \u00b7 sequence-varied \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-student-prep-20261030/sequence-strong/seed-100",
+    "label": "Fly 250k \u00b7 sequence-strong \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-student-prep-20261030/sequence-very-strong/seed-100",
+    "label": "Fly 250k \u00b7 sequence-very-strong \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-teacher-prep-20261030/sequence-gentle/seed-100",
+    "label": "Teacher \u00b7 sequence-gentle \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-teacher-prep-20261030/sequence-varied/seed-100",
+    "label": "Teacher \u00b7 sequence-varied \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-teacher-prep-20261030/sequence-strong/seed-100",
+    "label": "Teacher \u00b7 sequence-strong \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  },
+  {
+    "path": "artifacts/fullbody/sequences-teacher-prep-20261030/sequence-very-strong/seed-100",
+    "label": "Teacher \u00b7 sequence-very-strong \u00b7 100",
+    "group": "Sequence preparation",
+    "reason": "Preselected seed 100 across disturbance tiers; no new recovery learning. Includes the complete recorded fall aftermath when dynamics remain valid."
+  }
+]

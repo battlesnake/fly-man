@@ -1,0 +1,10 @@
+[Unit]
+Description=Wake Human Fly Codex work in the authorized overnight window
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/mark/claude/human-fly
+Environment=PATH=/home/mark/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/mark/claude/human-fly/scripts/nightly_alarm.py start
+TimeoutStartSec=90
+UMask=0077

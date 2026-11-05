@@ -1,0 +1,11 @@
+{
+  "name": "human-fly-run-viewer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild viewer.js --bundle --format=iife --target=chrome110 --minify --outfile=dist/viewer.js"
+  },
+  "dependencies": {"three": "0.180.0"},
+  "devDependencies": {"esbuild": "0.25.10"}
+}

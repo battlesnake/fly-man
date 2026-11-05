@@ -1,0 +1,104 @@
+[
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/calm/seed-111",
+    "label": "Fly 300k \u00b7 longest calm \u00b7 111",
+    "group": "New whole-body controller",
+    "reason": "Longest calm recording among four 30-second development starts. Qualified teacher-data imitation; no teacher takeover or PPO gain claim. No fall through 30.00 s."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-gentle/seed-111",
+    "label": "Fly 300k \u00b7 six gentle pulses \u00b7 111",
+    "group": "Longer repeated-push trial",
+    "reason": "Best six-pulse recording among four development starts observed for up to 30 s. Random directions, locations and spacing; this tier has no wind. No fall through 30.00 s. 6 actual pulses; sequence stable through observation horizon."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/sequence-1.0/seed-111",
+    "label": "Fly 300k \u00b7 sequence-1.0 \u00b7 111",
+    "group": "Matched four-pulse recovery",
+    "reason": "Selected complete 1.0x sequence recovery and matched controls. Same gait reference; no established extra recovery step. No fall through 16.00 s. 4 actual pulses; sequence stable through observation horizon."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/calm/seed-111",
+    "label": "Fly 300k \u00b7 calm \u00b7 111",
+    "group": "Matched four-pulse recovery",
+    "reason": "Selected complete 1.0x sequence recovery and matched controls. Same gait reference; no established extra recovery step. No fall through 16.00 s."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/baseline/sequence-1.0/seed-111",
+    "label": "Old fly 250k \u00b7 sequence-1.0 \u00b7 111",
+    "group": "Matched four-pulse recovery",
+    "reason": "Selected complete 1.0x sequence recovery and matched controls. Same gait reference; no established extra recovery step. Fall at 11.82 s; recorded aftermath included. 4 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/upper-replay/sequence-1.0/seed-111",
+    "label": "Fly 300k \u00b7 upper calm-command replay \u00b7 111",
+    "group": "Feedback interventions",
+    "reason": "Selected case: replay matched calm commands for this region; other muscles retain the same state-feedback law. Net closed-loop intervention, not isolated arm causality. Fall at 7.04 s; recorded aftermath included. 3 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/arms-replay/sequence-1.0/seed-111",
+    "label": "Fly 300k \u00b7 arms calm-command replay \u00b7 111",
+    "group": "Feedback interventions",
+    "reason": "Selected case: replay matched calm commands for this region; other muscles retain the same state-feedback law. Net closed-loop intervention, not isolated arm causality. Fall at 9.72 s; recorded aftermath included. 4 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/sequence-1.0/seed-110",
+    "label": "Fly 300k \u00b7 sequence-1.0 \u00b7 110",
+    "group": "Long failed sequence and calm match",
+    "reason": "Longest sequence failure among ten development starts. Later failure remains a failure. Fall at 11.94 s; recorded aftermath included. 4 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/calm/seed-110",
+    "label": "Fly 300k \u00b7 calm \u00b7 110",
+    "group": "Long failed sequence and calm match",
+    "reason": "Longest sequence failure among ten development starts. Later failure remains a failure. No fall through 16.00 s."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/back-shove/seed-110",
+    "label": "Fly 300k \u00b7 back-shove \u00b7 110",
+    "group": "Matched back-shove recovery",
+    "reason": "First sorted qualifying back-shove recovery, with matched calm and old-controller comparisons. No fall through 16.00 s. 1 actual pulses; recovered through observation horizon."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/baseline/back-shove/seed-110",
+    "label": "Old fly 250k \u00b7 back-shove \u00b7 110",
+    "group": "Matched back-shove recovery",
+    "reason": "First sorted qualifying back-shove recovery, with matched calm and old-controller comparisons. Fall at 9.44 s; recorded aftermath included. 1 actual pulses; fell or invalid."
+  },
+  {
+    "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/shoulder-right-jab/seed-111",
+    "label": "Fly 300k \u00b7 100 N shoulder jab \u00b7 111",
+    "group": "Remaining strong-load failures",
+    "reason": "Matched seed 111; all ten trials of this jab still fell. Fall at 2.62 s; recorded aftermath included. 1 actual pulses; fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-gentle/seed-110",
+    "label": "Fly 300k \u00b7 sequence-gentle \u00b7 110",
+    "group": "Preselected stress tiers",
+    "reason": "Seed 110 shown across all four tiers, selected before results. Scheduled pulses after a fall are cancelled. Fall at 14.16 s; recorded aftermath included. 6 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-varied/seed-110",
+    "label": "Fly 300k \u00b7 sequence-varied \u00b7 110",
+    "group": "Preselected stress tiers",
+    "reason": "Seed 110 shown across all four tiers, selected before results. Scheduled pulses after a fall are cancelled. Fall at 9.44 s; recorded aftermath included. 4 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-strong/seed-110",
+    "label": "Fly 300k \u00b7 sequence-strong \u00b7 110",
+    "group": "Preselected stress tiers",
+    "reason": "Seed 110 shown across all four tiers, selected before results. Scheduled pulses after a fall are cancelled. Fall at 2.60 s; recorded aftermath included. 1 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-very-strong/seed-110",
+    "label": "Fly 300k \u00b7 sequence-very-strong \u00b7 110",
+    "group": "Preselected stress tiers",
+    "reason": "Seed 110 shown across all four tiers, selected before results. Scheduled pulses after a fall are cancelled. Fall at 2.28 s; recorded aftermath included. 1 actual pulses; sequence fell or invalid."
+  },
+  {
+    "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-very-strong/seed-111",
+    "label": "Fly 300k \u00b7 very strong shoves \u00b7 111",
+    "group": "Preselected stress tiers",
+    "reason": "A second very strong schedule with different seeded directions/timing; full recorded fall. Fall at 2.16 s; recorded aftermath included. 1 actual pulses; sequence fell or invalid."
+  }
+]

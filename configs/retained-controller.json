@@ -1,0 +1,76 @@
+{
+  "format": "human-fly-retained-controller-v1",
+  "selected_date": "2026-10-31",
+  "checkpoint": "artifacts/imitation/fullbody-qualified-recovery-300k/checkpoint-300000.pt",
+  "checkpoint_sha256": "2e3f9dc68d23872a007b1f1be45061e4e64423119ae47c887bbb4712e11b07d0",
+  "algorithm": "imitation",
+  "imitation_updates": 300000,
+  "body": "full",
+  "physical_muscles": 700,
+  "independent_commands": 138,
+  "backend": "compiled",
+  "cycle_frame": 1,
+  "scope": "Development-selected initializer for further whole-body learning, not a final-test result or robust strong-shove controller.",
+  "decision_evidence": "artifacts/recovery/qualified-imitation-20261031/300k/review.json",
+  "behavior_anchor": {
+    "path": "artifacts/fullbody/qualified-behavior-20261031/behavior-anchor.npz",
+    "sha256": "72eedb6bfdf1b7e2b4bed9af2184eee2d4d147ff62debab52dccc841dfac2d79",
+    "validation": "artifacts/fullbody/qualified-behavior-20261031/anchor-check.json",
+    "scope": "300k initializer actions on stable training-only states; not teacher labels."
+  },
+  "initial_development_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "expanded_development_seeds": [
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "previous_baseline": {
+    "checkpoint": "artifacts/imitation/fullbody-grouped-round2-250k/checkpoint-250000.pt",
+    "checkpoint_sha256": "e0a9a047a7830ddea170a55b76ce78461ba90b9eb3478ad985d4e8d5005f63ae",
+    "status": "Preserved comparison; replaced as the next learning initializer after matched development improvement."
+  },
+  "rejected_branches": [
+    "artifacts/recovery/behavior-comparison-20261031/full",
+    "artifacts/recovery/behavior-comparison-20261031/readout",
+    "artifacts/recovery/behavior-comparison-20261031/preserved-readout",
+    "artifacts/recovery/qualified-imitation-20261031/275k",
+    "artifacts/recovery/readout-search-20261101/accepted-01",
+    "artifacts/recovery/centered-search-20261101/accepted-01",
+    "artifacts/recovery/correction-continuation-20261101/350k",
+    "artifacts/recovery/centroidal-ppo-20261101",
+    "artifacts/recovery/impulse-preserved-20261101",
+    "artifacts/recovery/balance-actor-ppo-20261102",
+    "artifacts/recovery/early-correction-imitation-20261102",
+    "artifacts/recovery/supervised-balance-20261102",
+    "artifacts/recovery/vector-preserved-20261102",
+    "artifacts/recovery/impact-terminal-20261102",
+    "artifacts/recovery/native-stability-20261103",
+    "artifacts/recovery/temporal-stability-20261103",
+    "artifacts/recovery/planner-stability-supervised-20261103",
+    "artifacts/recovery/prefix-stability-20261103",
+    "artifacts/recovery/prefix-long-credit-20261103",
+    "artifacts/recovery/prefix-wide-batch-20261104",
+    "artifacts/recovery/prefix-coordinate-20261104",
+    "artifacts/recovery/prefix-coordinate-temporal-20261104"
+  ],
+  "incomplete_unselectable_branches": [
+    "artifacts/recovery/impact-preserved-20261102",
+    "artifacts/recovery/readout-correlated-20261102",
+    "artifacts/recovery/prefix-coordinate-20261104/supervision-interrupted-0"
+  ],
+  "final_test": "No new final-test starts opened. Legacy 1000-1019 must not be used for selection."
+}

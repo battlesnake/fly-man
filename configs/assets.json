@@ -1,0 +1,35 @@
+{
+  "msgym": {
+    "url": "https://github.com/LNSGroup/msgym.git",
+    "commit": "ad3aac166dab3577d7d16b4a03faccef94c7aac7",
+    "model_submodule_commit": "2d686957aefd5739cf4d2859a6acfd94c8f84400",
+    "license": "Apache-2.0"
+  },
+  "locomotion_full_teacher": {
+    "url": "https://github.com/LNSGroup/msgym/releases/download/Checkpoints/LocomotionFull.zip",
+    "sha256": "2b2f0f1007d530db76463e7d3d5fb309b52c7b2a53649920ddfd9cf8a6880c57",
+    "archive_bytes": 223978082,
+    "release": "Checkpoints",
+    "checkpoint_environment": "msgym/LocomotionFullEnv-v1",
+    "recorded_python": "3.12.12",
+    "recorded_torch": "2.10.0+cu128",
+    "recorded_sb3": "2.7.1",
+    "recorded_numpy": "2.4.2",
+    "recorded_gymnasium": "1.2.3",
+    "recorded_cloudpickle": "3.1.2",
+    "pin_source": "GitHub release API asset 363348051 digest, verified 2026-10-29"
+  },
+  "locomotion_legs_teacher": {
+    "url": "https://github.com/LNSGroup/msgym/releases/download/Checkpoints/LocomotionLegs.zip",
+    "sha256": "8f442634f9e90cf8cd38de22f74fc0da0b9d842b726cbaf812161533e82313f4",
+    "archive_bytes": 11493133,
+    "release": "Checkpoints",
+    "checkpoint_environment": "msgym/LocomotionLegsEnv-v1",
+    "recorded_python": "3.12.12",
+    "recorded_torch": "2.10.0+cu128",
+    "recorded_sb3": "2.7.1",
+    "recorded_numpy": "2.4.2",
+    "recorded_gymnasium": "1.2.3",
+    "recorded_cloudpickle": "3.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {"name":"calm", "config":{}},
+  {"name":"wind", "config":{"wind":{"max_newtons":5,"correlation_seconds":0.6}}},
+  {"name":"shoulder-right-jab", "config":{"push":{"location":"right_shoulder","force_world_newtons":[0,100,0],"start_seconds":1,"duration_seconds":0.1}}},
+  {"name":"shoulder-right-shove", "config":{"push":{"location":"right_shoulder","force_world_newtons":[0,20,0],"start_seconds":1,"duration_seconds":0.5}}},
+  {"name":"shoulder-left-jab", "config":{"push":{"location":"left_shoulder","force_world_newtons":[0,-100,0],"start_seconds":1,"duration_seconds":0.1}}},
+  {"name":"shoulder-left-shove", "config":{"push":{"location":"left_shoulder","force_world_newtons":[0,-20,0],"start_seconds":1,"duration_seconds":0.5}}},
+  {"name":"back-jab", "config":{"push":{"location":"upper_back","force_world_newtons":[100,0,0],"start_seconds":1,"duration_seconds":0.1}}},
+  {"name":"back-shove", "config":{"push":{"location":"upper_back","force_world_newtons":[20,0,0],"start_seconds":1,"duration_seconds":0.5}}},
+  {"name":"back-long-shove", "config":{"push":{"location":"upper_back","force_world_newtons":[20,0,0],"start_seconds":1,"duration_seconds":1.0}}},
+  {"name":"chest-backward-jab", "config":{"push":{"location":"chest","force_world_newtons":[-100,0,0],"start_seconds":1,"duration_seconds":0.1}}}
+]

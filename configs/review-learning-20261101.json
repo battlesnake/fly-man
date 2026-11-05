@@ -1,0 +1,125 @@
+{
+  "title": "Whole body learning: matched gains and regressions",
+  "review": "artifacts/learning-review-20261101",
+  "viewer": "artifacts/three-viewer-learning-20261101",
+  "paragraphs": [
+    "The 300k whole-body imitation controller remains the initializer. Both physical-search candidates and the separately trained 350k imitation endpoint failed their retention gates. The original search and 350k continuation regressed in calm walking. The centred search passed its initial screen but failed the broader comparison.",
+    "Across ten matched starts per condition, the centred candidate kept calm completion at 9/10 and raised tiny-push completion from 6/10 to 9/10. Gentle-sequence completion fell from 4/10 to 3/10, back-shove completion from 5/10 to 4/10, and both controllers fell in every 100 N shoulder-jab trial.",
+    "The first pair shows a tiny-push gain, the second a back-shove regression, and the third the original search’s calm regression. All are deterministic muscle-driven recordings, without command noise or teacher takeover. Selected falls include their full 1.5-second aftermath. No extra or earlier recovery step is established.",
+    "The 3D viewer includes additional gentle-sequence and very strong shove examples. A 16-second survivor is not necessarily stable: the centred gentle run on seed 118 survives but has not established sustained recovery."
+  ],
+  "runs": [
+    {
+      "path": "artifacts/recovery/centered-search-20261101/accepted-01/expanded-development/candidate/sequence-0.1/seed-112",
+      "label": "Centred search: tiny pushes · 112",
+      "group": "Centred search: rejected by stronger-force gate",
+      "reason": "A small-force improvement: the centred candidate is stable through 16 s; its parent falls at 10.02 s. Matched initial state and force schedule. Selected falls include the full 1.5-second aftermath. The candidate is not retained."
+    },
+    {
+      "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/sequence-0.1/seed-112",
+      "label": "Parent 300k: tiny pushes · 112",
+      "group": "Centred search: rejected by stronger-force gate",
+      "reason": "A small-force improvement: the centred candidate is stable through 16 s; its parent falls at 10.02 s. Matched initial state and force schedule. Selected falls include the full 1.5-second aftermath. The candidate is not retained."
+    },
+    {
+      "path": "artifacts/recovery/centered-search-20261101/accepted-01/expanded-development/candidate/back-shove/seed-111",
+      "label": "Centred search: back shove · 111",
+      "group": "Centred search: rejected by stronger-force gate",
+      "reason": "A regression under the 20 N back shove: the centred candidate falls at 14.28 s; its parent remains recovered through 16 s. Matched initial state and force schedule. Selected falls include the full 1.5-second aftermath. The candidate is not retained."
+    },
+    {
+      "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/back-shove/seed-111",
+      "label": "Parent 300k: back shove · 111",
+      "group": "Centred search: rejected by stronger-force gate",
+      "reason": "A regression under the 20 N back shove: the centred candidate falls at 14.28 s; its parent remains recovered through 16 s. Matched initial state and force schedule. Selected falls include the full 1.5-second aftermath. The candidate is not retained."
+    },
+    {
+      "path": "artifacts/recovery/readout-search-20261101/accepted-01/development/calm/seed-100",
+      "label": "Rejected search: calm regression · 100",
+      "group": "Original readout search: rejected on development",
+      "reason": "Chosen to show the new candidate's tiny-push gain and its calm regression on matched development starts. Falls at 4.66 s, with the full 1.5-second aftermath. This candidate failed overall development gates and is not retained."
+    },
+    {
+      "path": "artifacts/recovery/qualified-imitation-20261031/300k/development/calm/seed-100",
+      "label": "Parent 300k: matched calm · 100",
+      "group": "Original readout search: rejected on development",
+      "reason": "Chosen to show the new candidate's tiny-push gain and its calm regression on matched development starts. Completes 16 seconds without a fall. Unchanged 300k parent used for the paired comparison."
+    },
+    {
+      "path": "artifacts/recovery/readout-search-20261101/accepted-01/development/sequence-0.1/seed-104",
+      "label": "Rejected search: tiny pushes · 104",
+      "group": "Original readout search: rejected on development",
+      "reason": "Chosen to show the new candidate's tiny-push gain and its calm regression on matched development starts. Completes 16 seconds without a fall. This candidate failed overall development gates and is not retained."
+    },
+    {
+      "path": "artifacts/recovery/qualified-imitation-20261031/300k/development/sequence-0.1/seed-104",
+      "label": "Parent 300k: tiny pushes · 104",
+      "group": "Original readout search: rejected on development",
+      "reason": "Chosen to show the new candidate's tiny-push gain and its calm regression on matched development starts. Falls at 8.00 s, with the full 1.5-second aftermath. Unchanged 300k parent used for the paired comparison."
+    },
+    {
+      "path": "artifacts/fullbody/qualified-diagnostics-20261031/stress/sequence-very-strong/seed-111",
+      "label": "Parent 300k: very strong shove · 111",
+      "group": "Existing stronger-force limit",
+      "reason": "Previously validated parent stress diagnostic, reused without resimulation. Fall at 2.16 s; complete aftermath. This is not a new search-candidate result."
+    },
+    {
+      "path": "artifacts/recovery/centered-search-20261101/accepted-01/expanded-development/candidate/sequence-1.0/seed-118",
+      "label": "Centred search: gentle survival · 118",
+      "group": "Centred search: rejected by stronger-force gate",
+      "reason": "Completes 16 s, compared with a parent fall at 4.90 s, but sustained recovery is not established. Included to distinguish survival from regained balance; overall gentle completion regressed."
+    },
+    {
+      "path": "artifacts/recovery/qualified-imitation-20261031/300k/expanded-development/candidate/sequence-1.0/seed-118",
+      "label": "Parent 300k: matched gentle · 118",
+      "group": "Centred search: rejected by stronger-force gate",
+      "reason": "Matched parent falls at 4.90 s with the complete aftermath. Reused recorded baseline; no new simulation."
+    },
+    {
+      "path": "artifacts/recovery/correction-continuation-20261101/350k/development/calm/seed-100",
+      "label": "Rejected 350k imitation: calm · 100",
+      "group": "350k supervised continuation: rejected",
+      "reason": "The predeclared endpoint after 50,000 more updates on unchanged data. Falls at 7.64 s; full aftermath. Compare with the matched 300k calm seed 100 in this viewer. Its lower imitation error did not preserve physical walking."
+    }
+  ],
+  "video_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "checked_indices": [
+    0,
+    1
+  ],
+  "plots": [
+    {
+      "path": "artifacts/recovery/centered-search-20261101/accepted-01/development-comparison.png",
+      "caption": "All ten paired development starts in five conditions. Arrows mark valid 16-second survivors; dots mark falls. These reused development starts are not an untouched final test."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/recovery/centered-search-20261101/accepted-01/review.json",
+      "label": "Complete centred-search development decision"
+    },
+    {
+      "path": "artifacts/recovery/centered-search-20261101/search-review.json",
+      "label": "Complete centred search history"
+    },
+    {
+      "path": "artifacts/recovery/readout-search-20261101/accepted-01/report.json",
+      "label": "Full paired six-start development decision"
+    },
+    {
+      "path": "artifacts/recovery/readout-search-20261101/search-review.json",
+      "label": "Every search batch and failed gate"
+    },
+    {
+      "path": "artifacts/recovery/correction-continuation-20261101/350k/report.json",
+      "label": "350k continuation: fixed endpoint screen"
+    }
+  ]
+}

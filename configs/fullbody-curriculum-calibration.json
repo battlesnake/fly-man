@@ -1,0 +1,262 @@
+[
+  {
+    "name": "calm",
+    "config": {}
+  },
+  {
+    "name": "sequence-0.02",
+    "config": {
+      "push_sequence": {
+        "count": 4,
+        "first_start_seconds": [
+          0.8,
+          1.6
+        ],
+        "gap_seconds": [
+          1.0,
+          2.5
+        ],
+        "locations": [
+          "right_upper_arm",
+          "left_upper_arm",
+          "upper_back",
+          "chest"
+        ],
+        "profiles": [
+          {
+            "name": "jab",
+            "force_newtons": [
+              0.2,
+              0.5
+            ],
+            "duration_seconds": [
+              0.06,
+              0.1
+            ],
+            "weight": 1
+          },
+          {
+            "name": "push",
+            "force_newtons": [
+              0.08,
+              0.2
+            ],
+            "duration_seconds": [
+              0.2,
+              0.4
+            ],
+            "weight": 1
+          },
+          {
+            "name": "shove",
+            "force_newtons": [
+              0.08,
+              0.2
+            ],
+            "duration_seconds": [
+              0.5,
+              0.7
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "wind": {
+        "max_newtons": 0.06,
+        "correlation_seconds": 0.6
+      }
+    }
+  },
+  {
+    "name": "sequence-0.05",
+    "config": {
+      "push_sequence": {
+        "count": 4,
+        "first_start_seconds": [
+          0.8,
+          1.6
+        ],
+        "gap_seconds": [
+          1.0,
+          2.5
+        ],
+        "locations": [
+          "right_upper_arm",
+          "left_upper_arm",
+          "upper_back",
+          "chest"
+        ],
+        "profiles": [
+          {
+            "name": "jab",
+            "force_newtons": [
+              0.5,
+              1.25
+            ],
+            "duration_seconds": [
+              0.06,
+              0.1
+            ],
+            "weight": 1
+          },
+          {
+            "name": "push",
+            "force_newtons": [
+              0.2,
+              0.5
+            ],
+            "duration_seconds": [
+              0.2,
+              0.4
+            ],
+            "weight": 1
+          },
+          {
+            "name": "shove",
+            "force_newtons": [
+              0.2,
+              0.5
+            ],
+            "duration_seconds": [
+              0.5,
+              0.7
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "wind": {
+        "max_newtons": 0.15000000000000002,
+        "correlation_seconds": 0.6
+      }
+    }
+  },
+  {
+    "name": "sequence-0.1",
+    "config": {
+      "push_sequence": {
+        "count": 4,
+        "first_start_seconds": [
+          0.8,
+          1.6
+        ],
+        "gap_seconds": [
+          1.0,
+          2.5
+        ],
+        "locations": [
+          "right_upper_arm",
+          "left_upper_arm",
+          "upper_back",
+          "chest"
+        ],
+        "profiles": [
+          {
+            "name": "jab",
+            "force_newtons": [
+              1.0,
+              2.5
+            ],
+            "duration_seconds": [
+              0.06,
+              0.1
+            ],
+            "weight": 1
+          },
+          {
+            "name": "push",
+            "force_newtons": [
+              0.4,
+              1.0
+            ],
+            "duration_seconds": [
+              0.2,
+              0.4
+            ],
+            "weight": 1
+          },
+          {
+            "name": "shove",
+            "force_newtons": [
+              0.4,
+              1.0
+            ],
+            "duration_seconds": [
+              0.5,
+              0.7
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "wind": {
+        "max_newtons": 0.30000000000000004,
+        "correlation_seconds": 0.6
+      }
+    }
+  },
+  {
+    "name": "sequence-0.25",
+    "config": {
+      "push_sequence": {
+        "count": 4,
+        "first_start_seconds": [
+          0.8,
+          1.6
+        ],
+        "gap_seconds": [
+          1.0,
+          2.5
+        ],
+        "locations": [
+          "right_upper_arm",
+          "left_upper_arm",
+          "upper_back",
+          "chest"
+        ],
+        "profiles": [
+          {
+            "name": "jab",
+            "force_newtons": [
+              2.5,
+              6.25
+            ],
+            "duration_seconds": [
+              0.06,
+              0.1
+            ],
+            "weight": 1
+          },
+          {
+            "name": "push",
+            "force_newtons": [
+              1.0,
+              2.5
+            ],
+            "duration_seconds": [
+              0.2,
+              0.4
+            ],
+            "weight": 1
+          },
+          {
+            "name": "shove",
+            "force_newtons": [
+              1.0,
+              2.5
+            ],
+            "duration_seconds": [
+              0.5,
+              0.7
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "wind": {
+        "max_newtons": 0.75,
+        "correlation_seconds": 0.6
+      }
+    }
+  }
+]

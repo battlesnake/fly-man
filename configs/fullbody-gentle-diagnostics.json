@@ -1,0 +1,111 @@
+[
+  {
+    "name": "calm",
+    "config": {}
+  },
+  {
+    "name": "gentle-right-jab",
+    "config": {
+      "push": {
+        "location": "right_upper_arm",
+        "force_world_newtons": [
+          0,
+          50,
+          0
+        ],
+        "start_seconds": 1.2,
+        "duration_seconds": 0.06
+      }
+    }
+  },
+  {
+    "name": "gentle-right-shove",
+    "config": {
+      "push": {
+        "location": "right_upper_arm",
+        "force_world_newtons": [
+          0,
+          10,
+          0
+        ],
+        "start_seconds": 1.8,
+        "duration_seconds": 0.3
+      }
+    }
+  },
+  {
+    "name": "gentle-left-jab",
+    "config": {
+      "push": {
+        "location": "left_upper_arm",
+        "force_world_newtons": [
+          0,
+          -50,
+          0
+        ],
+        "start_seconds": 1.6,
+        "duration_seconds": 0.06
+      }
+    }
+  },
+  {
+    "name": "gentle-left-long-shove",
+    "config": {
+      "push": {
+        "location": "left_upper_arm",
+        "force_world_newtons": [
+          0,
+          -5,
+          0
+        ],
+        "start_seconds": 1.0,
+        "duration_seconds": 0.6
+      }
+    }
+  },
+  {
+    "name": "gentle-back-jab",
+    "config": {
+      "push": {
+        "location": "upper_back",
+        "force_world_newtons": [
+          50,
+          0,
+          0
+        ],
+        "start_seconds": 1.4,
+        "duration_seconds": 0.06
+      }
+    }
+  },
+  {
+    "name": "gentle-back-long-shove",
+    "config": {
+      "push": {
+        "location": "upper_back",
+        "force_world_newtons": [
+          5,
+          0,
+          0
+        ],
+        "start_seconds": 1.0,
+        "duration_seconds": 0.6
+      }
+    }
+  },
+  {
+    "name": "gentle-chest-backward-shove",
+    "config": {
+      "push": {
+        "location": "chest",
+        "force_world_newtons": [
+          -10,
+          0,
+          0
+        ],
+        "start_seconds": 1.8,
+        "duration_seconds": 0.3
+      }
+    }
+  }
+]

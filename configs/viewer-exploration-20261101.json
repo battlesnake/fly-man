@@ -1,0 +1,32 @@
+[
+  {
+    "path": "artifacts/fullbody/exploration-probe-20261101/std-0.005/sequence-1.0/seed-501",
+    "label": "Frozen fly \u00b7 command \u03c3=0.005 \u00b7 sequence-1.0 \u00b7 501",
+    "group": "Frozen-controller exploration, not learning",
+    "reason": "Same frozen 300k graph and matched starting state; no optimizer or teacher takeover. Selected to show that command noise can help one trial and hurt another. No fall through 16.00 s. 4 applied pulses; sequence stable through observation horizon. No extra-step claim."
+  },
+  {
+    "path": "artifacts/fullbody/exploration-probe-20261101/std-0/sequence-1.0/seed-501",
+    "label": "Frozen fly \u00b7 command \u03c3=0 \u00b7 sequence-1.0 \u00b7 501",
+    "group": "Frozen-controller exploration, not learning",
+    "reason": "Same frozen 300k graph and matched starting state; no optimizer or teacher takeover. Selected to show that command noise can help one trial and hurt another. Fall at 15.40 s, including 1.5 s aftermath. 4 applied pulses; sequence fell or invalid. No extra-step claim."
+  },
+  {
+    "path": "artifacts/fullbody/exploration-probe-20261101/std-0.02/sequence-1.0/seed-501",
+    "label": "Frozen fly \u00b7 command \u03c3=0.02 \u00b7 sequence-1.0 \u00b7 501",
+    "group": "Frozen-controller exploration, not learning",
+    "reason": "Same frozen 300k graph and matched starting state; no optimizer or teacher takeover. Selected to show that command noise can help one trial and hurt another. Fall at 12.54 s, including 1.5 s aftermath. 4 applied pulses; sequence fell or invalid. No extra-step claim."
+  },
+  {
+    "path": "artifacts/fullbody/exploration-probe-20261101/std-0/calm/seed-504",
+    "label": "Frozen fly \u00b7 command \u03c3=0 \u00b7 calm \u00b7 504",
+    "group": "Frozen-controller exploration, not learning",
+    "reason": "Same frozen 300k graph and matched starting state; no optimizer or teacher takeover. Selected to show that command noise can help one trial and hurt another. No fall through 16.00 s. 0 applied pulses; no push. No extra-step claim."
+  },
+  {
+    "path": "artifacts/fullbody/exploration-probe-20261101/std-0.005/calm/seed-504",
+    "label": "Frozen fly \u00b7 command \u03c3=0.005 \u00b7 calm \u00b7 504",
+    "group": "Frozen-controller exploration, not learning",
+    "reason": "Same frozen 300k graph and matched starting state; no optimizer or teacher takeover. Selected to show that command noise can help one trial and hurt another. Fall at 13.76 s, including 1.5 s aftermath. 0 applied pulses; no push. No extra-step claim."
+  }
+]

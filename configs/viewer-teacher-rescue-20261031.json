@@ -1,0 +1,62 @@
+[
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/baseline/sequence-0.1/seed-406",
+    "label": "baseline \u00b7 four tiny pushes \u00b7 406",
+    "group": "Retained fly controller",
+    "reason": "Pure fly baseline; no teacher actions. Fall at 9.08 s; aftermath included. Final continuous stability band: 0.00 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/rescue/sequence-0.1/seed-406",
+    "label": "rescue \u00b7 four tiny pushes \u00b7 406",
+    "group": "Teacher takeover",
+    "reason": "Whole-body teacher takeover after sustained instability; not learned fly recovery. No fall through 16.00 s. Final continuous stability band: 7.68 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/teacher/sequence-0.1/seed-406",
+    "label": "teacher \u00b7 four tiny pushes \u00b7 406",
+    "group": "Teacher from start",
+    "reason": "Released teacher controls the whole recording; matched physical start. No fall through 16.00 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/regional/legs/sequence-0.1/seed-406",
+    "label": "legs \u00b7 four tiny pushes \u00b7 406",
+    "group": "Regional teacher takeover",
+    "reason": "Teacher takes only 100 leg muscles; graph controls the upper body. No fall through 16.00 s. Final continuous stability band: 3.06 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/regional/upper/sequence-0.1/seed-406",
+    "label": "upper \u00b7 four tiny pushes \u00b7 406",
+    "group": "Regional teacher takeover",
+    "reason": "Teacher takes 600 torso/arm muscles; graph controls the legs. Fall at 11.36 s; aftermath included. Final continuous stability band: 0.00 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/regional/arms/sequence-0.1/seed-406",
+    "label": "arms \u00b7 four tiny pushes \u00b7 406",
+    "group": "Regional teacher takeover",
+    "reason": "Teacher takes 122 shoulder/arm muscles; graph controls all others. Fall at 8.94 s; aftermath included. Final continuous stability band: 0.00 s."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/baseline/calm/seed-400",
+    "label": "baseline \u00b7 failed calm correction \u00b7 400",
+    "group": "Failed teacher takeovers",
+    "reason": "Training-state counterexample. Pure fly fall at 7.50 s; complete aftermath. Longer survival does not establish sustained recovery."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/rescue/calm/seed-400",
+    "label": "rescue \u00b7 failed calm correction \u00b7 400",
+    "group": "Failed teacher takeovers",
+    "reason": "Training-state counterexample. Teacher-assisted fall at 7.48 s; complete aftermath. Longer survival does not establish sustained recovery."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/baseline/calm/seed-405",
+    "label": "baseline \u00b7 failed calm correction \u00b7 405",
+    "group": "Failed teacher takeovers",
+    "reason": "Training-state counterexample. Pure fly fall at 4.28 s; complete aftermath. Longer survival does not establish sustained recovery."
+  },
+  {
+    "path": "artifacts/fullbody/teacher-rescue-20261031/rescue/calm/seed-405",
+    "label": "rescue \u00b7 failed calm correction \u00b7 405",
+    "group": "Failed teacher takeovers",
+    "reason": "Training-state counterexample. Teacher-assisted fall at 11.96 s; complete aftermath. Longer survival does not establish sustained recovery."
+  }
+]

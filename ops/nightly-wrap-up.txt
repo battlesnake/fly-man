@@ -1,0 +1,11 @@
+The Human Fly overnight batch is closing. Check Europe/Tallinn time. Stop starting
+intensive GPU experiments, checkpoint and stop this batch's owned jobs, release
+its GPU allocations, and save measured results, artifacts, failures and next steps
+in docs/progress.md. Finish this batch and report before 08:30 local. Do not leave
+this batch's GPU computation running beyond that time or stop unrelated users' jobs.
+If processed late, prioritize stopping any remaining overnight GPU compute.
+The user clarified that modest CPU/light-GPU work and ordinary rendering/transcoding may run during
+the day; this shutdown does not revoke explicitly requested daytime work.
+The user also permits separately requested paced heavy daytime GPU work below
+10 GB aggregate project VRAM with 5 ms work / 10 ms synchronized GPU pauses. That is
+separate from this autonomous overnight batch, which must still shut down.

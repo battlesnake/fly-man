@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/philshiu/Drosophila_brain_model",
+  "commit": "91bdd1e7dcf193f3e7ca5a8933497fcef63b7960",
+  "materialization": "FlyWire v783, as distributed with the Shiu model",
+  "files": {
+    "Completeness_783.csv": {"bytes": 3327347, "git_blob_sha1": "b5a26b82b69a3c2e7fd99cd6810c36fc8f0e492b"},
+    "Connectivity_783.parquet": {"bytes": 100804642, "git_blob_sha1": "d386555d1a5f40ebfa1380bcb05b1fab044855fd"},
+    "LICENSE": {"bytes": 1085, "git_blob_sha1": "deca2d0f1e82e910d8248b0d27398eb9450976ee"}
+  }
+}

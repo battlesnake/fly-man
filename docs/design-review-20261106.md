@@ -97,6 +97,14 @@ predictor fit while this work is pending.
 
 ## Resources and practical limits
 
+The completed current-body check measured **104.44 decisions/s serial versus
+83.72/s with four threads**, with exact actions/observations/final-state parity
+and 8/8 two-second teacher completions per schedule. Scope peak was 3.74 GiB
+under a 4 GiB cap. Four threads were slower; separate-process scaling is being
+measured before selecting the collection backend. At the measured serial loop
+rate alone, 1.6M rows would take about 4.26 h, excluding setup and rejected cases.
+These short teacher cases do not establish learner recovery.
+
 At an **assumed**, not yet measured, aggregate 200–800 labelled decisions/s,
 1.6M labels require 0.56–2.22 h of collection; qualification/takeover searches and
 setup add time. The existing old-body 4-world benchmark measured 135.4 decisions/s

@@ -1,3 +1,50 @@
+## 6 November 01:26 — teacher thread benchmark complete; process scaling queued
+
+The worker-pool repair COMPLETED 1,600 native decisions. All eight two-second
+teacher cases completed under each schedule, no errors, and every saved action,
+observation and final state is exactly equal. Serial loop: 104.4428 decisions/s
+(7.6597 s + 2.7218 s setup). Four threads: 83.7155/s (9.5562 s + 8.8710 s setup).
+Four threads are slower; no 16-core scaling or robust recovery claim. Scope wall
+33.9114 s, peak 3,921,736 KiB, normal exit 0; 4 GiB cap was tight. Result and
+pipeline receipt: artifacts/verification/parallel-teacher-pool-20261106. Original
+source/spec snapshots preserved. Both retained checkpoint hashes rechecked exact.
+Do not repeat serial/threaded physics or the completed statistics tests/summaries.
+
+A distinct four-PROCESS benchmark is queued: independent spawned interpreters,
+one thread/TeacherWorld each, setup barrier, eight saved cases and at most 800
+new decisions. It compares the existing serial arrays without rerunning that
+baseline. Read ops/teacher-process-benchmark-20261106.md. Implemented in
+scripts/benchmark_teacher_processes.py; syntax check passed, actual execution
+pending. This is the only owned AIRA request, with no owned running scope at
+01:24. Supervisor 1689205/startticks 5198688, session 47094, scope
+human-fly-teacher-process-benchmark-20261106. Console
+artifacts/runtime/teacher-process-benchmark-20261106-console.log; output
+artifacts/verification/parallel-teacher-process-20261106. CPU 8 GiB, runtime/outer/
+AIRA 330/360/390 seconds after admission. No CUDA, actor update or new data bank.
+
+Generic watcher verified against actual host process, service
+human-fly-teacher-process-review-20261106, PID 1709085, deadline 01:54:50 Tallinn
+or job exit, 32 min/256 MiB/10% CPU. Receipts under
+artifacts/runtime/teacher-process-review-20261106. Old benchmark watchers have
+exited/delivered; their stale prompts must not duplicate completed work. Shared
+AIRA admission respected; no priority stealing or unrelated job stopped.
+
+Initial source-only Git commit is 3416189 (825 text files). Artifacts, virtual
+environments and vendor assets remain ignored. Historical hash-referenced files
+stay in place, with a short README/current status and revised experiment/game
+plans. New process-check source/docs will be a follow-up commit, not another
+initial baseline. No remote push.
+
+The user reaffirmed unpaced overnight GPU. New GPU fitting should use --gpu with
+no duty pauses after its correctness/monitoring checks. Read-only inspection of
+the older CUDA fit shows an unlocalized tensor equality failure at 24 engineering
+updates, plus separate telemetry trouble; this is not a proved cause. A new
+common GPU path should record the mismatching field and numeric error, instead
+of reusing failed weights or repeating the same blind assertion. Larger data and
+matched MLP/GRU/graph/null fits remain the next campaign, not claimed running.
+The predictor series stays STOPPED. Main learned motor output stays graph-based;
+preserved motor pins and controller final tests are unchanged.
+
 ## 6 November 01:20 — statistics complete; bounded worker-pool repair queued
 
 The four statistics tests passed. Saved student/balance reports both remain

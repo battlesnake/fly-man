@@ -16,12 +16,17 @@ have not improved a motor controller. The final residual method was engineering-
 qualified but never production-trained. Preserve all results; do not resume its
 stale alarms. See [review and revised experiments](design-review-20261106.md).
 
-**In progress:** current-body teacher collection scaling benchmark, saved-trial
-uncertainty/survival summaries, and a common-data architecture comparison plan.
+**Completed:** saved-trial uncertainty/survival summaries and the current-body
+serial/four-thread teacher benchmark: 104.44 versus 83.72 decisions/s, exact
+trajectory parity, 8/8 short teacher cases per schedule. Four threads were slower.
+Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
+
+**In progress:** four separate worker-process scaling check and the common-data
+architecture comparison design.
 The1.6M-row bank and MLP/GRU/null-graph training are not launched yet. Check
 [current handoff](../ops/next-review-request.md) before starting jobs.
 
-**Next:** benchmark 1/4, then8/16 workers when justified; collect a larger diverse
+**Next:** select a measured collection backend, scale workers when justified; collect a larger diverse
 teacher/student-state bank; compare phase-free MLP, GRU and graph fairly; run
 paired 100+ case physical evaluations and native recovery-data search. Keep learned
 motor commands through the fly graph in the main research track. The separate

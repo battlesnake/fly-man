@@ -1,3 +1,88 @@
+## 6 November 03:07 — matched GPU fits completed; large physical comparisons active
+
+The delayed teacher-pool alarm was handled without repeating completed physics.
+The predictor series remains stopped. No motor pin was promoted or final test
+opened. Both retained checkpoint hashes and all active campaign sources verify.
+
+The first graph/MLP/GRU fits on the shared160k data, initialization seed61106111,
+completed exactly16,384 updates and1,967,150 identical target-frame exposures.
+Fresh graph:213.869s, checkpoint bbd5e97140e7c4893e274834c530521be7e041509f75262b7be4ca360a968400.
+MLP:107.374s, checkpoint3f559de959915be1e4a1a854d759c955efe30f9afe2856cb9ffffb9b8eb8d8ec.
+GRU:141.513s, checkpoint0ed3ea391083919292d0faa127d30e5618d829cac73cc6f8a3c1438584bbc690.
+Endpoint receipts are in each run under artifacts/repertoire/common-students-20261106.
+These are completed fits, not yet measured walking/recovery improvements.
+The standalone graph scope took220.715s, peak3,166,260KiB host and1,325,400,064B
+whole-device VRAM. Unpaced, zero sleeps; runtime20261106T024823-2595766.jsonl.
+
+Remaining fits now run sequentially in ONE bounded GPU supervisor, unchanged
+method/data/order/endpoints. Read ops/common-student-batching-20261106.md.
+Two orchestration tests passed in0.145s/11,252KiB: completed fits skipped, only
+normal deadlines restored, failed/missing/wrong-identity segments refused.
+The wrapper observes the runtime epoch deadline and checkpoint margin. Batch1
+is ACTIVE2632203/start5738535, session37752, runtime20261106T025626-2649914.jsonl,
+console common-students-batch1-20261106-console.log. At03:06 five of18 endpoints
+are complete; GRU16k seed61106111 is active. No standalone fit may duplicate it.
+Host6GiB/VRAM4GiB reservation,3GB allocator,7GB watchdog/8GB cap;
+1440/1500/1530/1560s batch/runtime/outer/AIRA. Exact-owner watcher03:51:14,
+59min/256MiB/10%; receipts artifacts/runtime/common-student-batch1-review-20261106.
+
+Native recorder qualification PASSED five schedule/statistics tests and190
+engineering decisions. All three architectures have exact action/qpos/final-state
+parity, GRU resets, diagnostic noninterference, no teacher queries and verified
+force impulse/2ms solver-load timing. The discarded engineering graph fell at
+0.86s and recorded through2.36s, finite. No development endpoint was used.
+Scope12.820s/2,090,764KiB; artifacts/verification/common-native-review-20261106,
+report00bfdc681c54cf82a32ca6637eab7a2ffd769dd52f6f2e743b27d151a90cca3b.
+The500-case matrix was sealed BEFORE endpoint physics:
+7130b5a2c733b2150ab774b78c907efd9be898dc6b5fe798ed3647d70cf07e5b.
+Two endpoint/shard tests also passed (0.137s/10,884KiB). Do not repeat qualification.
+
+Three physical comparisons are ACTIVE on the same100 paired cases per condition
+(calm/wind/lateral/back/mixed),30s horizon with full falls. Source families40–49
+are excluded from fitting. No eight-case binary gate; report clustered survival,
+RMST, task progress, velocity error, COM/momentum, clearance and actual load timing.
+Numerical invalids are adverse outcomes, not ordinary censoring. Read
+ops/common-student-physical-review-20261106.md. At03:06: graph193/500,
+MLP85/500, GRU6/500 cases saved. No full comparison or new viewer is complete.
+Each job is CPU-only3GiB, one thread,600/690/720s. Ordinary review deadlines
+verify/skip completed shards; interrupted/changed cases require an explicit audit.
+Ownership and exact-host watcher receipts:
+- graph2645363/start5753745, session4040; deadline03:43:53;
+  artifacts/runtime/common-physical-review1-20261106.
+- MLP2711427/start5793724, session57577; deadline03:51:14;
+  artifacts/runtime/common-mlp-physical-review1-20261106.
+- GRU2711923/start5794051, session13216; deadline03:51:14;
+  artifacts/runtime/common-gru-physical-review1-20261106.
+Run outputs: common-students-20261106/runs/<kind>-160000-61106111/development.
+No teacher/reference queries or root assistance in review. Source/hash checks
+are reused in the shared runner, not copied into per-model implementations.
+
+Collection2 ended normally (exit0) with673,000 admitted rows/2,770 episodes,
+694,637 native decisions, zero numerical/chart failures. Scope1,484.320s;
+cgroup peak reached8GiB, so no headroom claim. Immutable receipt saved as
+artifacts/teaching/common-sequences-20261106/segments/collect2.json BEFORE resume.
+Collection3 is QUEUED2727416/start5807637, session19803, same four-process
+method and sources; only host reservation/cap increased to10GiB. CUDA hidden,
+night-time/pause check at admission,1500/1590/1620s learner/outer/AIRA. Console
+common-bank-collect3-20261106-console.log. Exact-owner watcher04:03:01,
+59min/256MiB/10%; receipts artifacts/runtime/common-bank-collect3-review-20261106.
+
+The first-prefix uniqueness audit is COMPLETE:324,995 distinct pairs among
+332,250 executed rows,7,255 duplicates, zero conflicting labels for identical
+inputs. The16k pack has16,000 distinct pairs;160k pack has158,116. Datasets were
+not changed. Distinct bytes are not independent trajectories or student-state
+DAgger coverage. Report57e6d413ef528fb3cf90d0905d719e1d306b2aa243d17d57932280b9140e9c71
+and pipeline receipt under artifacts/verification/common-bank-uniqueness-20261106.
+Scope25.261s, peak at512MiB cap; future comparable audits need more reserve.
+
+All live jobs have bounded automatic reviews. No new agents, priority stealing,
+paid compute or unrelated-job changes. New common learner remains night-only;
+stop launches08:15/jobs08:25/report08:30. The recurring start prompt now points to
+current status/handoff instead of the obsolete experiment list. Next: complete
+fixed endpoints and paired physical evidence, inspect saved success/failure
+replays, extend the common data dose only after collection, then null controls
+and student-state aggregation. No robust recovery/repertoire claim yet.
+
 ## 6 November 02:35 — actual CUDA qualification passed; fixed matched campaign queued
 
 The delayed01:15 benchmark alarm was checked against current work. Its original

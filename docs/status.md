@@ -26,17 +26,22 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** 332,250 admitted teacher rows across 1,367 episodes, with zero
-numerical or teacher-interface failures. These are executed examples; an exact
-duplicate audit is pending. Common normalization, nested 16k/160k data packs,
-eight student/interface-fit tests and the eleven-run teacher gallery are complete.
+**Collected:** 673,000 accepted teacher rows across 2,770 episodes, with zero
+numerical or teacher-interface failures. The next collection segment is queued.
+An audit of the first 332,250 rows found 324,995 distinct input/action pairs and
+no conflicting labels for identical inputs. Shared 16k/160k packs are complete.
 
-**GPU qualification passed:** all three architectures matched exact optimizer/RNG
-continuation and native CPU inference. Unpaced whole-device peak: 1.34 GB.
-**Queued:** the first fresh graph fit on 160k rows, CPU collection continuation,
-and the saved-data uniqueness audit. The fixed comparison has 18 endpoints
-(two data doses × three architectures × three initialization seeds).
-Automatic completion reviews are armed. No trained-controller improvement yet.
+**Trained:** the first matched graph, MLP and recurrent models on the same 160k
+data and 16,384-update budget. Unpaced fitting took 214 / 107 / 142 seconds;
+whole-device VRAM peaked at 1.33 GB for the graph run. A sequential GPU batch
+continues the fixed 18-run comparison across two doses and three training seeds.
+
+**Physical evaluation active:** the three models face identical 500-case
+comparisons—100 each of calm, wind, lateral jabs, sustained shoves and mixed
+pushes. Each trial has a 30-second horizon and records full falls. The recorder
+passed native parity, recurrent reset, force/timing and full-fall checks.
+The comparisons are incomplete; no controller improvement or promotion yet.
+Bounded completion reviews are armed for collection, fitting and evaluation.
 Check the [current handoff](../ops/next-review-request.md) before launching jobs.
 
 **Next:** complete matched fresh phase-free MLP/GRU/graph fits and the declared

@@ -1,3 +1,77 @@
+## 6 November 07:08 — larger-data contrast inspected; eight of nine large fits complete
+
+The incoming03:31 first-seed review2 alarm is stale. Both oldMLP/GRU reviews,
+full-fall galleries and qualification are complete; no old physics repeated.
+Receipt: artifacts/runtime/stale-first-seed-review2-alarm-20261106.json.
+
+The NEW saved-result160k→1.6M paired analysis is COMPLETE and visually inspected:
+large-dose/comparisons/data-dose-61106111 under the common-student root. Reuses
+all500 cases/model, fixed16,384 updates/1,967,150 target frames, identical
+normalization and existing source-cluster statistics. No inference, optimizer or
+new physics. scripts.compare_common_campaigns verifies campaigns, data reports,
+endpoints, matched exposure and arithmetic parity. Graph mean failure-free time
+increases0.3832s calm and0.2460/0.2510/0.1774/0.1736s wind/lateral/back/mixed.
+Calm pointwise95% cluster interval[0.00238,0.762225]s; disturbance intervals also
+exclude zero in this single seed. MLP changes−0.1248/−0.1562/−0.1974/−0.0930/
+−0.0164s; GRU+0.0328/−0.0580/−0.0688/−0.0570/−0.0368s. This is a small exploratory
+survival shift, not robust walking, a pooled seed conclusion, convergence, wiring
+advantage or recovery. Ten source families, pointwise intervals, no multiplicity
+correction. Scope6.750s/772,024KiB; report/plot/inspection receipt preserved.
+This utility currently uses normal campaign routing; the failed original graph
+seed2 needs explicit fresh-retry routing before a later seed2 contrast.
+
+The first-seed1.6M gallery is COMPLETE:15 clips, all ordinary/final-frame,
+playback/camera/force/timeline checks passed with actual SwiftShader. Inspected
+survival/outcome plots, all three paired calm full-fall tails and a mixed-force
+frame. Output large-dose/comparisons/1600000-61106111/pipeline-complete.json.
+The first browser attempt timed out60s while creating its WebGL context before
+clip checks; originalfailure1793940729172 and console remain intact. One fresh
+browser-only retry used identical viewer bytes/flags/timeouts, passed with zero
+JS errors/external requests, and did not rebuild or repeat physics. Original
+scope67.723s/1,016,684KiB; retry75.201s/518,160KiB. Selected calm graph fall14.92s
+is not the4.4068s mean. No successful30s walking clip exists.
+
+Fresh GPU batch1 ended NORMALLY at07:03:13, runtimecompleted/return0 and successful
+worker/systemd exit. It completed five new endpoints and stopped its lastGRU at
+an ordinary child deadline16,063/16,384updates. Eight of nine large endpoints are
+complete; original failed graphseed2 remains excluded and its ONE fresh replacement
+is complete. Source/data/pin/checkpoint hashes verified; batch1/verified.json saved.
+LastGRU checkpoint e0748208bdcfdacf18f16aef6a528955a3969a7f4c5e4d2d626c929b7782c9b8
+has1,928,712 target frames. No intermediate evaluation. Scope1405.507s, host
+peak8GiB/accounting cap (no headroom claim), whole-device peak1,325,400,064B,
+unpaced. GPU allocation released on normal exit; watchdog unchanged.
+
+The SAME final321 updates are QUEUED in fresh batch2, PID1674271/start7252238,
+watcher07:58:28; exact saved optimizer/RNG and unchanged endpoint. No new method
+or seed. Use only the receipt-bound start-common-fresh-gpu launcher, not the
+original failed-tree launcher. Third-seedMLP endpoint253cf20a… is verified complete
+in185.434s; its500-case CPU review is queuedPID1675359/start7252990,watcher07:58:36.
+Second-seedMLP/GRU and third-seedgraph endpoints also verified, physical reviews
+ownedPID1485447/1486289/1605440; freshgraphseed2 reviewPID1331146 is separate.
+No standalone fit or duplicate review while those jobs run/queue.
+
+Original physical lane0batch9 and lane1batch10 ended normally, with receipts:
+796.501s/1,857,812KiB and516.373s/1,705,300KiB. Their verified continuations are
+lane0batch10 PID1552080/start7210647 and lane1batch11 PID1552186/start7210667.
+They completed third-seed160k MLP/GRU reports; all18 COMPLETE model reports now
+cover9,000 cases (15 original-dose models plus3 larger-dose models). Zero30s
+survivors and zero numerical invalids; shared ten source families, not9,000
+independent sources. Last original16k seed3 cases continue in the disjoint lanes.
+
+Recovered teacher baseline batch1 ended normally at144/500 cases,166,870 physical
+decisions/166,868 teacher calls total, one teacher-chart failure and zero numerical
+invalids. These are development diagnostics, not labels. Original58-case failed
+output remains unchanged. Scope1117.881s/1,535,276KiB. Qualification/source/repair
+receipt and actual worker/systemd exit verified, then ONLY remaining cases queued
+as recoveredbatch2 PID1681550/start7257044,watcher07:59:17. No completed case replay.
+
+Ownership/census snapshot artifacts/runtime/common-current-ownership-20261106-
+0708.json has actual timestamp07:06:45: sixCPU scopes; GPU continuation, MLPseed3
+review and teacher continuation queued. Every job has a bounded generic watcher
+and absolute shutdown margin. Read current handoff, not old alarms. Both retained
+pins/final tests unchanged. No more predictor variants or actor promotion.
+Stop launches08:15/jobs08:25/report08:30; commonGPU remains night-only.
+
 ## 6 November 06:47 — first 1.6M physical comparison complete; interrupted work repaired
 
 All three first-seed 1.6M endpoints completed their fixed 500-case reviews: zero

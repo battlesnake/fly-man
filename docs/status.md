@@ -42,9 +42,10 @@ expert-state coverage alone has not solved walking at this fixed training budget
 
 A GPU telemetry timeout interrupted the second graph seed. Its weights remain
 excluded. One audited fresh attempt from the original initialization completed;
-its physical review is queued. The remaining fixed fits continue unpaced under
-bounded night supervision, with measured whole-device VRAM peak 1.33 GB. No failed
-checkpoint was resumed; the watchdog was not weakened.
+its physical review is active. Eight of nine larger-data fits are complete; the
+last GRU stopped normally with 321 updates remaining and its exact continuation
+is queued. Measured whole-device VRAM peaked at 1.33 GB during unpaced night work.
+No failed checkpoint was resumed; the watchdog was not weakened.
 
 **First physical comparison complete:** 500 cases each for graph/MLP/GRU at
 160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.
@@ -59,11 +60,11 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Sixteen complete model reviews cover 8,000 trials, with no 30-second survivors
+Eighteen complete model reviews cover 9,000 trials, with no 30-second survivors
 and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
-survival is0.79s shorter; MLP/GRU gain tenths of a second. Other seeds remain
-pending; this does not establish a general data-dose effect or recovery.
+survival is0.79s shorter; MLP/GRU gain tenths of a second. Other paired seed
+contrasts remain pending; this does not establish a general data-dose effect or recovery.
 The [16k first-seed replay comparison](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html)
 also passes all 15 software-browser/full-fall checks and visual inspection.
 The [second-seed 160k comparison](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html)
@@ -73,10 +74,19 @@ The second-seed 16k gallery also passes all 15 software-browser and selected
 full-fall visual checks. All active jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
 
+The [first-seed 1.6M gallery](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106111/index.html)
+is now visually verified. The [paired larger-data analysis](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/data-dose-61106111/data-dose-differences.png)
+finds a small graph survival increase: 0.38 seconds calm and 0.17–0.25 seconds
+under disturbances compared with 160k rows. MLP/GRU show no consistent benefit.
+These are exploratory pointwise intervals from one training seed, with the same
+optimizer exposure. None survive 30 seconds; no recovery or convergence claim.
+
 A separate matched 30-second privileged-teacher baseline passed its recorder
 qualification and is recording the same 500 cases. A missing summary directory
 stopped its first segment after 58 complete cases; an artifact audit preserved
-them and the original failure, and the repaired continuation skips those cases. This checks teacher capability
+them and the original failure. Its recovered review has now saved 144/500 cases,
+including one teacher-interface failure and zero numerical invalids; the next
+bounded segment skips all saved cases. This checks teacher capability
 on the same body/cases and does not add labels or change student methods.
 
 **Next:** complete the remaining declared 30-second physical comparisons, followed by null controls,

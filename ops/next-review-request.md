@@ -1,31 +1,50 @@
-# Current — 6 November 06:47 Europe/Tallinn
+# Current — 6 November 07:08 Europe/Tallinn
 
 Check actual time, latest messages, pause/hold markers and BOTH host AIRA running
-and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19
-batch1 and all old qualification/collection/first-seed review alarms are stale.
+and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31
+batch1/review2 and all old qualification/collection/first-seed alarms are stale.
 
-## Actual current ownership
+## Actual current ownership — checked07:06:45
 
-- GPU: human-fly-common-fresh-students-batch1-20261106, PID1249940/start7081824,
-  ACTIVE; runtime20261106T063948-1271911.jsonl. Watcher07:30:04/service07:32:04.
-  Output large-dose/fresh-retry-1/batches/batch1. Fresh graph seed61106112 completed;
-  batch follows remaining original order. Check progress/result/failure, never
-  launch standalone fits while it is running/queued. See exception below.
-- Original physical lane0batch9 PID1256596/start7086283 ACTIVE; previous batch8
-  normal383 graph160k seed3 cases, verified.json saved. Lane1batch10 PID1276705/
-  start7102284 ACTIVE; batch9 normal, GRU16k seed2 complete and MLP160k seed3 at197.
-  Same scripts.start_common_physical_lane, only verified normal deadlines. Each
-  has a bounded generic watcher; completed cases are never repeated.
-- Large fresh graph seed61106112 physical batch1 PID1331146/start7128178 QUEUED,
-  watcher07:37:48. Use artifacts/runtime/start-common-fresh-physical-20261106.py
-  for this replacement tree, not the original failed-tree resolver. Same500 cases.
-- Teacher recovered batch1 PID1292421/start7113993 ACTIVE; watcher07:35:26.
-  Original job FAILED at summary output. Recovered root preserves58 verified cases,
-  continues442. See repair section; never relaunch original failed-tree reviewer.
-- Large first-seed gallery PID1335502/start7129290 QUEUED, session50977,
-  watcher07:00:28. Output large-dose/comparisons/1600000-61106111; console
-  artifacts/runtime/common-large-seed1-gallery-20261106-console.log. No new physics.
-  Inspect all browser-check outputs and selected images before pipeline completion.
+- GPU freshbatch1 COMPLETED normally07:03:13, five new complete endpoints;
+  finalGRUseed61106113 stopped normally16,063/16,384. Eight of nine complete.
+  batch1/verified.json saved. SAME321updates QUEUED in freshbatch2,
+  PID1674271/start7252238,watcher07:58:28/service08:00:28. No duplicate fit.
+  Console common-fresh-students-batch2-20261106-console.log; output
+  large-dose/fresh-retry-1/batches/batch2. Check actual worker/runtime/result.
+- Original physical lane0batch10 PID1552080/start7210647 and lane1batch11
+  PID1552186/start7210667 ACTIVE. Previous normal batches verified. Third-seed
+  160k trio COMPLETE; remaining16k seed3 cases owned by these lanes. Same
+  scripts.start_common_physical_lane; never repeat saved cases.
+- Large freshgraphseed2 review PID1331146/start7128178 ACTIVE,watcher07:37:48.
+  Use start-common-fresh-physical-20261106.py ONLY for this replacement tree.
+- LargeMLPseed2 PID1485447/start7189882,GRUseed2 PID1486289/start7190118,
+  graphseed3 PID1605440/start7223499 ACTIVE,watchers07:48:05/07:48:07/07:53:41.
+- LargeMLPseed3 PID1675359/start7252990 QUEUED,watcher07:58:36. Complete endpoint
+  253cf20a… has16,384updates/1,967,150frames. GRUseed3 is INCOMPLETE: no physical
+  review until its remaining321 updates and normal parent exit are verified.
+- Recovered teacherbatch1 normal144/500, onechartfailure/zero numericalinvalids,
+  receipt verified. Recoveredbatch2 PID1681550/start7257044 QUEUED,watcher07:59:17,
+  skips all144. Use start-common-teacher-recovered-review-20261106.py only.
+
+Six CPU scopes and three queued jobs in snapshot
+artifacts/runtime/common-current-ownership-20261106-0708.json. Check actual newer
+status before action; all generic watchers/absolute service bounds remain active.
+No gallery or paired-analysis job remains. Large first-seed gallery COMPLETE,
+including one successful unchanged browser-only retry after preserved startup
+failure. Its pipeline-complete.json is saved; do not repeat from stale alarms.
+
+## Completed saved-result contrast
+
+large-dose/comparisons/data-dose-61106111 COMPLETE, plot visually inspected.
+One seed,160k→1.6M, identical updates/exposure/norm and500paired cases/model:
+graph mean survival+0.3832s calm,+0.17–0.25s disturbed; MLP mostlynegative,
+GRUnearzero. Pointwise source-cluster intervals, tenfamilies, no multiplicity
+correction or training-seed pooling. No30ssurvival/recovery/convergence claim.
+No physics/inference/optimizer. Utility scripts.compare_common_campaigns needs
+explicit audited fresh-retry routing before using failed-original graphseed2.
+All18 complete model reports cover9,000cases,zero survivors/invalids; fifteen
+original-dose models plus three larger-dose models. Remaining reports incomplete.
 
 ## GPU supervision failure and ONE fresh attempt
 
@@ -45,7 +64,7 @@ Endpoint receipt fresh-retry-1/graph-seed2-endpoint-verified.json. The new wrapp
 only routes this run's output; all other runs follow original campaign order.
 
 Same campaign SHAa90b7a61f1a5c4efd02c595c94c2de1652b0c0a33b8dcc1c8889b90a67411b5f,
-nine1.6M fits; all math/data/seeds/exposure unchanged. Current batch command:
+nine1.6M fits; all math/data/seeds/exposure unchanged. Current continuation command:
 artifacts/runtime/start-common-fresh-gpu-20261106.py --campaign
 artifacts/repertoire/common-students-20261106/large-dose/campaign.json --batch N.
 Only normal worker/runtime/child exits permit continuation, after saving
@@ -64,7 +83,8 @@ First-seed graph/MLP/GRU reviews COMPLETE:500 each, zero30s survivors/invalids.
 Calm means4.4068/3.4270/1.9464s, versus4.0236/3.5518/1.9136 at160k. Fixed update
 exposure and expert coverage alone have not solved walking. No promotion or
 recovery claim. All first-seed review scope exits/identities verify; do not rerun.
-Large gallery is queued above. Remaining large endpoints still require identical
+Large gallery is COMPLETE and inspected; first browser startup failure preserved.
+Remaining large endpoints still require identical
 500 cases, full falls, source-cluster uncertainty and comparisons across seeds.
 
 For ordinary large-run physical continuations use
@@ -90,8 +110,8 @@ The qualified recorder is unchanged. Wrapper scripts.continue_common_teacher_rev
 verifies receipt then routes original reviewer; existing case hashes skip58.
 
 Use artifacts/runtime/start-common-teacher-recovered-review-20261106.py --batch N
-for verified normal later deadlines, never original launcher. Current recovered
-batch1 has its exact-process watcher. CPU3GiB,1200/1230/1260/1290s,CUDA hidden,
+for verified normal later deadlines, never original launcher. Recoveredbatch1 ended normally at144/500 and is verified. Current recovered
+batch2 has its exact-process watcher. CPU3GiB,1200/1230/1260/1290s,CUDA hidden,
 absolute shutdown and late-admission checks. At500 complete inspect condition
 outcomes/teacher-chart failures/numerical invalids and full-fall replays. Reference
 access remains privileged and NONE of these rows are fitting labels.

@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 00:49
+# Current status — 7 November 2026, 01:27
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -17,9 +17,17 @@ action heads, and conventional twin-critic SAC updates. Fifteen new unit tests
 passed. The recorder used151 engineering decisions with zero teacher queries;
 12 SAC engineering updates demonstrated exact optimizer/RNG restoration. These
 validate implementation, not physical recovery. All engineering weights and rows
-are excluded from production. No GPU work or new production fit has started.
-Reward-scale assessment, bounded replay/collection and actual GPU pacing checks
-remain before declaring a fixed fresh endpoint.
+are excluded from production. GPU engineering now demonstrates exact optimizer restoration and CPU action
+parity, with original metadata/parser failures preserved and repaired separately.
+A cold wall-time pacing check failed; profiling separates long host phases from
+less than0.8ms of device activity per phase in this small probe. Production GPU
+admission remains open. Reward-scale assessment and bounded host replay are complete. Four replay tests
+and exact disk/minibatch restoration passed. The CPU-only integrated
+native/replay/SAC probe also passed:128 fresh learning transitions, eight discarded
+updates, exact combined checkpoint restoration and zero teacher queries. Two
+falls and their full tails are preserved. The job took15.0s and peaked at2.41GB.
+A bounded production runner, fixed budget and GPU pacing admission remain open.
+No production fit or recovery gain is claimed.
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical

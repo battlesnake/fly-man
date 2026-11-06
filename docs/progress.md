@@ -1,9 +1,144 @@
+## 7 November 01:27 — integrated CPU task-learning probe COMPLETE/PASSED
+
+The queued probe admitted normally and finished with 128 fresh learning
+transitions, eight actual discarded SAC updates and 150 excluded full-fall tail
+decisions: 278 native decisions total, zero numerical invalids and zero teacher
+queries. Three fitting starts were used. The first two fell at .78s and 1.12s;
+the third was stopped at the fixed total budget after .66s. These are engineering
+outcomes, not learned walking or recovery. Both full falls and all four recorder
+segments (39 + 25 + 31 + 33 rows) are preserved and checksummed. No earlier
+qualification, historical physical trial or failed model was replayed.
+
+At decision64 the combined native integration/measurement/monitor/force/command,
+actor/twin critic/targets/three optimizers, behavior and learner RNGs, and replay
+arrays/sampling RNG matched exactly after disk restoration into fresh objects.
+The remaining64 decisions continued once; no native comparison branch repeated
+physics. Earlier component continuation checks are reused, not claimed as a new
+uninterrupted-versus-restored trajectory comparison. Global Torch RNG unchanged.
+All weights/rows remain ENGINEERING ONLY and cannot seed production.
+
+Actual admitted scope14.970501s, peak2,408,730,624bytes under6GiB; worker11.455s.
+Mean CPU costs: behavior inference13.51ms, native recording6.89ms, replay append
+.099ms, batch16 SAC update183.54ms. Combined midpoint save/restore1.705s; reset
+53.14ms on these three starts. These are shared-machine small-probe timings, not
+scaling promises. Raw physical normalization clipped4.24% of fields on average,
+maximum6.29%; retain that diagnostic in any later learning run.
+
+Root artifacts/verification/native-task-learning-probe-20261107. Report SHA
+0370314c813c3faa8670f6b9da6c5d75aaa94a170ea73a7302c55b3b579e668e.
+verified.json binds normal scope exit, sources/data/pins, all saved artifacts and
+segment counts. Supervisor2877378 exited; generic watcher delivered at01:25:25,
+so any resulting alarm is now STALE. No continuation of this finished probe.
+
+Next: production runner admission and an explicit fixed fresh task-learning
+endpoint informed by these costs, bounded host replay and actual GPU duty cycle.
+The original cold CPU-wall pacing criterion remains failed and needs an explicit
+operational assessment using the completed device-activity evidence; no silent
+pass or repeated numerical qualification. No production learning, motor promotion
+or physical improvement is claimed. Both retained pins/finals and closed old
+campaigns remain unchanged.
+
+## 7 November 01:25 — host replay passed; integrated CPU cost probe queued
+
+New bounded replay implementation passed four focused tests and the fixed saved-
+row check. The 40-row ring ingested all 52 original engineering transitions,
+overwrote 12 rows as declared, and restored all arrays plus nine sampled batches
+exactly across disk save/load and the remaining 22 appends. Invalid boundaries,
+duplicate ticks, discontinuous inputs, changed executed commands and corruption
+are refused before reuse. No new physics, inference or optimizer work occurred.
+Array storage is 19,014 bytes per row: 50,000 rows would use 950,700,000 bytes,
+excluding process and checkpoint overhead. Scope .346744s, peak 35,635,200 bytes;
+normal exit and source/data hashes verified. Root:
+artifacts/verification/task-host-replay-20261107. Do not repeat these checks.
+
+A separate fixed CPU integration/cost probe is now QUEUED, not yet executed:
+human-fly-native-task-learning-probe-20261107, supervisor 2877378/start ticks
+13843604, exec session 91891. Both AIRA sections were empty before submission;
+current watcher is bound to that exact owner, review deadline 01:32:44.890179.
+Read ops/native-task-learning-probe-20261107.md. At most 128 fresh learning
+transitions, eight discarded updates and 600 excluded full-fall tail decisions;
+combined native/learner/replay/behavior-RNG round trip at decision 64. CPU 6 GiB,
+210 internal / 240 worker / 270 AIRA / 600 queue-plus-execution seconds. No GPU,
+teacher inference, old weights, production admission or repeat of prior physics.
+Console/scope/root share native-task-learning-probe-20261107. Preserve partial
+cost on any failure; no automatic replay or failed-weight resume.
+
+Current GPU compute allocation query is empty. The original CUDA wall-time gate
+remains failed despite separate successful numerical evidence and short observed
+device activity; production pacing remains an explicit unresolved admission.
+All old campaigns, retained pins and final tests remain unchanged.
+
+## 7 November 01:14 — reward calibration, CUDA failure audit and timing attribution
+
+The00:39 recorder alarm was stale; its completed report/scope/hashes were reused.
+Actual time, pause/hold and BOTH owned AIRA sections checked before new stages.
+No new physics or agents this turn. Latest GPU permission remains synchronized
+5ms/10ms duty cycling with stricter8GB night cap; every GPU job used that path.
+
+Saved reward audit COMPLETE, plot inspected: all52 original engineering rewards
+reconstruct exactly. Gamma.99 per20ms has2s effective horizon/1.379s half-life and
+30s weight2.84e-7. Gamma.999 has20s effective horizon/13.856s half-life,30s weight.223.
+Analytic upright stationary/walking rewards are.89995/1.49995 perstep, not achieved
+physical equilibria. Four initial log densities average118.186; alpha.01 gives
+an entropy offset-1.182, larger than stationary physical reward. At alpha.001 it
+is-.118. This motivates gamma.999/initialalpha.001 for subsequent engineering;
+physical reward unchanged, no production budget or broad calibration claim.
+Root artifacts/verification/task-reward-scale-20261107;1.355546s/83,107,840B CPU.
+
+New five-phase SAC pacing wrapper passed3 CPU tests, including2 tiny actual
+updates exact against the original math and sync-before-pause/refusal checks.
+The fixed, hash-bound engineering-only runtime temporarily registers one module
+in-process; original runtime/global allowlist and sealed old sources unchanged.
+CPU routing2.615670s/260,710,400B. Actual GPU qualification then ran12engineering
+updates with fresh weights, exact4-to8 restoration and initial CPU/CUDA gradients/
+outputs (max1.37e-6/8.94e-8). It FAILED afterward: saved CPU result contained a
+TorchVersion metadata class rejected by weights_only loading. Independent pacing
+also failed the declared20ms wall-phase bound: cold update126.017ms maximum,
+remaining55phases <=13.790ms.53 real synchronized pauses>=10ms; peakdevice1.225GB.
+Original scope20.811884s/4,714,569,728B,workerexit1 preserved, NOT ordinary deadline.
+No production admission or failed-weight continuation. Root task-sac-cuda-20261107.
+
+Artifact-only failure audit preserved all original bytes, narrowly read the known
+local TorchVersion class and saved a plain-string CPU result with IDENTICAL action
+tensors. No weights_only=False, repeated CPU inference, optimizer or physics.
+Failure plot inspected. Audit2.332611s/263,180,288B, verified.json saved. The original
+GPU report stays passed=false. Its exact restore had completed before the loader
+error; all engineering tensors remain excluded from production.
+
+Separate timing diagnostic used TWO fresh discarded updates, not old weights.
+It captured1834 CUDA kernels, then FAILED only its parser: GPU mirrored annotations
+were counted with10 CPU ranges. Original trace/report/exit retained. Scope11.279468s,
+peak2,628,816,896B. CPU-only saved-trace repair filtered user_annotation explicitly;
+no profiling/updates repeated. All10 phases plotted and inspected: max device-active
+union.797ms perphase, max kernel.351ms, total device activity5.855ms. Cold CPU phases
+467/119/190ms contain long CUDA launch API calls; profiler overhead is explicit.
+This explains host/device separation in THIS probe, not the precise cause of the
+previous run or a desktop-latency guarantee. Original20ms wall gate remains failed.
+Analysis.784946s/84,946,944B; root task-sac-cuda-profile-20261107/analysis-repair.
+
+Only unfinished4-frame frozen inference was then executed under a separate bounded
+GPU route, no learner/optimizer and no CPU inference repeat. Max difference from
+saved native CPU actions7.15e-7, passed. Actual GPU output saved before comparison.
+Scope9.207941s/1,284,067,328B,peakdevice1.036GB, normal runtime/scope exits verified.
+Root task-sac-cuda-20261107/frozen-inference-repair. Original metadata/parser failures
+remain intact; frozen engineering weights never initialize training. No broad
+GPU production admission follows. Watcher attempts found already-exited jobs;
+no watcher or duplicate work was started from them.
+
+Next implementation: bounded host replay with exact row/boundary/RNG restoration,
+then online collector/learner cost probe and explicit production admission design.
+The CPU-wall bound needs an explicit operational decision informed by real device
+activity; never silently mark the failed original check passed or relax numerical
+parity. Total new optimizer work this turn:2CPUfixture+12GPUqualification+2fresh
+profile updates. All discarded. No controller/recovery gain, new labels, pin or
+final-test change. Closed27fits/13500cases/collection/predictors remain closed.
+
 ## 7 November 00:49 — CPU task-learning engineering complete; no production fit
 
 All three new milestones verified with normal AIRA exits and unchanged source,
 data and retained-pin hashes.15new unit tests total; no old completed tests or
 qualifications repeated. Native recorder151physical engineering decisions;
-stochastic graph0physics/optimizer; SAC12engineering updates on52saved unique
+stochastic graph0physics/optimizer; SAC12engineering updates on52saved original
 recorder-path rows,zero additionalphysics. No teacher inference in any new task
 stage. All engineering rows/weights remain EXCLUDED from production.
 

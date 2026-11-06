@@ -1,3 +1,101 @@
+# Current — 7 November 01:27: integrated CPU task-learning probe COMPLETE
+
+Check actual time, latest messages, pause/hold and BOTH owned AIRA sections before
+new work. No agents or duplicates. The latest probe watcher delivered01:25:25;
+its incoming alarm is STALE. Supervisor2877378 exited normally. No live compute
+continuation. Do not repeat the completed recorder/actor/SAC/replay/profile/probe.
+
+ops/native-task-learning-probe-20261107.md COMPLETE/PASSED:128 fresh engineering
+learning rows,8updates,150excluded tail decisions,278native total,0invalids/
+teacherqueries. Two falls at.78/1.12s,third stopped after.66s at totalbudget.
+Exact combined native/learner/optimizers/behavior/replay RNG disk round trip at64;
+remaining64 steps executed once. Four saved segments39+25+31+33, full falls kept.
+Report0370314c813c3faa8670f6b9da6c5d75aaa94a170ea73a7302c55b3b579e668e,
+root artifacts/verification/native-task-learning-probe-20261107, verified.json.
+Scope14.970501s,peak2,408,730,624B. CPUmeans:inference13.51ms,record6.89ms,
+update183.54ms atbatch16;checkpoint1.705s. These are small-probe timings only.
+ALL engineering rows/weights excluded from production. No recovery gain.
+
+Host replay and its4tests are COMPLETE;50krows require950,700,000arraybytes plus
+process/checkpoint overhead. Original12GPUupdates exact optimizer/RNG and native
+parity are complete, original metadata/parser failures preserved; repairs did
+not repeat optimization/physics. CPU-wall pacing gate FAILED, later2fresh-update
+profile shows <.8msdeviceactivity/phase. No production GPU admission yet. Read
+ops/task-sac-cuda-failure-20261107.md and ops/task-sac-profile-analysis-20261107.md.
+
+Next substantive work: bounded production runner and fixed fresh endpoint
+admission, with explicit pacing assessment using existing measured device data.
+Do not automatically reinterpret failed checks as passed or repeat qualifications.
+Latest actual GPU permission remains5/10ms synchronized dutycycle, strict8GBnight
+cap and08:15/08:25/08:30 shutdown. Old27fits/13500cases/collection/predictors CLOSED.
+Main learned motorcommands throughgraph;bothpins/finals unchanged. Preserve all
+failurebytes/costs. Continue useful measured research/implementation.
+
+---
+
+# Current — 7 November 01:25: integrated CPU task-learning probe queued
+
+Check actual time, latest messages, pause/hold and BOTH AIRA running/queued
+sections. No duplicates or agents. ONLY current compute ownership is
+human-fly-native-task-learning-probe-20261107, supervisor2877378/start13843604,
+execsession91891, generic watcher review01:32:44.890179. CPU6GiB, noCUDA,
+210internal/240worker/270AIRA/600total seconds. It was queued when this was written.
+Read ops/native-task-learning-probe-20261107.md and inspect actual console/scope/
+report under matching artifacts/runtime and artifacts/verification prefixes.
+128fresh engineering transitions,8discarded updates, at most600excluded tail
+steps, combined checkpoint at64. No old/failed weights or teacher inference.
+A queue admission is not execution/pass. Preserve partial costs/failures; do not
+replay completed physical steps or automatically resume failed engineering weights.
+
+Host replay COMPLETE/PASSED:4new tests,52saved rows,40capacity,12overwrites,
+exact disk state/RNG/nine sampled batches/22remaining appends.0newphysics/inference/
+optimizer. Scope.346744s/35,635,200B. Root task-host-replay-20261107, verified.json.
+Do not repeat prior recorder/actor/SAC/replay/CUDA/profile/frozen-action checks.
+Read the preceding handoff and latest progress for the preserved CUDA failures
+and artifact-only repairs. GPU production admission remains OPEN; latest actual
+permission is5/10ms synchronized pacing, stricter8GBnightcap and shutdown times.
+NoGPU currently allocated. All engineering tensors/rows excluded from production.
+Old27fits/13500cases/collection/predictors closed, bothpins/finals unchanged.
+Continue from actual measured integrated outcome, not stale recorder alarms.
+
+---
+
+# Current — 7 November 01:14: numerical evidence complete; replay implementation next
+
+Check actual time/latestmessages/pausehold and BOTH AIRA sections. No agents or
+duplicates. No active compute continuation. Old recorder and all27-model/predictor
+alarms stale.15CPU task tests/native recorder/distribution/SAC checks complete.
+Read latest docs/progress.md before action; no completed checks/physics repeated.
+
+New saved reward audit COMPLETE, plot inspected. Engineering gamma.99 had2s
+horizon and alpha.01 entropy offset larger than upright stationary surrogate
+reward; proposed engineering gamma.999/alpha.001, unchanged physical objective.
+No production endpoint declared. Current GPU permission remains synchronized
+5mswork/10mspause, night8GBcap and08:15/08:25/08:30 shutdown.
+
+Actual GPU qualification FAILED after12completedupdates/exactoptimizerRNGrestore:
+TorchVersion metadata error plus126ms cold wall-phase vs20ms declaredbound. All
+original bytes retained under artifacts/verification/task-sac-cuda-20261107.
+Artifact-only failure audit COMPLETE, safe CPU metadata copy/tensors unchanged.
+Separate profile used2FRESH updates; parser failed by includingGPU mirror markers.
+Saved-trace repair COMPLETE under task-sac-cuda-profile-20261107/analysis-repair:
+1834kernels, max.351ms/kernel and.797ms deviceactivity/phase, vslonghostwalltime.
+Both plots inspected; profiler overhead/limitedcausal inference explicit.
+Only unfinished4frame frozen inference then passed7.15e-7 error, root original/
+frozen-inference-repair, normal exits/hash receipts. No optimization of failed
+weights, no repeated CPUinference/physics. ALL tensors excluded from production.
+Original failure remains; NO production pacing admission or tolerance relaxation.
+
+Next: bounded host replay and online cost runner, then explicit pacing/admission
+assessment grounded in device activity. Do not rerun12updatecheck,2profileupdates,
+oldCPUchecks or4frozeninferences. Read ops/task-sac-cuda-failure-20261107.md and
+ops/task-sac-profile-analysis-20261107.md for repairs. Oldruntime source/allowlist
+unchanged; new routes temporary engineering-only registration. No generic training
+entrypoint admitted. Bothpins/finals/closedcampaigns preserved. Continue useful
+measured work and record actual outcomes/costs/ownership.
+
+---
+
 # Current — 7 November 00:49: three CPU task-learning milestones complete
 
 Check actualTallinn time/latestmessages/pause/hold and BOTH owned AIRA running/

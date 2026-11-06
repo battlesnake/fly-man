@@ -173,3 +173,26 @@ restores numerical state, not operational permission: the eventual runner needs
 source/data identity, normal-deadline and failed-job refusal checks. The existing
 GPU paced-module allowlist has no new SAC entry; qualification and integration
 remain required. No CPU test should be reported as actual GPU pacing evidence.
+
+## 7 November replay and integrated cost evidence
+
+The bounded host replay now passes exact disk/RNG continuation, ring overwrite,
+input continuity, boundary and corruption checks. It stores19,014 bytes per row;
+50k rows require950.7MB for arrays alone. Source/array hashes bind numerical
+restore; the future runner must separately reject failed/signalled checkpoints.
+All52 saved engineering rows used for this check remain outside production.
+
+A separate fresh CPU loop completed128 new learning transitions and8 SAC updates,
+with150 excluded fall-tail steps. It restored native state, learner/optimizers,
+behavior RNG and replay together after64 transitions, then continued once. Mean
+CPU inference13.51ms, native recorder6.89ms and batch16 update183.54ms were measured
+in this small shared-machine probe. These do not predict large-run convergence
+or throughput. Two early falls were recorded; no skill improvement is claimed.
+
+GPU numerical restoration and CPU inference parity are also complete. Original
+metadata/parser failures remain preserved. The cold wall-time pacing check failed;
+a separately analyzed trace distinguishes long host overhead from less than.8ms
+of device activity per phase. That evidence needs an explicit operational pacing
+assessment before production admission. Do not silently turn the old failed
+check into a pass or repeat its completed numerical updates. See the current
+progress/handoff for report identities, costs and the next bounded runner work.

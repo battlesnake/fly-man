@@ -1,46 +1,67 @@
-# Current — 6 November 04:05 Europe/Tallinn
+# Current — 6 November 04:25 Europe/Tallinn
 
 Check actual time, later messages, pause/hold markers, progress and BOTH host
 AIRA scopes/queued jobs. No duplicate continuations or sub-agents. Predictor
-series STOPPED. Old benchmark, qualification and fit alarms are superseded.
+series STOPPED. Old pilot/benchmark/qualification/fit alarms are superseded.
 
-ALL18 fixed fits COMPLETE. Do not launch more updates or repeat them.
-artifacts/repertoire/common-students-20261106/all-endpoints-verified.json verifies
-16384 updates /1967150 target frames each, sources/pins and normal GPU exit03:51.
-No GPU job remains. Same16k/160k×graph/MLP/GRU×3 seeds. Larger-dose extension
-requires a separate declaration, preserving common method/normalization.
+ALL 18 fixed fits COMPLETE. Do not launch more updates or repeat them.
+all-endpoints-verified.json under artifacts/repertoire/common-students-20261106
+verifies 16,384 updates / 1,967,150 target frames each. No GPU job remains.
+Initial 160k seed61106111 reviews COMPLETE: 500 cases each, zero invalids,
+zero 30s survivors. Calm means graph4.0236/MLP3.5518/GRU1.9136s. No promotion,
+final-test opening, wiring advantage or recovery claim. Retained pins unchanged.
 
-Initial160k seed61106111 physical reviews COMPLETE:500 cases each, zero invalids,
-zero30s survivors. Calm means graph4.0236/MLP3.5518/GRU1.9136s; graph/MLP disturbed
-means similar near3s. Mixed cases actually received any pulse66/71/21 of100;
-none reached all5. No recovery/wiring/memory conclusion from one training seed.
-No final tests or motor promotion. Both retained pins unchanged.
+ACTIVE physical lanes, now DURABLE systemd-owned AIRA services:
+- human-fly-common-physical-lane0-batch3-20261106: PID3819909/start6216254;
+  at04:23 MLP16k seed1 has438/500 saved cases.
+- human-fly-common-physical-lane1-batch3-20261106: PID3819921/start6216265;
+  at04:23 graph16k seed1 has322/500 saved cases.
+Both source/segment identities unchanged, skip all saved cases. Read
+ops/common-physical-batching-20261106.md. Outputs campaign/physical-batches/
+lane{0,1}-batch3. Consoles common-physical-lane{0,1}-batch3-20261106-console.log.
+Each CPU3GiB/1440/1530/1560s after admission; total service bound55min.
+Exact-PID generic watchers through05:05:49 are under artifacts/runtime/
+common-physical-lane{0,1}-batch3-watch-20261106. All18 reviews remain required.
+No overlapping standalone reviews or changed shards. Batch2 exited while QUEUED:
+no output directory, worker or physics existed. Exit cause remains unknown;
+queue-only logs and batch2-queue-exit-audit.json are preserved. Do not repeat it.
+Use durable bounded services for future continuations; never rely on a tool
+session surviving the conversation turn. Keep ordinary partial-review handling.
 
-QUEUED remaining physical comparisons, TWO DISJOINT lanes:
-- lane0 batch2:3622575/start6160185/session98282, watcher05:01:24.
-- lane1 batch2:3623496/start6160511/session67142, watcher05:01:24.
-Batch1 deadlines were normal:268 MLP16k and183 graph16k seed1 cases saved,
-source/segment hashes verified. New batches skip them. No repeated physics.
-Read ops/common-physical-batching-20261106.md. Outputs campaign/physical-batches/
-lane{0,1}-batch2; consoles common-physical-lane{0,1}-batch2-20261106-console.log.
-Both scheduling tests PASS. Same qualified helper/native runner; even/odd campaign
-order, separate locks. Never launch overlapping standalone reviews. Normal partial
-review deadlines permit same-lane continuation in a new output with
-scripts.run_common_physical_batch --lane N --output <new> --seconds1440, verifying
-and skipping saved cases. Failed/changed shards require explicit audit; never
-recollect. Each CPU3GiB/1440/1530/1560s, noCUDA; actual night deadline/pause checked.
-All18 physical comparisons remain required; keep seed/data-dose results separate.
+Collection4 COMPLETE AS A SEGMENT: 5,335 episodes / 1,294,000 accepted rows /
+1,338,291 decisions, zero numerical invalids, two chart errors. Final collector
+result and every metadata record agree; exact supervisor exit status unavailable,
+not invented. Receipt segments/collect4.json under common-sequences-20261106.
+Saved-data audit COMPLETE: artifacts/verification/common-collection4-20261106.
+Old episode3291 audit reused. New episode4901 stopped at3.38s at scalar chart
+condition140.61, with NO recorded physical fall. All169 rows excluded. This is
+an interface failure, not recovered walking. Audit2.847s/188672KiB, no physics.
 
-Collection4 ACTIVE3217858/start6016453/session44957, watcher04:37:20.
-At04:04:1227250 accepted rows,1268446 decisions,5057 episodes,zero numerical
-invalids,two teacher-chart errors. Second error newly recorded; only first has
-a separate audit. Whole chart-failure episodes excluded by unchanged collector. Root common-sequences-20261106.
-Collection3 normal result preserved in segments/collect3.json:956750rows,
-3942episodes. Chart error episode3291 at4.82s after4.12s fall; full5.62s trace,
-all281rows excluded, saved audit complete. No repeated collection/audit.
-Same immutable four-process method;10GiB host, peak observed10.33GB close tocap,
-1500/1590/1620s and actual night admission check. Save collect.json as a new
-segment receipt before continuation. Read ops/common-sequence-bank-20261106.md.
+QUEUED collection5: human-fly-common-bank-collect5-20261106, PID3855408/start6249980.
+Four processes/one thread each, same immutable collector/source/episode schedule,
+CPU10GiB, noCUDA; total service55min, child1500/1590/1620s. Worker explicitly
+clamps to actual night and absolute service deadline with45s margin. Import-path
+and admission-margin corrections occurred BEFORE admission; old bytes/hashes and
+receipts preserved. Service is systemd-owned, generic watcher deadline05:11:26.
+All launch/worker/watcher evidence under artifacts/runtime/common-bank-collect5-
+review-20261106. Check worker-result/failure AND systemd exit. Preserve collect.json
+as a new segment receipt before continuation. Existing collector verifies/skips
+complete shards; incomplete/changed shards require explicit audit, never recollect.
+
+Prepared larger-dose data handling: ops/common-large-dose-data-20261106.md,
+human_fly/common_data_packing.py, scripts/pack_common_student_large.py.
+Original packer/learner/18-run campaign remain sealed. New selector requires
+explicit hashed exclusion audits for chart failures; numerical failures still
+refuse. Same earliest admitted per stratum, exact nested smaller selections,
+unchanged normalization. Streaming NumPy writes/readback/fsync/reclaim avoid a
+15.6GB dirty memory map. Five tests PASS, .277s/22112KiB. Actual saved-prefix
+verification COMPLETE/PASSED at artifacts/verification/common-large-data-20261106/
+report.json: exact old16k/160k selection, both exclusion hashes/pins verified,
+1.6M correctly unavailable at episode5335. Scope1.703s/82664KiB. Do not repeat.
+No 1.6M pack or large-dose fits exist yet. Balanced pack requires1600 admitted episodes PER STRATUM; total1.6M
+alone is insufficient. Any new chart failures need exclusion audit before packing.
+Next fits need a separate nine-run same-method declaration and verified review
+routing; never append to the immutable 18-run campaign or use failed weights.
 
 V1 comparison complete: campaign/comparisons/160000-61106111,15 matched clips,
 paired differences, pulse-exposure audit and two inspected plots. All15 clip/

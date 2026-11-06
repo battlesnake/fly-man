@@ -1,3 +1,68 @@
+## 6 November 04:25 — collection exclusions audited; durable reviews and larger-dose preparation
+
+The old 01:44 pilot alarm was stale. Its pilot/benchmarks and all 18 matched fits
+were already complete and were not repeated. Collection4 has a final segment
+result: **5,335 episodes, 1,294,000 accepted rows, 1,338,291 decisions**, zero
+numerical invalids and two teacher-interface chart failures. Its final metadata
+agree exactly. The old tool session no longer exposes its exit code, so no
+normal-supervisor-exit claim is made. The final collector result and console
+hash are preserved in common-sequences-20261106/segments/collect4.json.
+
+Saved-data audit: artifacts/verification/common-collection4-20261106/report.json.
+The earlier episode3291 audit was reused. New episode4901 stopped at3.38s with
+scalar-chart condition140.61, before a recorded physical fall; all169 rows have
+false fit masks and zero admission. This is an interface failure, not recovery.
+All5,335 metadata records are complete and no unfinished shard exists; the next
+collector rechecks every sequence hash before skipping completed episodes.
+Audit scope2.847s, peak188,672KiB; zero new physics/optimizer work. Both retained
+checkpoint hashes remain unchanged. Final tests remain unopened.
+
+The two batch2 review supervisors disappeared while still queued. Neither output
+directory nor worker/physics existed. Their queue-only logs and the unknown exit
+cause are preserved in physical-batches/batch2-queue-exit-audit.json. The SAME
+reviews continue in batch3, now owned by bounded systemd services rather than a
+conversation tool session. Both admitted and are actively skipping saved cases:
+- lane0: human-fly-common-physical-lane0-batch3-20261106, PID3819909/start6216254;
+- lane1: human-fly-common-physical-lane1-batch3-20261106, PID3819921/start6216265.
+At04:23 the MLP16k seed1 review had438/500 cases and graph16k had322/500.
+Each remains CPU3GiB,1440/1530/1560s after admission,55-minute total service bound;
+exact-owner generic watchers through05:05:49 are armed. No duplicate cases,
+standalone overlapping review, source change or new optimizer step.
+
+Collection5 is QUEUED as human-fly-common-bank-collect5-20261106,
+PID3855408/start6249980. SAME four-process source/method, CPU10GiB, noCUDA;
+1500/1590/1620s bounds and55-minute total service lifetime. Its worker clamps
+admitted duration to both the night cutoff and absolute service deadline, with
+45s shutdown margin. Explicit import-path and queue-margin corrections were made
+before admission; original worker bytes/hashes and correction receipts remain.
+Generic watcher deadline05:11:26. Evidence under artifacts/runtime/common-bank-
+collect5-review-20261106. No new collected rows are claimed while it is queued.
+
+The larger-dose packer is implemented and verified, without editing the sealed
+smaller packer, learner or18-run campaign. It retains identical earliest-admitted
+per-stratum selection and normalization, skips only explicitly audited and
+hash-matching chart failures, and still refuses numerical/incomplete evidence.
+Streaming writes/readback/fsync with page-cache release avoid holding a15.6GB
+dirty mapping. Five tests PASS, including real memory-mapped NumPy roundtrip
+(scope .277s/22,112KiB). Actual saved-data check reproduces BOTH earlier16k/160k
+selections exactly, verifies both chart exclusions/pins, and correctly refuses
+1.6M availability at episode5335. Scope1.703s/82,664KiB. Report:
+artifacts/verification/common-large-data-20261106/report.json. No physics repeated.
+
+Read ops/common-large-dose-data-20261106.md. The1.6M pack is NOT created and no
+larger-dose learner is declared/launched. It needs1,600 admitted episodes in EACH
+stratum, then a separate nine-run same-method declaration and verified review
+routing. This remains expert-state data, not current-student DAgger. Complete
+remaining paired physical comparisons; use measured coverage and student-state
+feedback for the next method. No new walking/recovery benefit is established.
+
+Automatic approval review rejected deletion of the newly generated AIRA export
+because it contains unrelated historical records. The safe audit retained that
+original file unchanged and wrote a separate project-only extract; no evidence
+was deleted. No permission remains blocked. All audit/test jobs exited normally.
+GPU remains idle after the completed fits. Latest services, watchers, artifacts
+and next actions are recorded in ops/next-review-request.md.
+
 ## 6 November 04:05 — matched full-fall viewer verified; physical lanes continued
 
 The explicit `swiftshader-webgl` check PASSED on the saved V2 viewer. Actual

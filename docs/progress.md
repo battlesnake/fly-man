@@ -1,3 +1,107 @@
+## 6 November 06:47 — first 1.6M physical comparison complete; interrupted work repaired
+
+All three first-seed 1.6M endpoints completed their fixed 500-case reviews: zero
+30-second survivors and zero numerical invalids. Calm mean failure-free time is
+4.4068 s (graph), 3.4270 s (MLP), 1.9464 s (GRU), compared with 4.0236/3.5518/1.9136 s
+at 160k for the same seed. Graph means under wind/lateral/back/mixed are
+3.2634/3.4472/3.0426/3.1300 s. These are still weak walkers; more expert-state
+coverage at the SAME 1,967,150 target exposures has not solved the task. This does
+not rule out useful student-state aggregation or a larger learning budget.
+Completed reports now cover 16 models/8,000 development trials, zero survivors
+and zero invalids; those trials share ten source families, not 8,000 independent
+sources. No actor promotion, wiring advantage or recovery claim.
+
+Large graph batch2 and MLP batch2/GRU batch1 normal exits/identities verified in
+artifacts/runtime/common-large-physical-<run>-batchN-review/completed-verified.json.
+MLP batch1 had ended normally at496/500 (1116.770s,1,638,896KiB); only its last four
+cases were continued. Original lane0batch8 ended normally at383 graph-seed3 cases
+(516.914s,1,770,684KiB). Lane1batch9 completed GRU16k seed2 and197 MLP160k seed3
+cases (731.660s,1,790,016KiB). Their verified receipts preserve all prior shards.
+Lane0batch9 PID1256596/start7086283 and lane1batch10 PID1276705/start7102284 are
+ACTIVE, each with its exact-process bounded watcher. No old cases were recollected.
+
+The GPU interruption audit PASSED: three routing/refusal tests; last atomic
+checkpoint9,472 updates/1,136,208 target frames, last logged9,600/1,151,565.
+All32 tensors finite and Adam count9,472; these facts do NOT admit the failed
+checkpoint. Audit scope1.820s/236,344KiB, zero optimizer/physics. Original bytes,
+failed actor and runtime failure remain preserved. Read
+ops/common-supervision-interruption-20261106.md and its sealed fresh-retry receipt.
+
+One fresh attempt began at06:39:48 with update0 and NO resume, unchanged campaign,
+seed and method, and completed16,384 updates/1,967,150 frames in180.107s. Checkpoint
+b69fd69e9a628665c6310528810a58884a6d36da1bc687e7643a588771b803f7, under
+large-dose/fresh-retry-1/runs/graph-1600000-61106112/training. Normal child exit
+verified; original failed checkpoint remains excluded. Fresh physical review is
+QUEUED PID1331146/start7128178, watcher07:37:48; its operational launcher is
+artifacts/runtime/start-common-fresh-physical-20261106.py, SAME500 cases/reviewer.
+Do not use original failed-tree resolution for this run.
+
+The receipt-bound GPU batch continues the original unstarted run order, skipping
+completed endpoints. Scope human-fly-common-fresh-students-batch1-20261106,
+PID1249940/start7081824, runtime20261106T063948-1271911.jsonl, watcher07:30:04,
+service07:32:04. It uses --gpu UNPACED,3GB allocator,7GB whole-device watchdog/
+8GB cap; observed peak1,325,400,064B. Host reserve/cap8GiB was reached; current
+snapshot file cache7.87GB/anonymous0.32GB, zeroOOM/kill. No headroom claim or proof
+that host pressure caused the earlier query timeout. Launch verification now
+labels supervisor versus actual workload cgroup memory separately. Only this
+receipt-bound launcher may continue a normal fresh-batch deadline; a failed fresh
+attempt forbids automatic retry. Original batch2 is never a normal deadline.
+
+Teacher baseline batch1 FAILED after saving58 complete cases because its summary
+segments directory was missing. Preserve its failure and worker exit1; do not
+fabricate a normal result. Artifact-only repair audit verified all58 cases and
+84,897 physical decisions/teacher calls, then prepared identical immutable case
+links in artifacts/review/common-teacher-20261106-recovered-1 with the missing
+directory created. No physics/qualification repeated. Audit1.058s/169,280KiB.
+Unchanged qualified recorder is routed by scripts.continue_common_teacher_review;
+read ops/common-teacher-output-repair-20261106.md. Recovered batch1 PID1292421/
+start7113993 is ACTIVE, watcher07:35:26, continuing only442 remaining cases.
+The privileged baseline is still incomplete and supplies no fitting labels.
+
+Second-seed16k gallery COMPLETE and visually inspected: comparisons/16000-61106112.
+All15 ordinary/final frames, playback/camera/force controls passed with actual
+SwiftShader. Inspected survival/outcome plots, three calm fall tails and mixed
+force frame. Selected graph calm fall13.62s is not typical mean3.944s. Scope72.129s,
+1,049,484KiB; pipeline-complete.json saved. Large first-seed1.6M gallery is QUEUED
+as human-fly-common-large-seed1-gallery-20261106, PID1335502/start7129290,
+watcher07:00:28, session50977; saved traces only, no new physics. Inspect actual
+browser output and images before claiming visual acceptance. No duplicate gallery.
+
+All sources, both retained pins and final tests remain preserved. GPU supervision
+and output-directory failures were repaired operationally without changing any
+learning method or physical gate. Current scopes/queue receipt:
+artifacts/runtime/common-current-ownership-20261106-0646.json. Check newer status
+before acting on stale alarms. Stop launches08:15/jobs08:25/report08:30.
+
+## 6 November 06:32 — GPU supervision interrupted; failed actor excluded
+
+Live inspection of a stale03:19 alarm found a NEW actual failure. At06:26:54.945
+the selective nvidia-smi memory query exceeded3s. Runtime20261106T061503-988126
+recorded supervision_error and stopped its owned group (child−15,wrapper124,
+systemdexit-code). AIRA's outer normal line does not override this failure.
+The graph1.6M seed61106112 logged9,600updates, then failed Training signal15 while
+sampling the next batch. Its periodic checkpoint stays EXCLUDED; no resume,
+intermediate evaluation or invented deadline. The completed first-seed trio is
+intact and continues its CPU reviews. All original bytes remain in place.
+
+Host telemetry recovered at06:28 (51ms inventory query,41ms process query), no
+compute allocations remained, and no owned GPU scope/queue remained. Saved
+artifacts/runtime/common-large-batch2-supervision-stop-20261106.json. Measured
+VRAM peak1,325,400,064B,belowcap. Earlier host6GiB pressure/zeroOOM snapshot is
+not a proven timeout cause. Monitoring remains fail-closed with its unchanged3s
+query limit; unrelated jobs were untouched.
+
+Read ops/common-supervision-interruption-20261106.md. ONE fresh attempt from
+original initialization/seed is declared for that SAME fixed endpoint, using a
+separate fresh-retry-1 tree. No failed tensors/optimizer are loaded. Existing
+qualified learner/batch math and all data/normalization/gates are unchanged; the
+new wrapper only routes that run's output. Original failed cost stays separate.
+Three routing/refusal tests and an artifact-only provenance/counter audit are
+queued/active in2GiB CPU scope human-fly-common-supervision-audit-20261106,
+session78954. Actual pass required before production; no fresh GPU launch yet.
+The fresh bounded attempt will use8GiB host reserve, unchanged GPU limits, and
+no automatic second fresh retry. Current CPU jobs and watchers continue.
+
 ## 6 November 06:22 — first large-dose trio trained; graph review continues
 
 The1.6M GRU seed61106111 completed its same fixed16,384-update endpoint with

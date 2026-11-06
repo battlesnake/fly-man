@@ -1,3 +1,95 @@
+## 6 November 07:39 — 24 physical endpoints complete; teacher baseline continued
+
+Third-seed1.6M graph and MLP reviews completed all500 cases each, with zero30s
+survivors, numerical invalids or teacher calls. All case files, endpoint/source
+hashes and normal worker/systemd exits verified; completed-verified.json receipts
+saved under their runtime review directories. Graph calm mean4.5402s; wind/lateral/
+back/mixed3.2592/3.4724/3.0486/3.1316s. MLP calm3.5190s; disturbed means2.7644/
+3.0366/2.8258/2.8344s. Graph final96-case scope257.652s/1,774,612KiB;
+MLP500-case scope1048.970s/1,603,420KiB. No physical cases repeated.
+
+All three graph seeds now have complete160k and1.6M reviews. Descriptive saved-
+report extraction large-dose/comparisons/graph-three-seed-dose-summary.json gives
+calm differences+0.3832,−0.2224,−0.7354s. No new uncertainty calculation or pooled
+significance test; same cases and fixed optimizer exposure. More expert-state
+coverage has not given a consistent calm gain. Full third-seed paired plots still
+await its GRU endpoint review; no wiring/recovery advantage claimed.
+
+Original lane0batch12 completed the last17 MLP16kseed3 cases and the whole lane.
+All500 case identities/files verified, worker/systemd normal, verified.json saved.
+Scope50.945s/1,622,840KiB. No lane0 continuation is needed. There are now24 complete
+model reports/12,000 cases, allzero30s survivors/numerical invalids. Same ten
+source families are reused, not12,000 independent families. Remaining models:
+original16k graph/GRUseed3 and larger1.6M GRUseed3.
+
+Teacher recoveredbatch2 ended at an ordinary deadline with290/500 saved cases,
+253,530 total physical decisions/253,526 teacher calls, two teacher-chart adverse
+cases and zero numerical invalids. All290 files/identities and qualified sources,
+repair receipt, worker/systemd normal exits verified. Scope1129.930s/1,624,088KiB.
+Current continuation recoveredbatch3 is QUEUED, PID1845244/start7454663, watcher
+08:23 with exact host/pause verification and absolute08:25shutdown. It skips290
+saved cases, keeps teacher failures, and adds no fitting rows. No complete teacher
+baseline or new controller capability is claimed yet.
+
+Actual07:39:32 ownership: two running CPU scopes (original lane1batch13 PID1818514;
+large GRUseed3 PID1759630), one queued teacher scope1845244, no GPU scopes/queue.
+Snapshot artifacts/runtime/common-current-ownership-20261106-0740.json. All fitted
+endpoints and collection remain COMPLETE, both pins/finals unchanged. Continue only
+remaining physical work and saved third-seed comparisons. Handoff rewritten around
+current ownership to remove obsolete launch/count instructions; historical evidence
+remains in progress, source Git history and original artifacts. Stop launches08:15,
+jobs08:25, report08:30; all current jobs have the existing bounded generic watchers.
+
+## 6 November 07:36 — second-seed larger-data analysis and gallery complete
+
+The delayed 03:46 first-comparison alarm is stale. Its completed first-seed v2
+pipeline and all recorded file hashes verify; no physics, build or browser check
+was repeated. Receipt: artifacts/runtime/stale-first-comparison-alarm-0346-20261106.json.
+All 27 fixed fits and collection remain complete. Both retained pins verify;
+no project GPU scope/queue or compute allocations remain. Predictor series stays
+stopped. No final tests opened or motor controller promoted.
+
+Second-seed 160k→1.6M analysis COMPLETED and its plot was inspected at
+large-dose/comparisons/data-dose-61106112 under the common-student root.
+Graph calm failure-free time difference is −0.2224 s (pointwise 95% source-cluster
+interval −0.990920 to +0.536735); disturbed differences are +0.0070 to +0.0770 s,
+all spanning zero. MLP calm −0.0416 s and lateral −0.2364 s; GRU calm −0.3300 s
+and all disturbed differences negative. Graph COM velocity error decreases despite
+no clear survival gain. The first seed's graph calm difference was +0.3832 s.
+These are separate single-seed contrasts with matched optimizer exposure, ten
+source families and no multiplicity correction: no general convergence or recovery
+claim. Receipt validates the fresh replacement graph route and excludes original
+failed weights. Normal scope 7.064 s, peak RSS 764,316 KiB under 2 GiB. No new
+physics, model inference or optimizer. inspection-complete.json saved.
+
+Second-seed 1.6M gallery is COMPLETE/visually inspected:
+large-dose/comparisons/1600000-61106112/pipeline-complete.json. All 15 ordinary and
+final frames, playback/cameras and mechanics checks passed with actual SwiftShader,
+zero JS exceptions/external requests and no startup failure. Inspected survival/
+outcome plots, matched calm-026 full-fall tails and mixed-098 force frame. Selected
+graph/MLP/GRU falls are 14.52/5.08/3.94 s; graph calm mean is 5.2032 s, so this
+long selected fall is not representative or successful walking. Force 61.3 N,
+right/left loads 458/0 N are displayed legibly; no toe-causality inference. Normal
+scope 25.290 s, peak RSS 634,604 KiB under 3 GiB. No repeated physical cases.
+
+Original review lane0batch11 and lane1batch12 ended normally at 483 MLP16kseed3
+and 387 graph16kseed3 cases. All 870 saved case identities/files, segment/source
+hashes, worker exits and systemd normal states verified; verified.json receipts
+saved. Scope costs 516.036 s/1,577,640 KiB and 515.671 s/1,677,628 KiB respectively.
+Only remaining cases are queued in lane0batch12 (PID1818403/start7420704) and
+lane1batch13 (PID1818514/start7420998). Existing generic watchers verify their exact
+host processes/pause hashes, deadline 08:23 and absolute shutdown 08:25. Lane1
+also owns the still-unstarted GRU16kseed3 review. No duplicated case or new method.
+
+At 07:35 the three larger-data third-seed reviews and teacher recoveredbatch2
+were active; only the two original review lanes were queued. Snapshot:
+artifacts/runtime/common-current-ownership-20261106-0735.json. Larger graph/MLP/
+GRU had 491/459/137 cases respectively; these are progress counts, not complete
+reports. Remaining work is the same fixed physical comparisons, third-seed saved
+contrasts/galleries and privileged teacher baseline. Stop launches 08:15, jobs
+08:25, report 08:30. Unfinished cases remain resumable only under their declared
+ordinary-deadline rules; no stale alarm should restart fitting or collection.
+
 ## 6 November 07:27 — all 27 fixed fits complete; GPU released
 
 Collection alarm03:38 is stale. Closure receipt and balanced1.6M pack hash verify:

@@ -38,8 +38,8 @@ frames. Training finished at07:19:52 and GPU compute allocations were released.
 The interrupted graph run remains excluded; its one audited fresh replacement
 completed from the original initialization. No failed checkpoint was resumed.
 
-Both first- and second-seed larger-data trios have finished all500 physical cases
-each, with no30-second survivors or numerical invalids. First-seed calm means are
+Both first- and second-seed larger-data trios, plus third-seed graph and MLP, have
+finished all500 physical cases each, with no30-second survivors or numerical invalids. First-seed calm means are
 4.41/3.43/1.95s for graph/MLP/GRU; second-seed means5.20/3.34/1.77s. Remaining
 CPU reviews and matched teacher baseline continue under bounded supervision.
 More expert-state coverage has not solved walking at this fixed training budget.
@@ -63,8 +63,9 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Twenty-one complete model reviews cover 10,500 trials, with no 30-second survivors
-and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
+Twenty-four complete model reviews cover 12,000 trials, with no 30-second survivors
+and no numerical invalids. One remaining original-dose CPU lane and the last larger-data GRU review continue;
+the other original-dose lane is complete.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is0.79s shorter; MLP/GRU gain tenths of a second. Other paired seed
 contrasts remain pending. The second seed’s graph calm survival instead improves
@@ -91,11 +92,21 @@ under disturbances compared with 160k rows. MLP/GRU show no consistent benefit.
 These are exploratory pointwise intervals from one training seed, with the same
 optimizer exposure. None survive 30 seconds; no recovery or convergence claim.
 
+The [second-seed 1.6M gallery](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106112/index.html)
+is also visually verified. Its paired 160k→1.6M comparison finds graph calm survival
+−0.22 seconds (95% source-cluster interval −0.99 to +0.54), versus +0.38 seconds
+in the first seed. Graph disturbed changes are small and uncertain. MLP shows
+no consistent gain; this GRU configuration worsens. The larger expert-state bank
+has not solved walking at the fixed training exposure. Student-state aggregation
+has not yet been added to this common bank. The third graph seed also completed:
+calm survival changes by −0.74 seconds. Across the three seeds, the 10× larger
+bank gives no consistent calm gain at this fixed optimizer exposure.
+
 A separate matched 30-second privileged-teacher baseline passed its recorder
 qualification and is recording the same 500 cases. A missing summary directory
 stopped its first segment after 58 complete cases; an artifact audit preserved
-them and the original failure. Its recovered review has now saved 144/500 cases,
-including one teacher-interface failure and zero numerical invalids; the next
+them and the original failure. Its recovered review has now saved 290/500 cases,
+including two teacher-interface failures and zero numerical invalids; the next
 bounded segment skips all saved cases. This checks teacher capability
 on the same body/cases and does not add labels or change student methods.
 

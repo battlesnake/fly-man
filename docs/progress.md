@@ -1,3 +1,55 @@
+## 6 November 02:35 — actual CUDA qualification passed; fixed matched campaign queued
+
+The delayed01:15 benchmark alarm was checked against current work. Its original
+OOM-before-physics and repaired serial/thread/process results were already fully
+reviewed; nothing was repeated. Both AIRA sections and pause/hold markers checked.
+
+Common CUDA qualification COMPLETED/PASSED at02:26:01:36 actual engineering
+updates,exact4-to8 optimizer/RNG/model/counter continuation for MLP,GRU andgraph.
+Full real-graph sparse/dense CPU andCUDA output/gradient checks passed. Trained
+native CPU-wheel maximum action error:MLP2.87e-7,GRU2.09e-7,graph1.27e-6;
+GRU hidden2.53e-7. No physical decisions or production weights. Runtime confirms
+UNPACED GPU,no sleeps,whole-device peak1342177280bytes,allocator peak505355776B,
+reserved568328192B. Scope29.898s,peak4266780KiB. Root artifacts/verification/
+common-students-cuda-20261106,reportSHA15df80d1f84e5176aa1256a16ebd5c42cbe0e2de9231900450f2d1228db982d2,
+pipeline-complete.json;runtime20261106T022531-2412126.jsonl. All source hashes
+rechecked. Old CUDA failure remains preserved; this pass does not diagnose it.
+No repeated qualification or engineering-weight reuse.
+
+Measured eight-update times include snapshot overhead:MLP.5964s,GRU.3007s,
+graph.4531s;742 target frames each. Total/effective parameters:MLP2658186,
+GRU2826890,graph2708392/2508650. The declared initial comparison now has18 fixed
+fresh endpoints:16k/160k data×MLP/GRU/graph×3initialization seeds,16384updates each.
+Read ops/common-student-campaign-20261106.md. Immutable campaign.json under
+artifacts/repertoire/common-students-20261106 has SHA
+ed1bcdf91c095545408bf5d8037f2537d34a63dfbb5a4b298e8957d883fe7a1d.
+Same raw inputs,normalization,grouping,windows/targets,optimizer and sample seed;
+no inherited gait,intermediate selection or changed method.1.6M extension awaits
+collection/packing. Physical30s/100paired-cases-per-condition recorder still needs
+implementation/qualification before endpoint physics; no gain/promotion claimed.
+
+First production fit is QUEUED: human-fly-common-graph160k-seed1-20261106,
+AIRA2446333/start5603459,session65595. Console common-graph160k-seed1-20261106-console.log;
+segment runs/graph-160000-61106111/training under campaign root. Fresh weights,
+--gpu unpaced,3GB allocator,7GB watchdog/8GB cap,host6GiB/VRAM4GiB reservation;
+1440/1500/1530/1560s learner/runtime/outer/AIRA. Actual learning has NOT started
+at this entry. Watcher verified active,57min/256MiB/10%,deadline03:28:02 or exit;
+receipts artifacts/runtime/common-graph160k-seed1-review-20261106. Normal deadlines
+resume only this endpoint with exact optimizer/RNG; failed actors cannot resume.
+Queue-aware pause-marker guard was added to the runner BEFORE sealing campaign.
+
+Collection collect2 remains separately queued/watched (2378642/start5548196).
+New saved-data uniqueness audit is also QUEUED: human-fly-common-bank-uniqueness-
+20261106,AIRA2427247/start5586803,session97258. CPU512MiB,outer120/AIRA150s;
+console common-bank-uniqueness-20261106-console.log. Audit only1367 completed
+fitting episodes/332250 rows: exact raw-input/label hashes,duplicates,conflicting
+labels and16k/160k subsets,no inference/physics/optimizer or dataset changes.
+Metadata already shows6 repeated calm source/index pairs among341 calm successes;
+other disturbed cases can share prefixes. Executed rows are NOT asserted to be
+unique/independent. Results pending. Read ops/common-bank-uniqueness-20261106.md.
+Its exact-host watcher is active,32min/256MiB/10%,deadline03:04:22 or exit.
+Keep both retained pins and final tests unchanged; no sub-agents or queue stealing.
+
 ## 6 November 02:24 — first expansion complete; two watched continuations queued
 
 collect1 ended normally at02:20:35 with1367 total episodes,332250 admitted rows,

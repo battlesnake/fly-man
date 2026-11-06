@@ -33,6 +33,8 @@ def main():
     if not 0<args.seconds<=1500:raise ValueError('Bound each fitting segment')
     spec=json.loads(args.spec.read_text());identity=digest(args.spec)
     assert spec['version']=='common-student-campaign-v1' and spec['declared_before_training']
+    for path,expected in spec['pause_marker_sha256'].items():
+        if digest(path)!=expected:raise RuntimeError('Pause/hold changed while queued; refusing CUDA')
     assert args.run in spec['runs'];run=spec['runs'][args.run]
     assert run['kind'] in ('mlp','gru','graph') and isinstance(run['target_updates'],int) and run['target_updates']>0
     for p,h in spec['source_sha256'].items():assert digest(p)==h,p
@@ -70,6 +72,8 @@ def main():
         torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
         torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
         torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True
+        for path,expected in spec['pause_marker_sha256'].items():
+            if digest(path)!=expected:raise RuntimeError('Pause/hold changed before CUDA initialization')
         pacer=CudaPacer(torch,'cuda:0');report['allocator']=configure_allocator(torch,3_000_000_000)
         torch.manual_seed(run['seed'])
         raw=np.load(data_root/'raw_x.npy',mmap_mode='r');targets=np.load(data_root/'teacher_group.npy',mmap_mode='r')

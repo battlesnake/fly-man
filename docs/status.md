@@ -26,16 +26,21 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** 332,250 admitted teacher rows across 1,367 episodes; zero numerical
-or teacher-interface failures. The first expansion segment ended normally. Common
-normalization, nested16k/160k data packs, eight student/interface-fit tests and the
-eleven-run teacher gallery are complete. **Queued:** the next CPU collection
-segment and bounded unpaced GPU qualification of fresh MLP/GRU/graph fitting.
-Automatic completion reviews are armed for both. No new student production fit
-has begun. Check the [current handoff](../ops/next-review-request.md) before launch.
+**Collected:** 332,250 admitted teacher rows across 1,367 episodes, with zero
+numerical or teacher-interface failures. These are executed examples; an exact
+duplicate audit is pending. Common normalization, nested 16k/160k data packs,
+eight student/interface-fit tests and the eleven-run teacher gallery are complete.
 
-**Next:** qualify the common GPU fitting path, then matched fresh phase-free
-MLP/GRU/graph fits on identical data/normalization, followed by null controls,
+**GPU qualification passed:** all three architectures matched exact optimizer/RNG
+continuation and native CPU inference. Unpaced whole-device peak: 1.34 GB.
+**Queued:** the first fresh graph fit on 160k rows, CPU collection continuation,
+and the saved-data uniqueness audit. The fixed comparison has 18 endpoints
+(two data doses × three architectures × three initialization seeds).
+Automatic completion reviews are armed. No trained-controller improvement yet.
+Check the [current handoff](../ops/next-review-request.md) before launching jobs.
+
+**Next:** complete matched fresh phase-free MLP/GRU/graph fits and the declared
+30-second physical comparisons, followed by null controls,
 student-state aggregation and larger paired physical evaluation. All main
 learned motor commands stay through the graph. The [one-room slice](game-slice.md)
 is an explicitly separate integration prototype.

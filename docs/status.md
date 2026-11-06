@@ -26,15 +26,17 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** more than 1.71 million accepted teacher rows; zero numerical
-failures and two teacher-interface failures, excluded from fitting. The current
-four-process collection continuation is active toward the larger bank. This is teacher-state
-coverage, not student-state DAgger. Shared 16k/160k packs are complete.
+**Collected:** 1,920,250 accepted teacher rows from 7,927 episodes, with zero
+numerical failures and two excluded teacher-interface failures. Collection is
+closed after meeting its target; 8,000 was a maximum. A balanced 1.6M-row pack is
+complete, nested with the 16k/160k packs and sharing their normalization. These
+are expert-state sequences, not current-student DAgger or independent trajectories.
 
-**Trained:** all 18 matched fresh fits are COMPLETE: graph/MLP/GRU × 16k/160k rows
-× three seeds, each 16,384 updates and 1,967,150 target-frame exposures. GPU work
-finished normally at 03:51; peak monitored whole-device VRAM was 1.33 GB, unpaced.
-Qualified sources and both retained checkpoint hashes are unchanged.
+**Trained:** all 18 matched smaller-dose fits are complete: graph/MLP/GRU ×
+16k/160k rows × three seeds, each 16,384 updates and 1,967,150 target-frame
+exposures. The separate nine-fit 1.6M-row extension started GPU training at05:39.
+It uses the same fixed exposure and fresh initialization. It is unpaced overnight;
+measured whole-device VRAM peaked at1.33GB. No larger-dose physical result yet.
 
 **First physical comparison complete:** 500 cases each for graph/MLP/GRU at
 160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.
@@ -49,20 +51,14 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-The two disjoint CPU review continuations and collection have active or queued
-bounded jobs; check the handoff for actual ownership. All have
-bounded service lifetimes and completion reviews. Larger-dose packing has five
-passing selection/file tests and exact old-dose selection checks; the balanced 1.6M
-data are now available and packing is queued.
-Seven complete model reviews now cover 3,500 trials, with no 30-second survivors.
+Eight complete model reviews cover 4,000 trials, with no 30-second survivors
+and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
-survival is 0.79 s shorter; MLP/GRU gain tenths of a second. Other seeds remain
+survival is0.79s shorter; MLP/GRU gain tenths of a second. Other seeds remain
 pending; this does not establish a general data-dose effect or recovery.
 The [16k first-seed replay comparison](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html)
-also passes all 15 software-browser/full-fall checks and visual inspection.
-The separate nine-fit 1.6M extension has verified routing but awaits completion of its balanced
-data pack; no additional fit has launched.
-All remaining jobs have bounded completion reviews. Check the
+also passes all15 software-browser/full-fall checks and visual inspection.
+All active jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
 
 **Next:** complete the remaining declared 30-second physical comparisons, followed by null controls,

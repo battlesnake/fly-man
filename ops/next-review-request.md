@@ -1,4 +1,4 @@
-# Current — 6 November 05:28 Europe/Tallinn
+# Current — 6 November 05:43 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -7,80 +7,79 @@ viewer/analysis alarms are stale; do not repeat their work.
 
 ## Current owned jobs
 
-- Collection6: human-fly-common-bank-collect6-20261106, PID388843/start6474285,
-  active. CPU11GiB/four one-thread workers; watcher05:48:49, service05:50:49.
-  Receipts artifacts/runtime/common-bank-collect6-review-20261106.
-- Physical lane0batch6: PID655743/start6663589, queued; watcher2026-11-06T06:20:22.704726+02:00.
-  Continues GRU160k seed2 from343/500. Batch5 ended normally, verified.
-- Physical lane1batch6: PID511342/start6575806, active05:26; watcher06:05:44.
-  Continues MLP160k seed2 from267/500. Lane1batch5 ended normally and is verified.
-- NEW balanced pack/declaration: human-fly-common-large-pack-20261106,
-  PID603989/start6635534, queued; watcher06:15:42, service06:17:42.
-  Receipts artifacts/runtime/common-large-pack-20261106-review, console
-  artifacts/runtime/common-large-pack-20261106-console.log. CPU4GiB,
-  children570+60s, outer630/AIRA660; late admission refuses before file creation.
+- GPU large-dose batch1: human-fly-common-large-students-batch1-20261106,
+  PID697267/start6708270; ACTIVE since05:39:17. Runtime733751/start6735067,
+  artifacts/runtime/20261106T053917-733751.jsonl. At05:42 graph seed61106111 had
+  4,736/16,384 updates; no completed large endpoint or physical result yet.
+  Console common-large-students-batch1-20261106-console.log, receipts same stem
+  ending-review. Watcher06:27:49, service06:29:49. Do not duplicate.
+- Original physical lane0batch6: PID655743/start6663589, active05:41;
+  watcher06:20:22. Continues GRU160k seed2 from343/500 and later lane entries.
+- Original physical lane1batch7: PID753904/start6752826, queued05:42;
+  watcher06:35:15. Continues graph16k seed2 from225/500. Batch6 normal exit,
+  source/segment hashes and costs verified in physical-batches/lane1-batch6/verified.json.
 
-Check actual result/failure, worker-result and runtime/systemd exit for each.
-Do not infer success from queue admission or overwrite partial outputs. Review
-lanes use scripts.start_common_physical_lane --lane N --batch K only AFTER
-verified normal prior exit. Existing saved cases are checksum-verified/skipped;
-never overlap a lane. Each3GiB,1440/1530/1560s, bounded service/watchers.
+Inspect BOTH AIRA sections and actual result/failure, worker-result and runtime/
+systemd exit. Queued is not running. Original review continuations use
+scripts.start_common_physical_lane --lane N --batch K only after verified normal
+prior exit; never overlap a lane or recollect completed cases. Each3GiB CPU,
+1440/1530/1560s, bounded service and generic exact-PID watcher.
 
-## Balanced data and next GPU batch
+## Collection and balanced pack COMPLETE
 
-At05:20: 7,080 episodes,1,714,500 admitted rows, zero numerical failures,
-the same two audited teacher-chart exclusions. ALL strata reached1,600 admitted
-episodes (wind exactly1,600). The fixed8,000-episode collector continues unchanged.
-This is expert-state coverage, NOT current-student DAgger or learned recovery.
-Collection6 cgroup reached11GiB; measured sample5.77GBanon/3.22GBfile, zeroOOM/
-OOM-kill counters. Evidence common-collection6-memory-20261106.json. Do not claim
-adequate headroom or attribute the earlier peak solely to cache.
+Collection CLOSED at its normal segment6 boundary:7,927 episodes,1,920,250
+admitted rows,1,989,126 decisions;zero numerical failures,same2 audited chart
+exclusions. Original specification targets1.6M with UP TO8,000 episodes; older
+handoff calling8,000 mandatory was wrong.73 schedule entries remain unused.
+Preserve collect.json complete:false (maximum schedule not exhausted) and
+collection-target-complete.json (target reached). No collection7, repeated
+uniqueness audit, pack/declaration or new failure audit is required.
 
-Read ops/common-large-dose-data-20261106.md and
-ops/common-large-student-campaign-20261106.md. Packer/selection/file tests and
-actual old-dose parity were already qualified. Existing chart exclusions are
-verified in artifacts/verification/common-collection4-20261106/report.json;
-new failures require audit, never fitting labels. No new chart failure is known.
-Pack output: campaign/data/rows-1600000/report.json, where campaign is
-artifacts/repertoire/common-students-20261106. Only a complete pack may feed
-scripts.declare_common_large_campaign; the queued worker then seals separate
-campaign/large-dose/campaign.json. Neither is complete at this entry.
+Balanced pack: common-students-20261106/data/rows-1600000/report.json,
+SHA7e06cc7c60985c5b39b9c5d14169475d2934ce1930c82a5c4c3de090ca52e5eb.
+6,400 episodes,1,600/stratum; nested16k/160k, fixed norm. Scope157.281s reached
+4GiB cap; collection6 scope1530.512s reached11GiB cap. Normal exits verified,
+no memory-headroom claim. These are teacher states, NOT current-student DAgger.
+The old1,367-episode uniqueness audit is complete and applies only to that prefix.
 
-The nine NEW fits are graph/MLP/GRU × seeds61106111/12/13, each16,384 updates,
-same fresh initialization,16k normalization and~1.967M target-frame exposures.
-No inherited/engineering/rejected actor; fixed exposure is not convergence or
-complete row coverage. Original18-run JSON is immutable. All500 physical cases
-per new fit remain required; no promotion or new final tests.
+## Active larger-data GPU campaign
 
-Campaign routing qualification is COMPLETE/PASSED at
-artifacts/verification/common-campaign-routing-20261106/report.json. Reuse it
-and the completed original CUDA/optimizer qualification; do not rerun them.
-New scheduling wrapper scripts.start_common_gpu_batch has2 CPU-only tests
-covering3 admission/budget cases; report at artifacts/verification/common-large-
-launch-bounds-20261106/report.json. NoCUDA/optimizer in those tests. Source hashes
-must match that report before launch. Runtime and learning math stay unchanged.
+Read ops/common-large-student-campaign-20261106.md. Campaign is
+artifacts/repertoire/common-students-20261106/large-dose/campaign.json,
+SHAa90b7a61f1a5c4efd02c595c94c2de1652b0c0a33b8dcc1c8889b90a67411b5f.
+Nine fresh graph/MLP/GRU × seeds61106111/12/13 fits,16,384 updates each, same
+qualified inputs/norm/optimizer/window exposure. Original18 JSON unchanged.
+Completed prelaunch checks: large-dose/prelaunch-verification.json. Actual GPU
+admission/telemetry: large-dose/batch1-launch-verified.json. Do not rerun old
+CUDA/routing/launcher qualification or use engineering/rejected weights.
 
-After inspecting ACTUAL completed pack/declaration, sources and retained pins:
+GPU runtime is --gpu UNPACED,3GB allocator,7GB whole-device watchdog/8GB cap;
+measured peak1,325,400,064 bytes.6GiB host/4GiB VRAM reservation;1440/1500/1530/
+1560s learner/runtime/outer/AIRA. Host cap reached: snapshot1.42GBanon/4.95GBfile,
+zeroOOM/kill; no adequate-headroom claim. Active loop only loads minibatches to
+CUDA. This fitter is NIGHT ONLY, not daytime-qualified.
+
+At an ordinary batch deadline, verify actual normal worker/runtime exits,
+campaign/source/checkpoint identities, then save batches/batchN/verified.json
+with passed:true before the next bounded launch:
 `.venv/bin/python -m scripts.start_common_gpu_batch --campaign
-artifacts/repertoire/common-students-20261106/large-dose/campaign.json --batch 1`
-It launches bounded AIRA6GiBhost/4GiBVRAM, runtime--gpu UNPACED,
-3GBallocator/whole-device7GBwatchdog/8GBcap,1440/1500/1530/1560s, absolute
-service deadline and generic exact-PID watcher. Verify actual runtime admission,
-allocator/pacing/telemetry; queued is not training. NIGHT ONLY; no daytime path.
-No large-dose GPU fit is launched at this entry. For a later batch, verify actual
-normal results/endpoint identities and save batchN/verified.json with passed:true.
-Failed/signalled/missing-result actors cannot use normal-deadline continuation.
+artifacts/repertoire/common-students-20261106/large-dose/campaign.json --batch N`
+No failed/signalled/missing-result model may resume; exact optimizer/RNG and SAME
+fixed endpoint only. No intermediate selection. Launcher installs generic watcher.
 
-Use scripts.common_campaign_entry with explicit --campaign for fit-batch,
-prepare-review,review,viewer. Original CPU lane launcher is for ORIGINAL18 only.
-Do not overlap the current original review lanes. Preserve all fixed endpoints.
+Completed large endpoints require explicit-campaign routes through
+scripts.common_campaign_entry: prepare-review, review, viewer. All500 paired
+30s cases/full falls remain required. The original lane launcher only handles
+the ORIGINAL18; do not overlap their ownership. No larger physical review is
+currently launched. Fixed update exposure is not convergence, full data coverage
+or guaranteed skill. Both retained pins/finals remain unchanged.
 
 ## Completed results — reuse, do not repeat
 
 All18 original fits COMPLETE: graph/MLP/GRU×16k/160k×3seeds,16,384 updates each.
-all-endpoints-verified.json pins their identities. Seven model reviews COMPLETE:
-first seed all6, plus graph160k seed2. All3,500 trials fall before30s; zero
-numerical invalids. Seed2 graph calm mean5.4256s; firstseed160k4.0236s. Remaining
+all-endpoints-verified.json pins their identities. Eight model reviews COMPLETE:
+first seed all6, plus graph/MLP160k seed2. All4,000 trials fall before30s; zero
+numerical invalids. Seed2 graph/MLP calm means5.4256s/3.3862s. Remaining
 seeds/doses are still pending; no architecture/wiring advantage or recovery claim.
 
 First-seed 16k→160k paired analysis COMPLETE and plot inspected:

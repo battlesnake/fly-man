@@ -1,3 +1,65 @@
+## 6 November 05:43 — balanced 1.6M fit active; collection target closed
+
+The stale 02:36 uniqueness alarm refers to a completed audit. Its fixed 1,367-
+episode prefix has 332,250 admitted rows, 324,995 byte-distinct input/label pairs,
+7,255 repeated pairs and no identical-input/different-label conflicts. No audit
+was repeated. These counts do not describe uniqueness of the full new bank, and
+byte-distinct rows are not independent trajectories or student-state DAgger.
+
+Collection segment 6 ended normally: 7,927 episodes, 1,920,250 admitted rows,
+1,989,126 physical decisions, zero numerical failures and the same two audited
+teacher-chart exclusions. Scope 1,530.512 s, peak at its 11 GiB cap; no headroom
+claim. Source hashes, worker return 0 and systemd normal exit are verified in
+common-sequences-20261106/segments/collect6.json. Collection is now CLOSED at
+this ordinary boundary: the original specification targets 1.6M rows with UP TO
+8,000 episodes. Earlier handoff wording calling 8,000 a required fixed endpoint
+was inaccurate. The remaining 73 schedule entries are unused, not interrupted
+shards. Original collect.json complete:false remains intact as non-exhaustion of
+the maximum schedule; collection-target-complete.json records target completion.
+No collection 7 is planned, and no source, data or admission rule was changed.
+
+The balanced 1.6M pack and separate nine-fit declaration are COMPLETE. It contains
+6,400 admitted episodes, 1,600 per stratum, preserves nested 16k/160k selections
+and the same 16k normalization. Pack/declaration scope 157.281 s, peak at its
+4 GiB cap; full file checks passed, without new physics or optimization. Report
+SHA7e06cc7c60985c5b39b9c5d14169475d2934ce1930c82a5c4c3de090ca52e5eb;
+new campaign SHAa90b7a61f1a5c4efd02c595c94c2de1652b0c0a33b8dcc1c8889b90a67411b5f.
+See common-students-20261106/large-dose/prelaunch-verification.json. Do not repeat
+packing, declaration or the already-passed common CUDA/routing qualifications.
+
+The fresh larger-data GPU batch is ACTIVE, admitted at 05:39:17:
+human-fly-common-large-students-batch1-20261106, AIRA697267/start6708270,
+runtime733751/start6735067. First graph seed61106111 reached 4,736/16,384 updates
+at the saved 05:42 observation. This is a process counter, not physical progress.
+Runtime20261106T053917-733751.jsonl explicitly records --gpu, paced_gpu:false,
+3GB allocator path and whole-device 7GB watchdog/8GB cap. Peak measured whole-
+device VRAM1,325,400,064 bytes. Its exact-PID watcher is active, deadline06:27:49;
+worker/runtime/outer/AIRA bounds1440/1500/1530/1560s, absolute service06:29:49.
+All nine graph/MLP/GRU × three-seed endpoints remain fixed at16,384 updates.
+Only ordinary deadlines may continue exact optimizer/RNG; no intermediates.
+
+The GPU host cgroup reached its6GiB cap, with zeroOOM/kill counters. Snapshot:
+1.42GB anonymous and4.95GB file pages; this does not establish the historical
+peak cause or adequate headroom. Saved runtime/cgroup/metric evidence is
+large-dose/batch1-launch-verified.json. No reservation or unrelated job changed.
+The fitted mini-batches, not the full15.6GB data pack, enter CUDA. Night-only;
+no daytime qualification is claimed for this common fitter.
+
+An eighth physical review is COMPLETE: MLP160k seed61106112,500 cases, zero30s
+survivors/invalids. Mean failure-free seconds: calm3.3862, wind2.8282,
+lateral3.1448, back2.8188, mixed2.8342. All4,000 completed comparison trials fall;
+no model promotion, recovery gain or general architecture conclusion. Remaining
+seeds/doses still need review. Lane1batch6 ended normally in927.609s, peak
+1,870,220KiB; it also saved225/500 graph16k seed2 cases. Correct source and saved
+segment hashes are verified. Continuation lane1batch7 is queued under PID753904/
+start6752826, watcher06:35:15, same bounded3GiB CPU launcher. Lane0batch6 remains
+active, disjoint from this lane. No completed physics was repeated.
+
+Current ownership and continuation commands are in ops/next-review-request.md.
+Both retained checkpoint pins and unopened final tests remain unchanged. The
+predictor series stays stopped. Next: finish the fixed fits and paired physical
+reviews; current expert-state coverage alone cannot answer student-state drift.
+
 ## 6 November 05:28 — fixed-review continuation; larger-data launch ready
 
 Lane0batch5 ended normally after completing graph160k seed2 and saving343/500

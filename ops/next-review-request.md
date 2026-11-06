@@ -1,4 +1,4 @@
-# Current — 6 November 05:49 Europe/Tallinn
+# Current — 6 November 05:53 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -9,16 +9,23 @@ viewer/analysis alarms are stale; do not repeat their work.
 
 - GPU large-dose batch1: human-fly-common-large-students-batch1-20261106,
   PID697267/start6708270; ACTIVE since05:39:17. Runtime733751/start6735067,
-  artifacts/runtime/20261106T053917-733751.jsonl. At05:42 graph seed61106111 had
-  4,736/16,384 updates; no completed large endpoint or physical result yet.
+  artifacts/runtime/20261106T053917-733751.jsonl. First graph seed61106111
+  COMPLETE16,384 updates, checkpoint639be20c…; now fittingMLP1.6M seed1.
+  No completed large physical result yet.
   Console common-large-students-batch1-20261106-console.log, receipts same stem
   ending-review. Watcher06:27:49, service06:29:49. Do not duplicate.
-- Original physical lane0batch7: PID809147/start6792228, queued05:48;
+- Original physical lane0batch7: PID809147/start6792228, ACTIVE05:53;
   watcher06:41:49. Continues MLP16k seed2 from255/500 and later lane entries.
   Batch6 normal exit/source/segment hashes verified.
-- Original physical lane1batch7: PID753904/start6752826, queued05:42;
+- Original physical lane1batch7: PID753904/start6752826, ACTIVE05:53;
   watcher06:35:15. Continues graph16k seed2 from225/500. Batch6 normal exit,
   source/segment hashes and costs verified in physical-batches/lane1-batch6/verified.json.
+
+- NEW large graph physical review: human-fly-common-large-physical-graph-1600000-
+  61106111-batch1,PID840760/start6812615,queued05:52. Watcher06:45:12,
+  service06:47:12. Console/receipts in artifacts/runtime with matching stem.
+  Output large-dose/runs/graph-1600000-61106111/development. CPU3GiB,
+  CUDA hidden,1200/1230/1260/1290s review/worker/outer/AIRA.
 
 Inspect BOTH AIRA sections and actual result/failure, worker-result and runtime/
 systemd exit. Queued is not running. Original review continuations use
@@ -71,9 +78,19 @@ fixed endpoint only. No intermediate selection. Launcher installs generic watche
 Completed large endpoints require explicit-campaign routes through
 scripts.common_campaign_entry: prepare-review, review, viewer. All500 paired
 30s cases/full falls remain required. The original lane launcher only handles
-the ORIGINAL18; do not overlap their ownership. No larger physical review is
-currently launched. Fixed update exposure is not convergence, full data coverage
+the ORIGINAL18; do not overlap their ownership. The first graph physical review is now queued (above). Fixed update exposure is not convergence, full data coverage
 or guaranteed skill. Both retained pins/finals remain unchanged.
+
+For a normal deadline in the LARGE graph physical review, verify worker/systemd
+exit, latest saved segment/source/case identities, and write receipt/verified.json
+with passed:true. Continue only that same reviewed endpoint using
+`.venv/bin/python artifacts/runtime/start-common-large-physical-20261106.py
+--run graph-1600000-61106111 --batch N`. This operational launcher reuses the
+qualified explicit-campaign prepare/review routes and generic watcher. It refuses
+active duplicates and failed/incomplete endpoint adoption. No new physics from
+old complete cases; interrupted shards require audit. Do not use the original
+lane launcher for large outputs. At completed matched reviews, use explicit
+campaign viewer route and actual software-browser/full-fall inspection.
 
 ## Completed results — reuse, do not repeat
 

@@ -1,3 +1,37 @@
+## 6 November 05:53 — first 1.6M endpoint complete; physical review queued
+
+The first larger-dose graph fit, seed61106111, COMPLETED exactly16,384 updates
+and1,967,150 target-frame exposures in642.926 learner seconds. Checkpoint SHA
+639be20cd6a266328a6e3fc61291b19570d211413132cb5958b58e2c3c0031a1,
+normal child exit confirmed by the enclosing batch scheduler. Its result records
+pacing disabled, zero yields/sleeps,3GB allocator, peak allocated505,042,432B and
+reserved553,648,128B; external whole-device telemetry remains the aggregate
+budget evidence. Completion is verified in large-dose/graph-seed1-endpoint-
+verified.json. No physical skill result or intermediate selection.
+
+The same GPU batch has moved on to the fresh matched MLP1.6M seed61106111 fit.
+Batch1 remains bounded/watched; the enclosing runtime has NOT yet completed.
+All other fixed endpoints continue in the declared order. Do not duplicate
+training or change its source/data/optimizer/endpoint.
+
+The completed graph's500-case native physical review is QUEUED separately as
+human-fly-common-large-physical-graph-1600000-61106111-batch1,
+PID840760/start6812615, watcher06:45:12/service06:47:12. CPU3GiB,CUDA hidden,
+review1200/worker1230/outer1260/AIRA1290s,45s absolute admission margin. Output
+large-dose/runs/graph-1600000-61106111/development. The already-qualified explicit
+large-campaign preparation/reviewer is unchanged; scheduling uses the reusable
+artifacts/runtime/start-common-large-physical-20261106.py with --run and --batch.
+It refuses active duplicates and incomplete/failed endpoints, installs the
+existing generic exact-PID watcher, and requires verified normal prior batches.
+This is operational routing, not a changed physical method or new qualification.
+
+Original physical lane0batch7 andlane1batch7 are both ACTIVE; their outputs and
+case ownership are disjoint from this new large-dose review. All9 completed
+smaller-dose reviews/4,500 trials and three inspected galleries stay preserved.
+No comparison has qualified robust walking/recovery. The collector is closed,
+retained motor pins/final tests untouched, predictor series stopped. Current
+jobs and exact continuation instructions are in ops/next-review-request.md.
+
 ## 6 November 05:49 — second-seed comparison and replay inspection complete
 
 GRU160k seed61106112 completed all500 native cases, zero30s survivors and zero

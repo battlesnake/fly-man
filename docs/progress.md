@@ -1,3 +1,68 @@
+## 7 November 01:46 — first fresh CPU task-learning endpoint active
+
+The01:25 probe alarm was stale; its completed report, normal exit and hash receipt
+were reused. No old physical check or failed model was repeated. Both AIRA
+sections were empty before the new runner qualification. Latest GPU permission
+remains duty-cycled; no GPU was used in this turn.
+
+New CPU runner qualification COMPLETE/PASSED: three admission/reset-schedule/time
+checks and two actual zero-work CLI invocations. The first saved fresh state; the
+second restored and saved identical learner/optimizer/RNG, native state and replay.
+Zero physical decisions, zero optimizer updates, no production tensors reused.
+Scope20.283740s, peak2,390,732,800bytes; both child exits0 and AIRA normal exit0.
+Report2e187812d62310946fc6879744e9e6f1707a901d3a436aaa261256567ffd2335,
+root artifacts/verification/native-task-runner-20261107, verified.json saved.
+All source, normalization/group, prerequisite input and retained-pin hashes verified.
+The runner-qualification watcher is now stale; do not rerun it.
+
+A separately sealed FRESH production CPU baseline is now running:
+artifacts/task-learning/native-sac-20261107/spec.json,
+SHAc1dadc9b4594ffda5ad2c27f9614cd0846d1767c88320af5a68734f5b30eb72e.
+Fixed100,000 new learning transitions, first512 graph-stochastic warmup then one
+batch16 SAC update per transition:99,488 updates total. Capacity50k host replay,
+absolute500k physical decisions including excluded75-tick full-fall tails. Existing
+physical reward, gamma.999/initialalpha.001, fresh actor/critics and separate RNGs.
+Balanced episode schedule crosses stop/slow/forward0/.5/1m/s with calm/mild20N
+pulse; fitting reset sources10..39 only. Teacher-derived reset provenance is
+explicit; no teacher action/reference/style targets after reset. This is a task
+baseline, not evidence that diverse movements transfer to recovery.
+
+ONLY production owner: human-fly-native-task-segment1-20261107,
+supervisor2970938/start13936190. Generic watcher2970959 is active and bound to that
+owner; review deadline02:08:56.749672, service deadline02:09:26.749672. Actual AIRA
+admission confirmed, CPU one thread,6GiB cap6,442,450,944bytes, zeroVRAMreservation;
+current GPU allocation query empty. Bounds<=900learner/960worker/990AIRA, total
+service30min with45s late-admission margin and night shutdown. No global GPU lock.
+Receipts/console: artifacts/runtime/native-task-segment1-20261107.
+
+At01:45, saved progress showed1664 learning transitions/1152 updates,4214 total
+physical decisions,2550 excluded tail steps,34 physical falls and zero teacher
+queries. No numerical failure recorded. These are unfinished training outcomes;
+no recovery improvement or intermediate admission. Only the fixed complete
+endpoint may receive physical review. The measured run may span multiple normal
+deadlines; the night cutoff does not extend its endpoint or authorize late launches.
+Only after actual normal service/AIRA/worker exit may --verify1 then --segment2
+continue this SAME endpoint, with exact native/learner/replay/behavior RNG. Failure,
+signal, missing result, engineering state or intermediate selection is refused.
+
+While training runs, the endpoint adapter/matrix checks also COMPLETE/PASSED:
+five new tests, zero physics/learned inference/optimizer. Reuses the unchanged
+native recorder; explicitly switches task command rate to0 and evaluates graph
+mean actions. The original recorder's1m/s error stays preserved; task-metrics.json
+uses the actual requested speed. Seven hundred prospective30s cases are sealed:
+unchanged500 walk/push physical cases plus100 calm stop and100 calm slow starts;
+the existing100 calm walk cases are reused, not recollected. Ten source families,
+not700 independent families. Report00c34dfbee8e958d9b78d1bd86f261cb293a6f72e3422eed4ee522119212969c,
+casesb1ae90a497b448ef094e2b11126d3d51a07096e0cebed4ffb0d77face96964ce.
+Scope3.724971s,peak258,793,472bytes. Root task-evaluation-interface-20261107,
+verified.json saved. All endpoint physics/viewers remain pending until completion.
+
+Read ops/native-task-run-20261107.md and ops/task-evaluation-interface-20261107.md.
+No GPU production admission was inferred from earlier profiling; that issue
+remains separate. Both retained pins and unopened finals unchanged. Closed27
+fits/13500cases/teachercollection/predictors stay closed. Active method sources
+are sealed: do not edit them while this run owns its endpoint.
+
 ## 7 November 01:27 — integrated CPU task-learning probe COMPLETE/PASSED
 
 The queued probe admitted normally and finished with 128 fresh learning

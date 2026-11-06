@@ -1,3 +1,50 @@
+# Current — 7 November 01:46: fresh CPU task learner ACTIVE
+
+Check actual Tallinn time/latest messages/pause/hold and BOTH owned AIRA running/
+queued sections. No duplicates or agents. Old probe/runner-qualification alarms
+are now STALE: all completed reports and exits verified, do not repeat checks.
+
+ONLY active production owner human-fly-native-task-segment1-20261107,
+AIRA2970938/start13936190, generic watcher2970959 active. Receipt/console under
+artifacts/runtime/native-task-segment1-20261107; service deadline02:09:26.749672,
+watcher deadline02:08:56.749672. Actual admitted CPU6GiB,one thread,noCUDA/noVRAM,
+<=900learner/960worker/990AIRA,30min total service including queue. No GPU lock.
+Read ops/native-task-run-20261107.md before action. Root artifacts/task-learning/
+native-sac-20261107, spec SHAc1dadc9b4594ffda5ad2c27f9614cd0846d1767c88320af5a68734f5b30eb72e.
+Fixed FRESH100k learning transitions/99488 SACupdates,batch16,first512warmup,
+50k host replay,500k absolute physical decisions including excluded full-fall tails.
+Stop/slow/forward commands0/.5/1m/s crossed with calm/mild20N pulse. All main
+muscles through graph; no teacher inference/targets, inherited or engineering
+weights. Source/config/normalization sealed; do not edit active method files.
+
+At01:45 saved progress1664 learning/1152updates/4214physical/2550tail,34falls,
+zero teacherqueries, no failure. Do not claim endpoint completion or recovery.
+After actual service/AIRA/worker exit, scripts.start_native_task --verify1 checks
+normal exit/source/checkpoint hashes. Only ordinary-deadline permits --segment2;
+never duplicate running/queued work, resume failed/signalled/missing-result actors
+or select intermediates. No automatic fresh retry. Current worker owns its
+checkpoint; do not touch active outputs. Actual endpoint and costs must be read.
+
+Runner qualification COMPLETE:3newtests,two actual zero-work CLI saves/restores,
+zero physics/optimizer; report2e187812d62310946fc6879744e9e6f1707a901d3a436aaa261256567ffd2335,
+scope20.283740s/2,390,732,800B. All older arithmetic/recorder/replay checks complete.
+New endpoint adapter COMPLETE:5tests,700prospective30s cases,zero native/model
+inference/optimizer. Read ops/task-evaluation-interface-20261107.md; root
+artifacts/verification/task-evaluation-interface-20261107, verified.json saved.
+Cases SHAb1ae90a497b448ef094e2b11126d3d51a07096e0cebed4ffb0d77face96964ce.
+Only at100k COMPLETE: scripts.review_native_task --training <completed segment>
+under bounded CPU3GiB,600learner/690outer/720AIRA. SAME500 walk/push cases plus
+100calmstop+100calmslow, graph mean, task rate0; all fullfalls/physicalmetrics,
+source-cluster uncertainty and actual plots/replays required. No promotion yet.
+
+GPU cold wall-time gate remains failed; this CPU route grants no GPU admission.
+Latest permission5/10ms synchronized dutycycle and8GBnightcap. Night08:15 stop
+launches/08:25jobs/08:30report. Preserve bothpins/finals and all old failurebytes.
+Closed27fits/13500cases/teachercollection/predictors stay CLOSED. Continue useful
+work while owned bounded learning proceeds; no unrelated jobs/priority changes.
+
+---
+
 # Current — 7 November 01:27: integrated CPU task-learning probe COMPLETE
 
 Check actual time, latest messages, pause/hold and BOTH owned AIRA sections before

@@ -1,6 +1,7 @@
 # Task learning after the movement-acquisition screens
 
-Status: research and data-interface preparation, not a running learner. The
+Status as of7 November01:46: the first fixed fresh CPU task learner is active;
+see [the declared run](../ops/native-task-run-20261107.md). The
 reference-speed screen and its viewer are complete; all eight edits failed
 controlled-braking acquisition. The earlier offset search also supplied no
 admitted new skill. Neither result warrants training on failed actions as if
@@ -196,3 +197,21 @@ of device activity per phase. That evidence needs an explicit operational pacing
 assessment before production admission. Do not silently turn the old failed
 check into a pass or repeat its completed numerical updates. See the current
 progress/handoff for report identities, costs and the next bounded runner work.
+
+## 7 November fixed CPU baseline
+
+The completed numerical and integration evidence supports one fresh CPU task run
+with100k new learning transitions and99,488 updates, batch16 after512 graph-action
+warmup transitions. It learns from current physical outcomes, not teacher action
+labels. Stop/slow/forward commands cross calm and mild pushes; teacher-derived
+physical resets use fitting sources only. The run is not a diversity-transfer
+comparison and has not established a new skill. Its500k total physical-cost cap,
+50k bounded replay, immutable source/spec and verified-deadline continuation are
+declared before launch. No failed or engineering tensors initialize it.
+
+Eight new operational/evaluation tests and two zero-work CLI invocations passed
+without native integration or optimizer work. The future complete endpoint has
+700 declared30s cases:500 unchanged walk/push cases and200 calm stop/slow probes,
+with explicit task command rate0 and correctly targeted COM-velocity metrics.
+No intermediate actor is eligible. Actual physics and visual review remain pending.
+The separate GPU pacing issue is unresolved; CPU execution does not waive it.

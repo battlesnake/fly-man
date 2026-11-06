@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 01:27
+# Current status — 7 November 2026, 01:46
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -26,8 +26,12 @@ and exact disk/minibatch restoration passed. The CPU-only integrated
 native/replay/SAC probe also passed:128 fresh learning transitions, eight discarded
 updates, exact combined checkpoint restoration and zero teacher queries. Two
 falls and their full tails are preserved. The job took15.0s and peaked at2.41GB.
-A bounded production runner, fixed budget and GPU pacing admission remain open.
-No production fit or recovery gain is claimed.
+The first fresh online task learner is now running on CPU: a fixed100,000 new
+transitions and99,488 SAC updates, covering stop/slow/forward commands and mild
+pushes without teacher targets. It has not completed or established improved
+balance. Bounded segments restore only verified normal deadlines; GPU pacing
+admission remains open. The700-case endpoint review is sealed and awaits the
+complete endpoint. See [the active run specification](../ops/native-task-run-20261107.md).
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical
@@ -90,12 +94,14 @@ a separately declared current-student takeover test could assess which labels
 are useful before any new pooled DAgger round. Native search remains an option
 where teacher continuation fails; neither stage is claimed implemented here.
 
-All training finished at 07:19:52 and GPU compute allocations were released.
+All matched-comparison training finished at 07:19:52 on6 November and its GPU
+compute allocations were released. The new7 November CPU task run is separate.
 The predictor series is stopped; residual production never launched. Existing
 simulation, teacher, fly wiring checks and viewers work; navigation, movement
 repertoire, swatter behavior and robust recovery remain unfinished. See the
 [design review](design-review-20261106.md), [game slice](game-slice.md)
 and [current ownership handoff](../ops/next-review-request.md) before continuing.
 
-The overnight batch is closed. Separately authorized daytime CPU research and
-movement-acquisition work continue; GPU work requires the user's duty cycle.
+The6 November comparison batch is closed. The7 November CPU task-learning run
+is active under its own bounded supervision; GPU work still requires the user's
+duty cycle and separate method qualification.

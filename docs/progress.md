@@ -1,3 +1,39 @@
+## 6 November 06:18 — stale native alarm resolved; null-wiring utilities tested
+
+The02:54 native-recorder alarm is delayed. Its qualification already PASSED:
+190 discarded engineering decisions, zero endpoint trials, all three models'
+exact action/qpos/final parity, no live-state diagnostic mutation and reset checks.
+Original normal scope receipt and500-case matrix remain intact. No old physics,
+CUDA qualification, collection or preparation was repeated for this alarm.
+
+Added isolated human_fly/wiring_controls.py and six passing CPU fixture tests,
+declared in ops/wiring-control-preparation-20261106.md. One constructor preserves
+per-neuron positive/negative in/out degrees and incoming weight multisets; the
+other preserves size,sparsity and global signed weights. Both freeze diagonal
+edges and refuse duplicates. The audit keeps original input/output IDs and
+reports disconnected outputs, compiled edges and effective neuron counts without
+resampling. Local RNG, immutable input, bounded-swap failure and malformed inputs
+are checked. These utilities do not prove mixing or anatomical benefit; outgoing
+weighted strengths can change in the degree control. Six tests passed in the
+bounded CPU scope0.240072s,peak28,648KiB; report artifacts/verification/wiring-
+controls-20261106/report.json. Zero real graphs,actors,optimizers or physics.
+The actual graph has15,091,983 edges; full construction/time/memory and actor
+qualification remain required. Do not launch a production null fit from fixtures.
+All active campaign/recorder sources are unchanged.
+
+Large-dose GPU batch2 is now ACTIVE, runtime20261106T061503-988126.jsonl,
+starting06:15:03. Exact same GRU1.6M seed61106111 continuation from2,408 updates;
+first logged resumed update2,432,latest6,528 at06:17:06. No warmup/intermediate
+selection or changed method. UNPACED --gpu is verified, whole-device peak
+937,426,944B so far;7GB watchdog/8GB cap active. Host6GiB cap reached,zeroOOM/
+kill at this snapshot; do not claim headroom. Receipt large-dose/batch2-launch-
+verified.json. Completed graph andMLP endpoints were skipped, not retrained.
+
+The larger MLP physical review is now ACTIVE (14/500 at06:16); larger graph had
+333/500. Original lane1batch8 continues GRU16k seed2. Teacher baseline and original
+lane0batch8 remain queued; all have exact-PID bounded watchers. No new complete
+physical verdict or controller promotion. Retained pins/finals unchanged.
+
 ## 6 November 06:13 — teacher baseline qualified and queued; eleven reviews complete
 
 The separate teacher recorder passed three fault-attribution tests and24 discarded

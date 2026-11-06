@@ -1,4 +1,4 @@
-# Current — 6 November 06:13 Europe/Tallinn
+# Current — 6 November 06:18 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -8,7 +8,10 @@ viewer/analysis alarms are stale; do not repeat their work.
 ## Current owned jobs
 
 - GPU large-dose batch2: human-fly-common-large-students-batch2-20261106,
-  PID905498/start6888019, QUEUED06:05. Batch1 verified normal in
+  PID905498/start6888019, ACTIVE06:15:03. Actual runtime988126, UNPACED,
+  first resumed GRU update2,432 from2,408; latest6,528 at06:17. Receipt
+  large-dose/batch2-launch-verified.json; VRAM peak937,426,944B so far,
+  host6GiB cap reached withzeroOOM/kill at snapshot. Batch1 verified normal in
   large-dose/batches/batch1/verified.json; graph/MLP seed1 COMPLETE, GRU seed1
   checkpoint2,408/16,384 at ordinary deadline. Batch2 restores exact optimizer/
   RNG for the SAME endpoint then continues declared runs. Inspect actual runtime;
@@ -28,7 +31,7 @@ viewer/analysis alarms are stale; do not repeat their work.
   CUDA hidden,1200/1230/1260/1290s review/worker/outer/AIRA.
 
 - Large MLP physical review: human-fly-common-large-physical-mlp-1600000-
-  61106111-batch1,PID905929/start6888363,queued06:05. Watcher06:57:50;
+  61106111-batch1,PID905929/start6888363,ACTIVE06:16 (14/500). Watcher06:57:50;
   same3GiB CPU/1200/1230/1260/1290s bounds. Completed fixed endpoint only.
 
 Inspect BOTH AIRA sections and actual result/failure, worker-result and runtime/
@@ -82,7 +85,7 @@ fixed endpoint only. No intermediate selection. Launcher installs generic watche
 Completed large endpoints require explicit-campaign routes through
 scripts.common_campaign_entry: prepare-review, review, viewer. All500 paired
 30s cases/full falls remain required. The original lane launcher only handles
-the ORIGINAL18; do not overlap their ownership. Graph physical review is active; MLP review is queued (above). Fixed update exposure is not convergence, full data coverage
+the ORIGINAL18; do not overlap their ownership. Graph andMLP physical reviews are active (above). Fixed update exposure is not convergence, full data coverage
 or guaranteed skill. Both retained pins/finals remain unchanged.
 
 For a normal deadline in either LARGE physical review, verify worker/systemd
@@ -128,6 +131,20 @@ next batch. Failed/incomplete shards require audit, never automatic recollection
 At complete500 inspect100-per-condition outcomes and matched full-fall replays.
 Reference access is privileged; do not substitute these scores for students or
 admit evaluation rows to fitting. Other jobs retain separate ownership.
+
+## Wiring-control preparation COMPLETE — no production null actor
+
+New isolated utilities and six CPU tests passed: ops/wiring-control-preparation-
+20261106.md,human_fly/wiring_controls.py,tests/test_wiring_controls.py.
+Report artifacts/verification/wiring-controls-20261106/report.json; source hashes
+sealed there. Scope0.240072s/28,648KiB,zero real graphs/optimizer/physics. Degree
+control preserves signed degrees and incoming weights but not outgoing weighted
+strength; random control changes degrees/sign pattern. Fixed original interfaces
+are audited, never reselected to conceal disconnected outputs. A swap count is
+not a mixing guarantee. Actual15,091,983-edge cost/structure/actor qualification
+and prospective multiple-null seeds are still needed before any null production.
+No active campaign or recorder source was edited. Do not repeat fixture tests.
+Encoder-only/recurrent-graph and current-student DAgger remain future stages.
 
 ## Completed results — reuse, do not repeat
 

@@ -36,9 +36,8 @@ are expert-state sequences, not current-student DAgger or independent trajectori
 16k/160k rows × three seeds, each 16,384 updates and 1,967,150 target-frame
 exposures. The separate nine-fit 1.6M-row extension started GPU training at05:39.
 It uses the same fixed exposure and fresh initialization. It is unpaced overnight;
-measured whole-device VRAM peaked at1.33GB. The first graph and MLP fits have completed. The graph physical review is active;
-the MLP review and next GPU batch are queued. The GRU continues its same fixed
-endpoint from an ordinary deadline. No complete larger-dose physical result yet.
+measured whole-device VRAM peaked at1.33GB. The first graph and MLP fits have completed. Both graph and MLP physical reviews are active. The next GPU batch resumed
+the GRU at its saved2,408-update ordinary deadline, unpaced overnight. No complete larger-dose physical result yet.
 
 **First physical comparison complete:** 500 cases each for graph/MLP/GRU at
 160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.

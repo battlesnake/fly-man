@@ -32,20 +32,17 @@ closed after meeting its target; 8,000 was a maximum. A balanced 1.6M-row pack i
 complete, nested with the 16k/160k packs and sharing their normalization. These
 are expert-state sequences, not current-student DAgger or independent trajectories.
 
-**Trained:** all 18 matched smaller-dose fits are complete: graph/MLP/GRU ×
-16k/160k rows × three seeds, each 16,384 updates and 1,967,150 target-frame
-exposures. The separate nine-fit 1.6M-row extension started GPU training at05:39.
-It uses the same fixed exposure and fresh initialization. The first seed's larger
-models have finished all 500 physical cases each: no 30-second survivors or numerical
-invalids. Calm mean failure-free time is 4.41/3.43/1.95 s for graph/MLP/GRU. More
-expert-state coverage alone has not solved walking at this fixed training budget.
+**Trained:** all **27 matched fixed fits are complete**: graph/MLP/GRU ×
+16k/160k/1.6M teacher rows × three seeds, each 16,384 updates and 1,967,150 target
+frames. Training finished at07:19:52 and GPU compute allocations were released.
+The interrupted graph run remains excluded; its one audited fresh replacement
+completed from the original initialization. No failed checkpoint was resumed.
 
-A GPU telemetry timeout interrupted the second graph seed. Its weights remain
-excluded. One audited fresh attempt from the original initialization completed;
-its physical review is active. Eight of nine larger-data fits are complete; the
-last GRU stopped normally with 321 updates remaining and its exact continuation
-is queued. Measured whole-device VRAM peaked at 1.33 GB during unpaced night work.
-No failed checkpoint was resumed; the watchdog was not weakened.
+Both first- and second-seed larger-data trios have finished all500 physical cases
+each, with no30-second survivors or numerical invalids. First-seed calm means are
+4.41/3.43/1.95s for graph/MLP/GRU; second-seed means5.20/3.34/1.77s. Remaining
+CPU reviews and matched teacher baseline continue under bounded supervision.
+More expert-state coverage has not solved walking at this fixed training budget.
 
 **First physical comparison complete:** 500 cases each for graph/MLP/GRU at
 160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.
@@ -66,7 +63,7 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Twenty complete model reviews cover 10,000 trials, with no 30-second survivors
+Twenty-one complete model reviews cover 10,500 trials, with no 30-second survivors
 and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is0.79s shorter; MLP/GRU gain tenths of a second. Other paired seed
@@ -82,6 +79,10 @@ mean calm survival is5.43s, so the long example is not typical or a success.
 The second-seed 16k gallery also passes all 15 software-browser and selected
 full-fall visual checks. All active jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
+
+The [third-seed 160k gallery](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106113/index.html)
+also passed all15 software-browser/full-fall checks and visual inspection. Its
+selected14.08-second graph calm fall is longer than the5.28-second mean.
 
 The [first-seed 1.6M gallery](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106111/index.html)
 is now visually verified. The [paired larger-data analysis](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/data-dose-61106111/data-dose-differences.png)

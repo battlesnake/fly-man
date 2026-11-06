@@ -1,3 +1,49 @@
+## 6 November 07:27 — all 27 fixed fits complete; GPU released
+
+Collection alarm03:38 is stale. Closure receipt and balanced1.6M pack hash verify:
+1,920,250 admitted rows,7,927 episodes,1,989,126 decisions; no collect7. The73
+unused schedule cases are below a maximum, not unfinished mandatory collection.
+Receipt artifacts/runtime/stale-collect3-alarm-20261106.json; no repeated physics.
+
+FreshGPUbatch2 admitted07:19:23 and finished normally07:19:52. FinalGRUseed3
+restored update16,063 and completed16,384/1,967,150 target frames, checkpoint
+eb2366215b2ab7cc922070f7300461befe61cead04bb1b03a0f88bbea0ed8656.
+The321 remaining updates took7.207s; whole scope28.665s/6,308,180KiB, whole-device
+VRAM peak937,426,944B,unpaced/zero sleeps. Actual worker/runtime/systemd exits,
+all nine large endpoint hashes and all18 original endpoints verified. No owned
+GPU scope/queue or compute allocations remained on verification. Both pins match.
+large-dose/campaign-complete-verified.json and fresh-retry-1/batches/batch2/verified.json
+seal completion. ALL27 fixed fits now complete; no more GPU fitting in this campaign.
+This is training completion, not physical admission. Original interrupted graph
+weights/cost remain excluded/preserved; no failed restore or intermediate selection.
+
+Third-seed160k gallery COMPLETE: comparisons/160000-61106113/pipeline-complete.json.
+All15 ordinary/final-frame/software renderer checks passed,zero JS/external errors;
+inspected survival/outcome plots, three calm050/source45/index257 full-fall tails
+and mixed064 force frame. Graph/MLP/GRU selectedfalls14.08/6.08/2.72s; graphmean
+5.2756s, so selectedlongtail is not typical or recovery. Floor/COM/momentum legible,
+force92.6N with recorded foot loads253/482N; no toe-caused-fall inference. Normal
+scope26.000s/1,021,568KiB. No startup retry or newphysics for this gallery.
+
+Freshgraph1.6Mseed2 review COMPLETED500cases,zero survivors/invalids; all files
+and normal exits verified. Calmmean5.2032s; wind/lateral/back/mixed3.1966/3.5214/
+3.0706/3.1156s. Its final121cases scope279.162s/1,639,524KiB. Together with completed
+MLP/GRU this closes second-seed1.6M physical trio. There are21 complete reviews/
+10,500 cases,zero30s survivors/numerical invalids; shared source families remain.
+The matched gallery and160k→1.6M second-seed contrast are QUEUED, not yet complete:
+common-large-seed2-gallery-20261106 PID1777284/start7378587 and
+common-large-seed2-dose-comparison-20261106 PID1777257/start7378569,watchers07:41:52.
+Read-only wrappers route ONLY receipt-verified freshgraph output; original failed
+actor remains excluded. Existing analysis/evaluator math unchanged; no newphysics.
+CPU3GiB/330worker/360AIRA and2GiB/180/210 respectively,absolute900s includingqueue.
+
+Graph1.6Mseed3 batch1 ended normally404/500; all files verified,scope1116.794s/
+1,709,448KiB. Only96 remainingcases queuedbatch2 PID1764429/start7357620,
+watcher08:16:02. FinalcompletedGRUseed3 now has its first500case review queued
+PID1759630/start7350913,watcher08:14:55. Other original/large/teacherCPU scopes
+remain separately owned. No duplicate fits/reviews/collection. CommonGPU remains
+night-only; stop launches08:15/jobs08:25/report08:30. Pins/finals unchanged.
+
 ## 6 November 07:19 — second-seed data contrast complete; two larger controls fully reviewed
 
 The03:34 MLP/GRU review2 alarm is stale; both first-seed160k reviews and gallery

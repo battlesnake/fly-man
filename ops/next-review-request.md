@@ -1,55 +1,58 @@
-# Current — 6 November 07:19 Europe/Tallinn
+# Current — 6 November 07:27 Europe/Tallinn
 
 Check actual time, latest messages, pause/hold markers and BOTH host AIRA running
-and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31/03:33/03:34
+and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31/03:33/03:34/03:38
 batch1/review2 and all old qualification/collection/first-seed alarms are stale.
 
-## Actual current ownership — checked07:18:01
+## Fixed training and collection COMPLETE
 
-- GPU freshbatch1 COMPLETED normally07:03:13, five new complete endpoints;
-  finalGRUseed61106113 stopped normally16,063/16,384. Eight of nine complete.
-  batch1/verified.json saved. SAME321updates QUEUED in freshbatch2,
-  PID1674271/start7252238,watcher07:58:28/service08:00:28. No duplicate fit.
-  Console common-fresh-students-batch2-20261106-console.log; output
-  large-dose/fresh-retry-1/batches/batch2. Check actual worker/runtime/result.
-- Original lane0batch10 NORMAL: MLP16kseed3 at217,all saved hashes verified.
-  Lane0batch11 PID1730427/start7311910 QUEUED. Lane1batch11 ended
-  normally at169 graph16k seed3; ALL saved hashes verified. Lane1batch12
-  PID1711902/start7294155 QUEUED. Previous normal batches verified. Third-seed
-  160k trio COMPLETE; remaining16k seed3 cases owned by these lanes. Same
-  scripts.start_common_physical_lane; never repeat saved cases.
-- Large freshgraphseed2 batch1 NORMAL379/500,ALL case hashes verified. Batch2
-  PID1711638/start7293909 QUEUED,watcher08:05:25; skips379. Use
-  start-common-fresh-physical-20261106.py ONLY for this replacement tree.
-- LargeMLP/GRUseed2 COMPLETE500 each,zero survivors/invalids,all case files
-  verified and normal exits. Their completed-verified.json receipts saved. Do not
-  rerun; matched gallery awaits freshgraphseed2. Largegraphseed3 PID1605440/
-  start7223499 ACTIVE,watcher07:53:41.
-- LargeMLPseed3 PID1675359/start7252990 QUEUED,watcher07:58:36. Complete endpoint
-  253cf20a… has16,384updates/1,967,150frames. GRUseed3 is INCOMPLETE: no physical
-  review until its remaining321 updates and normal parent exit are verified.
-- Recovered teacherbatch1 normal144/500, onechartfailure/zero numericalinvalids,
-  receipt verified. Recoveredbatch2 PID1681550/start7257044 QUEUED,watcher07:59:17,
-  skips all144. Use start-common-teacher-recovered-review-20261106.py only.
+ALL27 declared fits complete:18 original16k/160k plus9 large1.6M,each16,384updates/
+1,967,150targetframes. FinalGRUseed3 normal continuation completed07:19:52;
+checkpointeb236621… under large-dose/runs/gru-1600000-61106113/training-resume-1.
+large-dose/campaign-complete-verified.json and fresh-retry-1/batches/batch2/verified.json
+save actual endpoint/source/pin/runtime checks. GPU scope/queue empty and no
+compute allocations at verification; do NOT launch more fits from stale alarms.
+Original interrupted graphseed2 remains EXCLUDED; one fresh replacement complete.
+Collection CLOSED,balanced1.6M pack complete; do not run collect7 or remaining73
+optional schedule cases. Receipt collection-target-complete.json explains maximum.
 
-Actual snapshot artifacts/runtime/common-current-ownership-20261106-0719.json:
-oneCPU scope and sevenqueuedjobs. Check actual status before action. FinalGPU321
-updates still awaiting memory admission; no priority changes/resubmission.
-Third-seed160k gallery common-160k-seed3-gallery-20261106 PID1699882/start7279859
-is still QUEUED,CPU3GiB/absolute900s,watcher07:25:25. Output
-comparisons/160000-61106113; inspect actual browser reports/fullfalls. If queue
-expires, preserve evidence and check whether any output exists before a retry.
+## Current CPU ownership
 
-Second-seed16k→160k comparison COMPLETE and visually inspected; do not repeat.
-comparisons/data-dose-61106112,inspection-complete.json. Graph calm+1.4816s
-(pointwise source interval0.408835–2.519430),MLP+0.3630,GRU+0.3612s. Graph COM
-velocity error worsens slightly; longer survival is not recovery. First-seed graph
-calm difference was negative. No pooled data-dose conclusion; no newphysics.
-Scope8.210s,peak accounting1GiB/cap reached,no headroom claim.
+- Original lane0batch11 PID1730427/start7311910 and lane1batch12 PID1711902/
+  start7294155 ACTIVE. Same remaining16k seed3 cases,skip verified completed shards.
+- LargeMLPseed3 reviewPID1675359/start7252990 ACTIVE,watcher07:58:36.
+- LargeGRUseed3 reviewPID1759630/start7350913 QUEUED,watcher08:14:55.
+- Largegraphseed3 batch1 NORMAL404/500,all case hashes verified. Batch2PID1764429/
+  start7357620 QUEUED,watcher08:16:02; only96remainingcases.
+- Teacher recoveredbatch2 PID1681550/start7257044 ACTIVE,watcher07:59:17.
+  Same500-case privileged baseline; started from144savedcases,onechartfailure.
+- Second-seed1.6M saved comparisonPID1777257/start7378569 and galleryPID1777284/
+  start7378587 QUEUED,watchers07:41:52,absolute900s includingqueue. Output
+  large-dose/comparisons/data-dose-61106112 and1600000-61106112. Inspect actual
+  results/plots/browser/falls, preserve failures; no completion claimed yet.
+  Existing wrappers validate fresh-retry receipt and route only freshgraphseed2,
+  never originalfailedtree. No learning/inference/newphysics; sameanalysis math.
 
-Large FIRST-seed gallery and paired data analysis COMPLETE,
-including one successful unchanged browser-only retry after preserved startup
-failure. Its pipeline-complete.json is saved; do not repeat from stale alarms.
+All job names/consoles/receipts under artifacts/runtime; inspect BOTH AIRA sections
+before action. Actual07:23:48 snapshot common-current-ownership-20261106-0724.json
+predates freshgraphseed2 completion and new saved-data jobs. Genericwatchers and
+absolute night bounds apply; no queuepriority changes.
+
+## Newly completed reviews and galleries
+
+Freshgraph1.6Mseed2 COMPLETE500; finalbatch279.162s/1,639,524KiB,all case files and
+normal exits verified. Calmmean5.2032s,zero survivors/invalids. Together withMLP/GRU
+this completes the matched second-seed1.6M physical trio. There are21complete model
+reports/10,500cases,zero30s survivors/invalids; fifteenoriginal plus sixlarge.
+Third-seed160k gallery COMPLETE/pipeline-complete.json,all15 ordinary/finalframes,
+actualSwiftShader,plots/selectedfullfalls visually inspected. Scope26s/1,021,568KiB.
+No startupfailure/retry. Allfirst/secondseedoldgalleries also complete; don'trepeat.
+
+Second-seed16k→160k comparison COMPLETE and visually inspected:
+comparisons/data-dose-61106112,inspection-complete.json. Graphcalm+1.4816s,
+MLP+0.3630,GRU+0.3612; graphCOM velocityerror worsens slightly. Firstseedgraphcalm
+contrastnegative. One seedperreport,pointwiseclusters,notgeneraldata-dose/recovery.
+Scope8.210s,peakaccounting1GiB/capreached,noheadroomclaim.
 
 ## All three 160k seeds — descriptive summary complete
 
@@ -65,10 +68,10 @@ One seed,160k→1.6M, identical updates/exposure/norm and500paired cases/model:
 graph mean survival+0.3832s calm,+0.17–0.25s disturbed; MLP mostlynegative,
 GRUnearzero. Pointwise source-cluster intervals, tenfamilies, no multiplicity
 correction or training-seed pooling. No30ssurvival/recovery/convergence claim.
-No physics/inference/optimizer. Utility scripts.compare_common_campaigns needs
-explicit audited fresh-retry routing before using failed-original graphseed2.
-All20 complete model reports cover10,000cases,zero survivors/invalids; fifteen
-original-dose models plus five larger-dose models. Remaining reports incomplete.
+No physics/inference/optimizer. Second-seed analysis now uses an explicit receipt-checked wrapper for the fresh
+replacement; never use failed-original graphseed2.
+All21 complete model reports cover10,500cases,zero survivors/invalids; fifteen
+original-dose models plus six larger-dose models. Remaining reports incomplete.
 
 ## GPU supervision failure and ONE fresh attempt
 
@@ -88,7 +91,7 @@ Endpoint receipt fresh-retry-1/graph-seed2-endpoint-verified.json. The new wrapp
 only routes this run's output; all other runs follow original campaign order.
 
 Same campaign SHAa90b7a61f1a5c4efd02c595c94c2de1652b0c0a33b8dcc1c8889b90a67411b5f,
-nine1.6M fits; all math/data/seeds/exposure unchanged. Current continuation command:
+nine1.6M fits; all math/data/seeds/exposure unchanged. Historical continuation command (all fits now COMPLETE; do not invoke):
 artifacts/runtime/start-common-fresh-gpu-20261106.py --campaign
 artifacts/repertoire/common-students-20261106/large-dose/campaign.json --batch N.
 Only normal worker/runtime/child exits permit continuation, after saving

@@ -1,3 +1,87 @@
+## 6 November 05:15 — 16k replay review complete; other seeds continue
+
+The 15 selected matched16k first-seed clips are built and visually accepted:
+artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html.
+All ordinary and final frames, cameras, playback and mechanics scrubbing pass
+in one actual ANGLE SwiftShader session. Inspected both outcome/survival plots,
+three matched final falls and the actual109.034N force display. Complete
+recordings remain; longest selected calm graph fall is17.56s, not a30s survivor.
+No new dynamics, inference or optimizer calls. Existing160k gallery unchanged.
+
+Scope logged normal completion in35.741s, peak1,362,064KiB under2GiB. Actual
+build/check reports and worker completion line exist, but the outer tool session
+returned143. That wrapper-status discrepancy is preserved explicitly in
+pipeline-complete.json; no normal outer-exit or cause is claimed, and no completed
+physics/gallery is repeated. No JavaScript exceptions or new browser failure
+reports. Both this gallery and the dose-analysis watcher may now deliver stale
+completion messages; their artifact/visual reviews are complete.
+
+Lane1batch5 ended normally (688.265s/1,783,120KiB), completing GRU16k seed1 and
+saving267/500 MLP160k seed2 cases. Sources and both segment hashes verify.
+Continuation lane1batch6 is queued, PID511342/start6575806, watcher06:05:44,
+CPU3GiB under the existing bounded launcher. Lane0batch5 and collection6 were
+active at05:12. No overlapping lane or completed-case replay was launched.
+
+Latest collection snapshot: 6,760 episodes /
+1,637,500 admitted rows /1,696,106 decisions,
+zero numerical invalids and the same two excluded chart failures. Wind admitted
+count is1528; all four strata must reach1,600 before the balanced pack.
+No larger-dose fit or GPU job has been launched. All18 existing fits remain
+complete; remaining reviews continue. Pins/final tests stay unchanged.
+
+## 6 November 05:06 — first seed complete; paired data-dose comparison
+
+The delayed 02:20 alarm referred to completed pilot/preparation work and was not
+repeated. Current scopes and queues were checked. The first seed now has all
+six complete fixed-endpoint reviews: graph/MLP/GRU at 16k and 160k teacher rows.
+All 3,000 physical trials fall before 30 seconds; zero numerical invalids.
+The newly completed GRU16k calm mean is 1.5626 seconds; its other condition means
+range 1.5520–1.5602 seconds. This is baseline locomotion failure, not recovery.
+The remaining training seeds continue in the existing disjoint CPU lanes.
+
+A saved-data comparison is COMPLETE and its plot inspected:
+artifacts/repertoire/common-students-20261106/comparisons/data-dose-61106111.
+No new physics, actor inference or optimizer. It reuses the qualified paired
+source-cluster bootstrap (100 identical cases/condition, ten source families,
+2,000 resamples) and checks arithmetic against the saved condition means.
+Contrast is 160k minus 16k rows at identical optimizer/target-frame exposure:
+
+- Graph calm failure-free time: −0.7894 s, pointwise 95% interval
+  [−1.5532, −0.1138]. All four disturbed-condition intervals include zero.
+- MLP calm: +0.1982 s [−0.0512, +0.4346]; disturbed means improve by
+  +0.1162 to +0.3216 s, with their pointwise intervals above zero.
+- GRU calm: +0.3510 s [+0.2180, +0.4904]; disturbed means improve by
+  +0.2698 to +0.3474 s, with their pointwise intervals above zero.
+
+These are exploratory pointwise intervals for ONE training seed, without
+multiplicity adjustment. They do not establish a general architecture/data-dose
+effect, convergence or recovery. No intermediate selection, new gate, motor
+promotion or final-test opening. Longer survival can include time before a
+pulse; all failed runs remain included. Complete the other fixed seeds/dose
+before broad conclusions; expert-state data is still not student-state DAgger.
+
+Analysis scope ended normally in 9.960 seconds. Reported peak RSS reached its
+512 MiB cap; adequate memory headroom is NOT established. Use more reserve for
+comparable future saved-data analysis. Source/report/plot/console hashes and
+visual inspection are saved in pipeline-complete.json. No repeat is needed.
+
+The 16k first-seed three-model gallery is queued as
+human-fly-common-16k-gallery-20261106, PID436180/start6512539, tool session44317.
+Console artifacts/runtime/common-16k-gallery-20261106-console.log; output
+common-students-20261106/comparisons/16000-61106111. CPU2GiB, software-only,
+310/330s worker/AIRA and 900s total queue+execution bound. It reuses completed
+physics, builds actual selected full-fall clips, then checks ordinary and final
+frames in one software-browser session. Inspect actual build/browser results
+and selected images before visual acceptance. No gallery result is claimed yet.
+Its generic exact-PID watcher is verified, deadline05:17:41. Separate analysis
+watcher may deliver a stale completion; that analysis is already fully reviewed.
+
+Collection6 remains queued (PID388843,11GiB); lane0batch5 queued (PID398278,3GiB);
+lane1batch5 active (PID347794,3GiB) at05:03. Their existing bounded services/
+watchers remain authoritative; do not duplicate them. No GPU job was launched.
+The balanced1.6M pack and separate nine fits still await collection availability.
+Both retained pins stay unchanged. All overnight limits remain in force.
+
 ## 6 November 04:57 — collection deadline verified; bounded continuations queued
 
 Collection segment 5 ended normally: 6,418 completed episodes, 1,555,000 admitted

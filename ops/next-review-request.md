@@ -1,4 +1,4 @@
-# Current — 6 November 04:57 Europe/Tallinn
+# Current — 6 November 05:15 Europe/Tallinn
 
 Check actual time, later messages, pause/hold markers, progress and BOTH host
 AIRA scopes/queued jobs. No duplicate continuations or sub-agents. Predictor
@@ -11,14 +11,28 @@ Initial 160k seed61106111 reviews COMPLETE: 500 cases each, zero invalids,
 zero 30s survivors. Calm means graph4.0236/MLP3.5518/GRU1.9136s. No promotion,
 final-test opening, wiring advantage or recovery claim. Retained pins unchanged.
 
-Five physical reviews COMPLETE (2,500 trials): initial160k seed1 allthree,
-plusMLP16k and graph16k seed1. Allzero30s survivors/invalids. Graph16k calm4.813s,
-MLP16k3.3536s; no general data-dose/architecture conclusion from one seed.
+Six physical reviews COMPLETE (3,000 trials): first seed all3 architectures
+at16k/160k. Allzero30s survivors/invalids. GRU16k calm1.5626s. No promotion.
+Paired saved-data dose comparison COMPLETE/plot inspected:
+comparisons/data-dose-61106111 under campaign. Graph calm160k-minus16k−.7894s
+CI[−1.5532,−.1138]; disturbed graph CIs include0. MLP/GRU disturbed differences
++.12–.35s, pointwise intervals positive. One seed, ten source clusters,
+exploratory/no multiplicity adjustment; no general architecture/data conclusion
+or recovery. No new physics/inference/optimizer. Pipeline receipt saved, scope
+9.960s; peak512MiB reached cap, so future comparable analysis needs more reserve.
+Do not repeat from its now-stale generic completion alarm.
+
+16k first-seed gallery COMPLETE/visually accepted: campaign/comparisons/16000-61106111.
+All15 ordinary/final-frame/browser checks pass; SwiftShader verified. Two plots,
+three final falls and109.034N force image inspected. pipeline-complete.json saved.
+No new physics. Scope35.741s/1,362,064KiB logged normal; outer tool exit143 is
+preserved as unresolved wrapper discrepancy, not hidden or claimed normal.
+Both gallery and dose-analysis completion alarms are stale; do not repeat them.
 
 CURRENT physical lanes (durable systemd/AIRA):
-- lane0 batch5: PID398278/start6480661; queued04:57; graph160k seed2 resumes355/500;
+- lane0 batch5: PID398278/start6480661; active05:12; graph160k seed2 review;
   watcher2026-11-06T05:49:53.420777+02:00, artifacts/runtime/common-physical-lane0-batch5-watch-20261106.
-- lane1 batch5: PID347794/start6425015; still queued04:56; GRU16k seed1 resumes377/500;
+- lane1 batch5: PID347794/start6425015; active05:03; GRU16k seed1 COMPLETE, lane continues next odd-index run;
   watcher05:40:36, artifacts/runtime/common-physical-lane1-batch5-watch-20261106.
 Lane0 batch4 ended normally: 515.161s/1,822,324KiB, saved/source hashes verified.
 Check actual scopes before acting. Each3GiB CPU, existing1440/1530/1560 bounds.
@@ -48,7 +62,7 @@ Collection5 ended normally: 6,418 episodes /1,555,000 admitted rows /
 Receipt segments/collect5.json; scope1,507.037s, peak9,958,952KiB (94% of10GiB).
 Wind1,451 admitted episodes; balanced pack still needs1,600 PER STRATUM.
 
-QUEUED collection6: human-fly-common-bank-collect6-20261106, PID388843/start6474285.
+ACTIVE collection6: human-fly-common-bank-collect6-20261106, PID388843/start6474285.
 Four processes/one thread each, same immutable collector/source/episode schedule,
 CPU11GiB (extra reserve after measured94% peak), noCUDA. Child1500/1590/1620s;
 absolute service shutdown05:50:49, worker45s margin, watcher05:48:49. Generic
@@ -56,7 +70,9 @@ exact-PID watcher verified active. Receipts artifacts/runtime/common-bank-collec
 review-20261106. Check worker-result/failure AND systemd exit. Save collect.json
 as a new segment receipt before continuation. Collector verifies/skips complete
 shards; incomplete/changed shards require explicit audit, never recollect.
-No new rows from this queued segment are claimed yet.
+Latest05:15 snapshot: 6760 episodes/1637500 admitted rows/
+1696106 decisions,zero invalids/same two chart failures; wind1528 admitted.
+Balanced pack still requires1600 per stratum. Do not infer availability from total rows alone.
 
 Prepared larger-dose data handling: ops/common-large-dose-data-20261106.md,
 human_fly/common_data_packing.py, scripts/pack_common_student_large.py.

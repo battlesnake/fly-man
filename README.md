@@ -4,15 +4,16 @@ A simulated human controlled through a trainable fruit-fly connectome. The inten
 game character searches a room for an exit, mistakes glass for open space, flees a
 fly-swatter, and eventually responds to hits with gestures.
 
-**Current result:** simulation, teacher control, graph muscle control and replay
-viewers work. Robust disturbance recovery and phase-free movement do not yet work.
-An older phase-free fit passed 6/8 short calm and 3/8 mild-push trials and was
-rejected. The current matched fresh graph/MLP/GRU comparisons also remain weak:
-no 30-second survivors in the completed reviews. No connectome advantage is established.
+**Current result:** all 27 matched graph/MLP/GRU fits and 13,500 physical trials
+are complete, with zero 30-second survivors and zero numerical invalids. Increasing
+expert data from 16k to 1.6M rows did not solve phase-free walking. The privileged
+teacher survives 82/100 calm trials but fails many disturbances. No connectome
+advantage or new robust recovery controller is established.
 
-**Current work:** larger, diverse teacher/student-state datasets and matched
-MLP/GRU/graph comparisons, with larger paired physical evaluations. The learned-
-dynamics predictor series is stopped; it produced no new controller improvement.
+**Next work:** inspect the saved teacher replays, then qualify useful labels on
+current student-visited states and continue the matched controls. The larger bank
+contains expert-state coverage, not current-student DAgger. The learned-dynamics
+predictor series is stopped. No training or collection is currently running.
 
 - [Current status and what's actually running](docs/status.md)
 - [Design review, corrections and revised experiments](docs/design-review-20261106.md)

@@ -1,3 +1,71 @@
+## 6 November 08:21 — shutdown verified
+
+Final closure receipt artifacts/runtime/overnight-close-20261106.json verifies
+BOTH owned AIRA sections empty, no running review watcher, successful empty GPU
+compute-process query, and both retained checkpoint hashes unchanged. No unrelated
+jobs stopped. All27fits/13,500student trials,500teacher trials and nine student
+galleries complete. Only the saved teacher replay build/browser/visual check
+remains; it was cancelled before admission at the wind-down cutoff. No physical
+trial or training needs to be resumed. This overnight batch is closed.
+
+## 6 November 08:18 — overnight comparison closed; teacher baseline complete
+
+ALL27 fixed fits and13,500 native student trials are COMPLETE: zero30s survivors,
+zero numerical invalids. Consolidated per-seed/per-condition table and report are
+comparisons/all-27/{summary.md,report.json,verified.json}; all nine15-clip galleries
+and six paired dose contrasts are complete and visually inspected. Campaign
+receipt comparisons/campaign-complete.json. Same ten source families recur across
+models; no13,500-independent-start claim. No promotion or final-test opening.
+
+Final saved third-seed16k gallery/contrast/table job exited normally33.202s,
+peak1,077,736KiB. All15 ordinary/final software-browser checks passed with verified
+SwiftShader, zero JavaScript exceptions/external requests. Inspected dose/survival/
+outcome plots, graph/MLP/GRU final falls and force/COM image. Selected calm017
+source41/index269 falls16.12/1.42/1.38s; graph mean4.9224s, longest selected fall
+is not representative. Lateral065 force71.1N and solver loads518/697N. Receipts
+pipeline-complete.json and inspection-complete.json saved. Graph third-seed
+16k→160k calm+.3532s CI[−.4244,+1.1354]. No new physics/inference/optimizer.
+
+The privileged teacher baseline COMPLETED all500 cases at08:11:51:341,594 decisions,
+341,583 teacher calls, zero fitting rows/optimizer/numerical invalids. Thirty-second
+survivors per100 calm/wind/lateral/back/mixed=82/0/17/11/0. Mean failure-free time
+27.9762/9.7458/11.3870/9.1966/4.1782s. All500 files/source/identity hashes and
+normal worker/systemd exit verified; recoveredbatch3-review/verified.json. Last
+scope1089.333s/1,539,024KiB. Original summary-directory failure/58cases preserved;
+no teacher physics repeated. Administrative receipt extraction initially had a
+Python syntax error and then assumed the wrong AIRA console prefix; neither
+executed physics or changed evidence. The final receipt uses actual normal exit.
+
+Four teacher-chart events are separate from numerical invalids: wind008/wind061/
+lateral096 after physical falls (2/2/7held-command tail ticks), mixed078 before
+fall at7.32s (adverse outcome). Calm walking is feasible with privileged reference
+feedback; the teacher itself is not a reliable recovery solution under every
+condition. These rows are not fitting labels, a fair architecture arm, or proof
+of student recovery. Teacher survival also needs physical recovery interpretation.
+
+A saved teacher/student replay builder is prepared/syntax checked, with first
+160kseed61106111 comparators fixed and teacher privilege/held-command/chart events
+explicit. Its request human-fly-common-teacher-saved-viewer-20261106 (PID2684440/
+start7664220) remained queued at08:15. Exact ownership checked, then that unit and
+its generic watcher stopped at08:15:53; no worker/output/new physics or inference.
+Receipt common-teacher-saved-viewer-20261106-review/queue-cancelled.json. The viewer
+is NOT built/visually accepted. Next authorized CPU session should run this saved
+postprocessing; never repeat the500teacher trials or reuse its dated night wrapper.
+
+BOTH AIRA sections now empty for Human Fly. GPU compute query empty at08:08 and
+both retained checkpoint hashes match. All training ended07:19:52; collection is
+closed at1,920,250admitted rows/7,927episodes. No unrelated jobs or queue priorities
+changed. The overnight batch is CLOSED before08:30. README/status/replay index
+and current handoff now reflect the completed comparison and single pending viewer.
+
+Next research after saved replay inspection: a bounded current-student-state
+teacher-takeover qualification and common pooled data, rather than more expert-
+only rows. Teacher failures need native search/task learning, not success labels.
+Null-graph/recurrent graph controls remain unrun; no new production hypothesis
+is launched by this note. Fixed exposure does not establish convergence and the
+GRU context sampler finding remains a hypothesis, not a diagnosis. Preserve all
+failures, retained controllers, source receipts and unopened finals.
+
 ## 6 November 08:04 — all 27 physical comparisons complete; final saved reporting queued
 
 The last GRU16kseed3 review reached500 cases. All saved case files, source/identity

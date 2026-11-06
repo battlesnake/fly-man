@@ -46,6 +46,9 @@ def main():
     chart = sorted(r['case']['id'] for r in rows if r['teacher_chart_error'] is not None)
     if chart:
         selected.setdefault(chart[0], []).append('first teacher chart failure, including post-fall events')
+    before_fall = sorted(r['case']['id'] for r in rows if r['outcome']['reason'] == 'teacher_chart')
+    if before_fall:
+        selected.setdefault(before_fall[0], []).append('first teacher chart adverse outcome before a physical fall')
     clips = []
     for cid in selected:
         for run, review in reviews.items():

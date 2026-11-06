@@ -25,3 +25,11 @@ Preserve any partial postprocessing failure; never repeat physics. CPU 3 GiB,
 worker 360 s / outer 390 s / AIRA 420 s, with absolute queue+job deadline before
 08:25 and no new job after08:15. The builder is syntax-checked, not yet executed;
 actual teacher baseline remains incomplete at declaration time.
+
+
+At08:15:53 the one queued viewer request was cancelled before any work/output;
+see common-teacher-saved-viewer-20261106-review/queue-cancelled.json. The500teacher
+baseline is now COMPLETE and verified. Builder remains unexecuted; it also includes
+the first pre-fall chart adverse outcome, separately from post-fall held-command
+events. In a subsequent bounded CPU session run the module directly; do not reuse
+the one-off night wrapper's dated admission assertion. No repeat physics.

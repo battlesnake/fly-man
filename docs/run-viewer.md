@@ -4,9 +4,11 @@ Current matched phase-free comparisons (6 November):
 
 | Teacher rows | Seed 61106111 | Seed 61106112 | Seed 61106113 |
 | ---: | --- | --- | --- |
-| 16,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106112/index.html) | Saved replay build queued |
+| 16,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106113/index.html) |
 | 160,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106113/index.html) |
 | 1,600,000 | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106113/index.html) |
+
+The [complete 27-model table](../artifacts/repertoire/common-students-20261106/comparisons/all-27/summary.md) keeps all three seeds and five conditions.
 
 Each linked gallery contains 500-case-per-model outcome curves and 15 selected,
 matched full-fall replays for the graph, MLP and GRU. All linked galleries passed

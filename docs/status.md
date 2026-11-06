@@ -1,4 +1,4 @@
-# Current status — 6 November 2026, 08:06
+# Current status — 6 November 2026, 08:17
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical
@@ -33,16 +33,33 @@ That is a possible limitation of this recipe, not a demonstrated cause of falls.
 Current-student coverage, teacher feasibility, optimization and memory initialization
 still need to be separated. Null-graph production controls have not run.
 
-**Finishing now:** saved third-seed16k replays, the final data-dose contrast and
-a consolidated 27-model table are queued in one bounded CPU job. Eight other
-15-clip comparison galleries are complete and visually inspected; see the
-[replay index](run-viewer.md). They preserve full falls, force/load timing and
-COM/momentum diagnostics. No physics is repeated for postprocessing.
+**Comparison complete:** the [27-model table](../artifacts/repertoire/common-students-20261106/comparisons/all-27/summary.md), all six data-dose contrasts and all nine
+15-clip galleries are complete and inspected; see the [replay index](run-viewer.md).
+They preserve full falls, force/load timing and COM/momentum diagnostics.
 
-The matched privileged teacher baseline remains active and incomplete. It uses
-the same 500 physical cases but receives reference timing and poses. Its eventual
-results are a feasibility control, not a fair phase-free architecture comparison.
-A clearly labelled matched replay builder is prepared, not yet executed.
+The matched privileged teacher baseline also completed all 500 cases:
+
+| Condition | 30-second survivors | Mean failure-free seconds |
+| --- | ---: | ---: |
+| Calm | 82/100 | 27.98 |
+| Wind | 0/100 | 9.75 |
+| Lateral | 17/100 | 11.39 |
+| Back | 11/100 | 9.20 |
+| Mixed | 0/100 | 4.18 |
+
+There were no numerical invalids. Four teacher-coordinate failures are preserved:
+three occurred after physical falls (11 held-command tail ticks total); one was
+a pre-fall adverse outcome. Reference timing and poses are privileged, so this is
+a feasibility control, not a fair phase-free architecture comparison. Calm walking
+is possible with this teacher, but it is not a reliable recovery-label generator
+for every disturbed state. Survival alone does not establish physical recovery.
+
+The teacher replay builder is prepared, but its queued CPU job was cancelled at
+the 08:15 wind-down before any work ran. All teacher physics is complete and must
+not be repeated. Next CPU work is that saved-data viewer/software/visual check;
+then a separately declared current-student takeover test can assess which labels
+are useful before any new pooled DAgger round. Native search remains an option
+where teacher continuation fails; neither stage is claimed implemented here.
 
 All training finished at 07:19:52 and GPU compute allocations were released.
 The predictor series is stopped; residual production never launched. Existing
@@ -50,3 +67,5 @@ simulation, teacher, fly wiring checks and viewers work; navigation, movement
 repertoire, swatter behavior and robust recovery remain unfinished. See the
 [design review](design-review-20261106.md), [game slice](game-slice.md)
 and [current ownership handoff](../ops/next-review-request.md) before continuing.
+
+The overnight batch is closed: no owned running or queued compute remains.

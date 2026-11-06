@@ -1,4 +1,33 @@
-# Current — 6 November19:19: speed-reference check QUEUED
+# Current — 6 November19:43: research and speed-reference qualification COMPLETE
+
+Read docs/repertoire-research-20261106.md and latest progress. User requested
+continued research and Claude discussion; two actual public-only exchanges and
+primary-source checks are complete, with critique and costs saved. The attempted
+private project brief was blocked by automatic approval review and remains unsent.
+Do not re-send it indirectly. Public-literature discussion worked without it.
+
+Speed editor qualification COMPLETE/PASSED, four tests/12teacherqueries/zero
+integration, exact zero-edit output and unchanged physical/student inputs. Report
+and verified receipt at artifacts/verification/reference-speed-interface-20261106.
+Source/pin hashes and normal AIRA exit checked. Original queue expired before
+work; admission2 passed with unchanged180sworker/210sAIRA/3GiB. All old watcher
+messages for this check are now stale; do not repeat it or its tests.
+
+Both owned AIRA sections empty at19:40, no GPU work. The gaming hold is released
+with duty-cycle permission, not an invitation to use an unqualified daytime GPU
+path. Keep verified5mswork/10ms synchronized pauses and aggregate caps.
+
+Next concrete work: implement/seal the proposed native speed-response screen in
+ops/reference-speed-screen-20261106.md before launching it. Four fitting starts,
+rates1/.8/.6, full falls, max2836 decisions including a new16-decision recorder
+route comparison. This is a draft, not an existing runner/active job or physical
+success. No new student fit. Current teacher action changes are large but could
+destabilize; measure actual motion/contact/stable return. No automatic larger grid
+on failure. Preserve pins/finals and closed campaigns; no agents or duplicates.
+
+---
+
+# Archived — 6 November19:19: speed-reference check QUEUED
 
 Read ops/reference-speed-interface-20261106.md. New speed editor and four unit
 tests are prepared; actual CPU routing qualification has not run/passed yet.

@@ -1,3 +1,58 @@
+## 6 November 19:43 — research discussion, saved-log analysis and interface check complete
+
+The user explicitly requested continued ideation/research and Claude discussion.
+Completed a new primary-source review of KINESIS, MuscleMimic, MuscleVAE, DEP-RL,
+MuJoCo MPC and DAgger, plus the R2D2 author reference for recurrent-state handling.
+Findings and explicit limits: docs/repertoire-research-20261106.md. No assumption
+that a paper's body, control interface, hardware or motion gallery transfers to
+our recovery task. KINESIS supplies an example of a separate task-learning stage;
+MuscleMimic's scale and force-modified jumping need explicit qualification here.
+
+Two actual public-only exchanges with Claude Sonnet5.5 completed. I challenged
+the initial command-masking causal inference, statistical dependence, the
+generator/reference-free distinction and the claim that task learning requires
+RL. Claude revised those points; further flawed suggestions remain rejected in
+the local assessment, including using a scoring model for physical admission and
+delaying task learning until a successful repertoire comparison. Claude explicitly
+did not read the papers; the primary-source checks were performed separately.
+
+Automatic approval review blocked the new private project brief, which remains
+UNSENT. The successful safer consultations used only public-paper URLs and general
+research questions; no local results/code were sent. Exact inputs, responses,
+failure and normal-exit receipts: artifacts/review/repertoire-research-20261106-evening.
+Two scopes112.700s combined, peak201,478,144bytes under512MiB each, no GPU or
+subagents. CLI list-price estimate$0.1357445 total, not verified billing.
+
+New saved-metrics audit took.028s, no inference/optimizer/physics. All27 routed
+endpoints had1,967,150 target frames: nominal exposures per row122.95/12.29/1.23
+for16k/160k/1.6M. Larger graph fits' last16 logged-minibatch median loss fell
+14.2–17.7% versus the previous16; noisy logged training samples do not establish
+convergence or eventual control improvement. We cannot generalize the fixed-
+exposure failure to all larger-data/optimization regimes. No rejected weights
+resumed. Checked exact700↔138 teacher representation assertions; no group-averaging
+loss in this bank. GRU has32context+32target windows, not absent burn-in; long-
+history mismatch remains a hypothesis. Audit JSON and input hashes saved.
+
+Speed-reference qualification is now COMPLETE/PASSED: four tests,12 teacher
+queries on two fitting snapshots, exact zero-edit reference/action output,
+unchanged physical state/measurement/student inputs, zero integration. Nonzero
+edits strongly affect actions; this is influence, not controlled slowing. Report
+SHA7303ee0a70071f04dd7c608bd42709cb69fd2d16d8571c0223c09276d800e4bd,
+source/pin hashes and actual normal exit verified. Root
+artifacts/verification/reference-speed-interface-20261106. Scope11.014s,
+peak2,515,316,736bytes under3GiB, CPU only. Original600s admission expired with
+exit124 before any test/worker; preserved as zero-work queue outcome. Only total
+admission bound changed to1800s for the successful retry; worker/math unchanged.
+
+Both owned AIRA scopes and queue empty at19:40 after all three jobs exited.
+GPU unused; paced-only permission remains. Old closed campaigns/pins/finals
+unchanged. Next proposed native test is ops/reference-speed-screen-20261106.md:
+four fitting starts×three reference rates, matched controls/full falls, max2836
+decisions including the proposed new recorder route check. Draft only, no runner
+or physics launched. Implement/seal it before execution; don't repeat completed
+qualification or label an action response as a recovered movement. If this route
+fails, reconsider the generator rather than automatically expanding the grid.
+
 ## 6 November 19:19 — separate speed-reference editor prepared; check queued
 
 Implemented `human_fly/teacher_reference_edits.py` without changing sealed old

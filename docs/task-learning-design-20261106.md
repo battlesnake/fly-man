@@ -42,6 +42,13 @@ the first graph learner.
 [Controller switching code](https://raw.githubusercontent.com/martius-lab/depRL/main/deprl/custom_agents.py),
 [environment documentation](https://github.com/martius-lab/depRL).
 
+The [7 November exploration analysis](task-exploration-analysis-20261107.md)
+checks Lattice's author implementation against the new graph/SAC interface.
+It identifies a possible spatial-only comparison and the entropy mismatch that
+remains even when marginal action variance is matched. This is a future-method
+analysis, not a change to the active CPU baseline or a repeat of the older fixed
+teacher-residual covariance experiments.
+
 ## Concrete local interfaces
 
 The current CommonStudent already accepts2289 physical values plus15 command

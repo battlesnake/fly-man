@@ -1,3 +1,51 @@
+# Current — 7 November 01:56: CPU task segment2 ACTIVE
+
+Check actual Tallinn time/latest messages/pause/hold and BOTH owned AIRA running/
+queued sections. No duplicates or agents. Old runner qualification and segment1
+alarms are STALE; do not repeat completed work or launch another segment2.
+
+ONLY active production owner human-fly-native-task-segment2-20261107,
+AIRA3048318/start14029875, generic watcher3048387 active. Actual admission observed
+01:55:30, CPU6GiB/one thread/noCUDA/zeroVRAM, <=900/960/990seconds,30min total
+service bound. Receipt/console artifacts/runtime/native-task-segment2-20261107.
+Service deadline02:25:04.404266, watcher02:24:34.404266. No global GPU lock.
+Actual native restore episode72 tick49; first continued decision3518/update3006.
+
+Read ops/native-task-run-20261107.md. SAME fixed fresh100000 learning transitions/
+99488updates, batch16,50k replay,500k totalphysical cap including excluded fullfalls.
+Root artifacts/task-learning/native-sac-20261107; spec SHA
+c1dadc9b4594ffda5ad2c27f9614cd0846d1767c88320af5a68734f5b30eb72e.
+No teacher targets/inference, old/failed/engineering weights, intermediate selection
+or active-source changes. Balanced stop/slow/forward commands with calm/mildpush.
+
+Segment1 NORMAL ordinary deadline and verified:3517learning/3005updates,
+8917physical/5400tail,72completedfalls,0teacherqueries/numericalfaults.
+Scope873.126004s/peak3318009856bytes, checkpoint3.912103s. Result
+SHAe9fb9e9db23c298c3ec0efac8246252c5568aa60019661cc63efa44858c26934;
+learner SHAd4ac3ba555b8e5e5ade53f02336add7e9a2aae648bd1537121f7f297f20ce275.
+segments/segment-0001/verified.json passed, all source/input/pin hashes checked.
+Only AFTER actual segment2 service/AIRA/worker normal exit run
+scripts.start_native_task --verify 2. An ordinary deadline permits --segment 3
+via that SAME launcher; exact native/learner/replay/RNG restore. Failed/signalled/
+missing-result actors cannot resume, no automatic fresh retry. Inspect actual counts.
+
+Current throughput suggests endpoint may outlast this night's remaining window;
+never shorten endpoint or exceed08:15launchstop/08:25jobs/08:30report. Preserve
+normal checkpoint for remaining work. At100k COMPLETE use already qualified
+scripts.review_native_task --training <complete segment>, CPU3GiB/600/690/720s.
+Read ops/task-evaluation-interface-20261107.md:700prospective30s cases, original500
+walk/push plus100stop+100slow, actualcommand metrics/fullfalls/cluster uncertainty.
+No intermediate evaluation or promotion. Both retainedpins/finals unchanged.
+
+New research docs/task-exploration-analysis-20261107.md checks Lattice/SAC density,
+graph compatibility and entropy confound; no new method/code/fit declared. Old
+fixed/temporal exploration trials remain closed. No new Claude discussion claimed.
+GPU cold wall-time gate remains failed; CPU route grants no GPU admission. Latest
+permission remains5/10ms synchronized dutycycle,8GBnightcap. Closed27fits/13500cases/
+collection/predictors stay CLOSED. Continue useful measured work under these limits.
+
+---
+
 # Current — 7 November 01:46: fresh CPU task learner ACTIVE
 
 Check actual Tallinn time/latest messages/pause/hold and BOTH owned AIRA running/

@@ -1,3 +1,60 @@
+## 7 November 01:56 — first CPU task segment verified; exact continuation active
+
+The01:38 runner-qualification alarm was stale. Its passed three tests, two real
+zero-work child exits and sealed receipt were reused; no qualification, native
+engineering steps or old campaign was repeated. Actual time, latest permissions,
+pause/hold markers and BOTH host AIRA running/queued sections were checked.
+
+Production segment1 ended at01:54:01 with an ordinary deadline, normal worker,
+AIRA and systemd exits0. It executed3517 new learning transitions/3005 SAC updates,
+8917 total physical decisions including5400 excluded full-fall-tail decisions.
+All72 completed training episodes fell; the next episode was checkpointed live.
+Zero teacher queries or recorded numerical faults. These are early training
+outcomes, not endpoint evaluation or evidence of recovery. The fixed endpoint
+remains100000 transitions/99488 updates with no intermediate selection.
+
+Scope873.126004s, peak3,318,009,856bytes under6GiB; learner869.134780s including
+3.912103s checkpoint write. scripts.start_native_task --verify1 passed all source,
+pin, result and checkpoint checks. Result SHAe9fb9e9db23c298c3ec0efac8246252c5568aa60019661cc63efa44858c26934;
+learner SHAd4ac3ba555b8e5e5ade53f02336add7e9a2aae648bd1537121f7f297f20ce275.
+Verified receipt is segments/segment-0001/verified.json under
+artifacts/task-learning/native-sac-20261107. The original watcher delivered;
+any segment1 alarm is now stale. No failed weights or fresh restart.
+
+Only after BOTH owned AIRA sections were empty, the existing launcher started
+segment2 under the SAME sealed spec. Actual admission confirmed01:55:30:
+human-fly-native-task-segment2-20261107, supervisor3048318/start14029875,
+watcher3048387 active. CPU one thread,6GiB cap, zeroVRAMreservation, no queued
+owned jobs or GPU compute allocations. Receipts/console:
+artifacts/runtime/native-task-segment2-20261107; admission-observed.json saved.
+Service deadline02:25:04.404266, watcher deadline02:24:34.404266. Bounds remain
+900learner/960worker/990AIRA, total30min including queue and shutdown margin.
+Actual native restore receipt identifies episode72 tick49 and the verified final
+snapshot hashes; first new log is decision3518/update3006. Exact optimizer/replay/
+behavior/native restoration uses the previously qualified path. Do not duplicate
+this active continuation. Only its normal verified deadline may start segment3.
+
+Measured first-segment throughput is4.028 learning transitions/s including scope
+cost. Linear extrapolation gives another6.65hours, already slightly beyond this
+night's remaining window; warmup, host contention, replay growth and checkpoint
+cost make that uncertain. Do not shorten the endpoint or overrun08:15/08:25 to
+force completion. Preserve an eligible ordinary checkpoint if work remains.
+
+While the learner ran, primary-source research checked Lattice's actual SAC and
+distribution implementations against our linear graph readout, and confirmed the
+already known DEP controller-switching constraint. New analysis:
+docs/task-exploration-analysis-20261107.md. A learned spatial covariance can fit
+this interface, but matching marginal variance does not match entropy; temperature
+adaptation and fresh random decoder correlations confound a simple noise-swap
+claim. This differs from the old fixed teacher-residual PPO covariance. No new
+exploration code, actor variant, physics, optimizer or Claude exchange was run.
+The active baseline is unchanged; future comparisons need separate declaration.
+
+The700-case endpoint adapter remains complete and awaits the fixed endpoint;
+no intermediate physics or final tests opened. Both retained pins unchanged.
+GPU production pacing remains unqualified, all current compute CPU-only. Closed
+27fits/13500reviews/teachercollection/predictors stay closed. No motor promotion.
+
 ## 7 November 01:46 — first fresh CPU task-learning endpoint active
 
 The01:25 probe alarm was stale; its completed report, normal exit and hash receipt

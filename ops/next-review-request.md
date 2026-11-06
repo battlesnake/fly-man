@@ -1,3 +1,40 @@
+# Current — 6 November12:52, first movement acquisition screen CLOSED
+
+The user authorized trying a useful movement repertoire after the overnight batch.
+Read ops/balance-primitives-20261106.md. Screen1 is COMPLETE, normal exit0: four
+focused tests/24new native routing decisions passed,72searched candidates plus
+baseline,11,704total physical decisions. Zero falls/chart/numerical failures, but
+ZERO lateral or braking acquisition successes. Largest lateral support change
+1.141cm versus6cm; braking did not reduce speed. This is one fitting start and
+restricted correction directions around a privileged teacher, not a learned graph
+skill, general repertoire failure or recovery-transfer result. No labels admitted,
+actor fits, promotion or final-test opening. All sources/pins/traces verified.
+Do not repeat the search or automatically enlarge the budget.
+
+Root artifacts/teaching/balance-primitives-20261106/screen-1. Its viewer is COMPLETE:
+both plots inspected; all3 ordinary/final-frame SwiftShader checks passed; final
+frames and mechanics screenshot inspected. See viewer/pipeline-complete.json.
+Original marker-name object metadata error and failed postprocessor are preserved;
+receipt-bound reader uses unchanged recorder marker order without pickle, and
+skips the already completed plot. No repeated physics. All owned AIRA scopes AND
+queued sections empty at12:50:55, no matching browser process. No active jobs.
+
+Next method must acquire useful movements before training or testing repertoire
+transfer. Direct task-conditioned generation is a hypothesis, not a declared
+experiment. Avoid another automatic small-offset search around the same walker.
+The user permitted Claude advice. Automatic approval review blocked the detailed
+project brief; it remains UNSENT at artifacts/review/balance-primitives-20261106/
+claude-prompt.txt, now including measured results. Ask explicit approval of that
+payload/destination before the external consultation; do not bypass the rejection.
+Local future work is not paused by this external-call restriction.
+
+The completed overnight records below remain historical. Predictor series stopped,
+collection closed,27fits/13500studentcases/500teacherbaseline complete, pins and
+finals unchanged. Only the older privileged-teacher saved viewer remains pending;
+no old fitting/collection/review alarm may restart completed work.
+
+---
+
 # Overnight batch CLOSED — 6 November 2026, 08:21 Europe/Tallinn
 
 Check actual Tallinn time, latest user messages, pause/hold markers and BOTH owned

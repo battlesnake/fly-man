@@ -1,3 +1,108 @@
+## 6 November 12:52 — movement screen and saved replay inspection closed
+
+The first acquisition screen remains0/36 lateral and0/36 braking successes;
+all72 candidates stayed upright for3.2s, but did not acquire the requested task.
+This is one fitting start and a restricted14-direction correction search around
+a privileged walking teacher, not a general repertoire test or recovery transfer.
+No labels admitted, no graph/conventional actor fit launched, pins/finals unchanged.
+
+Postprocessing first failed because recorder metadata stored LANDMARKS as an
+object dictionary rather than a string array. Numeric trace arrays are intact.
+Original source, console and completed search plot are preserved. The receipt-
+bound reader reconstructs the exact marker order from the unchanged recorder/
+TeacherWorld/retarget sources without loading pickle; original archives are
+untouched. It skips the completed plot and builds only missing mechanics/HTML.
+No physical cases or successful analysis were repeated.
+
+Corrected saved-data scope completed normally57.345s/850,968,576bytes under2GiB;
+original failed plot scope1.033s/98,820,096bytes. Actual worker result and durable
+AIRA exit0 verified despite a transient interactive-session143 poll before the
+host worker finished. No duplicate retry was launched. Both host AIRA owned
+running/queued sections empty at12:50:55, and no matching browser process remains.
+
+All3 ordinary/final-frame checks passed in actual SwiftShader over loopback HTTP,
+zero JavaScript errors/external requests. Inspected both plots, all3 selected
+final frames and the mechanics overlay. All applied forces werezero, so that
+overlay check is not a nonzero-push test. No falls occurred in this screen.
+Replay: artifacts/teaching/balance-primitives-20261106/screen-1/viewer/index.html;
+pipeline-complete.json records actual images and hashes. Total new physical cost
+remains11,704 decisions; replay addszero physics/inference/optimizer updates.
+
+Next acquisition method must address the failure to change movement meaningfully
+before any repertoire imitation or recovery-transfer campaign. Do not inflate
+the same small-offset search automatically. A direct task-conditioned generator
+is a hypothesis, not yet implemented/qualified. The user-requested Claude brief
+now includes these measured results, but remains UNSENT because automatic
+approval review rejected sending nonpublic project details; explicit approval
+of that brief/destination is needed for that external consultation.
+
+## 6 November 12:41 — first balance-movement acquisition screen completed
+
+New routing qualification passed all four focused tests and24 actual decisions:
+exact restored zero-plan actions/qpos/final-state parity, noninterfering mechanics,
+and explicit2ms load timing. The new fitting baseline source19/index191 completed
+3.2s with a stable final second and confirmed loaded steps on both feet.
+
+The fixed72-candidate search COMPLETED normally:36 lateral/36 braking candidates,
+all72 stable through the screen horizon, zero falls/chart errors/numerical invalids,
+but ZERO candidates passed either movement acquisition gate. Lateral search's
+largest support-relative-to-COM increase was1.141cm versus the declared6cm gate;
+largest final lateral COM shift was.980cm versus4cm. Its best combined-objective
+candidate had.843cm support/.670cm COM change. The best braking candidate's mean
+speed was.98067m/s versus baseline.97964m/s: no reduction toward the.4–.8m/s band.
+This rejects these candidate teaching traces for the declared tasks; it does not
+test whether an acquired repertoire transfers to recovery, nor prove that other
+search/control methods cannot acquire these movements. No new fitting labels or
+student optimizer updates, no actor promotion or final-test use.
+
+Actual cost11,704 native decisions/teacher calls:24 new engineering,160 baseline,
+11,520 search. Learner140.824s, AIRA145.844s, peak2,559,180,800bytes under3GiB cap;
+CPUuser121.527s/system4.725s, CUDAhidden/oneTorchBLASthread. Normal supervisor exit0.
+Initial launcher rejected a missing timeout unit before admission; original
+no-work console preserved. Source/pin hashes and all72 trace hashes verified in
+artifacts/teaching/balance-primitives-20261106/screen-1/verified.json.
+
+Saved-data plot/replay job is separately queued under bounded AIRA3GiB:
+human-fly-balance-primitives-preview-20261106, supervisor100057, session48579,
+330worker/360AIRA/900totalincludingqueue. Console artifacts/runtime/
+balance-primitives-preview-20261106-console.log. No new physics/inference. Do not
+repeat completed search. Inspect actual images before claiming visual acceptance.
+
+## 6 November 12:34 — user-authorized movement acquisition screen prepared
+
+The user asked to try a small movement repertoire for balance/recovery. New
+CPU-only work is specified in ops/balance-primitives-20261106.md: lateral loaded
+support adjustment and a slower step with reacceleration, using offline native
+muscle search around the qualified privileged teacher. No actor fit, recovery
+claim, old failed mocap labels or final-test opening. The overnight bank remains
+closed. Search is capped at72 candidates/20,000 attempted decisions, one fitting
+start, with actual loaded-step and stable-tail requirements and full falls.
+New zero-offset/reset routing checks precede physical search; old qualification
+is reused. Source human_fly/balance_primitives.py and scripts/search_balance_primitives.py.
+
+The user permitted Claude advice if useful. Automatic approval review rejected
+the attempted consultation because the proposed prompt contained nonpublic
+project details. No external call occurred. The unsent prompt is preserved in
+artifacts/review/balance-primitives-20261106/claude-prompt.txt. Work proceeds locally.
+At12:28 both owned host AIRA running and queued sections were empty; unrelated
+jobs are untouched. This entry is preparation, not a completed experiment.
+
+## 6 November 09:04 — delayed shutdown alarm verified; batch remains closed
+
+The08:15 shutdown alarm was processed after the08:21 closure. At09:03:47 Tallinn,
+BOTH owned AIRA scopes and queued requests were empty, no project service was
+running, and the GPU compute-process query succeeded with no allocations. Nothing
+needed stopping; no job was launched or unrelated process changed. Both retained
+checkpoint hashes rechecked unchanged. Receipt: artifacts/runtime/
+late-overnight-close-check-20261106.json.
+
+Completed results remain27 fixed fits,13,500 student trials (zero30s survivors,
+zero numerical invalids),500 privileged-teacher trials, nine inspected student
+galleries and six dose contrasts. Original failures and final-test separation are
+preserved. The saved teacher replay viewer remains pending for separately bounded
+CPU work; no training or physical trial needs continuation. This overnight batch
+remains closed. Daytime authorization is unchanged.
+
 ## 6 November 08:22 — delayed lane alarm retired without compute
 
 The04:00 lane-batch1 alarm arrived after overnight closure. Both original ordinary-

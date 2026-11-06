@@ -1,4 +1,4 @@
-# Current — 6 November 07:52 Europe/Tallinn
+# Current — 6 November 08:05 Europe/Tallinn
 
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
 running and queued requests. No duplicates or sub-agents. Predictor series STOPPED.
@@ -28,70 +28,48 @@ student DAgger. Uniqueness audit applies only to its earlier 332,250-row prefix.
 
 ## Current CPU ownership — refresh before acting
 
-At07:52:34 no project scopes running; three CPU requests queued. No GPU work:
+At08:05 one project CPU scope is active and one is queued; no GPU jobs:
 
-- Original lane1batch14: PID2427030/start7527119, watcher08:23, QUEUED.
-  Only155 remaining GRU16kseed3 cases. Previous batch13 ended normally at345/500;
-  its graph500/GRU345 files and source/segment/worker/systemd checks passed,
-  physical-batches/lane1-batch13/verified.json. No other original models remain.
-- Teacher recoveredbatch3: PID1845244/start7454663, watcher08:23, QUEUED.
-  Continues from290 verified cases. The fixed500 baseline is incomplete.
-- Saved larger third-seed comparison: human-fly-common-large-seed3-summary-20261106,
-  PID2372798/start7498945, watcher08:01:06, QUEUED. CPU3GiB,420worker/450AIRA/
-  900absolute includingqueue. No physics/inference/optimizer. Outputs
-  large-dose/comparisons/data-dose-61106113 and1600000-61106113. Inspect report,
-  plots, build/browser ordinary+final checks, selected full-fall/mechanics images
-  and normal scope exit before visual acceptance. Preserve any partial/failure;
-  never repeat physics or completed analysis. New scripts.postprocess_common_group
-  batches unchanged saved-data tools; actual execution is pending.
+- Teacher recoveredbatch3 PID1845244/start7454663, watcher08:23, ACTIVE399/500.
+  Same500 privileged-teacher baseline; verify normal segment/worker/systemd exit
+  and all completed shard/source hashes. Do not duplicate or claim it complete.
+- Final saved comparison PID2515299/start7596535, watcher08:16:52, QUEUED.
+  Scope human-fly-common-final-saved-summary-20261106, console artifacts/runtime/
+  common-final-saved-summary-20261106-console.log. It runs third-seed16k gallery,
+  16k→160k contrast and all-27 descriptive table; no physics/inference/learning.
+  CPU3GiB,510outer/540AIRA/900absolute includingqueue. Shared admission pending;
+  no priority changes. Read ops/common-campaign-summary-20261106.md. Inspect
+  outputs and selected plots/full-fall/mechanics screenshots before acceptance.
 
-Snapshot artifacts/runtime/common-current-ownership-20261106-0753.json.
-Generic watchers verify actual host PID/startticks. Refresh BOTH AIRA sections;
-queue waiting is not completion. Absolute overnight shutdown08:25 applies.
-The03:51 batch2 alarm is stale: all18 original checkpoint hashes reverified and
-normal runtime03:51:22 receipt saved in stale-students-batch2-alarm-0351-20261106.json.
-No GPU fit was restarted. No priority changes or unrelated jobs touched.
+ALL27 physical model reviews COMPLETE (13,500 cases, zero30s survivors and
+numerical invalids), sealed in all-physical-reports-verified.json. Final lane1
+batch14 completed500 and normal exit; verified.json saved. No lane15 or further
+student physical review. All nine1.6M reviews also complete. Same500cases/model,
+ten reused source families, not13,500 independent starts. No model promotion.
 
-Original lane0batch12 is COMPLETE, including last17 MLP16kseed3 cases. All500
-case hashes and normal worker/systemd exit verified; physical-batches/lane0-batch12/
-verified.json. Do not launch lane0batch13. Original lane1batch12 ordinary387-case
-deadline also verified before current continuation. No physical case repeated.
+The larger third-seed gallery and data-dose contrast are COMPLETE/visually
+accepted. Scope28.595s/878,620KiB, all15ordinary/final software checks passed.
+Receipts large-dose/comparisons/{1600000-61106113/pipeline-complete.json,
+data-dose-61106113/inspection-complete.json}. Do not repeat this job.
 
-Larger graphseed3 batch2 and MLPseed3 batch1 are COMPLETE500 each. All files,
-endpoint/source hashes and normal exits verified. Calm means4.5402s and3.5190s;
-zero survivors/invalids. Receipts completed-verified.json in their runtime review
-directories. Do not continue those models. Third-seed larger GRU also COMPLETE500; calm1.9036s, zero survivors/invalids.
-All case hashes and normal worker/systemd verified, scope836.906s/1,681,784KiB.
-ALLnine larger physical reviews complete; their third-seed postprocessing queued.
+Teacher viewer builder scripts.build_common_teacher_review is prepared/syntax-
+checked but not executed. Read ops/common-teacher-viewer-20261106.md. Only after
+all500 teacher cases and normal-exit checks pass, use bounded CPU3GiB/390outer/
+420AIRA and an absolute bound before08:25; no launches after08:15. Fix comparators
+to first declared160kseed61106111, explicitly label reference privilege and chart/
+post-fall held commands. Never reuse old dataset viewer or repeat physics. If time
+runs out, preserve incomplete baseline and leave next steps; no automatic overnight
+extension. All active jobs already have absolute08:25 limits.
 
-The03:46 alarm is stale; artifacts/runtime/stale-first-comparison-alarm-0346-20261106.json
-verifies its already-complete first-seed v2 gallery and all pipeline hashes.
+## Physical review rules
 
-## Finish identical physical comparisons
-
-There are26 COMPLETE model reports /13,000 cases, zero30s survivors and zero
-numerical invalids: seventeen original-dose reports plus all nine larger-dose reports.
-Only original GRU16kseed3 remains incomplete. Same500 cases/model,100 per calm/
-wind/lateral/back/mixed,30s with full1.5s fall tails; ten source families40–49.
-Never treat correlated cases as independent source families. All are development,
-not final tests. No promotion, robust walking/recovery or wiring advantage claim.
-
-Read ops/common-student-physical-review-20261106.md and
-ops/common-review-report-repair-20261106.md. Recorder qualification is COMPLETE:
-190 engineering decisions, five statistics/schedule tests, all routing checks.
-Do not repeat. Case SHA7130b5a2c733b2150ab774b78c907efd9be898dc6b5fe798ed3647d70cf07e5b.
-Always run prepare_common_review_output before the unchanged reviewer. Completed
-shards are verified/skipped. Failed/interrupted/changed shards need explicit audit,
-never deletion/recollection or a fabricated normal deadline.
-
-For verified normal original-lane deadlines:
-`.venv/bin/python -m scripts.start_common_physical_lane --lane L --batch N`.
-This keeps disjoint lane ownership and attaches its bounded generic watcher.
-For verified normal larger-review deadlines:
-`artifacts/runtime/start-common-large-physical-20261106.py --run RUN --batch N`.
-It routes the unchanged reviewer through the explicit large campaign. Before any
-continuation verify result/segment/source/case hashes, worker and systemd normal
-exit; save the verified receipt. All current runs have fixed completed endpoints.
+Recorder qualification COMPLETE; do not repeat. Case SHA
+7130b5a2c733b2150ab774b78c907efd9be898dc6b5fe798ed3647d70cf07e5b.
+Only verified ordinary teacher deadlines can continue remaining checksummed cases
+through artifacts/runtime/start-common-teacher-recovered-review-20261106.py.
+Existing500student cases/endpoint are complete. Any failed/interrupted/changed
+shard requires explicit audit, never silent deletion/recollection or fake deadline.
+All current metrics are development comparisons; retained pins/final tests intact.
 
 ## Completed comparisons and replays — do not repeat
 
@@ -126,19 +104,16 @@ target exposure, one seed per report, ten source clusters, pointwise intervals,
 no multiplicity correction or convergence claim. Larger expert coverage has not
 solved walking. Latest analysis7.064s/764,316KiB, no physics/inference/optimizer.
 
-At complete third-seed trios, use saved-data builders/contrasts, inspect actual
-plots and software full-fall replays. No new physics for plots. Keep seed effects
-separate and preserve failures. Remaining required work is final GRU16kseed3
-physical completion, third-seed16k/1.6M galleries and paired contrasts, full27-model
-table, plus teacher baseline. No third-seed postprocessing completion claimed yet.
+Third-seed larger comparison is also complete: graph calm−0.7354s (pointwise95%
+source-cluster interval−1.1946 to−0.2742); disturbed intervals span zero. All three
+larger graph calm changes+0.3832/−0.2224/−0.7354s give no consistent gain. Fixed
+optimizer exposure does not establish convergence. Do not infer general data harm.
 
-Read ops/common-campaign-summary-20261106.md. New scripts.summarize_common_students
-is prepared/syntax checked but NOT yet run; it refuses missing/failed reports and
-uses the explicit fresh-retry route. After ALL27reports exist run once under
-512MiB CPUAIRA/90worker/120AIRA with --output <common>/comparisons/all-27. Inspect
-the actual table; descriptive per-seed values only, no pooled significance claim.
-The same ops note contains the exact remaining16k third-seed gallery/contrast
-command with --gallery-dose16000; launch only after its last GRU review completes.
+Only third-seed16k gallery/16k→160k contrast and the full27table remain queued in
+the SINGLE final-saved-summary job above. Do not launch separate copies. The full
+summary is descriptive, keeps all three seeds, and uses the explicit fresh-retry
+routing. No additional student physics remains. Teacher baseline and its prepared
+viewer are separate. Inspect actual postprocessing outcomes before acceptance.
 
 ## Excluded GPU interruption and fresh replacement routing
 

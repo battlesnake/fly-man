@@ -1,3 +1,39 @@
+## 6 November 08:04 — all 27 physical comparisons complete; final saved reporting queued
+
+The last GRU16kseed3 review reached500 cases. All saved case files, source/identity
+hashes, segment/worker result and normal systemd exit verified; original lane1batch14
+receipt physical-batches/lane1-batch14/verified.json. Scope209.024s/1,564,076KiB.
+ALL27 model reports now complete:13,500 development trials, zero30s survivors and
+zero numerical invalids. all-physical-reports-verified.json seals each report.
+Ten source families are reused across models; these are not13,500 independent
+starts. No motor promotion, recovery or anatomical wiring advantage established.
+
+Larger third-seed saved comparison COMPLETE: data-dose-61106113 and1600000-61106113
+under large-dose/comparisons. All15 ordinary/final-frame software-browser checks
+passed, no JavaScript errors/external requests, SwiftShader verified. Survival,
+outcome/dose plots, selected graph/MLP/GRU full falls and force/COM overlay inspected;
+inspection-complete.json and pipeline-complete.json saved. Combined scope28.595s,
+peak878,620KiB. Its graph calm160k→1.6M change is−0.7354s (pointwise95% source-
+cluster interval−1.1946 to−0.2742); disturbed intervals span zero. Across three
+seeds graph calm changes+0.3832/−0.2224/−0.7354s: no consistent gain at fixed
+training exposure. These are exploratory development comparisons, not general
+evidence that more data harms learning or that the optimizer converged.
+
+Remaining third-seed16k gallery/16k→160k contrast and consolidated27-model table
+are queued together as human-fly-common-final-saved-summary-20261106,
+PID2515299/start7596535, watcher08:16:52. CPU3GiB,510outer/540AIRA/900absolute
+includingqueue, CUDA hidden; no new physics/inference/optimizer. Actual watcher
+host/pause match verified. Shared AIRA memory admission is pending; no priority
+changes. Inspect actual outputs before marking the gallery/table complete.
+
+Teacher recoveredbatch3 remains separately active;394/500 at08:04. No teacher
+baseline completion is claimed yet. A separate saved replay builder is prepared
+and syntax checked, ops/common-teacher-viewer-20261106.md. It fixes student
+comparators to the first declared160kseed1, explicitly labels teacher reference
+privilege and chart/post-fall held commands. It may run only after all500 teacher
+cases and normal-exit checks pass, within08:15/08:25 deadlines. No new physics.
+All fits/collection are closed, GPU released, retained pins/final tests unchanged.
+
 ## 6 November 07:52 — final 155 student cases queued under bounded continuation
 
 Original lane1batch13 ended at an ordinary review deadline: graph16kseed3 complete

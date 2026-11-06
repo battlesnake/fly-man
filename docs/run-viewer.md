@@ -1,27 +1,25 @@
 # Three.js recorded-run viewer
 
 Current matched phase-free comparisons (6 November):
-[160k first seed](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html),
-[16k first seed](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html),
-and [160k second seed](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html).
-Each includes 500-case-per-model outcome curves and 15 selected matched full-fall
-replays with measured force, COM and foot diagnostics. All passed software-browser
-and selected visual checks. These are weak experimental controllers, with no
-30-second survivors in these comparisons. Selection highlights longer falls;
-it is not a random sample or evidence of robust recovery.
 
+| Teacher rows | Seed 61106111 | Seed 61106112 | Seed 61106113 |
+| ---: | --- | --- | --- |
+| 16,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106112/index.html) | Saved replay build queued |
+| 160,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106113/index.html) |
+| 1,600,000 | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106113/index.html) |
 
-**Matched phase-free students, 6 November:** the
-[15-clip comparison](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html)
-shows identical physical cases for fresh graph, MLP and recurrent students trained
-on the same 160k data and update budget. Its expandable statistics cover all
-500 cases per model, with source-cluster intervals and paired comparisons.
-All 1,500 trials fall before 30 seconds; these are failures for diagnosis, not
-new recovery successes. The page includes recorded force/COM/velocity/momentum,
-toe/heel clearance and foot-load timing, with full fall tails. All 15 clips passed ordinary and final-frame checks, camera/playback/force controls,
-and timeline scrubbing with a verified software renderer. Selected force and
-final-fall images plus both outcome plots were inspected. Earlier software-context
-startup failures are preserved. See [status](status.md) and [progress](progress.md).
+Each linked gallery contains 500-case-per-model outcome curves and 15 selected,
+matched full-fall replays for the graph, MLP and GRU. All linked galleries passed
+software-browser ordinary/final-frame checks and selected visual inspection.
+The controls share training data, exposure, physical cases and disturbance schedules.
+There are no 30-second survivors. Selection highlights longer falls; it is not a
+random sample or evidence of robust recovery or anatomical wiring advantage.
+
+The recorded mechanics include force, COM/velocity/momentum, toe/heel clearance
+and foot loads. Loads are the final solver sample 2 ms before the displayed state;
+green markers are a load display, not a recovery classifier. Use the timeline to
+inspect forces and complete fall tails. Earlier browser startup failures remain
+preserved. See [current status](status.md) and [progress](progress.md).
 
 **GPU physics comparison, 2 November:** the
 [eight paired replays](../artifacts/three-viewer-mjwarp-20261102/index.html) and

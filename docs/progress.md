@@ -1,3 +1,103 @@
+## 6 November 04:57 — collection deadline verified; bounded continuations queued
+
+Collection segment 5 ended normally: 6,418 completed episodes, 1,555,000 admitted
+rows and 1,610,070 physical decisions. Zero numerical invalids; the same two
+previously audited teacher-chart failures remain excluded. Admitted episode
+counts are calm 1,604, wind 1,451, jab 1,593 and double 1,572. The balanced
+1.6M pack still needs 1,600 in EACH stratum. No new data audit or physics was
+repeated. The final result, source/pin verification and actual normal systemd/
+worker exit are preserved in common-sequences-20261106/segments/collect5.json.
+Measured scope cost: 1,507.037 seconds, peak RSS 9,958,952 KiB (94% of 10 GiB).
+
+Same-method collection 6 is queued under human-fly-common-bank-collect6-20261106,
+PID 388843/start 6474285. Its resource reservation is now 11 GiB to leave more
+headroom after the measured peak; four workers, source, schedule and admission
+criteria are unchanged. Child limits remain 1500/1590/1620 seconds; absolute
+service deadline 05:50:49, watcher deadline 05:48:49, with the existing worker
+shutdown margin. The exact-PID generic watcher is verified active. Receipts:
+artifacts/runtime/common-bank-collect6-review-20261106. This is queued work,
+not a claim that more rows have been collected.
+
+Physical lane 0 batch 4 also ended normally, preserving 355/500 cases for graph
+160k seed 61106112. Scope 515.161 seconds, peak 1,822,324 KiB. Saved segment and
+source hashes verified; no final report or model decision for this partial review.
+The continuation is lane0 batch5, PID 398278/start 6480661, watcher deadline
+2026-11-06T05:49:53.420777+02:00. Lane1 batch5 remains queued, PID 347794/start 6425015,
+watcher 05:40:36, continuing GRU16k seed1 from 377/500. Both use the reusable
+bounded 3 GiB launcher; no overlapping review or completed-case replay.
+
+The five completed reviews remain 2,500 trials with zero 30-second survivors
+and zero numerical invalids. All 18 fixed fits are complete; no further updates
+belong to that campaign. Larger-dose routing/source hashes rechecked unchanged;
+its separate nine-fit declaration awaits the balanced pack. No new GPU workload,
+controller promotion, final-test opening or failed-model reuse occurred. Preserve
+both retained pins. Next: finish collection and the remaining paired reviews;
+pack only after balanced availability and any new exclusion audit, then declare
+the prepared larger-dose campaign. Current ownership is in next-review-request.
+
+## 6 November 04:49 — fifth physical review; larger-dose routing verified
+
+Graph16k seed61106111 completed all500 physical cases: zero30s survivors and
+zero numerical invalids. Calm mean failure-free time4.8130s; wind2.9016,
+lateral3.2314, back2.8800, mixed3.0148s. The same seed's160k graph calm mean was
+4.0236s. These are complete endpoints at fixed exposure, but one seed and no
+paired data-dose interval yet; neither a general data-size effect nor recovery
+is established. Five reviews/2,500 trials are complete. No motor promotion or
+new final tests. The remaining fixed comparisons continue.
+
+Lane1 batch3 ended normally at410 graph16k cases (516.883s/1,788,876KiB).
+Batch4 completed those500 and then saved377/500 GRU16k seed1 cases before its
+normal deadline (746.932s/2,001,756KiB). Both source/segment identities verified.
+Lane0 batch3 also ended normally after finishing MLP16k and saving134 graph160k
+seed2 cases. No failed/intermediate model or repeated physics was used.
+
+Current bounded continuations:
+- lane0 batch4: PID58411/start6363840; queued at04:43, watcher05:30:25;
+- lane1 batch5: PID347794/start6425015; launched/queued04:47, watcher05:40:36;
+- collection5: PID3855408/start6249980; ACTIVE, watcher05:11:26.
+At04:47 collection reached6,240 episodes /1,512,250 admitted rows /
+1,565,338 physical decisions, zero numerical invalids and the same two audited
+chart errors. Wind has1,412 admitted episodes; the balanced large pack needs
+1,600 PER STRATUM. No1.6M pack or large-dose fit is claimed yet. CPU10GiB
+collection and3GiB review lanes retain their existing worker/time bounds.
+
+Repeated lane launch/watcher setup is now one operational command:
+`scripts.start_common_physical_lane --lane N --batch K`. It refuses an owned
+running/queued duplicate or failed/unfinished batch, retains the qualified
+reviewer and case hashes, and installs the existing generic exact-PID watcher.
+Its actual duplicate and expired-admission refusals passed with zero physics.
+Three deadline tests pass (.093s/10,432KiB): service/queue lifetime is capped at
+55min AND08:25, watcher two minutes earlier, no new launch after08:15. The one
+queued lane0 supervisor was briefly frozen only to atomically preserve/update
+its launcher identity for this future night clamp, then thawed. Worker function
+AST and current job deadline were unchanged; old source/job hashes and receipt
+are preserved. No active learner/simulator source or unrelated job changed.
+
+The prospective nine-fit1.6M extension is specified in
+ops/common-large-student-campaign-20261106.md. It reuses the qualified learner,
+normalization, three seeds and16,384-update exposure. This is about1.23 target
+exposures per available row on average, not convergence or complete row coverage.
+It remains expert-state data, not student-state DAgger. Preserve source-family
+correlations, fixed endpoints and all paired30s reviews.
+
+New routing reuses the unchanged batch fitter, review preparation, native
+reviewer and viewer with an explicitly separate campaign/root. Three unit tests
+and four ACTUAL CPU CLI checks PASS: separate complete-identifier preparation,
+incomplete endpoint refusal, cross-campaign refusal and CPU fit refusal. Identifier
+fixtures contain no actor weights and never reach inference. Scope3.576s/
+277,264KiB; zero physics, optimizer or CUDA work. Report:
+artifacts/verification/common-campaign-routing-20261106/report.json. Reused the
+completed common CUDA/optimizer qualification; did not repeat it.
+
+Once balanced data exist, run the verified audited packer, then
+scripts.declare_common_large_campaign to seal the separate nine-run JSON under
+common-students-20261106/large-dose. No production JSON or new fit exists yet.
+Use scripts.common_campaign_entry with that campaign for fit-batch, prepare-review,
+review and viewer; the original CPU lane launcher is for the original18 only.
+All GPU work still requires the existing runtime/allocator/aggregate watchdog,
+unpaced only in the night window. GPU is currently idle. Active ownership and
+next actions are in the handoff; do not follow obsolete pilot/predictor alarms.
+
 ## 6 November 04:27 — fourth fixed physical review complete
 
 MLP16k seed61106111 completed its500 declared cases: zero30s survivors and zero

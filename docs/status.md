@@ -26,9 +26,9 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** 1.294 million accepted teacher rows; zero numerical
-failures and two teacher-interface failures, excluded from fitting. The next
-four-process collection segment is queued toward the larger bank. This is teacher-state
+**Collected:** 1,555,000 accepted teacher rows; zero numerical
+failures and two teacher-interface failures, excluded from fitting. The current
+four-process collection continuation is queued toward the larger bank. This is teacher-state
 coverage, not student-state DAgger. Shared 16k/160k packs are complete.
 
 **Trained:** all 18 matched fresh fits are COMPLETE: graph/MLP/GRU × 16k/160k rows
@@ -49,10 +49,14 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-The two disjoint CPU review lanes are running; collection is queued. All have
+The two disjoint CPU review continuations and collection have active or queued
+bounded jobs; check the handoff for actual ownership. All have
 bounded service lifetimes and completion reviews. Larger-dose packing has five
 passing selection/file tests and exact old-dose selection checks; actual 1.6M
 data are not yet balanced and packed.
+Five complete model reviews now cover 2,500 trials, with no 30-second survivors.
+The separate nine-fit 1.6M extension has verified routing but awaits its balanced
+data pack; no additional fit has launched.
 All remaining jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
 

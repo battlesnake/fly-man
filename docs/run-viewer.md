@@ -1,5 +1,16 @@
 # Three.js recorded-run viewer
 
+Current matched phase-free comparisons (6 November):
+[160k first seed](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html),
+[16k first seed](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html),
+and [160k second seed](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html).
+Each includes 500-case-per-model outcome curves and 15 selected matched full-fall
+replays with measured force, COM and foot diagnostics. All passed software-browser
+and selected visual checks. These are weak experimental controllers, with no
+30-second survivors in these comparisons. Selection highlights longer falls;
+it is not a random sample or evidence of robust recovery.
+
+
 **Matched phase-free students, 6 November:** the
 [15-clip comparison](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html)
 shows identical physical cases for fresh graph, MLP and recurrent students trained

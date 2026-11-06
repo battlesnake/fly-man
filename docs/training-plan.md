@@ -1,9 +1,11 @@
 # Training and implementation plan
 
-**6 November current direction:** the predictor series is stopped. A larger common
-teacher sequence bank is actively collecting after its 128-episode pilot and
-saved-data checks passed. Fresh matched MLP/GRU/graph comparisons and larger
-physical evaluations replace isolated fit tweaks; no new student has trained yet.
+**6 November current direction:** the predictor series is stopped. The common
+teacher sequence bank has reached its target and collection is closed. All 18
+matched fresh MLP/GRU/graph fits at 16k/160k rows are complete; their 500-case
+physical reviews continue. A separate nine-fit 1.6M-row extension is training.
+No new controller has passed sustained walking or recovery. Student-state
+aggregation and null-wiring controls remain distinct next stages.
 Read [current status](status.md), [the revised campaign](design-review-20261106.md)
 and [the handoff](../ops/next-review-request.md). Historical active-job notes below
 are superseded; retain their evidence and old gate decisions.

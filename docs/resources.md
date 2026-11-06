@@ -20,11 +20,31 @@ Teacher results:32/32 calm,29/32 wind,32/32 single jab,32/32 paired jab;zero
 numerical/chart failures. These are teacher data, not student/recovery gains.
 Root `artifacts/teaching/common-sequences-20261106`, pilot/audit/review receipts.
 
-A larger8GiB CPU collection segment is active. Longer/shared-machine throughput
-and failure rates must be measured; the short pilot is not a promised production
-rate. No CUDA used in these jobs. Initial eager eight-world construction hit its
-4GiB cap before physics and is preserved; the worker-pool implementation fixed
-that allocation error without rerunning completed physics.
+The completed campaign closed at a normal segment boundary after **7,927 episodes,
+1,989,126 physical decisions and 1,920,250 admitted rows**. The balanced 1.6M-row
+pack contains 6,400 episodes, 1,600 per stratum. The maximum 8,000-episode schedule
+was not exhausted. No new graph skill or DAgger result follows from these counts.
+Final collection scope: **1,530.512 s**, peak at its **11 GiB** accounting cap.
+A live sample recorded 5.77 GB anonymous / 3.22 GB file memory and zero OOM/kill
+counters; this does not explain the historical peak or establish headroom.
+
+Balanced packing and declaration took **157.281 s**, peak at its **4 GiB** cap.
+The raw input file is 14,745,600,128 bytes and group-label file 883,200,128 bytes;
+read-only memory maps supply sampled windows, rather than loading the full bank
+into CUDA. Complete pack/source hashes are in the saved pack and campaign reports.
+
+The first 18 GPU fits completed normally, with peak whole-device VRAM
+**1,325,400,064 bytes**. The fresh 1.6M extension is running unpaced overnight
+under the same 3 GB allocator and whole-device 7 GB watchdog / 8 GB limit.
+Its first observed whole-device peak is also 1,325,400,064 bytes. Host accounting
+reached its 6 GiB cap; a snapshot recorded 1.42 GB anonymous / 4.95 GB file pages,
+zero OOM/kill events. Do not claim host-memory headroom. Actual endpoint/runtime
+costs will be recorded after completion; label loss is not motor performance.
+
+The initial eager eight-world construction hit its 4 GiB cap before physics and
+is preserved; the worker-pool implementation fixed that allocation error without
+rerunning completed physics. Four-process measurements do not imply 16-core
+scaling or dedicated machine capacity.
 
 ## Native collection, 3 November
 

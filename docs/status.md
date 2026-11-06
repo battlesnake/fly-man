@@ -51,13 +51,16 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Eight complete model reviews cover 4,000 trials, with no 30-second survivors
+Nine complete model reviews cover 4,500 trials, with no 30-second survivors
 and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is0.79s shorter; MLP/GRU gain tenths of a second. Other seeds remain
 pending; this does not establish a general data-dose effect or recovery.
 The [16k first-seed replay comparison](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html)
 also passes all15 software-browser/full-fall checks and visual inspection.
+The [second-seed 160k comparison](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html)
+is also visually verified. Its longest selected calm graph run falls at26.92s;
+mean calm survival is5.43s, so the long example is not typical or a success.
 All active jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
 

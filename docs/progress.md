@@ -1,3 +1,34 @@
+## 6 November 05:49 — second-seed comparison and replay inspection complete
+
+GRU160k seed61106112 completed all500 native cases, zero30s survivors and zero
+numerical invalids. Its mean failure-free seconds: calm2.0962, wind1.9134,
+lateral2.0188, back1.9746, mixed1.9674. Nine complete reviews now total4,500 cases,
+all falls. For this seed, calm graph/MLP/GRU means are5.4256/3.3862/2.0962s.
+Results remain weak; no recovery, anatomical wiring advantage or promotion.
+
+The second-seed160k15-run viewer is COMPLETE and visually inspected at
+common-students-20261106/comparisons/160000-61106112/index.html. All15 ordinary
+and final-frame checks, cameras, playback, COM/force overlays and timeline pass
+using actual ANGLE SwiftShader; no JS exceptions or new startup failures.
+Inspected both survival/outcome plots, all three matched calm final falls and
+the109.034N force frame. The selected graph calm run falls at26.92s and retains
+its1.5s aftermath; this longest example is not representative survival or a
+30s success. Scope75.503s,peak1,088,188KiB under2GiB,normal scope AND outer exit0.
+No new simulation/inference/optimization. pipeline-complete.json saves hashes,
+inspection and limitations. Its completion alarm is now stale.
+
+Lane0batch6 ended normally in746.369s,peak1,843,180KiB; sources, completed
+GRU160k and255/500 saved MLP16k seed2 cases verified. Same-lane batch7 is queued:
+PID809147/start6792228,watcher06:41:49,unchanged bounded3GiB CPU launcher.
+Lane1batch7 remains separately queued/active; GPU large-dose batch1 is active.
+At05:48:57 the first graph fit had14,720/16,384 updates, still incomplete and
+unreviewed. No repeated physics, intermediate selection or checkpoint promotion.
+
+README, current training-plan introduction and resource notes now agree with
+actual collection closure/completed smaller fits/running larger dose. Historical
+hash-referenced method specs stay unchanged. Continue the remaining fixed
+physical cases and larger fits under their existing watchers and night limits.
+
 ## 6 November 05:43 — balanced 1.6M fit active; collection target closed
 
 The stale 02:36 uniqueness alarm refers to a completed audit. Its fixed 1,367-

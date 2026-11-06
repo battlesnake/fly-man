@@ -6,8 +6,9 @@ fly-swatter, and eventually responds to hits with gestures.
 
 **Current result:** simulation, teacher control, graph muscle control and replay
 viewers work. Robust disturbance recovery and phase-free movement do not yet work.
-The latest phase-free fit passed 6/8 short calm and 3/8 mild-push trials; it remains
-rejected. No connectome advantage over matched conventional controls is established.
+An older phase-free fit passed 6/8 short calm and 3/8 mild-push trials and was
+rejected. The current matched fresh graph/MLP/GRU comparisons also remain weak:
+no 30-second survivors in the completed reviews. No connectome advantage is established.
 
 **Current work:** larger, diverse teacher/student-state datasets and matched
 MLP/GRU/graph comparisons, with larger paired physical evaluations. The learned-

@@ -1,4 +1,4 @@
-# Current — 6 November 05:43 Europe/Tallinn
+# Current — 6 November 05:49 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -13,8 +13,9 @@ viewer/analysis alarms are stale; do not repeat their work.
   4,736/16,384 updates; no completed large endpoint or physical result yet.
   Console common-large-students-batch1-20261106-console.log, receipts same stem
   ending-review. Watcher06:27:49, service06:29:49. Do not duplicate.
-- Original physical lane0batch6: PID655743/start6663589, active05:41;
-  watcher06:20:22. Continues GRU160k seed2 from343/500 and later lane entries.
+- Original physical lane0batch7: PID809147/start6792228, queued05:48;
+  watcher06:41:49. Continues MLP16k seed2 from255/500 and later lane entries.
+  Batch6 normal exit/source/segment hashes verified.
 - Original physical lane1batch7: PID753904/start6752826, queued05:42;
   watcher06:35:15. Continues graph16k seed2 from225/500. Batch6 normal exit,
   source/segment hashes and costs verified in physical-batches/lane1-batch6/verified.json.
@@ -77,9 +78,9 @@ or guaranteed skill. Both retained pins/finals remain unchanged.
 ## Completed results — reuse, do not repeat
 
 All18 original fits COMPLETE: graph/MLP/GRU×16k/160k×3seeds,16,384 updates each.
-all-endpoints-verified.json pins their identities. Eight model reviews COMPLETE:
-first seed all6, plus graph/MLP160k seed2. All4,000 trials fall before30s; zero
-numerical invalids. Seed2 graph/MLP calm means5.4256s/3.3862s. Remaining
+all-endpoints-verified.json pins their identities. Nine model reviews COMPLETE:
+first seed all6, plus all160k seed2. All4,500 trials fall before30s; zero
+numerical invalids. Seed2 graph/MLP/GRU calm means5.4256/3.3862/2.0962s. Remaining
 seeds/doses are still pending; no architecture/wiring advantage or recovery claim.
 
 First-seed 16k→160k paired analysis COMPLETE and plot inspected:
@@ -96,6 +97,11 @@ playback, force/COM overlays and timeline pass using actual SwiftShader.
 Earlier160k browser startup failures remain. The16k outer tool returned143
 although completed browser/worker artifacts and normal AIRA log exist; discrepancy
 preserved in pipeline-complete.json. Do not rerun either gallery from stale alarms.
+
+Second-seed160k15-clip gallery COMPLETE/visually inspected: comparisons/
+160000-61106112. Actual software browser ordinary/final frames, cameras,
+playback/mechanics pass; scope75.503s/1,088,188KiB and outer0. Selected calm
+graph falls26.92s, not30s success. No repeated physics/gallery from stale alarms.
 
 Both retained motor pins and unopened final tests remain unchanged. Stable task
 feedback is the goal; main learned muscle commands pass through the graph and

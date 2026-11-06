@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mechanicsOverlay} from './mechanics.js';
 
 const payload=JSON.parse(document.querySelector('#motion-data').textContent);
 const clips=payload.clips, select=document.querySelector('#clip'), slider=document.querySelector('#frame');
 const canvas=document.querySelector('canvas'), renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#101c26');
+const updateMechanics=mechanicsOverlay(scene);
 const camera=new THREE.PerspectiveCamera(40,1,.02,100); camera.up.set(0,0,1);
 const controls=new OrbitControls(camera,canvas); controls.target.set(0,0,.9);
 scene.add(new THREE.AmbientLight(0xffffff,2));
@@ -34,7 +36,7 @@ function resetCamera(){
 }
 function draw(){
  const c=clips[chosen];slider.max=c.time.length-1;slider.value=frame;
- const separate=document.querySelector('#separate').checked;
+ const separate=payload.kind!=='physical'&&document.querySelector('#separate').checked;
  updateSkeleton(target,c.target[frame],c.names,separate?-1:0);updateSkeleton(body,c.model[frame],c.names,separate?1:0);
  const p=c.model[frame][0];
  grid.position.set(Math.round(p[0]*4)/4,Math.round(p[1]*4)/4,0);
@@ -42,10 +44,11 @@ function draw(){
  document.querySelector('#time').textContent=`${c.time[frame].toFixed(2)} / ${c.time.at(-1).toFixed(2)} s · frame ${frame}`;
  document.querySelector('#stats').textContent=payload.kind==='physical'?`${c.passed?(c.successLabel||'Survived 16 s'):(c.failureLabel||'Failed physical gate')} · ${c.fallTime===null?'no recorded fall':`failure at ${c.fallTime.toFixed(2)} s`} · ${c.controlLabel||'muscle-driven, no actor reference queries'}${c.rms===undefined?'':` · relative marker RMS ${(c.rms*100).toFixed(1)} cm`}`:`${c.passed?'Passed':'Failed'} kinematic screen · coordinate RMS ${(c.rms*100).toFixed(1)} cm · worst marker ${(c.maximum*100).toFixed(1)} cm · no physical qualification`;
  document.querySelector('#source').href=c.report;
+ const mechanics=updateMechanics(c,frame);
  const width=canvas.clientWidth,height=canvas.clientHeight;
  renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();renderer.render(scene,camera);
  const visibleMarkers=body.dots.filter(d=>{const p=d.position.clone().project(camera);return Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1}).length;
- window.mocapView={clip:chosen,frame,mode,clips:clips.length,playing,kinematicOnly:payload.kind!=='physical',visibleMarkers};
+ window.mocapView={clip:chosen,frame,mode,clips:clips.length,playing,kinematicOnly:payload.kind!=='physical',visibleMarkers,...mechanics};
 }
 select.onchange=()=>{chosen=Number(select.value);frame=0;accumulator=0;resetCamera();draw()};
 slider.oninput=()=>{frame=Number(slider.value);draw()};

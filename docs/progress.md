@@ -1,3 +1,170 @@
+## 6 November 04:01 — renderer stall preserved; one software-backend comparison queued
+
+V2's build completed from saved data, but its browser again stalled inside the
+initial `getContext('webgl2')` call, after JSON parsing and before document load.
+No JavaScript exception was reported. Preserve browser-failure-1793930086682.json
+in comparisons/160000-61106111-v2, alongside the earlier v1 failure. Scope
+65.172 s / 584,788 KiB; no new physics, actor calls or optimizer work. The v1
+15-clip/control/force checks and inspected screenshots remain valid. V2 is not
+visually accepted yet.
+
+The next bounded check changes ONLY the explicitly selected software backend
+from `swiftshader` to `swiftshader-webgl`, retaining GPU-disabled mode, sandbox,
+the same page and all checks. Chromium documents the latter as its all-software
+WebGL path: [official SwiftShader documentation](https://chromium.googlesource.com/chromium/src/+/main/docs/gpu/swiftshader.md).
+This is a testable operational change, not a diagnosis of the previous stall.
+The checker now records the actual renderer string and requires SwiftShader
+for that option. Do not run an unbounded retry series if this also fails.
+
+Check QUEUED as human-fly-common-viewer-software-webgl-20261106,
+supervisor3541926; host start ticks in artifacts/runtime/common-software-webgl-
+watch-20261106/manifest.json, session31737. CPU 2 GiB effective reservation/cap,
+outer210/AIRA240 s. Exact-owner 39-minute watcher is armed. Console
+common-viewer-software-webgl-20261106-console.log. It reuses V2 bytes and checks
+all ordinary/final frames in one browser session. Source/build and failed
+browser evidence stay preserved; no native review is repeated.
+
+All 18 fits remain complete and GPU scope released. The two physical CPU lanes
+and collection4 remain the main active work. Update their actual status before
+acting on any stale alarms. No motor promotion, final-test opening or new agent.
+
+## 6 November 03:54 — all 18 fits complete; first 1,500 physical trials expose weak walking
+
+All 18 fixed common-data endpoints are COMPLETE and verified: graph/MLP/GRU,
+16k/160k rows, three fresh initialization seeds, each 16,384 updates and exactly
+1,967,150 target-frame exposures. Total 294,912 updates / 35,408,700 target-frame
+exposures; these are reused training frames, not new physical experience. Batch2
+finished normally at 03:51:22, GPU scope exited and released its allocation.
+Scope 1,282.134 s, peak host RSS 2,602,716 KiB; monitored whole-device VRAM peak
+1,325,400,064 bytes, unpaced. Source and both retained checkpoint hashes verify.
+Receipt: artifacts/repertoire/common-students-20261106/all-endpoints-verified.json.
+Verification scope 0.702 s / 140,564 KiB. No more fits belong to this campaign;
+do not follow obsolete GPU-batch alarms by launching duplicates or more updates.
+
+The first seed's 160k graph/MLP/GRU reviews completed all 500 cases EACH. All
+1,500 trials are numerically finite, and **none reaches 30 seconds**. Mean
+failure-free seconds (same ten source families and 100 paired cases/condition):
+
+| Condition | Graph | MLP | GRU |
+| --- | ---: | ---: | ---: |
+| Calm | 4.0236 | 3.5518 | 1.9136 |
+| Wind | 3.0174 | 2.9750 | 1.8218 |
+| Lateral jab | 3.1962 | 3.2640 | 1.9048 |
+| Back shove | 2.8652 | 2.9530 | 1.8626 |
+| Mixed pushes | 2.9564 | 2.9396 | 1.8644 |
+
+Graph-minus-MLP calm paired difference is +0.4718 s (source-cluster percentile
+95% interval +0.0771 to +0.8848 s). All four disturbed-condition survival-time
+differences have intervals spanning zero. This is one training seed, not an
+anatomical wiring advantage or proof about recurrence in general. Failure is
+not unique to the graph in this setup. These fresh models and the new 30-second
+matrix are not directly comparable to the older inherited 6/8 short-screen fit.
+No controller is promoted; robust phase-free walking remains unsolved.
+
+Many trials end before any push. Mixed-condition actual first-pulse exposure is
+66/100 graph, 71/100 MLP and 21/100 GRU; none reaches all five scheduled pulses.
+Do not describe the nominal 100 cases as 100 successfully delivered shove tests
+or conflate longer survival with recovery. Saved-only exposure audit:
+comparisons/160000-61106111/pulse-exposure.json. Paired differences and all-case
+survival/progress/velocity plots are saved beside it; both plots were inspected.
+Graph review2 stopped normally at 441/500; the final job verified/skipped those
+cases and completed only the remaining 59 (143.603 s). No repeated physics.
+
+The first comparison viewer contains 15 matched full-fall clips (five selected
+case IDs across the three models), force/COM/velocity/clearance/load overlays
+and clickable timelines. All 15 clip/camera/playback checks passed in software;
+the actual 96.61 N force frame, COM overlay and timeline scrubbing were checked.
+Selected graph/MLP/GRU fall and force screenshots were visually inspected. The
+second browser invocation for final-frame screenshots stalled at software
+WebGL context creation, before document load, with no JavaScript exception.
+Original evidence preserved as browser-failure-1793929562838.json; native
+reviews and the first browser pass remain intact. Combined first-comparison
+scope 244.607 s / 1,783,144 KiB, worker exit 1 at this postprocessing step.
+
+V2 is QUEUED under human-fly-common-comparison-viewer-v2-20261106, supervisor
+3398534/start 6070384, session 12348. It enlarges the timeline labels and checks
+all ordinary/final fall frames in ONE software-browser session. Same saved
+physics, output comparisons/160000-61106111-v2. CPU 2 GiB / outer390 / AIRA420 s;
+watcher verified through 04:28:33. Do not claim V2 visual acceptance yet. Two
+new selection/timing tests passed (0.707 s scope, 53,820 KiB), including the
+31.5-second boundary, correct force interval and initial missing load sample.
+
+Remaining endpoint reviews now have TWO disjoint CPU lanes using the unchanged
+qualified native runner and preparation helper. Read ops/common-physical-batching-
+20261106.md. Two scheduling tests passed (0.212 s / 11,224 KiB), refusing active,
+partial, failed or changed actors. Lanes own even/odd campaign indices and skip
+complete reviews; never launch standalone jobs overlapping them. At 03:53 both
+are ACTIVE, each CPU 3 GiB / one thread, 1440/1530/1560-second bounds:
+- lane0 batch1: supervisor 3345675/start6055346, session10092;
+- lane1 batch1: supervisor 3347101/start6055703, session44788.
+Outputs physical-batches/lane{0,1}-batch1 in the campaign; matching runtime
+consoles and exact-owner watchers (04:45:01, 59 min / 256 MiB / 10%) are saved.
+At normal deadlines continue the same lane/review after verification; no
+intermediate selection or altered endpoint. All 18 physical comparisons remain
+required, with each training seed/data dose kept separate.
+
+Collection3 ended normally at 956,750 accepted rows / 988,690 physical decisions,
+3,942 episodes, zero numerical invalids. Receipt segments/collect3.json preserves
+its result before continuation. Scope 1,488.674 s / 8,670,744 KiB. The one teacher
+chart error was at 4.82 s after a 4.12 s fall; recording continues to 5.62 s.
+Saved audit verifies all 281 rows excluded, no new physics; source/sequence hashes
+in artifacts/verification/common-chart-exclusion-20261106/report.json.
+
+Collection4 is ACTIVE, supervisor3217858/start6016453, session44957; exact-owner
+watcher 04:37:20. Same immutable method, four processes, 10 GiB host, actual night
+admission check and 1500/1590/1620-second limits. At 03:53: 1,095,250 accepted
+rows / 1,133,695 decisions / 4,519 episodes, still zero numerical invalids and
+one excluded chart error. Observed peak 10,330,652,672 bytes under 10 GiB cap;
+headroom is limited. No GPU job remains active at that ownership check. Larger
+data-dose fitting is a future separate declaration, not extra updates to these
+18 completed endpoints. Final tests and both motor pins remain unchanged.
+
+## 6 November 03:30 — ten fits complete; matched physical reviews continue
+
+The delayed process-benchmark alarm was handled without repeating any benchmark
+physics. All completed qualifications, pins and final tests are preserved. The
+dynamics-predictor series remains stopped.
+
+GPU batch1 ended normally at 03:19:07 after nine additional complete fits: ten
+of the fixed 18 endpoints are now complete. Every fit reached 16,384 updates;
+the matched runs each consumed 1,967,150 target frames. No partial actor was
+selected. Receipt: common-students-20261106/batches/batch1/verified.json. Scope
+1,360.704 seconds, peak host RSS 2,476,632 KiB; monitored whole-device VRAM peak
+1,325,400,064 bytes. No pacing sleeps. The batch stopped before starting another
+fit when its scheduling margin became short, not because of a training failure.
+
+GPU batch2 is QUEUED as human-fly-common-students-batch2-20261106, supervisor
+2911436/start ticks 5906979. It owns the remaining eight fits, starting with MLP
+16k seed 61106112, under the same unchanged fixed method and bounds. Console:
+artifacts/runtime/common-students-batch2-20261106-console.log. Its exact-owner
+watcher is verified active through 04:22:16 or exit; receipts in
+artifacts/runtime/common-students-batch2-watch-20261106. Queued means no new GPU
+work has started; no queue priority changes were made.
+
+The graph/MLP/GRU seed1 160k native reviews have all admitted and are continuing
+their same 500-case matrix, verifying/skipping saved cases. At 03:30, 378/404/459
+cases are complete. Graph ownership is unchanged. MLP review2 supervisor
+2898676/start ticks 5896525, session 21269; GRU review2 2899323/start ticks
+5897163, session 23225. Their exact-owner watchers are active through 04:12:16,
+49-minute bounds/256 MiB/10% CPU; receipts in common-{mlp,gru}160k-review2-watch-
+20261106 under artifacts/runtime. Same CPU 3 GiB and 600/690/720-second bounds.
+No full comparison or motor improvement is claimed from these incomplete runs.
+
+Collection3 remains active under its existing watcher. At 03:28 it had 860,750
+accepted rows, 888,311 physical decisions and zero numerical invalids. One
+teacher coordinate-interface failure is now recorded; that whole episode is
+excluded from fitting by the unchanged admission rule. Earlier zero-error
+counts describe their earlier prefixes, not this expanded bank. Current 10 GiB
+scope peak observed 8,878,841,856 bytes; no memory-cap hit at that observation.
+
+A saved-data comparison viewer is implemented, with paired example selection,
+failure-free survival/cluster intervals, actual applied forces, COM velocity,
+angular momentum, clearance and timestamped foot loads. Read
+ops/common-student-comparison-viewer-20261106.md. Its two timing/selection tests
+are queued/active; the actual completed-review build and software-browser/visual
+inspection have NOT run yet. All active learner/recorder sources remain sealed
+and unchanged. No new physics is introduced by the plotting/viewer code.
+
 ## 6 November 03:17 — report-directory repair; saved trials preserved
 
 The first graph physical review saved218 complete cases, then exited1 while

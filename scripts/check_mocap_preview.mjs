@@ -24,8 +24,10 @@ const cdpTimeout=Number(process.env.HUMAN_FLY_CDP_TIMEOUT_MS||20000);
 assert(Number.isFinite(cdpTimeout)&&cdpTimeout>=1000&&cdpTimeout<=60000,'Bound CDP timeout to1–60s');
 const scratch='/home/mark/tmp/human-fly/tmp';
 const profile=await mkdtemp(join(scratch,'fullbody-browser-'));
+const swiftshaderMode=process.env.HUMAN_FLY_SWIFTSHADER_MODE||'swiftshader';
+assert(['swiftshader','swiftshader-webgl'].includes(swiftshaderMode),'Explicit software backend only');
 const browser=spawn('/opt/google/chrome/chrome',[
- '--headless','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+ '--headless','--disable-gpu','--use-gl=angle',`--use-angle=${swiftshaderMode}`,'--enable-unsafe-swiftshader',
  '--disable-vulkan','--no-first-run','--no-default-browser-check','--disable-background-networking',
  '--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--disable-background-timer-throttling',
  '--disable-features=RenderDocument',
@@ -62,7 +64,7 @@ try {
  `},s);
  await send('Page.bringToFront',{},s);
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false},s);
- const pages=[];
+ const pages=[],endPages=[];let mechanicsChecks=null;
  const navigation=await send('Page.navigate',{url:httpMode?localOrigin+'/index.html':pathToFileURL(join(output,'index.html')).href},s);
  assert(!navigation.errorText,navigation.errorText);
  assert(navigation.loaderId,'New local document must have a navigation loader');
@@ -71,8 +73,10 @@ try {
  assert(loadedDocuments.has(loadKey),'Local viewer document did not finish loading');
  for(let i=0;i<100;i++){if(await evaluate(s,'Boolean(window.mocapView)'))break;await delay(100)}
  const expected=Number(process.argv[3]||4),kinematic=process.argv[4]!=='physical';
- const endFrames=process.argv[6]==='end';assert(!process.argv[6]||endFrames);
+ const endFrames=process.argv[6]==='end',bothFrames=process.argv[6]==='both';assert(!process.argv[6]||endFrames||bothFrames);
  assert.equal((await evaluate(s,'window.mocapView')).clips,expected);
+ const rendererInfo=await evaluate(s,"(()=>{const gl=document.querySelector('canvas').getContext('webgl2'),e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)})()");
+ if(swiftshaderMode==='swiftshader-webgl')assert(/SwiftShader/i.test(rendererInfo),'Verify actual software renderer');
  const selected=process.argv[5]?process.argv[5].split(',').map(Number):Array.from({length:expected},(_,i)=>i);
  assert(selected.length>0&&selected.every(i=>Number.isInteger(i)&&i>=0&&i<expected));
  for(const clip of selected){
@@ -82,18 +86,39 @@ try {
   if(!kinematic)await evaluate(s,"document.querySelector('[data-camera=chase]').click()");
   const state=await evaluate(s,'window.mocapView');assert.equal(state.clip,clip);if(kinematic&&!endFrames)assert.equal(state.frame,30);if(endFrames)assert.equal(state.frame,Number(await evaluate(s,"document.querySelector('#frame').max")));assert.equal(state.kinematicOnly,kinematic);assert(state.visibleMarkers>=6,'Body should be visible');
   await screenshot(s,`browser-${endFrames?'end-':''}clip-${clip}.png`);pages.push(state);
+  if(bothFrames){
+   await evaluate(s,"document.querySelector('#frame').value=document.querySelector('#frame').max;document.querySelector('#frame').dispatchEvent(new Event('input'))");
+   const ending=await evaluate(s,'window.mocapView');assert.equal(ending.frame,Number(await evaluate(s,"document.querySelector('#frame').max")));assert(ending.visibleMarkers>=6);
+   await screenshot(s,`browser-end-clip-${clip}.png`);endPages.push(ending);
+  }
  }
  for(const mode of ['wide','chase','orbit']){
   await evaluate(s,`document.querySelector('[data-camera="${mode}"]').click()`);
   assert.equal((await evaluate(s,'window.mocapView')).mode,mode);
+ }
+ // Optional saved-mechanics viewer: exercise an actual nonzero-force frame,
+ // not just a DOM element. Old viewers have no mechanics payload and skip it.
+ const forceFrame=await evaluate(s,`(()=>{const p=JSON.parse(document.querySelector('#motion-data').textContent);let best=null;for(let c=0;c<p.clips.length;c++){const m=p.clips[c].mechanics;if(!m)continue;for(let f=0;f<m.force.length;f++){const n=Math.hypot(...m.force[f]);if(!best||n>best.magnitude)best={clip:c,frame:f,magnitude:n}}}return best})()`);
+ if(forceFrame){
+  await evaluate(s,`document.querySelector('#clip').value=${forceFrame.clip};document.querySelector('#clip').dispatchEvent(new Event('change'));document.querySelector('#frame').value=${forceFrame.frame};document.querySelector('#frame').dispatchEvent(new Event('input'));document.querySelector('[data-camera=chase]').click()`);
+  const measured=await evaluate(s,'window.mocapView');
+  assert.equal(measured.mechanics,true);assert.equal(measured.comVisible,true);
+  assert(Math.abs(measured.forceMagnitude-forceFrame.magnitude)<1e-8);
+  assert(measured.visibleMarkers>=6);
+  await screenshot(s,'browser-mechanics-force.png');
+  assert.equal(await evaluate(s,"document.querySelectorAll('#mechanics-chart svg').length"),3);
+  await evaluate(s,"(()=>{const svg=document.querySelector('#mechanics-chart svg'),r=svg.getBoundingClientRect();svg.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*.5,bubbles:true}))})()");
+  const after=await evaluate(s,'window.mocapView');assert(after.frame>0);
+  mechanicsChecks={forceFrame,measured,timelineScrubFrame:after.frame,nonzeroForce:forceFrame.magnitude>0};
  }
  await evaluate(s,"document.querySelector('#separate').click();document.querySelector('#play').click()");
  await delay(250);assert.equal((await evaluate(s,'window.mocapView')).playing,true);
  await evaluate(s,"document.querySelector('#play').click()");
  assert.equal(await evaluate(s,'document.documentElement.scrollWidth>innerWidth'),false);
  assert.deepEqual(errors,[]);assert.deepEqual(network.filter(u=>/^https?:/.test(u)&&(!localOrigin||new URL(u).origin!==localOrigin)),[]);
- const result={passed:true,pages,browserVersion,startupTrace:startup,javascriptExceptions:errors,externalRequests:[],transport:httpMode?'loopback-http':'local-file',availableClips:expected,testedClips:selected,endFrames,scope:`Actual software-browser inspection of ${selected.length} of ${expected} saved ${kinematic?'kinematic reference':'physical rollout'} clips, playback and camera controls; no new physics.`};
+ const result={passed:true,pages,mechanicsChecks,browserVersion,swiftshaderMode,rendererInfo,startupTrace:startup,javascriptExceptions:errors,externalRequests:[],transport:httpMode?'loopback-http':'local-file',availableClips:expected,testedClips:selected,endFrames,scope:`Actual software-browser inspection of ${selected.length} of ${expected} saved ${kinematic?'kinematic reference':'physical rollout'} clips, playback and camera controls; no new physics.`};
  await writeFile(join(output,endFrames?'browser-end-check.json':'browser-check.json'),JSON.stringify(result,null,2)+'\n');
+ if(bothFrames)await writeFile(join(output,'browser-end-check.json'),JSON.stringify({...result,pages:endPages,endFrames:true,sharedBrowserSession:true,scope:'Actual final recorded frames checked in the same software-browser session; no new physics.'},null,2)+'\n');
  console.log(JSON.stringify(result));
 }catch(error){await writeFile(join(output,`browser-failure-${Date.now()}.json`),JSON.stringify({error:String(error),startup,events,loadedDocuments:[...loadedDocuments],errors,network,stderr},null,2)+'\n');console.error(stderr);throw error}
 finally{try{await send('Browser.close')}catch{}if(browser.exitCode===null)await Promise.race([new Promise(resolve=>browser.once('exit',resolve)),delay(3000)]);if(browser.exitCode===null)browser.kill('SIGTERM');await rm(profile,{recursive:true,force:true});if(localServer){localServer.closeAllConnections();await new Promise(resolve=>localServer.close(resolve))}}

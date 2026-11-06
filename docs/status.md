@@ -26,29 +26,33 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** more than 721,000 accepted teacher rows, with zero numerical or
-teacher-interface failures so far. The next collection segment is active.
-An audit of the first 332,250 rows found 324,995 distinct input/action pairs and
-no conflicting labels for identical inputs. Shared 16k/160k packs are complete.
+**Collected:** more than 1.09 million accepted teacher rows; zero numerical
+failures and one teacher-interface failure, excluded from fitting. The current
+four-process collection continues toward the larger bank. This is teacher-state
+coverage, not student-state DAgger. Shared 16k/160k packs are complete.
 
-**Trained:** the first matched graph, MLP and recurrent models on the same 160k
-data and 16,384-update budget. Unpaced fitting took 214 / 107 / 142 seconds;
-whole-device VRAM peaked at 1.33 GB for the graph run. A sequential GPU batch
-continues the fixed 18-run comparison across two doses and three training seeds;
-nine endpoints were complete at 03:16.
+**Trained:** all 18 matched fresh fits are COMPLETE: graph/MLP/GRU × 16k/160k rows
+× three seeds, each 16,384 updates and 1,967,150 target-frame exposures. GPU work
+finished normally at 03:51; peak monitored whole-device VRAM was 1.33 GB, unpaced.
+Qualified sources and both retained checkpoint hashes are unchanged.
 
-**Physical evaluation active:** the three models face identical 500-case
-comparisons—100 each of calm, wind, lateral jabs, sustained shoves and mixed
-pushes. Each trial has a 30-second horizon and records full falls. The recorder
-passed native parity, recurrent reset, force/timing and full-fall checks.
-The first segments saved 218 / 255 / 325 cases. A graph segment-report directory
-error was audited and repaired without repeating trials. The comparisons remain
-incomplete; no controller improvement or promotion yet.
-Bounded completion reviews are armed for collection, fitting and evaluation.
-Check the [current handoff](../ops/next-review-request.md) before launching jobs.
+**First physical comparison complete:** 500 cases each for graph/MLP/GRU at
+160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.
+Calm mean failure-free time: 4.02 / 3.55 / 1.91 seconds. Graph and MLP disturbed
+survival is similar, around 3 seconds. Many runs fall before the first push.
+These remain weak fresh walkers; no recovery, wiring advantage or motor promotion
+is established. Other training seeds/data doses are being reviewed in two
+bounded, disjoint CPU lanes. All tests remain development comparisons.
 
-**Next:** complete matched fresh phase-free MLP/GRU/graph fits and the declared
-30-second physical comparisons, followed by null controls,
+**View:** the [15 matched full-fall replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111/index.html)
+include all-case survival/progress plots, paired uncertainty and recorded mechanics.
+Clip/control/force checks passed; selected images were inspected. A separate
+final-frame browser startup failure is preserved. V2's browser also stalled during software-context creation. One check using
+Chromium's alternative explicit software-WebGL mode is queued; acceptance is pending.
+All remaining jobs have bounded completion reviews. Check the
+[current handoff](../ops/next-review-request.md) before launching anything.
+
+**Next:** complete the remaining declared 30-second physical comparisons, followed by null controls,
 student-state aggregation and larger paired physical evaluation. All main
 learned motor commands stay through the graph. The [one-room slice](game-slice.md)
 is an explicitly separate integration prototype.

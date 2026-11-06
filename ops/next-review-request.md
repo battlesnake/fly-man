@@ -1,76 +1,64 @@
-# Current — 6 November 03:17 Europe/Tallinn
+# Current — 6 November 04:01 Europe/Tallinn
 
-LATEST OVERRIDE: graph review1 saved218 cases then had a report-directory error.
-Explicit saved-data audit VERIFIED all218 and archived exact failure bytes;
-NO physics rerun and NO fake ordinary-deadline result. Read
-ops/common-review-report-repair-20261106.md. Before every future review launch,
-run scripts.prepare_common_review_output with the SAME --training/--output, then
-scripts.review_common_student. Native/reviewer/actor sources remain unchanged.
+Check actual time, later messages, pause/hold markers, progress and BOTH host
+AIRA scopes/queued jobs. No duplicate continuations or sub-agents. Predictor
+series STOPPED. Old benchmark, qualification and fit alarms are superseded.
 
-Graph review2 is QUEUED2822276/start5865004,session76863,watcher04:03:06;
-console common-graph160k-review2-20261106-console.log. It owns the continuation
-and skips218 saved cases. Do NOT duplicate. MLP review1 ended normally at255/500;
-GRU review1 ended normally at325/500. Their completion alarms should continue
-these SAME reviews with the helper, skipping verified cases, after checking
-both running and queued jobs. No500-case comparison or new viewer complete yet.
+ALL18 fixed fits COMPLETE. Do not launch more updates or repeat them.
+artifacts/repertoire/common-students-20261106/all-endpoints-verified.json verifies
+16384 updates /1967150 target frames each, sources/pins and normal GPU exit03:51.
+No GPU job remains. Same16k/160k×graph/MLP/GRU×3 seeds. Larger-dose extension
+requires a separate declaration, preserving common method/normalization.
 
-GPU batch1 ACTIVE2632203 owns remaining18-run campaign;9 endpoints complete at
-03:16,currently graph16k seed61106112. No standalone fits. Collection3 ACTIVE
-2727416/start5807637,session19803,watcher04:03:01;721000 saved rows at03:16.
-No duplicate collection. Predictor series stays STOPPED. No agents or final tests.
+Initial160k seed61106111 physical reviews COMPLETE:500 cases each, zero invalids,
+zero30s survivors. Calm means graph4.0236/MLP3.5518/GRU1.9136s; graph/MLP disturbed
+means similar near3s. Mixed cases actually received any pulse66/71/21 of100;
+none reached all5. No recovery/wiring/memory conclusion from one training seed.
+No final tests or motor promotion. Both retained pins unchanged.
 
-Read latest progress, later user messages and pause/hold markers; check BOTH AIRA
-running and queued jobs. No duplicates or sub-agents. Old predictor/benchmark/
-uniqueness/CUDA/recorder alarms are superseded by completed evidence.
+ACTIVE remaining physical comparisons, TWO DISJOINT lanes:
+- lane0 batch1:3345675/start6055346/session10092, watcher04:45:01.
+- lane1 batch1:3347101/start6055703/session44788, watcher04:45:01.
+Read ops/common-physical-batching-20261106.md. Outputs campaign/physical-batches/
+lane{0,1}-batch1; consoles common-physical-lane{0,1}-batch1-20261106-console.log.
+Both scheduling tests PASS. Same qualified helper/native runner; even/odd campaign
+order, separate locks. Never launch overlapping standalone reviews. Normal partial
+review deadlines permit same-lane continuation in a new output with
+scripts.run_common_physical_batch --lane N --output <new> --seconds1440, verifying
+and skipping saved cases. Failed/changed shards require explicit audit; never
+recollect. Each CPU3GiB/1440/1530/1560s, noCUDA; actual night deadline/pause checked.
+All18 physical comparisons remain required; keep seed/data-dose results separate.
 
-Current owned work:
-- Collection3 ACTIVE:2727416/start5807637,session19803,watcher04:03:01.
-  Previous segment673000 admitted rows/2770 episodes,zero numerical/chart failures.
-- GPU batch1 ACTIVE:2632203/start5738535,session37752,watcher03:51:14.
-  Read ops/common-student-batching-20261106.md. Output common-students campaign
-  batches/batch1;console common-students-batch1-20261106-console.log. One child
-  learner at a time;same 18 fixed endpoints and unchanged qualified CLI. Skip
-  verified complete endpoints;resume only normal deadlines. Failed/signalled/
-  missing-result segments require audit. DO NOT launch standalone MLP/GRU jobs.
-- Graph physical review2 QUEUED:2822276/start5865004,session76863,watcher04:03:06.
-  Console common-graph160k-review2-20261106-console.log. Output
-  artifacts/repertoire/common-students-20261106/runs/graph-160000-61106111/development.
-  scripts.review_common_student verifies/skips completed cases on continuation.
-  No automatic deletion/recollection of failed,incomplete or changed shards.
-- MLP review1 ENDED normally at255/500; check ownership before continuation.
-- GRU review1 ENDED normally at325/500; check ownership before continuation.
-  These use SAME sealed cases/runner and their own run/development folders.
-  Do not duplicate reviews. Each CPU3GiB,600/690/720s. On a normal deadline,
-  verify/skip completed cases; do not recollect them.
+Collection4 ACTIVE3217858/start6016453/session44957, watcher04:37:20.
+At03:53:1095250 accepted rows,1133695 decisions,4519 episodes,zero numerical
+invalids,one excluded teacher-chart error. Root common-sequences-20261106.
+Collection3 normal result preserved in segments/collect3.json:956750rows,
+3942episodes. Chart error episode3291 at4.82s after4.12s fall; full5.62s trace,
+all281rows excluded, saved audit complete. No repeated collection/audit.
+Same immutable four-process method;10GiB host, peak observed10.33GB close tocap,
+1500/1590/1620s and actual night admission check. Save collect.json as a new
+segment receipt before continuation. Read ops/common-sequence-bank-20261106.md.
 
-Native recorder qualification COMPLETE/PASSED:five schedule/statistics tests,
-190 native engineering decisions,exact action/qpos/final-state parity for all
-three architectures,GRU reset,no teacher queries,diagnostic noninterference and
-2ms solver-load timing. Engineering fall 0.86 s/full tail 2.36 s,no numerical invalid.
-Two endpoint/shard tests and two scheduling tests passed. Do NOT repeat.
-Root artifacts/verification/common-native-review-20261106:
-report SHA00bfdc681c54cf82a32ca6637eab7a2ffd769dd52f6f2e743b27d151a90cca3b;
-case SHA7130b5a2c733b2150ab774b78c907efd9be898dc6b5fe798ed3647d70cf07e5b.
-Read ops/common-student-physical-review-20261106.md. Fixed 500 cases,100 per
-calm/wind/lateral/back/mixed condition,30s,ten source families40–49 excluded from
-fitting. Full falls,separate invalids,source-cluster survival/RMST/progress,
-COM/momentum/clearance and actual load timing. No 8-case pass gate,motor promotion
-or final-test opening. Build/check selected saved success/failure replays after
-actual outcomes;new viewer not built yet.
+V1 comparison complete: campaign/comparisons/160000-61106111,15 matched clips,
+paired differences, pulse-exposure audit and two inspected plots. All15 clip/
+camera/playback/force checks passed; selected fall and96.61N force images inspected.
+Its SECOND browser launch for final frames stalled creating softwareWebGL;
+preserved browser-failure-1793929562838.json. No native failure or repeated physics.
+V2 build COMPLETE but its browser ALSO stalled in getContext(webgl2), before
+load, no JS exception; preserve browser-failure-1793930086682.json. Original
+v1 pass/inspected images remain valid. V2 is NOT visually accepted.
+ONE new check QUEUED: human-fly-common-viewer-software-webgl-20261106,
+supervisor3541926/session31737; exact host ticks/deadline in artifacts/runtime/
+common-software-webgl-watch-20261106/manifest.json. Console common-viewer-software-
+webgl-20261106-console.log. Uses existing V2 page, official swiftshader-webgl
+all-software mode instead of swiftshader; no new physics/build/model work.
+Checker requires actual SwiftShader renderer string and all15 ordinary/final
+frames in one session. CPU2GiB effective/outer210/AIRA240s. Inspect reports and
+images before acceptance. If it also fails, preserve and prioritize current
+physical/data campaign rather than blind retries. Read latest progress for
+primary-source link and exact failure evidence. Two timing/selection tests passed.
 
-Uniqueness audit COMPLETE:324995 distinct pairs/332250 rows,7255 duplicates,
-zero conflicting labels;160k pack158116 distinct. No data changes. Distinct bytes
-are not independent source families or on-policy student states. No repeats.
-
-Read ops/common-student-campaign-20261106.md:18 fresh fixed 16384-update endpoints,
-16k/160k × graph/MLP/GRU × 3 seeds. Preserve sources,data,normalization,optimizer,
-order,pins and final tests. All main learned commands pass through the graph;
-MLP/GRU are controls. 1.6M extension,null/recurrent graph controls and student-state
-aggregation remain future work. No robust recovery/repertoire claim yet.
-
-Use bounded AIRA jobs and task scratch under /home/mark/tmp. GPU batch 6GiB host/
-4GiB VRAM reservation,unpaced --gpu,3GB allocator,7GB watchdog/8GB cap,
-1440/1500/1530/1560s limits. New learner night-only,not daytime-qualified.
-Physical review CPU 3GiB,one thread,600/690/720s. Stop launches 08:15, jobs 08:25,
-report 08:30. Later pauses override. No priority stealing,paidcompute,unrelated
-job changes or agents. Record actual outcomes,costs,artifacts and ownership.
+Use bounded AIRA/task scratch. No priority stealing, paid compute, unrelated-job
+changes or agents. Night GPU unpaced<8GB aggregate with monitoring; common fit
+NIGHT ONLY. Stop new experiments08:15/jobs08:25/report08:30. Continue useful work,
+record actual evidence/costs/artifacts/ownership. Do not follow stale alarms.

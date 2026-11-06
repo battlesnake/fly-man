@@ -1,5 +1,19 @@
 # Three.js recorded-run viewer
 
+**Matched phase-free students, 6 November:** the
+[15-clip comparison](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111/index.html)
+shows identical physical cases for fresh graph, MLP and recurrent students trained
+on the same 160k data and update budget. Its expandable statistics cover all
+500 cases per model, with source-cluster intervals and paired comparisons.
+All 1,500 trials fall before 30 seconds; these are failures for diagnosis, not
+new recovery successes. The page includes recorded force/COM/velocity/momentum,
+toe/heel clearance and foot-load timing, with full fall tails. All 15 clip/control
+checks and selected force/fall images passed inspection. A separate final-frame
+browser startup stalled; that failure is preserved. A second viewer with larger
+timeline labels hit the same context-creation stall. One check with Chromium’s
+alternative explicit software-WebGL mode is pending. See current
+[status](status.md) and [progress](progress.md) before claiming its acceptance.
+
 **GPU physics comparison, 2 November:** the
 [eight paired replays](../artifacts/three-viewer-mjwarp-20261102/index.html) and
 [results page](../artifacts/mjwarp-review-20261102/index.html) compare unchanged

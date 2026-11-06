@@ -1,4 +1,4 @@
-# Current — 6 November 05:53 Europe/Tallinn
+# Current — 6 November 06:13 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -7,25 +7,29 @@ viewer/analysis alarms are stale; do not repeat their work.
 
 ## Current owned jobs
 
-- GPU large-dose batch1: human-fly-common-large-students-batch1-20261106,
-  PID697267/start6708270; ACTIVE since05:39:17. Runtime733751/start6735067,
-  artifacts/runtime/20261106T053917-733751.jsonl. First graph seed61106111
-  COMPLETE16,384 updates, checkpoint639be20c…; now fittingMLP1.6M seed1.
-  No completed large physical result yet.
-  Console common-large-students-batch1-20261106-console.log, receipts same stem
-  ending-review. Watcher06:27:49, service06:29:49. Do not duplicate.
-- Original physical lane0batch7: PID809147/start6792228, ACTIVE05:53;
-  watcher06:41:49. Continues MLP16k seed2 from255/500 and later lane entries.
-  Batch6 normal exit/source/segment hashes verified.
-- Original physical lane1batch7: PID753904/start6752826, ACTIVE05:53;
-  watcher06:35:15. Continues graph16k seed2 from225/500. Batch6 normal exit,
-  source/segment hashes and costs verified in physical-batches/lane1-batch6/verified.json.
+- GPU large-dose batch2: human-fly-common-large-students-batch2-20261106,
+  PID905498/start6888019, QUEUED06:05. Batch1 verified normal in
+  large-dose/batches/batch1/verified.json; graph/MLP seed1 COMPLETE, GRU seed1
+  checkpoint2,408/16,384 at ordinary deadline. Batch2 restores exact optimizer/
+  RNG for the SAME endpoint then continues declared runs. Inspect actual runtime;
+  do not claim admission from the queue. New generic watcher is armed; read its
+  manifest in artifacts/runtime/common-large-students-batch2-20261106-review.
+- Original physical lane0batch8: PID954538/start6924880, QUEUED06:11;
+  watcher07:03:55. Resumes graph160k seed3 from182/500. Batch7 normal exit,
+  worker/source/segment hashes verified in physical-batches/lane0-batch7/verified.json.
+- Original physical lane1batch8: PID875936/start6862829,ACTIVE06:09;
+  graph16k seed2 is COMPLETE; now reviewing GRU16k seed2. Watcher06:53:35.
+  Batch7 normal/source/segment verification remains preserved.
 
 - NEW large graph physical review: human-fly-common-large-physical-graph-1600000-
-  61106111-batch1,PID840760/start6812615,queued05:52. Watcher06:45:12,
+  61106111-batch1,PID840760/start6812615,ACTIVE06:02. Watcher06:45:12,
   service06:47:12. Console/receipts in artifacts/runtime with matching stem.
   Output large-dose/runs/graph-1600000-61106111/development. CPU3GiB,
   CUDA hidden,1200/1230/1260/1290s review/worker/outer/AIRA.
+
+- Large MLP physical review: human-fly-common-large-physical-mlp-1600000-
+  61106111-batch1,PID905929/start6888363,queued06:05. Watcher06:57:50;
+  same3GiB CPU/1200/1230/1260/1290s bounds. Completed fixed endpoint only.
 
 Inspect BOTH AIRA sections and actual result/failure, worker-result and runtime/
 systemd exit. Queued is not running. Original review continuations use
@@ -78,10 +82,10 @@ fixed endpoint only. No intermediate selection. Launcher installs generic watche
 Completed large endpoints require explicit-campaign routes through
 scripts.common_campaign_entry: prepare-review, review, viewer. All500 paired
 30s cases/full falls remain required. The original lane launcher only handles
-the ORIGINAL18; do not overlap their ownership. The first graph physical review is now queued (above). Fixed update exposure is not convergence, full data coverage
+the ORIGINAL18; do not overlap their ownership. Graph physical review is active; MLP review is queued (above). Fixed update exposure is not convergence, full data coverage
 or guaranteed skill. Both retained pins/finals remain unchanged.
 
-For a normal deadline in the LARGE graph physical review, verify worker/systemd
+For a normal deadline in either LARGE physical review, verify worker/systemd
 exit, latest saved segment/source/case identities, and write receipt/verified.json
 with passed:true. Continue only that same reviewed endpoint using
 `.venv/bin/python artifacts/runtime/start-common-large-physical-20261106.py
@@ -92,11 +96,44 @@ old complete cases; interrupted shards require audit. Do not use the original
 lane launcher for large outputs. At completed matched reviews, use explicit
 campaign viewer route and actual software-browser/full-fall inspection.
 
+## Separate privileged-teacher baseline — qualification COMPLETE; review queued
+
+Read ops/common-teacher-baseline-20261106.md. The current quaternion teacher has
+short qualified controls/bank episodes but no matched30s common baseline. This
+new separate recorder uses reference-informed teacher control, not a phase-free
+graph actor or fitting data. Same500 opened development cases,30s/full falls;
+teacher chart/numerical faults remain adverse. No student gate/source changed.
+
+Qualification COMPLETE: three fault-attribution tests and24 new engineering
+decisions (12direct/12recorded,source12/index137), exact actions/qpos/final/count/
+force/load parity, diagnostics noninterfering. Report SHA
+3a5df9a2c983a8d5859a796d33b86e0cde9b41e09bfe41e78b95fa96752b4af9
+at artifacts/verification/common-teacher-review-20261106/report.json. Scope normal,
+11.104128s/1,663,772KiB; completion-verified.json pins source/exit evidence.
+Do not repeat qualification from its stale watcher. All engineering data excluded.
+
+Production review QUEUED06:11: human-fly-common-teacher-review-batch1-20261106,
+PID953906/start6924349,watcher07:03:50,service07:05:50. Console/receipts in
+artifacts/runtime/common-teacher-review-batch1-20261106-{console.log,review}.
+Output artifacts/review/common-teacher-20261106. CPU3GiB,noCUDA,
+1200recorder/1230worker/1260outer/1290AIRA,45s absolute admission margin.
+Operational launcher artifacts/runtime/start-common-teacher-review-20261106.py
+--batch N reuses qualified scripts.review_common_teacher. It checks source,
+qualification, pause, duplicate scopes/queue, and attaches exact-PID watcher.
+No actual production result yet; inspect admission before claiming running.
+
+Normal deadline: inspect worker-result, segment/source/case identities and actual
+systemd/AIRA normal exit, then save receipt/verified.json with passed:true before
+next batch. Failed/incomplete shards require audit, never automatic recollection.
+At complete500 inspect100-per-condition outcomes and matched full-fall replays.
+Reference access is privileged; do not substitute these scores for students or
+admit evaluation rows to fitting. Other jobs retain separate ownership.
+
 ## Completed results — reuse, do not repeat
 
 All18 original fits COMPLETE: graph/MLP/GRU×16k/160k×3seeds,16,384 updates each.
-all-endpoints-verified.json pins their identities. Nine model reviews COMPLETE:
-first seed all6, plus all160k seed2. All4,500 trials fall before30s; zero
+all-endpoints-verified.json pins their identities. Eleven model reviews COMPLETE:
+first seed all6, all160k seed2 plusMLP/graph16k seed2. All5,500 trials fall before30s; zero
 numerical invalids. Seed2 graph/MLP/GRU calm means5.4256/3.3862/2.0962s. Remaining
 seeds/doses are still pending; no architecture/wiring advantage or recovery claim.
 

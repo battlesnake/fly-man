@@ -1,3 +1,108 @@
+## 6 November 06:13 — teacher baseline qualified and queued; eleven reviews complete
+
+The separate teacher recorder passed three fault-attribution tests and24 discarded
+engineering decisions: exact direct-versus-recorded actions,qpos,final integration
+state,teacher/decision counts,applied impulse and2ms load timing. Private mechanics
+sampling does not alter dynamics. Qualification report SHA
+3a5df9a2c983a8d5859a796d33b86e0cde9b41e09bfe41e78b95fa96752b4af9,
+artifacts/verification/common-teacher-review-20261106/report.json; source hashes
+and normal scope exit verified. Scope11.104128s,peak1,663,772KiB. No repeated old
+adapter/body qualification, optimizer, graph update or admitted fitting rows.
+
+Its declared fixed500-case30s privileged-teacher baseline is QUEUED:
+human-fly-common-teacher-review-batch1-20261106,PID953906/start6924349,
+watcher07:03:50/service07:05:50. CPU3GiB,1200/1230/1260/1290s bounds,CUDA hidden,
+existing generic exact-PID watcher. Operational scheduling artifact
+artifacts/runtime/start-common-teacher-review-20261106.py launches the qualified
+scripts.review_common_teacher, refuses duplicates and requires normal verified
+prior segments. No production performance yet. Reference access stays explicit;
+chart faults and native invalids remain adverse, full falls retained. This provides
+a privileged feasibility baseline, not a new skill or fair architecture arm.
+
+Original lane0batch7 exited normally after completing MLP16k seed2 and182/500
+cases of graph160k seed3. Scope929.768377s,peak1,785,544KiB; worker/systemd0 and
+saved source/segment hashes verified. Lane0batch8 is QUEUED,PID954538/start6924880,
+watcher07:03:55. Lane1batch8 is ACTIVE and completed graph16k seed2; its remaining
+GRU16k seed2 cases continue. Eleven complete models now total5,500 physical trials,
+zero30s survivors and zero numerical invalids. No controller promotion or recovery
+claim. The larger graph review had206/500 cases at06:12; no full verdict.
+
+GPU large-dose batch2 and larger MLP physical review remain queued for shared
+AIRA memory admission. Both have existing bounded watchers; no priority changes
+or duplicate launches. Retained pins/final tests and all sealed student methods
+remain intact. Continue fixed endpoints/cases, then paired analysis and actual
+replay inspection. Teacher-state coverage still differs from student-state DAgger.
+
+## 6 November 06:06 — GPU batch deadline verified; next batch queued
+
+Large-dose batch1 ended normally after completing graph andMLP seed61106111,
+and checkpointing GRU seed61106111 at2,408/16,384 updates on an ordinary deadline.
+All campaign/source/checkpoint identities and worker/systemd/runtime exit0 verify.
+Scope1,401.983s,host peak6GiB at cap; whole-device VRAM peak1,325,400,064B.
+The first manual console check incorrectly expected the normal scope receipt on
+the LAST line, but AIRA appended a host-memory warning. That verification refused
+and the launch guard correctly blocked a new batch until the actual termination
+record was inspected. No failed learner, altered actor or duplicate job resulted.
+This is preserved in large-dose/batches/batch1/verified.json; the memory warning
+is retained. No adequate host-memory headroom claim.
+
+Same fixed campaign batch2 is QUEUED: human-fly-common-large-students-batch2-
+20261106,PID905498/start6888019. Existing night-only unpaced supervisor, allocator,
+VRAM watchdog and bounded exact-PID watcher unchanged. It will restore the saved
+GRU optimizer/RNG/counters, finish that SAME16,384 endpoint, then proceed through
+the declared fresh runs. Do not start a second copy or evaluate its intermediate.
+
+The completed larger-data MLP also has a queued500-case CPU review:
+human-fly-common-large-physical-mlp-1600000-61106111-batch1,
+PID905929/start6888363,watcher06:57:50. Existing operational large-review launcher,
+3GiB/1200/1230/1260/1290s bounds and qualified explicit-campaign routes.
+The larger graph review is ACTIVE (26/500 saved cases at the earlier06:02 check);
+no full physical verdict yet. Original two review lanes remain separately owned.
+
+Teacher-baseline qualification remains QUEUED, not passed; its900s total lifetime
+and existing generic watcher bound the wait. No production teacher baseline is
+launched. Preserve all current results, source pins, unopened finals and active
+ownership; no stale alarm may repeat old preparation or completed fits.
+
+## 6 November 06:02 — matched teacher baseline prepared; existing work continues
+
+The delayed02:52 alarm is stale: its original graph160k fit and review are already
+complete, as are all18 original fits, data/uniqueness/CUDA/native qualifications.
+No old physics or qualification was repeated. The1.6M MLP seed61106111 endpoint
+now also completed16,384 updates/1,967,150 target frames in595.049s; its enclosing
+GPU batch remains active. No physical performance result for that fit yet.
+A tenth smaller-dose review, MLP16k seed2, is complete: all500 fall, zero invalids.
+Total5,000 completed trials still show no30s survivor. Other fixed cases continue.
+
+The current quaternion teacher has qualified short controls and five-second bank
+episodes, but no matched30s baseline on the common500-case matrix was found.
+Read ops/common-teacher-baseline-20261106.md. A separate privileged-teacher
+recorder is implemented; it reuses the unchanged scheduled body/reset, private
+mechanics, forces, numerical/fall guards, outcomes and1.5s tails. Teacher calls
+are explicit. Pre-fall chart failure is adverse; only an already-observed fall
+permits an explicitly recorded last-command hold to preserve its aftermath.
+Evaluation rows never enter fitting, and no graph/reference-free skill is claimed.
+All active student source hashes and endpoint/evaluation semantics remain intact.
+
+Qualification is QUEUED as human-fly-common-teacher-qualification-20261106,
+PID871831,session69486; console artifacts/runtime/common-teacher-qualification-
+20261106-console.log. Three focused fault tests precede24 new fitting-only
+engineering decisions (12 direct/12 recorded,source12/index137). Require exact
+action/qpos/final-state/count/force/load-timing parity before any production
+baseline. CPU3GiB,210souter/240sAIRA/900stotal queue+execution; noCUDA/optimizer.
+No pass or production baseline is claimed. Generic exact-PID watcher is active,
+deadline06:13:37; receipts common-teacher-qualification-20261106-review. Sources
+and runner compile, but actual qualification is pending. Preserve any failure.
+
+Lane1batch7 ended normally at463/500 graph16k seed2 cases:516.720s,peak
+1,764,084KiB. Saved source/segment hashes and worker/systemd exits verified.
+Same-lane batch8 is queued,PID875936/start6862829, with the existing bounded
+launcher/watcher. Lane0batch7 andGPUbatch1 remain active; the separate1.6M graph
+review remains queued. No duplicated case, job, intermediate or failed actor.
+The teacher baseline is a privileged feasibility/control comparison, not a fair
+architecture arm or substitute for student-state DAgger. Finish the declared
+student endpoints and physical cases unchanged. All pins/finals preserved.
+
 ## 6 November 05:53 — first 1.6M endpoint complete; physical review queued
 
 The first larger-dose graph fit, seed61106111, COMPLETED exactly16,384 updates

@@ -36,8 +36,9 @@ are expert-state sequences, not current-student DAgger or independent trajectori
 16k/160k rows × three seeds, each 16,384 updates and 1,967,150 target-frame
 exposures. The separate nine-fit 1.6M-row extension started GPU training at05:39.
 It uses the same fixed exposure and fresh initialization. It is unpaced overnight;
-measured whole-device VRAM peaked at1.33GB. The first graph fit has completed; its physical review is queued while the
-matched MLP fit trains. No larger-dose physical result yet.
+measured whole-device VRAM peaked at1.33GB. The first graph and MLP fits have completed. The graph physical review is active;
+the MLP review and next GPU batch are queued. The GRU continues its same fixed
+endpoint from an ordinary deadline. No complete larger-dose physical result yet.
 
 **First physical comparison complete:** 500 cases each for graph/MLP/GRU at
 160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.
@@ -52,7 +53,7 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Nine complete model reviews cover 4,500 trials, with no 30-second survivors
+Eleven complete model reviews cover 5,500 trials, with no 30-second survivors
 and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is0.79s shorter; MLP/GRU gain tenths of a second. Other seeds remain
@@ -64,6 +65,10 @@ is also visually verified. Its longest selected calm graph run falls at26.92s;
 mean calm survival is5.43s, so the long example is not typical or a success.
 All active jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
+
+A separate matched 30-second privileged-teacher baseline passed its recorder
+qualification and is queued for the same 500 cases. This checks teacher capability
+on the same body/cases and does not add labels or change student methods.
 
 **Next:** complete the remaining declared 30-second physical comparisons, followed by null controls,
 student-state aggregation and larger paired physical evaluation. All main

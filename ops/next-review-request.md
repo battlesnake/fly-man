@@ -1,4 +1,4 @@
-# Current — 6 November 04:25 Europe/Tallinn
+# Current — 6 November 04:27 Europe/Tallinn
 
 Check actual time, later messages, pause/hold markers, progress and BOTH host
 AIRA scopes/queued jobs. No duplicate continuations or sub-agents. Predictor
@@ -13,7 +13,8 @@ final-test opening, wiring advantage or recovery claim. Retained pins unchanged.
 
 ACTIVE physical lanes, now DURABLE systemd-owned AIRA services:
 - human-fly-common-physical-lane0-batch3-20261106: PID3819909/start6216254;
-  at04:23 MLP16k seed1 has438/500 saved cases.
+  MLP16k seed1 COMPLETE500/500 at04:26, zero30s survivors/invalids; calm3.3536s.
+  Lane continues to next fixed endpoint; do not repeat this fourth review.
 - human-fly-common-physical-lane1-batch3-20261106: PID3819921/start6216265;
   at04:23 graph16k seed1 has322/500 saved cases.
 Both source/segment identities unchanged, skip all saved cases. Read

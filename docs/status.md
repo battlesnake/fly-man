@@ -11,6 +11,13 @@ were inspected. [Open the saved screen](../artifacts/teaching/reference-speed-20
 The next method must acquire physically useful task behavior, rather than fit
 these failed examples or enlarge the same rate sweep automatically.
 
+[Task-learning preparation](task-learning-design-20261106.md) now selects a
+graph-actor SAC prototype for implementation. A new saved-data boundary audit and
+six tests passed: the old bank has useful interior successor pairs but missing
+final inputs and no directly saved aligned task-reward measurements. No RL data
+or learner has been admitted. The next component is a correct current-body task
+transition recorder; no GPU training is running.
+
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical
 invalids and **no 30-second survivors**. No new motor controller is promoted.

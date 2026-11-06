@@ -1,3 +1,52 @@
+## 6 November 20:06 — task-learning design and replay-boundary audit complete
+
+The viewer alarm was stale. Checked the bound pipeline/output hashes, normal
+scope exit and successful inactive watcher; did not repeat plots, browser,
+physics or qualification. Actual Tallinn time, latest authorizations and
+pause/hold markers checked; BOTH owned AIRA sections empty at19:58 and20:05:14.
+
+Continued substantive research using primary SAC papers, official CrossQ training
+and critic code, DEP-RL controller-switching code and Gymnasium time-limit docs.
+New decision and source links: docs/task-learning-design-20261106.md. Prepare a
+graph-actor SAC prototype with conventional twin/target critics first; CrossQ's
+joint normalization pass and DEP's separate exploration action route are not
+drop-in modifications. No claim that a new algorithm solves138-command muscle
+exploration. No new Claude call; two earlier public-only exchanges remain saved.
+
+Local interface review found that a stochastic graph head must expose pre-tanh
+means/log standard deviations from graph readout, score138 independent commands,
+then expand to700 muscles. Do not invert saturated saved actions or count copied
+muscles as independent entropy dimensions. Existing common commands were fixed
+in the closed bank; varied-command competence remains unproven. Old PPO's cyclic
+reference/scalar-root collector is not silently reused. No production learner,
+fresh initialization or optimizer endpoint has yet been declared/launched.
+
+Implemented human_fly/task_replay_boundaries.py and six focused tests. New audit
+scripts.audit_task_replay_boundaries inspected exactly11 saved fitting pilot
+episodes: first two admitted perstratum plus allthree rejectedpilotepisodes.
+All tests/source/shard/mask checks passed.2731 physical rows partition into2570
+ordinary structural transition candidates,2 fall-terminal candidates,150 excluded
+postfall rows and9 boundaries lacking a saved next input. N pre-action inputs
+plusN+1 qpos frames do not supply the final observation. No episode joining,
+invented successor or false terminal. Failed imitation masks remain false.
+
+This is structural eligibility only, NOT an admitted RL dataset. No reward was
+fabricated: the bank has no standalone aligned whole-body COM velocity/angular
+momentum/upright reward columns; possible interior reconstruction is not claimed
+performed. Existing physical_state includes muscle activation, so do not claim it
+is absent. A new online recorder must capture actual next observation/reward terms
+before resetting and distinguish physical termination from external truncation.
+The audit does not prove Markov sufficiency or broad offline action coverage.
+
+CPU scope human-fly-task-replay-boundaries-20261106 exited0 normally in.951883s,
+peak52,813,824bytes under512MiB, no GPU. Audit.633075s; six tests.002s. Zero new
+physical decisions/forward solves/inference/optimizer/data export. Artifacts:
+artifacts/verification/task-replay-boundaries-20261106/report.json andverified.json;
+console/scope receipts underartifacts/runtime. No activejob/watcherneeded after
+immediate completion. Pins/finals/closedcampaigns unchanged. Next implementation:
+current-body task transition recorder, then stochastic graph/optimizer/pacing
+qualification and measured resource budget before any fixed production endpoint.
+
 ## 6 November 19:57 — physical reference-speed screen rejected; all trials replayed
 
 The scheduled interface alarm was stale: its actual qualification, four tests,

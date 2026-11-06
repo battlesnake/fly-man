@@ -1,4 +1,41 @@
-# Current — 6 November19:57: native reference-speed screen COMPLETE/REJECTED
+# Current — 6 November20:06: task-learning design and saved replay audit complete
+
+Both owned AIRA sections EMPTY at20:05:14. No GPU or new physical rollout; no
+active job/watch. Viewer alarm resolved using saved pipeline/normal-exit hashes,
+not repeated rendering. Old reference-speed/interface alarms are STALE. Check
+actualtime/latestmessages/pause/hold and both running/queued sections before work.
+No agents/duplicates. User's GPU permission requires verified5/10ms synchronized
+duty cycle and aggregate caps; new method is not implicitly daytime-qualified.
+
+Read docs/task-learning-design-20261106.md. New primary-source/code research
+selects a graph-actor SAC prototype with conventional twin/target critics for
+next implementation; CrossQ normalization and DEP exploration are deferred.
+This is not a launched learner or declared production budget. Keep pre-tanh
+distribution heads on graph readout, score138commands then expand700muscles.
+No failed/engineering/closed27 endpoint as initializer. Zero teacher/style/pose
+losses and reference queries after the declared task-only boundary. Physical
+commands exist already but fixed bank commands do not establish varied control.
+
+New replay-boundary audit COMPLETE/PASSED under
+artifacts/verification/task-replay-boundaries-20261106. Six focused tests plus11
+fixed fitting pilot episodes,2731rows:2570ordinary+2fallterminal structural
+candidates,150postfall tails excluded,9missing-final-next-input boundaries.
+No invented nextstate/false terminal, unchanged failed imitation masks. No new
+physics/forward solve/inference/optimizer/data export. Structural only, NOT
+reward-ready or RL-admitted; no fullbank audit. Normal scope.952s,peak52.8MB.
+Read ops/task-replay-boundaries-20261106.md; do not repeat completed tests/audit.
+
+Next concrete work: implement current-body task recorder saving actual post-step
+input, aligned reward/mechanics and separate termination/truncation before reset.
+Then qualify new graph stochastic interface and optimizer/RNG/real GPU pacing,
+measure cost/memory and declare fixed new endpoint. Existing body/graph checks
+reused; no automatic production launch from this handoff. Original speed screen
+is COMPLETE/REJECTED with fullfallviewer; no bigger rategrid or failed-label fit.
+Collection/predictors/27fits/13500reviews stay closed. Pins/finals preserved.
+
+---
+
+# Archived — 6 November19:57: native reference-speed screen COMPLETE/REJECTED
 
 No owned AIRA running or queued jobs at19:56:52. No GPU used. The generic viewer
 watcher completed successfully; its alarm and old interface alarms are STALE.

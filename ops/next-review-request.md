@@ -1,4 +1,4 @@
-# Current — 6 November 06:20 Europe/Tallinn
+# Current — 6 November 06:22 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -8,16 +8,16 @@ viewer/analysis alarms are stale; do not repeat their work.
 ## Current owned jobs
 
 - GPU large-dose batch2: human-fly-common-large-students-batch2-20261106,
-  PID905498/start6888019, ACTIVE06:15:03. Actual runtime988126, UNPACED,
-  first resumed GRU update2,432 from2,408; latest6,528 at06:17. Receipt
-  large-dose/batch2-launch-verified.json; VRAM peak937,426,944B so far,
-  host6GiB cap reached withzeroOOM/kill at snapshot. Batch1 verified normal in
-  large-dose/batches/batch1/verified.json; graph/MLP seed1 COMPLETE, GRU seed1
-  checkpoint2,408/16,384 at ordinary deadline. Batch2 restores exact optimizer/
-  RNG for the SAME endpoint then continues declared runs. Inspect actual runtime;
-  do not claim admission from the queue. New generic watcher is armed; read its
-  manifest in artifacts/runtime/common-large-students-batch2-20261106-review.
-- Original physical lane0batch8: PID954538/start6924880, QUEUED06:11;
+  PID905498/start6888019, ACTIVE since06:15:03, runtime988126, UNPACED.
+  GRU1.6M seed61106111 COMPLETED16,384updates/1,967,150frames at06:21:43;
+  parent confirmed normal child exit. Checkpoint59d8220c619a0a47841afa26edf382e56543c9e0fb52fbeb8dd0cf85f493ab8a.
+  Receipt large-dose/gru-seed1-endpoint-verified.json. Batch now trains FRESH
+  graph1.6M seed61106112 in declared order. Enclosing batch still active;
+  do not infer normal batch exit from its completed child. Watcher06:57:46.
+  batch2-launch-verified.json records unpaced resume, VRAM937,426,944B so far
+  and host6GiB cap reached withzeroOOM/kill at snapshot. Current telemetry may
+  be higher;7GB watchdog/8GB cap remains. Do not duplicate or select intermediates.
+- Original physical lane0batch8: PID954538/start6924880, ACTIVE06:22;
   watcher07:03:55. Resumes graph160k seed3 from182/500. Batch7 normal exit,
   worker/source/segment hashes verified in physical-batches/lane0-batch7/verified.json.
 - Original physical lane1batch9: PID1064951/start6976568,QUEUED06:20;
@@ -25,11 +25,17 @@ viewer/analysis alarms are stale; do not repeat their work.
   Watcher2026-11-06T07:12:32.496067+02:00. Batch8 normal worker/systemd/source/segment
   verification is saved in physical-batches/lane1-batch8/verified.json.
 
-- NEW large graph physical review: human-fly-common-large-physical-graph-1600000-
-  61106111-batch1,PID840760/start6812615,ACTIVE06:02. Watcher06:45:12,
-  service06:47:12. Console/receipts in artifacts/runtime with matching stem.
+- Larger graph physical review batch2: human-fly-common-large-physical-graph-
+  1600000-61106111-batch2,PID1113699/start6988909,QUEUED06:22;
+  watcher07:14:35,service07:16:35. Batch1 ended normally at429/500,
+  verified in its runtime receipt/verified.json. Continue only71 remaining cases.
   Output large-dose/runs/graph-1600000-61106111/development. CPU3GiB,
   CUDA hidden,1200/1230/1260/1290s review/worker/outer/AIRA.
+
+- Larger GRU physical review batch1: human-fly-common-large-physical-gru-
+  1600000-61106111-batch1,PID1120893/start6991593,QUEUED06:22;
+  watcher07:15:02,service07:17:02. Completed fixed training-resume-1 only,
+  same500 cases and bounds; no intermediate selection or performance result yet.
 
 - Large MLP physical review: human-fly-common-large-physical-mlp-1600000-
   61106111-batch1,PID905929/start6888363,ACTIVE06:16 (14/500). Watcher06:57:50;
@@ -86,7 +92,7 @@ fixed endpoint only. No intermediate selection. Launcher installs generic watche
 Completed large endpoints require explicit-campaign routes through
 scripts.common_campaign_entry: prepare-review, review, viewer. All500 paired
 30s cases/full falls remain required. The original lane launcher only handles
-the ORIGINAL18; do not overlap their ownership. Graph andMLP physical reviews are active (above). Fixed update exposure is not convergence, full data coverage
+the ORIGINAL18; do not overlap their ownership. MLP review is active; graph continuation andGRU review are queued (above). Fixed update exposure is not convergence, full data coverage
 or guaranteed skill. Both retained pins/finals remain unchanged.
 
 For a normal deadline in either LARGE physical review, verify worker/systemd
@@ -100,7 +106,7 @@ old complete cases; interrupted shards require audit. Do not use the original
 lane launcher for large outputs. At completed matched reviews, use explicit
 campaign viewer route and actual software-browser/full-fall inspection.
 
-## Separate privileged-teacher baseline — qualification COMPLETE; review queued
+## Separate privileged-teacher baseline — qualification COMPLETE; review active
 
 Read ops/common-teacher-baseline-20261106.md. The current quaternion teacher has
 short qualified controls/bank episodes but no matched30s common baseline. This
@@ -116,7 +122,7 @@ at artifacts/verification/common-teacher-review-20261106/report.json. Scope norm
 11.104128s/1,663,772KiB; completion-verified.json pins source/exit evidence.
 Do not repeat qualification from its stale watcher. All engineering data excluded.
 
-Production review QUEUED06:11: human-fly-common-teacher-review-batch1-20261106,
+Production review ACTIVE06:22 (7/500 recorded cases): human-fly-common-teacher-review-batch1-20261106,
 PID953906/start6924349,watcher07:03:50,service07:05:50. Console/receipts in
 artifacts/runtime/common-teacher-review-batch1-20261106-{console.log,review}.
 Output artifacts/review/common-teacher-20261106. CPU3GiB,noCUDA,
@@ -124,7 +130,7 @@ Output artifacts/review/common-teacher-20261106. CPU3GiB,noCUDA,
 Operational launcher artifacts/runtime/start-common-teacher-review-20261106.py
 --batch N reuses qualified scripts.review_common_teacher. It checks source,
 qualification, pause, duplicate scopes/queue, and attaches exact-PID watcher.
-No actual production result yet; inspect admission before claiming running.
+Actual progress exists at7/500; no full baseline verdict yet. Preserve all cases.
 
 Normal deadline: inspect worker-result, segment/source/case identities and actual
 systemd/AIRA normal exit, then save receipt/verified.json with passed:true before

@@ -36,8 +36,10 @@ are expert-state sequences, not current-student DAgger or independent trajectori
 16k/160k rows × three seeds, each 16,384 updates and 1,967,150 target-frame
 exposures. The separate nine-fit 1.6M-row extension started GPU training at05:39.
 It uses the same fixed exposure and fresh initialization. It is unpaced overnight;
-measured whole-device VRAM peaked at1.33GB. The first graph and MLP fits have completed. Both graph and MLP physical reviews are active. The next GPU batch resumed
-the GRU at its saved2,408-update ordinary deadline, unpaced overnight. No complete larger-dose physical result yet.
+measured whole-device VRAM peaked at1.33GB. The first seed's graph, MLP and GRU fits have completed. The MLP physical review
+is active; the graph has429/500 cases saved and its continuation is queued, as is
+the GRU review. The GPU batch now trains the next declared graph seed, unpaced.
+No complete larger-dose physical result yet.
 
 **First physical comparison complete:** 500 cases each for graph/MLP/GRU at
 160k rows, seed 61106111. Zero numerical invalids; **zero 30-second survivors**.
@@ -66,7 +68,7 @@ All active jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
 
 A separate matched 30-second privileged-teacher baseline passed its recorder
-qualification and is queued for the same 500 cases. This checks teacher capability
+qualification and is now recording the same 500 cases. This checks teacher capability
 on the same body/cases and does not add labels or change student methods.
 
 **Next:** complete the remaining declared 30-second physical comparisons, followed by null controls,

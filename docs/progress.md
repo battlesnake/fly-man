@@ -1,3 +1,31 @@
+## 6 November 06:22 — first large-dose trio trained; graph review continues
+
+The1.6M GRU seed61106111 completed its same fixed16,384-update endpoint with
+1,967,150 target-frame exposures. Continuation began at2,408 updates; segment
+learner time375.920s. Checkpoint SHA59d8220c619a0a47841afa26edf382e56543c9e0fb52fbeb8dd0cf85f493ab8a.
+Normal child exit and campaign/checkpoint identity verified; receipt large-dose/
+gru-seed1-endpoint-verified.json. GPU batch2 remains ACTIVE and has proceeded
+fresh to graph1.6M seed61106112, as declared. No source/data/method changes or
+failed actor reuse. All three first-seed larger-dose fits are complete; physical
+performance still requires their complete native comparisons.
+
+GRU's fixed500-case review is QUEUED as human-fly-common-large-physical-gru-
+1600000-61106111-batch1,PID1120893/start6991593,watcher07:15:02/service07:17:02.
+Same qualified explicit-campaign route,CPU3GiB,1200/1230/1260/1290s bounds.
+No intermediate evaluation or repeated qualification. Its source is the complete
+training-resume-1, never the earlier ordinary-deadline checkpoint.
+
+Larger graph physical batch1 ended normally at429/500 saved cases,1116.632239s
+scope/1,641,268KiB peak. Worker/systemd0 and sealed checkpoint/campaign/case/
+recorder/segment identity verified; runtime receipt/verified.json preserved.
+Same endpoint batch2 is QUEUED,PID1113699/start6988909,watcher07:14:35/service
+07:16:35,for the remaining71 cases. Completed shards are reused, not recollected.
+MLP review remains active. Teacher baseline is now ACTIVE (7/500 cases saved),
+as is original lane0batch8. Lane1batch9 remains queued. No full teacher verdict
+yet. These jobs keep separate bounded ownership; inspect scopes AND queue.
+All existing model pins and final tests remain unchanged. No physical improvement
+or anatomical advantage established from completion or label error.
+
 ## 6 November 06:20 — completed collection confirmed; physical lane continued
 
 The03:01 collect2 alarm is stale. Collection closed normally after segment6 with

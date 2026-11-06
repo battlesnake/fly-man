@@ -1,3 +1,78 @@
+## 6 November 07:52 — final 155 student cases queued under bounded continuation
+
+Original lane1batch13 ended at an ordinary review deadline: graph16kseed3 complete
+500, GRU16kseed3 saved345/500. All845 case files/identities, segment/source hashes,
+worker and systemd normal exits verified; physical-batches/lane1-batch13/verified.json.
+Scope794.495s/1,774,940KiB. Only the remaining155 cases are queued in lane1batch14,
+PID2427030/start7527119, watcher08:23 with actual host/pause verification and
+absolute08:25 shutdown. No case repeated and no new method or model selected.
+
+At07:52:34 BOTH AIRA sections show no running project scopes and three queued CPU
+jobs: teacher recoveredbatch3 PID1845244, larger third-seed saved comparison
+PID2372798, final student lane1batch14 PID2427030. Current snapshot
+artifacts/runtime/common-current-ownership-20261106-0753.json. Shared admission
+remains the constraint; no queue priority, reservation or unrelated job changed.
+No GPU scope/queue. The saved comparison still has no output; its bounded watcher
+wakes by08:01:06. Teacher baseline remains290/500. These pending jobs are not
+claimed complete. No additional experiments are launched while they wait.
+
+## 6 November 07:49 — all larger-data physical reviews complete; final reporting prepared
+
+The03:51 batch2 alarm is stale. Its actual normal runtime finished03:51:22.286743,
+VRAM peak1,325,400,064B; all18 original endpoint/source/checkpoint hashes and both
+retained pins reverify. Receipt artifacts/runtime/stale-students-batch2-alarm-0351-
+20261106.json. No fits, qualifications, collection or old physics repeated.
+All27 fits remain complete and GPU allocations released.
+
+Original graph16kseed3 completed500 cases inside still-active lane1batch13:
+calm mean4.9224s, disturbed3.2588/3.4200/3.0930/3.1180s, zero survivors/invalids
+and no teacher calls. All case files/identities and completed child record verified;
+receipt physical-batches/lane1-batch13/graph-child-completed-verified.json. Child
+review elapsed273.822s; no separate cgroup memory attribution while parent runs
+its next child. Lane1 now owns the last original GRU16kseed3 review.
+
+Larger GRUseed3 also completed500 cases, all saved files and endpoint/source hashes
+verified with normal worker/systemd exits. Calm mean1.9036s; disturbed1.7684/
+1.8514/1.7910/1.8066s; zero survivors/invalids. Scope836.906s/1,681,784KiB,
+completed-verified.json saved in its runtime review directory. ALLnine1.6M model
+reviews are complete. Together26model reports/13,000 cases, zero30s survivors
+and numerical invalids; ten shared source families, not13,000 independent starts.
+No promotion or robust walking/recovery result.
+
+Required third-seed larger-data contrast/gallery is QUEUED as
+human-fly-common-large-seed3-summary-20261106, PID2372798/start7498945,watcher08:01:06.
+CPU3GiB,420worker/450AIRA/900absolute includingqueue, noCUDA. Reusable new
+scripts.postprocess_common_group invokes unchanged contrast, gallery and software
+browser tools sequentially; actual output/visual inspection still pending. No new
+math, physics or inference. Existing generic watcher verifies actual host/pause.
+Do not duplicate, or mark its images inspected before actual output. On partial
+postprocessing failure preserve outputs and repair only unfinished steps.
+
+Prepared scripts.summarize_common_students and ops/common-campaign-summary-
+20261106.md provide a single descriptive27-model table once ALLreports complete.
+It refuses incomplete/failed reports, uses the established fresh-retry routing,
+checks shared identity/normalization/exposure, and keeps three seed values separate.
+No new pooled interval, raw-trace re-audit or simulation. Syntax checked; actual
+full command has NOT run because the final GRU16k review is incomplete. Run once
+under bounded512MiB CPUAIRA after all27reports exist; preserve its output.
+
+A static source/data-metadata inspection identified a GRU limitation, not a causal
+diagnosis. SequenceWindows samples uniform250-frame episodes/anchors with up to32
+past context frames; losses begin at the anchor. Exactly87.2% of anchors provide
+32past frames and0.4% provide no past context. Across65,536 windows, the expected
+number of supervised first frames starting from zero hidden state is262.144;
+these are sampler expectations, NOT replayed actual RNG counts. Native review
+resets hidden state for every case. This may merit a separately declared cold-start
+training comparison after current results, but does not establish why any fall
+occurred or show that recurrence cannot help. Report:
+comparisons/gru-context-sampler-inspection.json, with code/data hashes. Zero model
+calls, physics or optimizer; no sampler, evaluation or acceptance rule changed.
+
+At07:48 the final original GRU had271/500 saved cases. Teacher recoveredbatch3
+and larger gallery were still queued; no priority changes. Continue only remaining
+reviews and saved summaries, preserving full falls/pins/finals. Stop launches08:15,
+jobs08:25/report08:30. Common learner remains night-only; no new GPU work launched.
+
 ## 6 November 07:39 — 24 physical endpoints complete; teacher baseline continued
 
 Third-seed1.6M graph and MLP reviews completed all500 cases each, with zero30s

@@ -1,4 +1,4 @@
-# Current — 6 November 07:39 Europe/Tallinn
+# Current — 6 November 07:52 Europe/Tallinn
 
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
 running and queued requests. No duplicates or sub-agents. Predictor series STOPPED.
@@ -28,19 +28,29 @@ student DAgger. Uniqueness audit applies only to its earlier 332,250-row prefix.
 
 ## Current CPU ownership — refresh before acting
 
-At 07:39:32, two running CPU scopes and one queued; no GPU work:
+At07:52:34 no project scopes running; three CPU requests queued. No GPU work:
 
-- Large GRUseed3 batch1: PID1759630/start7350913, watcher08:14:55, active.
-  This is the last larger-data model review; inspect current progress/report.
-- Original lane1batch13: PID1818514/start7420998, watcher08:23, active.
-  Graph16kseed3 started from387/500, then the still-unstarted GRU16kseed3 review.
-- Teacher recoveredbatch3: PID1845244/start7454663, watcher08:23, queued.
+- Original lane1batch14: PID2427030/start7527119, watcher08:23, QUEUED.
+  Only155 remaining GRU16kseed3 cases. Previous batch13 ended normally at345/500;
+  its graph500/GRU345 files and source/segment/worker/systemd checks passed,
+  physical-batches/lane1-batch13/verified.json. No other original models remain.
+- Teacher recoveredbatch3: PID1845244/start7454663, watcher08:23, QUEUED.
   Continues from290 verified cases. The fixed500 baseline is incomplete.
+- Saved larger third-seed comparison: human-fly-common-large-seed3-summary-20261106,
+  PID2372798/start7498945, watcher08:01:06, QUEUED. CPU3GiB,420worker/450AIRA/
+  900absolute includingqueue. No physics/inference/optimizer. Outputs
+  large-dose/comparisons/data-dose-61106113 and1600000-61106113. Inspect report,
+  plots, build/browser ordinary+final checks, selected full-fall/mechanics images
+  and normal scope exit before visual acceptance. Preserve any partial/failure;
+  never repeat physics or completed analysis. New scripts.postprocess_common_group
+  batches unchanged saved-data tools; actual execution is pending.
 
-Actual inventory: artifacts/runtime/common-current-ownership-20261106-0740.json.
-Scope/console names and manifests remain under artifacts/runtime. Generic watchers
-verify actual host PID/startticks; absolute shutdown08:25. Queue waiting is not
-completion. Do not steal priority or change unrelated jobs.
+Snapshot artifacts/runtime/common-current-ownership-20261106-0753.json.
+Generic watchers verify actual host PID/startticks. Refresh BOTH AIRA sections;
+queue waiting is not completion. Absolute overnight shutdown08:25 applies.
+The03:51 batch2 alarm is stale: all18 original checkpoint hashes reverified and
+normal runtime03:51:22 receipt saved in stale-students-batch2-alarm-0351-20261106.json.
+No GPU fit was restarted. No priority changes or unrelated jobs touched.
 
 Original lane0batch12 is COMPLETE, including last17 MLP16kseed3 cases. All500
 case hashes and normal worker/systemd exit verified; physical-batches/lane0-batch12/
@@ -50,16 +60,18 @@ deadline also verified before current continuation. No physical case repeated.
 Larger graphseed3 batch2 and MLPseed3 batch1 are COMPLETE500 each. All files,
 endpoint/source hashes and normal exits verified. Calm means4.5402s and3.5190s;
 zero survivors/invalids. Receipts completed-verified.json in their runtime review
-directories. Do not continue those models. Third-seed gallery waits for GRU.
+directories. Do not continue those models. Third-seed larger GRU also COMPLETE500; calm1.9036s, zero survivors/invalids.
+All case hashes and normal worker/systemd verified, scope836.906s/1,681,784KiB.
+ALLnine larger physical reviews complete; their third-seed postprocessing queued.
 
 The03:46 alarm is stale; artifacts/runtime/stale-first-comparison-alarm-0346-20261106.json
 verifies its already-complete first-seed v2 gallery and all pipeline hashes.
 
 ## Finish identical physical comparisons
 
-There are24 COMPLETE model reports /12,000 cases, zero30s survivors and zero
-numerical invalids: sixteen original-dose reports plus eight larger-dose reports.
-Original graph/GRU16kseed3 and larger GRU1.6Mseed3 remain incomplete. Same500 cases/model,100 per calm/
+There are26 COMPLETE model reports /13,000 cases, zero30s survivors and zero
+numerical invalids: seventeen original-dose reports plus all nine larger-dose reports.
+Only original GRU16kseed3 remains incomplete. Same500 cases/model,100 per calm/
 wind/lateral/back/mixed,30s with full1.5s fall tails; ten source families40–49.
 Never treat correlated cases as independent source families. All are development,
 not final tests. No promotion, robust walking/recovery or wiring advantage claim.
@@ -116,8 +128,17 @@ solved walking. Latest analysis7.064s/764,316KiB, no physics/inference/optimizer
 
 At complete third-seed trios, use saved-data builders/contrasts, inspect actual
 plots and software full-fall replays. No new physics for plots. Keep seed effects
-separate and preserve failures. Remaining required work is third-seed16k/1.6M
-physical completion, galleries and paired dose contrasts plus teacher baseline.
+separate and preserve failures. Remaining required work is final GRU16kseed3
+physical completion, third-seed16k/1.6M galleries and paired contrasts, full27-model
+table, plus teacher baseline. No third-seed postprocessing completion claimed yet.
+
+Read ops/common-campaign-summary-20261106.md. New scripts.summarize_common_students
+is prepared/syntax checked but NOT yet run; it refuses missing/failed reports and
+uses the explicit fresh-retry route. After ALL27reports exist run once under
+512MiB CPUAIRA/90worker/120AIRA with --output <common>/comparisons/all-27. Inspect
+the actual table; descriptive per-seed values only, no pooled significance claim.
+The same ops note contains the exact remaining16k third-seed gallery/contrast
+command with --gallery-dose16000; launch only after its last GRU review completes.
 
 ## Excluded GPU interruption and fresh replacement routing
 
@@ -165,6 +186,11 @@ seeds remain unrun. No null actor production. Signed-degree swaps preserve
 incoming weights but not outgoing weighted strength; fixed original I/O must not
 be reselected to conceal disconnection. No mixing guarantee from swap count.
 Encoder-only/recurrent graph and pooled current-student DAgger remain future work.
+Static sampler inspection is COMPLETE at comparisons/gru-context-sampler-inspection.json:
+all250-frame episodes,87.2% anchors have32past frames,0.4% no past context; native
+GRU starts each case with reset memory. These are exact sampler EXPECTATIONS, not
+realized RNG counts or proof of a fall cause. A potential future cold-start training
+comparison is separate; no active method or historical result changed.
 Do not launch another learner while completing this comparison from stale alarms.
 
 Both retained motor pins verify; unopened final tests remain unchanged. Main

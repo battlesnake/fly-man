@@ -38,8 +38,8 @@ frames. Training finished at07:19:52 and GPU compute allocations were released.
 The interrupted graph run remains excluded; its one audited fresh replacement
 completed from the original initialization. No failed checkpoint was resumed.
 
-Both first- and second-seed larger-data trios, plus third-seed graph and MLP, have
-finished all500 physical cases each, with no30-second survivors or numerical invalids. First-seed calm means are
+All nine larger-data models have finished their500 physical cases each, with no
+30-second survivors or numerical invalids. First-seed calm means are
 4.41/3.43/1.95s for graph/MLP/GRU; second-seed means5.20/3.34/1.77s. Remaining
 CPU reviews and matched teacher baseline continue under bounded supervision.
 More expert-state coverage has not solved walking at this fixed training budget.
@@ -56,16 +56,19 @@ The 160k comparison is complete across all three training seeds. Mean calm
 survival spans **4.02–5.43 s for the graph**, **3.39–3.88 s for MLP**, and
 **1.91–2.18 s for GRU**. This recurrent configuration did not solve the failure.
 These descriptive seed ranges do not establish a connectome wiring advantage;
-null-graph controls are still needed.
+null-graph controls are still needed. A code/data inspection also found that only
+0.4% of training windows begin supervised prediction with no past hidden-state
+context, while each physical evaluation starts with reset memory. This is a
+possible limitation of the tested GRU recipe, not a demonstrated cause of falls.
 
 **View:** the [15 matched full-fall replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html)
 include all-case survival/progress plots, paired uncertainty and recorded mechanics.
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Twenty-four complete model reviews cover 12,000 trials, with no 30-second survivors
-and no numerical invalids. One remaining original-dose CPU lane and the last larger-data GRU review continue;
-the other original-dose lane is complete.
+Twenty-six complete model reviews cover 13,000 trials, with no 30-second survivors
+and no numerical invalids. The final original-dose GRU review continues; all other student physical reviews
+are complete. The privileged teacher baseline remains incomplete.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is0.79s shorter; MLP/GRU gain tenths of a second. Other paired seed
 contrasts remain pending. The second seed’s graph calm survival instead improves

@@ -1,43 +1,13 @@
-# Current direction — 6 November 01:28 Europe/Tallinn
+# Current — 6 November 02:20 Europe/Tallinn
 
-Read docs/status.md, docs/design-review-20261106.md and latest progress first.
-The external review redirected work. The dynamics-predictor series is STOPPED;
-no residual production or old predictor-alarm action. No sub-agents/full pause.
-User reaffirmed overnight --gpu with NO duty delays, aggregate <8 GB. Daytime
-still requires synchronized 5/10 ms pacing and <10 GB. Keep shutdown deadlines.
+Continue authorized Human Fly design-reset work. Check actual Tallinn time, latest messages, pause/hold markers, progress/next-review and BOTH host AIRA scopes/queued. No duplicate work or sub-agents. The dynamics-predictor series is STOPPED; all residual alarms are stale.
 
-COMPLETED: four statistics tests and saved uncertainty/survival summaries;
-serial/four-thread teacher benchmark (1,600 decisions) and four-PROCESS follow-up
-(800). Eight of eight two-second cases per schedule, exact action/observation/
-final-state parity. Serial 104.44/s, four threads 83.72/s, four processes 227.31/s.
-Four-process scope peak 5.82 GiB under 8 GiB; setup 9.84 s, collection 3.52 s.
-Reuse reports/pipeline receipts in artifacts/verification/parallel-teacher-pool-
-20261106 and parallel-teacher-process-20261106. Do not repeat these stages.
-Original eight-world OOM before physics is preserved. No learner benefit claimed.
+This watches ONLY human-fly-common-students-cuda-qualification-20261106, AIRA2363774 (verify actual start ticks in the watcher manifest). Console artifacts/runtime/common-students-cuda-qualification-20261106-console.log. Read ops/common-student-cuda-20261106.md and ops/common-student-comparison-20261106.md. Qualification root artifacts/verification/common-students-cuda-20261106. Check report/progress/console and actual runtime. Queued or admitted is not complete. Wait wrapper releases the CPU collection's global lock before starting runtime --gpu; no overlap/race is accepted. Initial check is night-only and UNPACED,3GB allocator,7GB whole-device watchdog/8GB cap,6GiB host/4GiB VRAM reservation,510s outer/540s AIRA after admission. Never duplicate it or use engineering weights.
 
-No owned AIRA scope or queued job remains. Process watcher delivered its review
-at 01:26:12 and exited; old queued prompts must reuse completed results. A new
-same-thread review may be pending; never duplicate another continuation.
-Initial Git baseline 3416189 and follow-up 48580bb exist; inspect log/status,
-never create another initial baseline or push. Both motor pins verified unchanged.
+The common pilot, data audit and eleven-run teacher viewer are COMPLETE/ADMITTED; browser retry passed and clips0/1/9 visually inspected, original startup failure preserved. Five interface tests and three shared-fit tests passed.16k and160k nested balanced data doses are packed under artifacts/repertoire/common-students-20261106/data, with fixed shared normalization under prepared. Data-pack scope hit its2GiB accounting cap despite normal exit; do not claim headroom. All data remain privileged expert-state coverage, NOT DAgger student states or learned recovery. No new final tests or motor-pin changes.
 
-NEXT concrete work: persistent four-process sequence collection with streamed
-shards toward 1.6M diverse new labels and nested data doses. Build a common bank
-for matched phase-free MLP/GRU/graph/null comparisons; record episode/state/label
-provenance, executed versus teacher actions, teacher failures and contact outcomes.
-Do not manufacture independent starts from source IDs; source IDs index existing
-archives. Check teacher competence under each collection disturbance; failed
-teacher targets are not successful recovery examples. The existing bank has
-16k rows and only 32 student-takeover starts. New data/actor fits NOT launched yet.
-Use larger paired 100+ physical cases/condition, intervals/time-to-fall and task
-metrics. Match prior pretraining exposure and compute, not just row counts.
-Main deployed learned motor commands remain through graph. Reuse native search;
-separate one-room game slice is planned in docs/game-slice.md.
+The four-process common-bank collection continues toward1.6M admitted rows/max8000 episodes. First expansion scope human-fly-common-bank-collect1-20261106,AIRA2019658/start5372544,root artifacts/teaching/common-sequences-20261106. Check actual collect.json/runtime/latest progress; do not duplicate an active continuation. At02:19 it had315000 admitted rows and zero numerical/chart failures. Completed shards and collector sources are immutable; normal deadlines may resume same campaign, failed/incomplete shards require explicit audit. Preserve each segment summary before overwriting collect.json. Future independent CPU-only collection can use bounded direct AIRA/timeout with CUDA hidden, avoiding the GPU runtime lock, but must check overnight deadline and latest pauses. No unrelated priority changes.
 
-New common CUDA fitting path needs a localized continuation check: old CUDA
-failure was a blank tensor-equality assertion after 24 engineering updates, with
-separate telemetry trouble, not a proved root cause. Record mismatching fields
-and numeric errors; no failed-weight reuse. Full overnight GPU mode is authorized,
-with allocator/aggregate monitoring and bounded runtime. Do not run daytime delays
-at night. Night stop launches 08:15, jobs 08:25, report 08:30. Preserve historical
-results/gates/pins/finals; no unrelated job, queue priority, paid/other GPU changes.
+GPU qualification is36 engineering updates (12/model) with full real-graph CPU sparse/dense/CUDA output/gradient parity, exact4-to8 optimizer/RNG continuation, and pinned CPU-wheel inference. Localized mismatch reports must be inspected; no tolerance relaxation/failed reuse. If passed, use measured throughput to DECLARE matched fixed production endpoints/seeds before launch. Prepared scripts.train_common_student requires that sealed campaign specification; no production spec existed when this message was armed. It is not already qualified physical walking. Fresh MLP/GRU/graph share raw inputs, normalization, windows/targets and optimizer. Main motor path remains graph-only; conventional models are controls. Larger paired physical evaluation needs100+ cases per condition, clustered uncertainty and time-to-fall, and later on-policy aggregation. Do not infer success from label error.
+
+Use AIRA,bounded jobs,scratch under/home/mark/tmp. Night00:30–08:30 unpaced GPU<8GB; stop launches08:15,jobs08:25,report08:30. Daytime heavyGPU requires verified5/10ms pacing,<10GB; this NEW method is not yet daytime-qualified. Respect later pauses, preserve both pins/finals, record actual outcomes/costs/artifacts/ownership and continue measured work.

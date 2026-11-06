@@ -4,6 +4,28 @@ The measurements below come from this repository's local CPU and GPU experiments
 Later tables preserve **planning estimates** from the design conversation;
 they are not measurements or a promise of the finished system's cost.
 
+## Common teacher sequence collection, 6 November
+
+Current quaternion-body teacher benchmark: serial 104.44 control decisions/s,
+four threads 83.72/s, four spawned processes **227.31/s**. All eight cases match
+exactly across schedules; no actor updates. Four-process scope peak **5.82 GiB**,
+setup 9.84 s and collection 3.52 s. This does not establish 16-worker scaling.
+
+The subsequent persistent-worker pilot collected **31,981 physical decisions**
+in **109.896 s**, including streamed records/setup (about291 decisions/s).
+All five schedule/resume tests and saved-data audit completed in **120.697 s**
+for the AIRA scope, peak **6,794,548 KiB (6.48 GiB)** host memory under an8GiB cap.
+Its128 episodes occupy **277,043,403 bytes**;31,250 rows are admitted as labels.
+Teacher results:32/32 calm,29/32 wind,32/32 single jab,32/32 paired jab;zero
+numerical/chart failures. These are teacher data, not student/recovery gains.
+Root `artifacts/teaching/common-sequences-20261106`, pilot/audit/review receipts.
+
+A larger8GiB CPU collection segment is active. Longer/shared-machine throughput
+and failure rates must be measured; the short pilot is not a promised production
+rate. No CUDA used in these jobs. Initial eager eight-world construction hit its
+4GiB cap before physics and is preserved; the worker-pool implementation fixed
+that allocation error without rerunning completed physics.
+
 ## Native collection, 3 November
 
 The separate **384-proposal offline teaching search** completed in **3,417.58 s**

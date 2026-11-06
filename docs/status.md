@@ -21,18 +21,24 @@ serial/four-thread teacher benchmark: 104.44 versus 83.72 decisions/s, exact
 trajectory parity, 8/8 short teacher cases per schedule. Four threads were slower.
 Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 
-**Also completed:** four separate worker processes reached 227.31 decisions/s
-(2.18× serial), exact parity on eight cases, peak 5.82 GiB. The benchmark and its
-watcher have exited; no training/GPU job is running. A same-thread review is queued
-for the next collection/training milestone.
-The1.6M-row bank and MLP/GRU/null-graph training are not launched yet. Check
-[current handoff](../ops/next-review-request.md) before starting jobs.
+**Completed collection pilot:** 128 five-second teacher episodes; 32/32 calm,
+29/32 wind, 32/32 single-jab and 32/32 paired-jab sequences admitted. Saved-data
+checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
+archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Next:** use the measured four-process collection backend; collect a larger diverse
-teacher/student-state bank; compare phase-free MLP, GRU and graph fairly; run
-paired 100+ case physical evaluations and native recovery-data search. Keep learned
-motor commands through the fly graph in the main research track. The separate
-[one-room slice](game-slice.md) makes game integration risks visible.
+**Running:** four-process expansion toward 1.6M admitted rows; at 02:19 it had
+315,000 rows across 1,296 completed episodes. The common normalization, 16k/160k
+nested data packs, eight interface/fitting tests and eleven-run teacher gallery
+are complete. **Queued:** bounded unpaced GPU qualification of fresh MLP/GRU/
+graph fitting, with optimizer restoration and native inference checks. No new
+student production training has begun. Check the [current handoff](../ops/next-review-request.md)
+for actual jobs before launching anything.
+
+**Next:** qualify the common GPU fitting path, then matched fresh phase-free
+MLP/GRU/graph fits on identical data/normalization, followed by null controls,
+student-state aggregation and larger paired physical evaluation. All main
+learned motor commands stay through the graph. The [one-room slice](game-slice.md)
+is an explicitly separate integration prototype.
 
 **Evidence:** [selected viewers](run-viewer.md), [raw chronological log](progress.md),
 [measured resources](resources.md), [historical predictor comparison](mocap-learning-diagnostics.md).

@@ -1,3 +1,99 @@
+## 6 November 02:20 — common data/model checks passed; GPU qualification queued
+
+Five common-student interface tests and three shared sequence-fit tests passed.
+The latter exercise actual CPU optimizer/RNG continuation, episode/context/padding
+masks and changed-data/normalization refusal; scope2.863s,peak250488KiB. Added
+fixed wiring identity and a shared four-window/32-context/32-target Adam fit.
+Full real-graph CUDA/gradient/native-wheel checks remain pending; no production
+endpoint or trained motor result is claimed.
+
+The eleven-run teacher gallery is COMPLETE and visually inspected (clips0,1,9:
+two full falls and a walking teacher on a correctly scaled nearby grid). The first
+Chrome document-load failure is preserved. One traced software retry passed all
+11 clips/playback/cameras, no JavaScript errors/external requests;37.458s,
+peak524740KiB. Root artifacts/teaching/common-sequences-20261106/viewer.
+Normalization is COMPLETE from the first16 admitted episodes/stratum (16k rows),
+shared unchanged across all data doses. The16k/160k balanced nested data packs
+completed exact saved-array roundtrips, no new physics. Root artifacts/repertoire/
+common-students-20261106/data. Combined packing16.435s;AIRA reported peak at its
+2GiB accounting cap, so adequate headroom is NOT established. Future larger packs
+need more reserve; do not load the full1.6M raw matrix into private RAM.
+
+GPU qualification is QUEUED: human-fly-common-students-cuda-qualification-20261106,
+AIRA2363774/start5529207,session80700;console common-students-cuda-qualification-
+20261106-console.log. Wrapper waits at most360s after admission for the existing
+runtime lock, then runtime --gpu UNPACED within the remaining480s budget;
+outer510/AIRA540s,host6GiB/VRAM4GiB reservation,allocator3GB,whole-device7GB stop/
+8GB project cap. No CUDA has started at this entry. All six GPU-guard source hashes
+match the completed30-test qualification; current inventory used upper bound
+358612992bytes before CUDA. Pins verified unchanged. Read ops/common-student-cuda-20261106.md.
+Checks:36 engineering updates, full graph sparse/dense/CUDA output+gradient,
+exact4-to8 optimizer/RNG and trained pinned CPU-wheel inference. Engineering
+weights excluded. Generic production runner prepared but requires a sealed fixed
+campaign declaration AFTER measured qualification; none exists yet.
+
+Its exact-host watcher is armed: human-fly-common-students-cuda-review-20261106,
+47min/256MiB/10%CPU,deadline03:04:38 or job exit. Manifest/dry-run/service receipt
+under artifacts/runtime/common-students-cuda-review-20261106. Do not duplicate.
+The prior prep watcher already delivered; reuse completed data/tests/viewer.
+Collection remains active in collect1;at02:19 it had315000 admitted rows across
+1296 episodes,zero numerical/chart failures. Both running/queued sections checked.
+Do not change active collector source/manifest or resume a failed shard. All new
+rows are expert-state coverage, not DAgger/student recovery. No sub-agents/finals.
+
+## 6 November 02:00 — common-bank pilot admitted; larger collection active
+
+The delayed 01:04 predictor alarm was checked against the newer design reset and
+ignored. No predictor restarted, completed check repeated, or unrelated job changed.
+
+The new persistent four-process collector PASSED five schedule/split/impulse/
+resume-refusal tests and completed its 128-episode pilot: calm 32/32, wind 29/32,
+jab 32/32, double 32/32 admitted. 31,981 physical decisions, 31,250 admitted
+rows, zero numerical/chart failures, no actor/optimizer. Two wind episodes fell
+with full 1.5-second tails; one failed the minimum-height criterion without a
+physical fall. All failed episodes remain saved with zero fitting masks. The
+independent saved-data audit passed all 128 episodes/31,981 rows without new
+physics. Root artifacts/teaching/common-sequences-20261106; pilot.json,
+pilot-data-audit.json and pilot-reviewed.json. Whole scope 120.697 s, peak
+6,794,548 KiB; collector 109.896 s; stored pilot 277,043,403 bytes. These are
+privileged teacher data, not learned recovery or student-state DAgger data.
+
+Expansion is ACTIVE from 01:55:52, same immutable source/manifest, four persistent
+workers, streamed complete episode shards. At 01:59 it had 377 episodes, 92,000
+admitted rows, 94,464 physical decisions, zero numerical/chart failures. Target
+1.6M admitted rows, maximum 8,000 episodes/2.6M decisions including tails. Ordinary
+segments skip verified completed shards; unfinished/failed episodes refuse silent
+recollection. Scope human-fly-common-bank-collect1-20261106, AIRA2019658/startticks
+5372544, session85218; console common-bank-collect1-20261106-console.log. Actual
+runtime artifacts/runtime/20261106T015552-2082392.jsonl. CPU8GiB,1500/1560/1590/1620s
+learner/runtime/outer/AIRA, --overnight, noCUDA. Read ops/common-sequence-bank-20261106.md.
+
+Independent CPU preparation is QUEUED: human-fly-common-student-prep-20261106,
+AIRA2072444/startticks5390279, session19303. Five new model-interface tests, first
+16 admitted episodes per stratum for common normalization (16k rows), and an
+11-run software viewer with all three rejected wind cases plus successes.
+Console common-student-prep-20261106-console.log; CPU3GiB,210s outer/240s AIRA,
+one Torch/BLAS thread, noCUDA. Uses direct bounded AIRA for CPU tests/data/software
+rendering, without competing for the collection runtime's global compute lock.
+These tests/browser checks have NOT passed yet; inspect actual output and images.
+
+Prepared fresh MLP/GRU/graph CommonStudent code, shared 2304 raw inputs/138-group
+output, explicit recurrent resets/causality, and localized tensor-difference
+reports. Dense COMPILED graph arithmetic is only a candidate; no full real-graph,
+CUDA optimizer/resume or physical qualification yet. Never densify full adjacency,
+reuse failed weights or claim a trained control result. Normalization is training-
+only and shared unchanged across all data doses. Read ops/common-student-comparison-20261106.md.
+
+Two generic watchers are verified against host identities: collect1 review
+PID2096391,57min/256MiB/10% CPU, deadline02:52:40 or exit; student-prep review
+PID2096408,32min/256MiB/10%,deadline02:27:40 or exit. Manifests/dry-runs/arming
+receipts under artifacts/runtime/{common-bank-collect1,common-student-prep}-review-20261106.
+The pilot watcher already delivered/exited; stale prompts must reuse completed
+results. Both running and queued host AIRA sections were inspected; these two
+jobs do different work. No GPU allocation is claimed from CPU runtime telemetry.
+User's unpaced overnight GPU permission remains in force for qualified next fits.
+No motor pin/final-test changes or sub-agents.
+
 ## 6 November 01:28 — process scaling passed; collection backend selected
 
 Four spawned teacher processes COMPLETED 800 new decisions, all eight two-second

@@ -1,5 +1,13 @@
 # Training and implementation plan
 
+**6 November current direction:** the predictor series is stopped. A larger common
+teacher sequence bank is actively collecting after its 128-episode pilot and
+saved-data checks passed. Fresh matched MLP/GRU/graph comparisons and larger
+physical evaluations replace isolated fit tweaks; no new student has trained yet.
+Read [current status](status.md), [the revised campaign](design-review-20261106.md)
+and [the handoff](../ops/next-review-request.md). Historical active-job notes below
+are superseded; retain their evidence and old gate decisions.
+
 **5 November update:** reference-free quaternion-body graph actors have now been
 trained and physically reviewed. The latest broader-data fit passes4/8 six-second
 calm walks, below its6/8 gate; it is rejected. The requested multi-skill motions

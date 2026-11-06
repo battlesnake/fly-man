@@ -55,6 +55,12 @@ These remain weak fresh walkers; no recovery, wiring advantage or motor promotio
 is established. Other training seeds/data doses are being reviewed in two
 bounded, disjoint CPU lanes. All tests remain development comparisons.
 
+The 160k comparison is complete across all three training seeds. Mean calm
+survival spans **4.02–5.43 s for the graph**, **3.39–3.88 s for MLP**, and
+**1.91–2.18 s for GRU**. This recurrent configuration did not solve the failure.
+These descriptive seed ranges do not establish a connectome wiring advantage;
+null-graph controls are still needed.
+
 **View:** the [15 matched full-fall replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html)
 include all-case survival/progress plots, paired uncertainty and recorded mechanics.
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline

@@ -1,7 +1,7 @@
-# Current — 6 November 07:08 Europe/Tallinn
+# Current — 6 November 07:13 Europe/Tallinn
 
 Check actual time, latest messages, pause/hold markers and BOTH host AIRA running
-and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31
+and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31/03:33
 batch1/review2 and all old qualification/collection/first-seed alarms are stale.
 
 ## Actual current ownership — checked07:06:45
@@ -12,12 +12,14 @@ batch1/review2 and all old qualification/collection/first-seed alarms are stale.
   PID1674271/start7252238,watcher07:58:28/service08:00:28. No duplicate fit.
   Console common-fresh-students-batch2-20261106-console.log; output
   large-dose/fresh-retry-1/batches/batch2. Check actual worker/runtime/result.
-- Original physical lane0batch10 PID1552080/start7210647 and lane1batch11
-  PID1552186/start7210667 ACTIVE. Previous normal batches verified. Third-seed
+- Original lane0batch10 PID1552080/start7210647 ACTIVE. Lane1batch11 ended
+  normally at169 graph16k seed3; ALL saved hashes verified. Lane1batch12
+  PID1711902/start7294155 QUEUED. Previous normal batches verified. Third-seed
   160k trio COMPLETE; remaining16k seed3 cases owned by these lanes. Same
   scripts.start_common_physical_lane; never repeat saved cases.
-- Large freshgraphseed2 review PID1331146/start7128178 ACTIVE,watcher07:37:48.
-  Use start-common-fresh-physical-20261106.py ONLY for this replacement tree.
+- Large freshgraphseed2 batch1 NORMAL379/500,ALL case hashes verified. Batch2
+  PID1711638/start7293909 QUEUED,watcher08:05:25; skips379. Use
+  start-common-fresh-physical-20261106.py ONLY for this replacement tree.
 - LargeMLPseed2 PID1485447/start7189882,GRUseed2 PID1486289/start7190118,
   graphseed3 PID1605440/start7223499 ACTIVE,watchers07:48:05/07:48:07/07:53:41.
 - LargeMLPseed3 PID1675359/start7252990 QUEUED,watcher07:58:36. Complete endpoint
@@ -27,12 +29,26 @@ batch1/review2 and all old qualification/collection/first-seed alarms are stale.
   receipt verified. Recoveredbatch2 PID1681550/start7257044 QUEUED,watcher07:59:17,
   skips all144. Use start-common-teacher-recovered-review-20261106.py only.
 
-Six CPU scopes and three queued jobs in snapshot
-artifacts/runtime/common-current-ownership-20261106-0708.json. Check actual newer
-status before action; all generic watchers/absolute service bounds remain active.
-No gallery or paired-analysis job remains. Large first-seed gallery COMPLETE,
+Latest observed scopes/queue changed after the07:06:45 snapshot; use actual AIRA.
+New saved-data jobs QUEUED,each absolute900s and generic watcher07:25:25:
+- common-dose-seed2-comparison-20261106 PID1699728/start7279838,CPU1GiB,
+  output comparisons/data-dose-61106112; inspect report/plot, no newphysics.
+- common-160k-seed3-gallery-20261106 PID1699882/start7279859,CPU3GiB,
+  output comparisons/160000-61106113; inspect actual browser reports/fullfalls.
+No completion/pass claimed while queued; preserve startup/queue failures.
+All job names expand with human-fly-; consoles/receipts under artifacts/runtime.
+No queue priority changes; finalGPU321updates still waiting for memory admission.
+
+Large FIRST-seed gallery and paired data analysis COMPLETE,
 including one successful unchanged browser-only retry after preserved startup
 failure. Its pipeline-complete.json is saved; do not repeat from stale alarms.
+
+## All three 160k seeds — descriptive summary complete
+
+comparisons/160k-three-seed-summary.json:9 complete model reports/4,500 cases;
+calm means range graph4.02–5.43s,MLP3.39–3.88s,GRU1.91–2.18s. No30s survivor.
+No new pooled interval, model inference or physics. This GRU configuration did
+not fix walking; null graphs still required for any wiring attribution.
 
 ## Completed saved-result contrast
 

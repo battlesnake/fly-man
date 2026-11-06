@@ -1,3 +1,47 @@
+## 6 November 07:13 — stale graph alarm closed; all three 160k seeds summarized
+
+The03:33 graph-review2 alarm is stale: its500-case report/gallery are complete,
+original reporting-failure SHA3945a605… unchanged, old supervisor gone. No old
+physics or repair repeated. Receipt artifacts/runtime/stale-graph-review2-alarm-
+20261106.json. Current pause/hold and BOTH AIRA sections checked; no later pause.
+
+Saved descriptive summary comparisons/160k-three-seed-summary.json is COMPLETE:
+all9 endpoints/4,500 cases at160k, separately reported by training seed. Calm
+mean failure-free time for graph seeds1/2/3 is4.0236/5.4256/5.2756s, MLP3.5518/
+3.3862/3.8782s and GRU1.9136/2.0962/2.1768s. The graph calm mean exceeds both
+controls in each seed; no30s survivor exists. This particular recurrent control
+did not resolve walking. These are descriptive means, not a new pooled interval,
+proof that recurrence cannot help or a connectome-wiring advantage. Null controls
+remain necessary. Zero new physics, inference or optimizer updates.
+
+Two new saved-data jobs are QUEUED with generic watchers, no duplicated work:
+- common-dose-seed2-comparison-20261106,PID1699728/start7279838,watcher07:25:25;
+  same existing scripts.compare_common_data_doses on COMPLETE second-seed16k/160k
+  reviews. Output comparisons/data-dose-61106112. CPU1GiB/180worker/210AIRA,
+  absolute900s including queue. Inspect actual report/plot before completion claim.
+- common-160k-seed3-gallery-20261106,PID1699882/start7279859,watcher07:25:25;
+  output comparisons/160000-61106113. Same qualified saved-trace viewer/browser
+  flags,software-only,CPU3GiB/330worker/360AIRA/absolute900s. Inspect all ordinary
+  and final frames plus selected fall images. No viewer pass claimed while queued.
+Consoles/receipts use those names under artifacts/runtime. Existing rendered
+comparisons remain complete; do not rerun them.
+
+Fresh graph1.6M seed2 reviewbatch1 ended normally at379/500, scope1116.644s,
+peak1,636,780KiB. Actual worker/systemd/source/endpoint and ALL379 saved-case file
+hashes verified. ONLY remaining121cases queued in its batch2 PID1711638/start
+7293909,watcher08:05:25,using the fresh-output launcher. Failed original actor
+remains excluded. Lane1batch11 normal: MLP160k seed3 complete500, graph16k seed3
+at169; all669 saved-case hashes verified, scope623.917s/1,759,808KiB. Lane1batch12
+PID1711902/start7294155 is queued under its existing same-case launcher/watcher.
+Lane0batch10 and other large reviews are separately owned; no duplicates.
+
+FinalGRU321-update GPU continuation remains queuedPID1674271; no training admission
+or completion inferred. Other queued owners: MLP1.6M seed3 physicalPID1675359 and
+recoveredteacherbatch2 PID1681550 (144savedcases). Shared memory admission is
+limiting queue progress; no priority changes or unrelated jobs touched. Alljobs
+have fixed bounds and watchers, commonGPU night-only/unpaced<8GB. Both retained
+pins/finals unchanged. Stop launches08:15/jobs08:25/report08:30.
+
 ## 6 November 07:08 — larger-data contrast inspected; eight of nine large fits complete
 
 The incoming03:31 first-seed review2 alarm is stale. Both oldMLP/GRU reviews,

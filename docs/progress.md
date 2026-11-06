@@ -1,3 +1,40 @@
+## 6 November 02:24 — first expansion complete; two watched continuations queued
+
+collect1 ended normally at02:20:35 with1367 total episodes,332250 admitted rows,
+342875 physical decisions,zero numerical/chart failures. By stratum: calm341/342,
+wind313/342,jab339/342,double336/341 admitted. Segment1482.710s,peak6919636KiB
+under8GiB. Saved immutable source/result/runtime receipt:
+artifacts/teaching/common-sequences-20261106/segments/collect1.json. A read-only
+receipt assertion initially expected runtime event exit; corrected to the actual
+finish/completed/returncode0 record. No physics or learning was repeated.
+Source implementation/evidence committed as ed6127c; artifacts remain ignored.
+
+At02:23:49 BOTH host AIRA sections were checked: no owned running compute and
+exactly two owned queued jobs. GPU qualification remains queued as2363774/
+start5529207,session80700. Its bounded watcher2373676 is active through03:04:38
+or exit. The admission wrapper now also checks pinned full-pause/GPU-hold hashes
+before/through its lock wait, added while still queued and before any runtime.
+No learning-source or qualification tolerance changed. No CUDA has started yet.
+
+CPU continuation is QUEUED as human-fly-common-bank-collect2-20261106,
+AIRA2378642/start5548196,session16235;console common-bank-collect2-20261106-console.log.
+Same sealed campaign/shard reuse,8GiB,learner<=1500/outer1590/AIRA1620s. It uses
+bounded direct AIRA/timeout with CUDA hidden, checks pause hash and actual
+night-window budget at admission, and does NOT hold the global GPU runtime lock.
+This permits independent CPU collection alongside a GPU fit without changing the
+collector or resource limits. No claim of admitted/running work while queued.
+Watcher2387080 is verified active,57min/256MiB/10%,deadline03:17:56 or exit;
+receipts artifacts/runtime/common-bank-collect2-review-20261106. Its prompt and
+the GPU prompt are sealed; do not edit them or launch duplicate continuations.
+
+Common normalization,16k/160k packs,eight student/interface-fit tests and11-run
+teacher gallery are COMPLETE; no repeats. The generic production runner remains
+prepared/unlaunched, awaiting actual36-update CUDA qualification and a fixed
+matched campaign declaration based on measured cost. No student/recovery gain,
+DAgger result, checkpoint promotion, final-test opening or new agent. Later
+pauses override; next review must read latest progress and actual running/queued
+state before acting. The old residual-predictor alarms stay superseded.
+
 ## 6 November 02:20 — common data/model checks passed; GPU qualification queued
 
 Five common-student interface tests and three shared sequence-fit tests passed.

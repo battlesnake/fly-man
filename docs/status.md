@@ -26,13 +26,13 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Running:** four-process expansion toward 1.6M admitted rows; at 02:19 it had
-315,000 rows across 1,296 completed episodes. The common normalization, 16k/160k
-nested data packs, eight interface/fitting tests and eleven-run teacher gallery
-are complete. **Queued:** bounded unpaced GPU qualification of fresh MLP/GRU/
-graph fitting, with optimizer restoration and native inference checks. No new
-student production training has begun. Check the [current handoff](../ops/next-review-request.md)
-for actual jobs before launching anything.
+**Collected:** 332,250 admitted teacher rows across 1,367 episodes; zero numerical
+or teacher-interface failures. The first expansion segment ended normally. Common
+normalization, nested16k/160k data packs, eight student/interface-fit tests and the
+eleven-run teacher gallery are complete. **Queued:** the next CPU collection
+segment and bounded unpaced GPU qualification of fresh MLP/GRU/graph fitting.
+Automatic completion reviews are armed for both. No new student production fit
+has begun. Check the [current handoff](../ops/next-review-request.md) before launch.
 
 **Next:** qualify the common GPU fitting path, then matched fresh phase-free
 MLP/GRU/graph fits on identical data/normalization, followed by null controls,

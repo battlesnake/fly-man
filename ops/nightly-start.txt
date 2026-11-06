@@ -1,4 +1,15 @@
-# Current — 6 November 02:20 Europe/Tallinn
+# Current — 6 November 02:24 Europe/Tallinn
+
+First expansion COMPLETE:1367 episodes,332250 admitted rows,342875 physical
+decisions,zero numerical/chart failures. Normal exit,segment receipt preserved.
+Source commit ed6127c. All data packs/tests/11-run teacher viewer complete.
+At02:23:49 no owned running compute; TWO queued watched continuations:
+- GPU qualification2363774/start5529207,session80700;watcher2373676,
+  deadline03:04:38. Read ops/common-student-cuda-20261106.md. No CUDA yet.
+- CPU collect2 continuation2378642/start5548196,session16235;watcher2387080,
+  deadline03:17:56. Direct bounded CPU AIRA (no GPU/global runtime lock),
+  unchanged1500s collector,8GiB;pause/time checked on admission. Read
+  ops/common-sequence-bank-20261106.md. Check current actual status.
 
 Continue authorized Human Fly design-reset work. Check actual Tallinn time, latest messages, pause/hold markers, progress/next-review and BOTH host AIRA scopes/queued. No duplicate work or sub-agents. The dynamics-predictor series is STOPPED; all residual alarms are stale.
 

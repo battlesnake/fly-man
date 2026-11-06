@@ -1,10 +1,10 @@
-# Current — 6 November 07:13 Europe/Tallinn
+# Current — 6 November 07:19 Europe/Tallinn
 
 Check actual time, latest messages, pause/hold markers and BOTH host AIRA running
-and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31/03:33
+and queued jobs. No duplicates/sub-agents. Predictor series STOPPED. Old03:19/03:31/03:33/03:34
 batch1/review2 and all old qualification/collection/first-seed alarms are stale.
 
-## Actual current ownership — checked07:06:45
+## Actual current ownership — checked07:18:01
 
 - GPU freshbatch1 COMPLETED normally07:03:13, five new complete endpoints;
   finalGRUseed61106113 stopped normally16,063/16,384. Eight of nine complete.
@@ -12,7 +12,8 @@ batch1/review2 and all old qualification/collection/first-seed alarms are stale.
   PID1674271/start7252238,watcher07:58:28/service08:00:28. No duplicate fit.
   Console common-fresh-students-batch2-20261106-console.log; output
   large-dose/fresh-retry-1/batches/batch2. Check actual worker/runtime/result.
-- Original lane0batch10 PID1552080/start7210647 ACTIVE. Lane1batch11 ended
+- Original lane0batch10 NORMAL: MLP16kseed3 at217,all saved hashes verified.
+  Lane0batch11 PID1730427/start7311910 QUEUED. Lane1batch11 ended
   normally at169 graph16k seed3; ALL saved hashes verified. Lane1batch12
   PID1711902/start7294155 QUEUED. Previous normal batches verified. Third-seed
   160k trio COMPLETE; remaining16k seed3 cases owned by these lanes. Same
@@ -20,8 +21,10 @@ batch1/review2 and all old qualification/collection/first-seed alarms are stale.
 - Large freshgraphseed2 batch1 NORMAL379/500,ALL case hashes verified. Batch2
   PID1711638/start7293909 QUEUED,watcher08:05:25; skips379. Use
   start-common-fresh-physical-20261106.py ONLY for this replacement tree.
-- LargeMLPseed2 PID1485447/start7189882,GRUseed2 PID1486289/start7190118,
-  graphseed3 PID1605440/start7223499 ACTIVE,watchers07:48:05/07:48:07/07:53:41.
+- LargeMLP/GRUseed2 COMPLETE500 each,zero survivors/invalids,all case files
+  verified and normal exits. Their completed-verified.json receipts saved. Do not
+  rerun; matched gallery awaits freshgraphseed2. Largegraphseed3 PID1605440/
+  start7223499 ACTIVE,watcher07:53:41.
 - LargeMLPseed3 PID1675359/start7252990 QUEUED,watcher07:58:36. Complete endpoint
   253cf20a… has16,384updates/1,967,150frames. GRUseed3 is INCOMPLETE: no physical
   review until its remaining321 updates and normal parent exit are verified.
@@ -29,15 +32,20 @@ batch1/review2 and all old qualification/collection/first-seed alarms are stale.
   receipt verified. Recoveredbatch2 PID1681550/start7257044 QUEUED,watcher07:59:17,
   skips all144. Use start-common-teacher-recovered-review-20261106.py only.
 
-Latest observed scopes/queue changed after the07:06:45 snapshot; use actual AIRA.
-New saved-data jobs QUEUED,each absolute900s and generic watcher07:25:25:
-- common-dose-seed2-comparison-20261106 PID1699728/start7279838,CPU1GiB,
-  output comparisons/data-dose-61106112; inspect report/plot, no newphysics.
-- common-160k-seed3-gallery-20261106 PID1699882/start7279859,CPU3GiB,
-  output comparisons/160000-61106113; inspect actual browser reports/fullfalls.
-No completion/pass claimed while queued; preserve startup/queue failures.
-All job names expand with human-fly-; consoles/receipts under artifacts/runtime.
-No queue priority changes; finalGPU321updates still waiting for memory admission.
+Actual snapshot artifacts/runtime/common-current-ownership-20261106-0719.json:
+oneCPU scope and sevenqueuedjobs. Check actual status before action. FinalGPU321
+updates still awaiting memory admission; no priority changes/resubmission.
+Third-seed160k gallery common-160k-seed3-gallery-20261106 PID1699882/start7279859
+is still QUEUED,CPU3GiB/absolute900s,watcher07:25:25. Output
+comparisons/160000-61106113; inspect actual browser reports/fullfalls. If queue
+expires, preserve evidence and check whether any output exists before a retry.
+
+Second-seed16k→160k comparison COMPLETE and visually inspected; do not repeat.
+comparisons/data-dose-61106112,inspection-complete.json. Graph calm+1.4816s
+(pointwise source interval0.408835–2.519430),MLP+0.3630,GRU+0.3612s. Graph COM
+velocity error worsens slightly; longer survival is not recovery. First-seed graph
+calm difference was negative. No pooled data-dose conclusion; no newphysics.
+Scope8.210s,peak accounting1GiB/cap reached,no headroom claim.
 
 Large FIRST-seed gallery and paired data analysis COMPLETE,
 including one successful unchanged browser-only retry after preserved startup
@@ -59,8 +67,8 @@ GRUnearzero. Pointwise source-cluster intervals, tenfamilies, no multiplicity
 correction or training-seed pooling. No30ssurvival/recovery/convergence claim.
 No physics/inference/optimizer. Utility scripts.compare_common_campaigns needs
 explicit audited fresh-retry routing before using failed-original graphseed2.
-All18 complete model reports cover9,000cases,zero survivors/invalids; fifteen
-original-dose models plus three larger-dose models. Remaining reports incomplete.
+All20 complete model reports cover10,000cases,zero survivors/invalids; fifteen
+original-dose models plus five larger-dose models. Remaining reports incomplete.
 
 ## GPU supervision failure and ONE fresh attempt
 

@@ -66,11 +66,14 @@ include all-case survival/progress plots, paired uncertainty and recorded mechan
 All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
 checks with a verified software renderer. Selected full-fall images and plots
 were inspected. Earlier browser startup failures remain preserved.
-Eighteen complete model reviews cover 9,000 trials, with no 30-second survivors
+Twenty complete model reviews cover 10,000 trials, with no 30-second survivors
 and no numerical invalids. Two disjoint CPU lanes continue the remaining cases.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is0.79s shorter; MLP/GRU gain tenths of a second. Other paired seed
-contrasts remain pending; this does not establish a general data-dose effect or recovery.
+contrasts remain pending. The second seed’s graph calm survival instead improves
+by 1.48 seconds, with MLP/GRU gaining about 0.36 seconds. Graph COM velocity error
+rises slightly despite longer survival. These seed differences preclude a general
+data-dose or recovery conclusion.
 The [16k first-seed replay comparison](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html)
 also passes all 15 software-browser/full-fall checks and visual inspection.
 The [second-seed 160k comparison](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html)

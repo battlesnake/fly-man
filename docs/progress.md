@@ -1,3 +1,50 @@
+## 6 November 07:19 — second-seed data contrast complete; two larger controls fully reviewed
+
+The03:34 MLP/GRU review2 alarm is stale; both first-seed160k reviews and gallery
+were already complete. No cases repeated. Receipt artifacts/runtime/stale-mlp-gru-
+review2-alarm-0334-20261106.json. Pause/hold hashes unchanged; current actual time
+and BOTH host AIRA sections checked.
+
+Saved16k→160k second-seed comparison COMPLETED and plot inspected at
+comparisons/data-dose-61106112 under the common-student root. Graph calm mean
+survival difference+1.4816s (pointwise95% source-cluster interval0.408835–2.519430),
+wind/lateral/back/mixed+0.3352/0.3512/0.1566/0.2430s. MLP calm+0.3630s and GRU
++0.3612s; disturbed changes also positive. Graph COM velocity error rises slightly
+despite longer survival; inspected plot shows this distinction. First-seed graph
+calm contrast was negative, so a general data-dose claim is premature. Same
+optimizer exposure,100paired cases/condition,ten source families,one training seed
+per report,no new pooled interval or multiplicity correction. Zero physics/model
+inference/optimizer. Original script/statistics unchanged. Normal scope8.210s;
+AIRA peak1GiB reached its accounting cap, so no headroom claim. Inspection receipt
+saved; no repeat from its queued completion alarm.
+
+Large1.6M seed2 MLP and GRU reviews are COMPLETE,500cases each,all saved case/file
+identities verified,normal worker/systemd exits. Each has zero30s survivors and
+zero numerical invalids. Calm means3.3446s(MLP) and1.7662s(GRU); respective
+wind/lateral/back/mixed means2.7140/2.9084/2.7362/2.8270 and1.7404/1.7734/1.7448/
+1.7598s. MLPscope1049.716s/1,620,872KiB; GRUscope796.653s/1,592,928KiB.
+completed-verified.json receipts saved in their runtime review directories.
+Matched second-seed1.6M gallery remains pending the fresh graph's last121cases;
+no visual acceptance claimed for that comparison yet. There are now20 completed
+model reviews/10,000 development cases,still zero30s survivors/numerical invalids,
+with shared source families rather than10,000 independent starts.
+
+Original lane0batch10 ended normally: GRU160kseed3 complete500, MLP16kseed3 at217.
+All717 saved cases/files verified,scope854.668s/1,944,956KiB; verified.json saved.
+ONLY its remaining cases are QUEUED in lane0batch11,PID1730427/start7311910,with
+existing bounded generic watcher. No changed sources,actor,case matrix or replay.
+
+At07:18:01 actual ownership is oneCPU scope(graph1.6Mseed3) and sevenqueuedjobs:
+finalGRU321-update GPU continuation1674271; MLP1.6Mseed3 review1675359; teacher
+recoveredbatch2 1681550; third-seed160k gallery1699882; freshgraphseed2 reviewbatch2
+1711638; original lane1batch12 1711902; original lane0batch11 1730427. Snapshot
+artifacts/runtime/common-current-ownership-20261106-0719.json. Shared memory
+admission limits progress; no priority stealing, resubmission or unrelated jobs
+touched. Newgallery is still QUEUED,watcher07:25:25; inspect actual completion or
+queue expiry without overwriting partial artifacts. No GPU work has admitted in
+freshbatch2 yet. Allbounds/watchers remain; commonGPU night-only/unpaced<8GB.
+Pins/finals unchanged; stop launches08:15/jobs08:25/report08:30.
+
 ## 6 November 07:13 — stale graph alarm closed; all three 160k seeds summarized
 
 The03:33 graph-review2 alarm is stale: its500-case report/gallery are complete,

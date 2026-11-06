@@ -1,26 +1,30 @@
-# Current — 6 November 03:07 Europe/Tallinn
+# Current — 6 November 03:17 Europe/Tallinn
 
-LATEST: first graph/MLP/GRU160k seed1 endpoints COMPLETE, identical1,967,150 target
-exposures. Five of18 total fits complete; batch1 is ACTIVE and owns remaining
-fits (currently GRU16k seed1). Do NOT launch standalone fits. Three matched
-500-case physical reviews ACTIVE: graph193, MLP85, GRU6 cases at03:06.
-No physical comparison is complete. Next review must inspect actual state.
+LATEST OVERRIDE: graph review1 saved218 cases then had a report-directory error.
+Explicit saved-data audit VERIFIED all218 and archived exact failure bytes;
+NO physics rerun and NO fake ordinary-deadline result. Read
+ops/common-review-report-repair-20261106.md. Before every future review launch,
+run scripts.prepare_common_review_output with the SAME --training/--output, then
+scripts.review_common_student. Native/reviewer/actor sources remain unchanged.
 
-Collection2 COMPLETE673000 rows/2770 episodes/no numerical failures; receipt
-segments/collect2.json preserved. New collect3 QUEUED2727416/start5807637,
-session19803,watcher04:03:01,10GiB host reservation/cap (resource-only increase),
-unchanged four-process collection/source/data. Old collect2 alarms must not
-start another continuation. See latest progress for all exact ownership.
+Graph review2 is QUEUED2822276/start5865004,session76863,watcher04:03:06;
+console common-graph160k-review2-20261106-console.log. It owns the continuation
+and skips218 saved cases. Do NOT duplicate. MLP review1 ended normally at255/500;
+GRU review1 ended normally at325/500. Their completion alarms should continue
+these SAME reviews with the helper, skipping verified cases, after checking
+both running and queued jobs. No500-case comparison or new viewer complete yet.
 
-Native recorder qualification and all9 new tests COMPLETE/PASSED. No repeats.
-Predictor series STOPPED. Both retained pins/final tests unchanged.
+GPU batch1 ACTIVE2632203 owns remaining18-run campaign;9 endpoints complete at
+03:16,currently graph16k seed61106112. No standalone fits. Collection3 ACTIVE
+2727416/start5807637,session19803,watcher04:03:01;721000 saved rows at03:16.
+No duplicate collection. Predictor series stays STOPPED. No agents or final tests.
 
 Read latest progress, later user messages and pause/hold markers; check BOTH AIRA
 running and queued jobs. No duplicates or sub-agents. Old predictor/benchmark/
 uniqueness/CUDA/recorder alarms are superseded by completed evidence.
 
 Current owned work:
-- Collection3 QUEUED:2727416/start5807637,session19803,watcher04:03:01.
+- Collection3 ACTIVE:2727416/start5807637,session19803,watcher04:03:01.
   Previous segment673000 admitted rows/2770 episodes,zero numerical/chart failures.
 - GPU batch1 ACTIVE:2632203/start5738535,session37752,watcher03:51:14.
   Read ops/common-student-batching-20261106.md. Output common-students campaign
@@ -28,13 +32,13 @@ Current owned work:
   learner at a time;same 18 fixed endpoints and unchanged qualified CLI. Skip
   verified complete endpoints;resume only normal deadlines. Failed/signalled/
   missing-result segments require audit. DO NOT launch standalone MLP/GRU jobs.
-- Graph physical review1 ACTIVE:2645363/start5753745,session4040,watcher03:43:53.
-  Console common-graph160k-review1-20261106-console.log. Output
+- Graph physical review2 QUEUED:2822276/start5865004,session76863,watcher04:03:06.
+  Console common-graph160k-review2-20261106-console.log. Output
   artifacts/repertoire/common-students-20261106/runs/graph-160000-61106111/development.
   scripts.review_common_student verifies/skips completed cases on continuation.
   No automatic deletion/recollection of failed,incomplete or changed shards.
-- MLP review ACTIVE2711427/start5793724,session57577,watcher03:51:14.
-- GRU review ACTIVE2711923/start5794051,session13216,watcher03:51:14.
+- MLP review1 ENDED normally at255/500; check ownership before continuation.
+- GRU review1 ENDED normally at325/500; check ownership before continuation.
   These use SAME sealed cases/runner and their own run/development folders.
   Do not duplicate reviews. Each CPU3GiB,600/690/720s. On a normal deadline,
   verify/skip completed cases; do not recollect them.

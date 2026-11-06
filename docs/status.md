@@ -26,21 +26,24 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** 673,000 accepted teacher rows across 2,770 episodes, with zero
-numerical or teacher-interface failures. The next collection segment is queued.
+**Collected:** more than 721,000 accepted teacher rows, with zero numerical or
+teacher-interface failures so far. The next collection segment is active.
 An audit of the first 332,250 rows found 324,995 distinct input/action pairs and
 no conflicting labels for identical inputs. Shared 16k/160k packs are complete.
 
 **Trained:** the first matched graph, MLP and recurrent models on the same 160k
 data and 16,384-update budget. Unpaced fitting took 214 / 107 / 142 seconds;
 whole-device VRAM peaked at 1.33 GB for the graph run. A sequential GPU batch
-continues the fixed 18-run comparison across two doses and three training seeds.
+continues the fixed 18-run comparison across two doses and three training seeds;
+nine endpoints were complete at 03:16.
 
 **Physical evaluation active:** the three models face identical 500-case
 comparisons—100 each of calm, wind, lateral jabs, sustained shoves and mixed
 pushes. Each trial has a 30-second horizon and records full falls. The recorder
 passed native parity, recurrent reset, force/timing and full-fall checks.
-The comparisons are incomplete; no controller improvement or promotion yet.
+The first segments saved 218 / 255 / 325 cases. A graph segment-report directory
+error was audited and repaired without repeating trials. The comparisons remain
+incomplete; no controller improvement or promotion yet.
 Bounded completion reviews are armed for collection, fitting and evaluation.
 Check the [current handoff](../ops/next-review-request.md) before launching jobs.
 

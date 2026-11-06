@@ -1,3 +1,45 @@
+## 6 November 03:17 — report-directory repair; saved trials preserved
+
+The first graph physical review saved218 complete cases, then exited1 while
+writing its segment summary: `development/segments` was missing. This was a
+post-physics reporting failure, not failed actor training. No normal-deadline
+result was fabricated. Original failure bytes (SHA3945a605939674bbff08be379faba5b3f1163e146168c7aa05794cb480eaa301)
+are preserved at development/diagnostics/report-write-failure.json. The original
+reviewer source was copied to artifacts/verification/common-review-report-repair-
+20261106/original-reviewer.py and remains unchanged in the repository.
+
+A bounded saved-data audit verified all218 cases, identities and trace hashes
+against the sealed matrix, then archived the exact failure. Zero new physics,
+inference or optimizer work. Receipt: graph160k development/segments/report-
+directory-repair.json. Scope0.367s/70,500KiB. Read
+ops/common-review-report-repair-20261106.md. New helper
+scripts.prepare_common_review_output creates the exact expected identity and
+report directory BEFORE calling the unchanged scripts.review_common_student.
+Use both entrypoints, in that order, for future physical-review launches. All
+native sources, criteria, guards, model weights and historical identities remain
+unchanged. No repeated218 cases or weakened failed-actor rule.
+
+Graph review2 is QUEUED2822276/start5865004, session76863, same output/endpoint,
+3GiB CPU,600/690/720s. Console common-graph160k-review2-20261106-console.log.
+Exact-host watcher is active through04:03:06 or exit,49min/256MiB/10%; receipts
+artifacts/runtime/common-physical-review2-20261106. It verifies/skips existing
+cases and continues only unrecorded ones. Do not duplicate it.
+
+MLP/GRU report directories were supplied while their workers were active, before
+writing summaries. Both subsequently ended normally: MLP255/500 cases,512.198s
+review/516.344s scope,peak1,534,900KiB; GRU325/500,510.084s review/514.480s scope,
+peak1,537,804KiB. Zero teacher calls. Their ordinary segment receipts are saved;
+no failure markers. Existing completion alarms should continue those SAME reviews
+under new bounded jobs with the preparation helper; check ownership first.
+No full500-case comparison or new viewer is complete yet.
+
+At03:16 nine of18 fixed fits were complete; GPU batch1 was training graph16k
+seed61106112. Collection3 is active,721000 accepted rows saved at that check.
+Both remain independently bounded/watched. Source milestone b970cf4 includes the
+shared evaluator, nine tests, batching and prior results. This reporting repair
+is separate. Retained pins, final tests and all trained endpoints are preserved;
+no controller improvement is claimed from fitting or incomplete reviews.
+
 ## 6 November 03:07 — matched GPU fits completed; large physical comparisons active
 
 The delayed teacher-pool alarm was handled without repeating completed physics.

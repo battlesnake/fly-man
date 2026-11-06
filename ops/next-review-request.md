@@ -1,3 +1,20 @@
+# Active GPU-only gaming hold — 6 November15:23 Europe/Tallinn
+
+The user requested NO GPU use for a few hours, with no exact release time.
+Keep CUDA/lightGPU/hardware rendering/encoding off until an all-clear or definite
+end time. Read ops/gpu-hold.md and latest messages. This overrides night and paced
+daytime GPU permissions; no alarm releases it. Both AIRA ownership sections were
+empty and no project GPU work needed stopping. Historical failed units preserved.
+
+The user explicitly permits continued research and ideation, including Claude
+consultations as useful. Modest CPU-only work remains authorized; keep desktop
+load low, use CUDA-hidden workers, no paid/other GPU or unrelated-job changes.
+This is not a full-work pause; ops/work-paused.md remains unchanged. Proceed with
+the corrected reference-target design below without GPU work or repeating closed
+experiments. The previous Claude consultation is complete; no need to repeat it.
+
+---
+
 # Current — 6 November14:00, approved Claude consultation COMPLETE
 
 User explicitly approved the prepared project brief with "Sure ok". Claude Sonnet

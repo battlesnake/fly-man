@@ -1,3 +1,18 @@
+## 6 November 15:23 — GPU-only gaming hold; research remains authorized
+
+User requested no GPU use for a few hours, then explicitly permitted continued
+research/ideation and Claude consultations as useful. Updated AGENTS.md and
+ops/gpu-hold.md. No exact release time was supplied; no automatic GPU restart
+until an all-clear or definite end time. Includes CUDA/lightGPU/rendering/encoding;
+modest CPU-only work remains allowed and ops/work-paused.md is unchanged.
+
+Actual Tallinn time checked. BOTH owned host AIRA running/queued sections empty;
+GPU compute query empty; no active project worker service. No process needed
+stopping and no unrelated job changed. Historical failed units remain preserved.
+Daily message timers are not GPU launches and cannot override this hold. Receipt
+artifacts/runtime/gpu-hold-20261106.json. Next local work can continue the corrected
+reference-target design and research without GPU allocation or new actor fitting.
+
 ## 6 November 14:00 — approved Claude consultation complete; advice assessed
 
 Claude Sonnet5.5 received the exact approved brief and returned one advisory

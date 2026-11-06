@@ -1,8 +1,20 @@
 # Human Fly working instructions
 
-## Temporary GPU hold — until 5 November 2026, 01:00 Europe/Tallinn
+## Active GPU-only gaming hold — 6 November 2026, 15:23 Europe/Tallinn
 
-The user is gaming. Do not launch any project GPU work before
+The user is gaming and requested **no GPU use for a few hours**. No exact release
+time was specified: keep project GPU work off until the user gives an all-clear
+or a definite end time. This includes CUDA, light GPU work, hardware rendering
+and hardware video encoding, and overrides normal daytime/night GPU permissions.
+Check [the current hold](ops/gpu-hold.md) and latest messages before any launch.
+The user explicitly permits continued research and ideation, including Claude
+consultations as useful. Modest CPU-only work remains authorized; preserve
+desktop responsiveness. Do not stop unrelated jobs or turn this into a full-work
+pause. Scheduled alarms do not lift the GPU hold.
+
+## Archived GPU hold — expired 5 November 2026, 01:00 Europe/Tallinn
+
+Historical instruction: do not launch any project GPU work before
 **2026-11-05 01:00 Europe/Tallinn**, including CUDA, GPU rendering and hardware
 video encoding. This overrides the normal 00:30 night start for this date.
 CPU-only work may continue with modest resource use. See

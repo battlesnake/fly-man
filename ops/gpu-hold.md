@@ -1,4 +1,30 @@
-# GPU-only gaming hold
+# Active GPU-only gaming hold — 6 November 2026
+
+At15:23 Europe/Tallinn, the user said: “Gonna game for a bit, no GPU use for a
+few hours.” They then explicitly confirmed that continued research and ideation,
+including Claude consultations as needed, are fine.
+
+**No Human Fly GPU use until the user gives an all-clear or a definite end time.**
+The approximate duration is not an automatic restart deadline. This includes
+CUDA, light GPU tasks, hardware rendering and hardware encoding. Existing night
+and paced daytime permissions are temporarily overridden; alarms do not release
+this hold. CPU-only research/planning and modest bounded CPU work remain allowed.
+Use CUDA-hidden workers and software rendering if needed; preserve desktop
+responsiveness. Do not stop unrelated users' jobs or the user's game.
+
+At15:23, BOTH owned AIRA running and queued sections were empty, and the GPU
+compute-process query returned no allocations. No project GPU job needed stopping.
+The two old failed systemd units are historical; no Human Fly worker service was
+running. Daily timers only deliver messages and remain subject to this hold.
+Verification receipt: `artifacts/runtime/gpu-hold-20261106.json`.
+
+`ops/work-paused.md` stays unchanged: this is a GPU-only hold, not a full-work
+pause. Continue from the completed Claude assessment and current handoff without
+restarting completed physical experiments, predictors or fitting campaigns.
+
+---
+
+# Archived GPU-only gaming hold — 4–5 November
 
 User instruction received 4 November 2026, approximately 22:21 Europe/Tallinn:
 hold off any GPU-using work until 01:00 while the user games.

@@ -1,3 +1,12 @@
+## 6 November 08:22 — delayed lane alarm retired without compute
+
+The04:00 lane-batch1 alarm arrived after overnight closure. Both original ordinary-
+deadline segment receipts and the completed27-report hashes were checked; no
+continuation is needed. Current host AIRA scopes AND queued requests are empty,
+with no running review watcher. Receipt artifacts/runtime/stale-physical-lane-
+alarm-0400-20261106.json. No training, physics or replay job launched. The saved
+teacher viewer remains the only pending postprocessing task for later CPU work.
+
 ## 6 November 08:21 — shutdown verified
 
 Final closure receipt artifacts/runtime/overnight-close-20261106.json verifies

@@ -1,3 +1,80 @@
+# Current — 7 November 00:49: three CPU task-learning milestones complete
+
+Check actualTallinn time/latestmessages/pause/hold and BOTH owned AIRA running/
+queued sections before anything. No duplicates/agents. Old native-task-recorder
+watcher already delivered; its alarm is STALE. No current compute continuation.
+
+COMPLETE/PASSED, do not repeat:
+- ops/native-task-recorder-20261107.md:6tests,151newengineering decisions;
+  exactdirect/recorded/diskrestore,fall.72s plus1.5sexcludedtail, expectedsynthetic
+  faultrefusal;0actualnumericalfaults/teacherqueries/optimizer. Scope9.801561s,
+  peak2,435,043,328B. Root artifacts/verification/native-task-recorder-20261107.
+- ops/task-graph-interface-20261107.md:6tests,actualgraph/fourfittinginputs,
+  138independent densities expanded700,finitegradients/exactRNG;0physics/updates.
+  Scope6.249789s,peak1,048,330,240B. Root task-graph-interface-20261107.
+- ops/task-sac-engineering-20261107.md:3tests,12actualengineeringupdates,
+  exact4-to8actor/twincritic/target/temperature/3optimizers/RNG restoration and
+  minibatches/metrics;0newphysics. Scope12.962104s,peak1,055,322,112B. Root
+  artifacts/verification/task-sac-engineering-20261107. All3verified.json passed.
+
+ALL engineering tensors/52savedrecorderrows EXCLUDEDfromproduction. No fit or
+physical improvement claimed. NoGPU used. Existing qualified body/graph unchanged.
+Next: savedreward-scale/discount assessment, boundedhostreplay/online runner,
+newSACactualCUDA/pacing/optimizer/nativeinference qualification, then declare a
+fixedFRESH endpoint from measuredcosts. Current runtime pacedallowlist does NOT
+admit newSAC; prepare a separatelydeclared verifiedintegration without bypassing
+checks or editing sealedoldruntime. New snapshot API alone is not a production
+resume-admission path; source/data/status/normaldeadline/ownership guards needed.
+GPUlatestuserpermissionrequires5/10mssynchronizeddutycycle; keepstricter8GBnight
+cap,08:15launchstop/08:25jobs/08:30report. None of theseCPUchecks qualifiesGPU.
+Old27fits/13500cases/teacherbank/predictors remain CLOSED. Bothpins/finals intact.
+Read docs/task-learning-design-20261106.md andlatestprogress. Continue substantive
+work undercurrentauthorization; noautomaticproductionlaunch orfailedweightreuse.
+
+---
+
+# Current — 7 November 00:46: SAC CPU engineering submitted
+
+Native-task-recorder and stochastic-graph interface COMPLETE/PASSED; reuse saved
+reports/verified receipts. Recorder151new decisions,zeroactualfaults/teacherqueries;
+interface0physics/optimizer. Both normal exits, sources/pins checked. Read latest
+progress; old recorder watcher alarm is stale. No production learning/admission.
+
+ONLY current job human-fly-task-sac-engineering-20261107,execsession24886,CPU4GiB,
+CUDAhidden,240worker/270AIRA/600queue+execution. Read ops/task-sac-engineering-
+20261107.md. Output artifacts/verification/task-sac-engineering-20261107; console
+and scope same prefix underartifacts/runtime. Three new tests and12engineering
+updates on52saved engineering rows,zero newphysics. Check actual report/failure,
+exact4-to8 optimizer/RNG restoration and normal exit. Preserve failure/partial
+costs,never auto-resume failed tensors. No production checkpoint admission.
+Check BOTH owned AIRA sections/latestmessages/time/pausehold before anything.
+No duplicate jobs/agents. Current method/source sealed while running; don't edit.
+After pass: reward-scale/native-update cost audit, actual GPU arithmetic/pacing
+and fixed fresh endpoint declaration remain necessary. Allold27fits/13500cases/
+collection/predictors closed,pins/finals untouched. GPU permission dutycycled;
+new SAC path has NO GPU qualification. Night caps/shutdown still apply.
+
+---
+
+# Current — 7 November 00:39: task recorder qualification queued
+
+Read ops/native-task-recorder-20261107.md and latest progress. Only owned job:
+human-fly-native-task-recorder-20261107, AIRA2393440/start13569025,session23833.
+CPU3GiB,noCUDA,150internal/180worker/210AIRA/600queue+execution. Generic watcher
+bound, review00:48:57. Inspect actual console/scope/report/failure; queued is not
+passed. No duplicate jobs or agents. At most265 new engineering decisions;
+new command/next-input/termination/restore/fault routes only, no old qualification
+repeats, teacher inference or optimizer. Preserve all partial failures/costs.
+Sources are sealed by the running script: do not edit its method before exit.
+Next after verified recorder milestone: fresh stochastic graph interface and
+optimizer/RNG/pacing qualification, before any production endpoint declaration.
+No actor fit, motor promotion, new labels or final-test opening. Both retained
+pins unchanged. Closed27fits/13500cases/collection/predictors remain closed.
+Check actualtime/latestmessages/pausehold and BOTH AIRA sections before actions.
+GPU permission currently duty-cycled; this new task path is not qualified.
+
+---
+
 # Current — 6 November20:06: task-learning design and saved replay audit complete
 
 Both owned AIRA sections EMPTY at20:05:14. No GPU or new physical rollout; no

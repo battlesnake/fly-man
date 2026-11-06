@@ -145,3 +145,31 @@ initialization, task objective, physical decisions and evaluation, with update
 and wall-time costs disclosed. First establish a competent task baseline; a
 diversity-transfer study can then test whether admitted movements help recovery.
 No GPU work, production learner or further physics was launched by this design.
+
+## 7 November implementation evidence
+
+The native task recorder, stochastic graph interface and CPU SAC numerical path
+are now implemented in separate versioned modules. Existing qualified sources
+remain unchanged. Declarations and evidence are in ops/native-task-recorder-
+20261107.md, ops/task-graph-interface-20261107.md and ops/task-sac-engineering-
+20261107.md, with corresponding artifacts/verification roots and verified.json.
+
+Fifteen new tests passed.151 engineering native decisions checked actual next
+inputs, physical terminal/truncation semantics, exact integration/monitor/force
+restore and invalid-state refusal.52 non-tail original engineering transitions
+then supported12 CPU SAC updates, with exact4-to8 actor/critic/target/temperature/
+optimizer and explicit RNG continuation. The real graph's two distribution heads
+score138 commands before700-muscle expansion; no inverse tanh or direct input
+bypass. No old weights, online teacher query, new physics for the learner, GPU
+work or production checkpoint admission. All engineering state is excluded.
+
+The first objective implementation uses the earlier centroidal physical scales
+without pose/style or action-rate terms. A 10kg m²/s net angular momentum envelope
+allows transient counter-rotation; this threshold is not yet physically validated.
+The engineering discount.99 per20ms is a numerical test setting, not a selected
+production horizon. Reward-scale/discount analysis and native/update/storage
+throughput must inform the production declaration. The new CPU snapshot API
+restores numerical state, not operational permission: the eventual runner needs
+source/data identity, normal-deadline and failed-job refusal checks. The existing
+GPU paced-module allowlist has no new SAC entry; qualification and integration
+remain required. No CPU test should be reported as actual GPU pacing evidence.

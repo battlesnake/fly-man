@@ -1,4 +1,4 @@
-# Current status — 6 November 2026, evening
+# Current status — 7 November 2026, 00:49
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -11,12 +11,15 @@ were inspected. [Open the saved screen](../artifacts/teaching/reference-speed-20
 The next method must acquire physically useful task behavior, rather than fit
 these failed examples or enlarge the same rate sweep automatically.
 
-[Task-learning preparation](task-learning-design-20261106.md) now selects a
-graph-actor SAC prototype for implementation. A new saved-data boundary audit and
-six tests passed: the old bank has useful interior successor pairs but missing
-final inputs and no directly saved aligned task-reward measurements. No RL data
-or learner has been admitted. The next component is a correct current-body task
-transition recorder; no GPU training is running.
+[Task-learning preparation](task-learning-design-20261106.md) now has three
+passed CPU engineering milestones: a native transition recorder, stochastic graph
+action heads, and conventional twin-critic SAC updates. Fifteen new unit tests
+passed. The recorder used151 engineering decisions with zero teacher queries;
+12 SAC engineering updates demonstrated exact optimizer/RNG restoration. These
+validate implementation, not physical recovery. All engineering weights and rows
+are excluded from production. No GPU work or new production fit has started.
+Reward-scale assessment, bounded replay/collection and actual GPU pacing checks
+remain before declaring a fixed fresh endpoint.
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical

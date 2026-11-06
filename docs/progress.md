@@ -1,3 +1,92 @@
+## 7 November 00:49 — CPU task-learning engineering complete; no production fit
+
+All three new milestones verified with normal AIRA exits and unchanged source,
+data and retained-pin hashes.15new unit tests total; no old completed tests or
+qualifications repeated. Native recorder151physical engineering decisions;
+stochastic graph0physics/optimizer; SAC12engineering updates on52saved unique
+recorder-path rows,zero additionalphysics. No teacher inference in any new task
+stage. All engineering rows/weights remain EXCLUDED from production.
+
+New task_sac implements conventional twin/target critics and automatic temperature
+with the graph actor, no reference/pose/style losses. Three new tests passed.
+Real-graph8updates followed by actual disk restore from4 and4more matched EXACTLY:
+actor,critics,targets,temperature,allthreeAdamstates,explicit sampling/minibatch
+RNGs,indices andmetrics. Localized difference list is empty. Global Torch RNG
+unchanged. CPU scope12.962104s,peak1,055,322,112bytes under4GiB; qualification5.706s.
+The larger critic losses on two updates are retained, not treated as improvement.
+No convergence/physical-skill inference follows from these12engineering updates.
+
+Artifacts: artifacts/verification/task-sac-engineering-20261107/{report,verified}.json
+and engineering-four.pt (explicitly engineering_only, never production initializer).
+Report SHA34b011ca5ad99838643bcf4659c6cc93c3371423d4ffeb96d5512421ff1eb9c2.
+Recorder report SHA6311b3ac77b49c7bfb4d85e14ba918be53ebab9992d5d81e5fc4592c17bde5f3.
+Native/sampling/SAC scopes together29.013454executionseconds, queue waits excluded.
+NoGPU allocation or newClaude request. Prior completed research remains available.
+
+Next substantive work: audit actual saved reward-component scales and intended
+continuing-task discount; prepare the bounded host replay/online runner; qualify
+new SAC CUDA arithmetic, exactoptimizer/RNG restore and actual synchronized5/10ms
+pacing with allocator/aggregate watchdog before production. Existing runtime's
+paced-module allowlist does not yet contain this new learner; do not bypass it,
+silently modify sealed runtime sources or call oldCUDAqualification a new pass.
+A separate operational integration must be reviewed/tested and declared. New
+SAC snapshot API is numerical state only: a production launcher still needs
+status/source/data/ownership/normal-deadline admission guards. No production
+endpoint/budget is declared yet. Bothpins/unopenedfinals/closedcampaigns intact.
+
+## 7 November 00:46 — recorder and stochastic graph interface passed; SAC engineering submitted
+
+Native recorder qualification COMPLETE/PASSED: six tests,151 physical decisions
+(40direct/recorded/disk-restore parity,36to first fall at.72s,75separate full-fall
+tail). Exact actions/next inputs/qpos/final integration/reward/mechanics after disk
+restore; changed-method/ended-episode refusal and expected pre-integration fault
+exclusion passed. Zero actual numerical faults,teacher queries,optimizer updates
+or admitted replay rows. Normal scope9.801561s,peak2,435,043,328bytes under3GiB.
+Report and allsource/pin/artifact hashes verified; expected synthetic fault is
+explicitly labelled. Generic watcher delivered; its future alarm is stale.
+Artifacts: artifacts/verification/native-task-recorder-20261107/{report,verified}.json.
+
+Stochastic graph interface also COMPLETE/PASSED: six new tests plus four saved
+fitting inputs on the actual15,091,983-edge graph, no physics/optimizer/GPU.
+Both pre-tanh heads use graph readout; density counts138commands before exact700
+muscle expansion. Single-squash deterministic compatibility, sampling-RNG restore,
+finite gradients (including saturated fixture), graph-silence and fixed-buffer
+refusals passed. Existing graph file hash matches completed qualification. Four
+fitting observations had zero normalization clipping and sampled saturation;
+this tiny check is not a coverage estimate. Normal scope6.249789s,peak1,048,330,240
+bytes under4GiB. No production checkpoint. See task-graph-interface-20261107 root.
+
+New conventional SAC implementation now prepared: twin/target critics, graph
+actor,automatic temperature, physical-terminal bootstrap mask and exact snapshot
+state. Declared CPU engineering in ops/task-sac-engineering-20261107.md: three
+new tests then12actual updates(8plus restored4), using only52saved engineering
+transitions. All tensors/replay remain excluded from production. One bounded
+CPU4GiBjob human-fly-task-sac-engineering-20261107 submitted, execsession24886;
+actual outcome pending. No duplicates/agents/GPU/production learner. Inspect its
+console/scope/report before further qualification. Oldcampaigns/pins/finals intact.
+
+## 7 November 00:39 — native task recorder declared; CPU qualification queued
+
+Checked actual Tallinn time, current user messages, AGENTS, pause/hold, status and
+handoff. BOTH owned AIRA sections were empty before launch. No GPU work or agents.
+Implemented a separate native task recorder and physical objective interface;
+old qualified sources and retained pins are unchanged. Declaration:
+ops/native-task-recorder-20261107.md. It preserves actual next inputs, separates
+physical falls from external limits, saves force/COM/load timing and exact disk
+snapshot/monitor state, and refuses faults or changed restore methods. Reward
+coefficients are an engineering hypothesis, not demonstrated recovery utility.
+
+One bounded CPU-only job is QUEUED, not passed: human-fly-native-task-recorder-
+20261107, AIRA2393440/start13569025, execsession23833. Six new unit tests precede
+at most265 fitting-only engineering decisions; no teacher queries/optimizer/GPU.
+CPU3GiB,150internal/180worker/210AIRA/600totalqueue+execution. Console and scope
+receipt artifacts/runtime/native-task-recorder-20261107-*; output root
+artifacts/verification/native-task-recorder-20261107. Generic watcher bound to
+actual PID/startticks, dry-run matches, service started, review00:48:57. Do not
+duplicate or repeat completed physics. Any failure preserves partial costs and
+needs an explicit audit. No production learner is launched. Current GPU duty-
+cycle restriction and stricter night caps remain; this job is entirely CPU.
+
 ## 6 November 20:06 — task-learning design and replay-boundary audit complete
 
 The viewer alarm was stale. Checked the bound pipeline/output hashes, normal

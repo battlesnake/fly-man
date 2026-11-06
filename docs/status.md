@@ -26,8 +26,8 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** more than 1.09 million accepted teacher rows; zero numerical
-failures and one teacher-interface failure, excluded from fitting. The current
+**Collected:** more than 1.22 million accepted teacher rows; zero numerical
+failures and two teacher-interface failures, excluded from fitting. The current
 four-process collection continues toward the larger bank. This is teacher-state
 coverage, not student-state DAgger. Shared 16k/160k packs are complete.
 
@@ -44,11 +44,11 @@ These remain weak fresh walkers; no recovery, wiring advantage or motor promotio
 is established. Other training seeds/data doses are being reviewed in two
 bounded, disjoint CPU lanes. All tests remain development comparisons.
 
-**View:** the [15 matched full-fall replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111/index.html)
+**View:** the [15 matched full-fall replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html)
 include all-case survival/progress plots, paired uncertainty and recorded mechanics.
-Clip/control/force checks passed; selected images were inspected. A separate
-final-frame browser startup failure is preserved. V2's browser also stalled during software-context creation. One check using
-Chromium's alternative explicit software-WebGL mode is queued; acceptance is pending.
+All 15 clips passed ordinary/final-frame, camera, playback, force and timeline
+checks with a verified software renderer. Selected full-fall images and plots
+were inspected. Earlier browser startup failures remain preserved.
 All remaining jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.
 

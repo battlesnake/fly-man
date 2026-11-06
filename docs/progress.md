@@ -1,3 +1,43 @@
+## 6 November 04:05 — matched full-fall viewer verified; physical lanes continued
+
+The explicit `swiftshader-webgl` check PASSED on the saved V2 viewer. Actual
+renderer: ANGLE / Google Vulkan 1.3.0 / SwiftShader Device (Subzero). All 15 clips
+passed ordinary-frame and final-frame checks, wide/chase/orbit cameras, playback,
+actual force/COM overlays and timeline scrubbing. Selected force and final-fall
+screenshots for all three model types were inspected, as were the outcome plots;
+the timeline labels are readable. No JavaScript exceptions or external requests.
+Scope 64.781 s / 544,660 KiB, no simulation, learning or hardware rendering.
+One successful backend check does not diagnose the earlier intermittent stalls;
+both previous failure receipts remain preserved. No further browser retry needed.
+
+Viewer: artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html.
+The adjacent pipeline-complete.json seals source/results/screenshots and visual
+inspection. It shows 15 matched failures and all 1,500-case statistics, not new
+recovery successes. Main source milestone committed as 0305393; checkpoints,
+datasets and artifacts remain outside Git.
+
+Both first physical lanes ended at normal review deadlines, not failures:
+lane0 saved 268/500 MLP16k seed1 cases (516.431 s / 1,695,468 KiB); lane1 saved
+183/500 graph16k seed1 cases (515.568 s / 1,630,320 KiB). Source and segment
+hashes verified; verified.json receipts saved in physical-batches/lane{0,1}-batch1.
+Their SAME reviews continue in batch2, skipping all saved cases. Both were QUEUED
+at 04:04 under unchanged CPU 3 GiB / 1440/1530/1560-second limits:
+- lane0 batch2: supervisor3622575/start6160185, session98282;
+- lane1 batch2: supervisor3623496/start6160511, session67142.
+Exact-owner watchers are verified active through 05:01:24 or exit, 59-minute
+bounds / 256 MiB / 10% CPU. Messages/manifests/receipts are under
+artifacts/runtime/common-physical-lane{0,1}-batch2-watch-20261106. No overlapping
+standalone reviews or duplicated physics. Read actual ownership before acting
+on the older lane1/batch1 or browser alarms.
+
+Collection4 remains active: at 04:04, 1,227,250 accepted rows / 1,268,446 native
+decisions / 5,057 episodes, zero numerical invalids and two teacher-chart errors.
+The second error is newly recorded; only the first has the separate saved-data
+audit above. The unchanged collector excludes whole chart-failure episodes.
+No new GPU job or model promotion; all 18 fixed fits and first three 500-case
+reviews remain complete. Current statuses and continuation ownership are in the
+handoff. The remaining paired comparisons and larger teaching bank continue.
+
 ## 6 November 04:01 — renderer stall preserved; one software-backend comparison queued
 
 V2's build completed from saved data, but its browser again stalled inside the

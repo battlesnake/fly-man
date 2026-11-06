@@ -1,3 +1,32 @@
+# Current — 6 November14:00, approved Claude consultation COMPLETE
+
+User explicitly approved the prepared project brief with "Sure ok". Claude Sonnet
+5.5 received that exact payload and returned one successful advice-only response.
+No tools/MCP/customizations/subagents/new physics/optimizer. Read
+ops/balance-primitives-claude-review-20261106.md and the full advice at
+artifacts/review/balance-primitives-20261106/claude-advice.txt. Completion receipt
+in that directory binds approval/payload/response/usage/normal AIRA exit. No
+permission is pending for this completed consultation; do not call again or ask
+for the same approval. No owned running or queued jobs remain.
+
+Useful next hypothesis: change the privileged teacher's requested foot placement
+and speed, then measure whether its muscle controller realizes useful movements.
+Do not treat edited references as automatically dynamically feasible, or claim
+teacher cancellation caused the failed screen. Correct the advice's split and
+budget mistakes, do not infer horizontal impulse from scalar final-solver foot
+loads, and preserve desired-command observability without actor reference phase.
+Keep existing30s physical gates, pins and unopened final tests. No new editor,
+physical grid or student fit has been launched. Next preparation is a separate
+zero-edit-exact reference wrapper with consistent pose/relative target geometry
+and untouched current plant state; qualify new routing before any fixed screen.
+All prior72-candidate physics and plots/browser checks are complete; no repeats.
+
+Consultation cost:99.389s AIRA/183,996,416bytes peak,92.781s API, CLI list-price
+estimate$0.1182439 (not verified billing). Original approval rejection and no-work
+stdin flag error preserved. The old overnight campaigns below stay closed.
+
+---
+
 # Current — 6 November12:52, first movement acquisition screen CLOSED
 
 The user authorized trying a useful movement repertoire after the overnight batch.

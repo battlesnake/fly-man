@@ -1,3 +1,46 @@
+## 6 November 14:00 — approved Claude consultation complete; advice assessed
+
+Claude Sonnet5.5 received the exact approved brief and returned one advisory
+response. Full text and hashed receipt: artifacts/review/balance-primitives-
+20261106/{claude-advice.txt,consultation-complete.json}. Safe mode/no tools/MCP/
+customizations/session persistence; zero subagents/new physics/optimizer updates.
+Actual bounded AIRA exit0,99.389s,peak183,996,416bytes; API92.781s. CLI reports
+$0.1182439 list-price equivalent, not verified account billing. Both owned host
+running/queued sections empty after completion. Original rejected/no-work attempts
+remain preserved. No permission is still pending for this completed consultation.
+
+Main useful recommendation: edit the privileged teacher's requested foot placement
+and speed, then test whether its muscle control physically realizes those tasks.
+Accepted as the next hypothesis, not evidence of feasibility or an established
+cause for the failed offset screen. The reply made several unsupported claims and
+mistakes; ops/balance-primitives-claude-review-20261106.md records the assessment.
+In particular, keep fitting IDs10–39; include full horizon/fall-tail costs; scalar
+20ms foot-load samples cannot audit horizontal braking impulse; reference editing
+does not guarantee dynamic feasibility or yaw equivariance; legitimate desired
+velocity/skill commands can disambiguate reference-free student labels. Existing
+30s gates/final-test separation remain. No new reference editor, physical screen,
+teaching rows or actor fit launched. Next preparation is a separate zero-edit-
+exact reference wrapper with internally consistent target geometry and unchanged
+plant state, followed by a bounded routing check before any acquisition grid.
+
+## 6 November 13:53 — explicit approval received for Claude consultation
+
+The user answered "Sure ok" to sending the linked project brief including the
+measured movement-screen results to Claude. That exact payload SHA
+08ff87538bf8d5be2a49ceee1cda3066a9a309b596e0ecffb39c2ad0a7123fd0 is verified;
+approval receipt artifacts/review/balance-primitives-20261106/claude-approved-launch.json.
+The advisory request uses safe mode, no built-in tools/MCP/Chrome/customizations,
+no session persistence, and an empty task scratch directory. No repository tool
+access or new native simulation/training is included.
+
+Bounded CPU2GiB consultation is queued: human-fly-balance-primitives-claude-
+approved-20261106, AIRA1748269/start9697465, session93169. Bounds160sCLI/180sAIRA/
+360squeue+execution. Both owned AIRA sections checked; no duplicate work. Initial
+foreground launcher rejected --stdin-connect before admission; no external call
+ran in that attempt. Its console is preserved. Corrected invocation relies on
+foreground stdin forwarding and writes claude-approved-response-v2.json plus
+claude-approved-console-v2.log under the same review root. No advice received yet.
+
 ## 6 November 12:52 — movement screen and saved replay inspection closed
 
 The first acquisition screen remains0/36 lateral and0/36 braking successes;

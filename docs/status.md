@@ -26,7 +26,7 @@ Source-only Git baseline: `3416189`; artifacts and environments remain ignored.
 checks passed; 31,250 new rows, no numerical failures. Failures/full falls remain
 archived. This is expert-state coverage, not trained graph recovery or DAgger.
 
-**Collected:** 1,637,500 accepted teacher rows; zero numerical
+**Collected:** more than 1.71 million accepted teacher rows; zero numerical
 failures and two teacher-interface failures, excluded from fitting. The current
 four-process collection continuation is active toward the larger bank. This is teacher-state
 coverage, not student-state DAgger. Shared 16k/160k packs are complete.
@@ -52,15 +52,15 @@ were inspected. Earlier browser startup failures remain preserved.
 The two disjoint CPU review continuations and collection have active or queued
 bounded jobs; check the handoff for actual ownership. All have
 bounded service lifetimes and completion reviews. Larger-dose packing has five
-passing selection/file tests and exact old-dose selection checks; actual 1.6M
-data are not yet balanced and packed.
-Six complete model reviews now cover 3,000 trials, with no 30-second survivors.
+passing selection/file tests and exact old-dose selection checks; the balanced 1.6M
+data are now available and packing is queued.
+Seven complete model reviews now cover 3,500 trials, with no 30-second survivors.
 The first seed's paired 16k→160k comparison gives mixed results: graph calm
 survival is 0.79 s shorter; MLP/GRU gain tenths of a second. Other seeds remain
 pending; this does not establish a general data-dose effect or recovery.
 The [16k first-seed replay comparison](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html)
 also passes all 15 software-browser/full-fall checks and visual inspection.
-The separate nine-fit 1.6M extension has verified routing but awaits its balanced
+The separate nine-fit 1.6M extension has verified routing but awaits completion of its balanced
 data pack; no additional fit has launched.
 All remaining jobs have bounded completion reviews. Check the
 [current handoff](../ops/next-review-request.md) before launching anything.

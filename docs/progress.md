@@ -1,3 +1,59 @@
+## 6 November 05:28 — fixed-review continuation; larger-data launch ready
+
+Lane0batch5 ended normally after completing graph160k seed2 and saving343/500
+GRU160k seed2 cases. Actual835.533s/1,872,724KiB; source and both segment hashes
+verified. Same-lane continuation lane0batch6 is queued, PID655743/start6663589,
+with the existing bounded launcher/generic watcher. Lane1batch6 and collection6
+are active; the balanced pack/declaration remains queued. No duplicate physics,
+new fitting endpoint, GPU workload or retained-pin change has occurred.
+
+The new GPU scheduling wrapper and its two passing CPU-only tests are ready.
+Its worker checks identity and time before invoking the unchanged unpaced GPU
+runtime; allocation, aggregate telemetry, cleanup and exact learner continuation
+remain in their already-qualified implementations. All resource/service deadlines
+are bounded. Inspect actual completed pack/declaration before any GPU launch.
+Current ownership, reports and commands are in the shortened handoff.
+
+## 6 November 05:25 — balanced large dose available; packing queued
+
+The stale02:26 CUDA alarm did not trigger repeated qualification or old fits.
+At05:20 the bank reached7,080 episodes/1,714,500 admitted rows with all four
+strata at least1,600 admitted episodes (wind exactly1,600), zero numerical
+failures and the same two audited chart failures. The unchanged8,000-episode
+collector remains active. Balanced packing is now authorized by actual data
+availability, not merely the pooled row total.
+
+Packing/declaration is queued under human-fly-common-large-pack-20261106,
+PID603989/start6635534, CPU4GiB. It reuses the qualified packer, exact nested
+selection, fixed normalization and explicit two-failure exclusion audit. It then
+seals the separate nine-fit campaign only after the full pack validates. No new
+physics/optimizer. Worker children570+60s, outer630/AIRA660; absolute service
+06:17:42, generic watcher06:15:42. Receipts under artifacts/runtime/common-large-
+pack-20261106-review. No completed1.6M pack or new GPU fit is claimed yet.
+
+The reusable night-only GPU scheduling wrapper is implemented. Two CPU tests
+cover three cases: late admission and daytime refuse before runtime; a shortened
+night budget reaches BOTH the existing GPU supervisor and batch fitter. Tests
+passed in.149s/15,268KiB; noCUDA, optimizer or repeated qualification. Report:
+artifacts/verification/common-large-launch-bounds-20261106/report.json. The
+unchanged runtime still supplies3GB allocator, whole-device7GBwatchdog/8GBcap,
+unpaced night environment and project-only cleanup. Production needs actual
+pack/declaration inspection and source/pin checks first.
+
+Collection6's11GiB accounting cap was reached. An owned-cgroup snapshot records
+9.08GB current,5.77GB anonymous and3.22GB file memory, zeroOOM/kill events and
+42,473 max-limit events. This is real accounting pressure, not adequate headroom;
+the snapshot does not prove what caused the historical peak. Evidence:
+artifacts/runtime/common-collection6-memory-20261106.json. No unrelated scope,
+reservation or priority was changed; collection remains bounded.
+
+The seventh physical review is complete: graph160k seed61106112,500 cases,
+zero30s survivors/invalids. Calm mean5.4256s, wind3.1470,lateral3.4444,back2.9958,
+mixed3.1086. Total3,500 complete trials; remaining architecture/seed/dose
+comparisons continue. No model promotion or final tests. The mutable handoff
+was shortened and its stale lane1batch5 ownership corrected to active/queued
+lane1batch6; immutable experiment specs and archived progress remain intact.
+
 ## 6 November 05:15 — 16k replay review complete; other seeds continue
 
 The 15 selected matched16k first-seed clips are built and visually accepted:

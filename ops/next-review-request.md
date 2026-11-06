@@ -1,4 +1,4 @@
-# Current — 6 November 06:18 Europe/Tallinn
+# Current — 6 November 06:20 Europe/Tallinn
 
 Check actual time, latest user messages, pause/hold markers and BOTH host AIRA
 running/queued jobs. No duplicate continuations or sub-agents. Predictor series
@@ -20,9 +20,10 @@ viewer/analysis alarms are stale; do not repeat their work.
 - Original physical lane0batch8: PID954538/start6924880, QUEUED06:11;
   watcher07:03:55. Resumes graph160k seed3 from182/500. Batch7 normal exit,
   worker/source/segment hashes verified in physical-batches/lane0-batch7/verified.json.
-- Original physical lane1batch8: PID875936/start6862829,ACTIVE06:09;
-  graph16k seed2 is COMPLETE; now reviewing GRU16k seed2. Watcher06:53:35.
-  Batch7 normal/source/segment verification remains preserved.
+- Original physical lane1batch9: PID1064951/start6976568,QUEUED06:20;
+  resumes GRU16k seed2 from355/500, then remaining declared lane entries.
+  Watcher2026-11-06T07:12:32.496067+02:00. Batch8 normal worker/systemd/source/segment
+  verification is saved in physical-batches/lane1-batch8/verified.json.
 
 - NEW large graph physical review: human-fly-common-large-physical-graph-1600000-
   61106111-batch1,PID840760/start6812615,ACTIVE06:02. Watcher06:45:12,

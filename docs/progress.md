@@ -1,3 +1,21 @@
+## 6 November 06:20 — completed collection confirmed; physical lane continued
+
+The03:01 collect2 alarm is stale. Collection closed normally after segment6 with
+1,920,250 admitted rows/7,927 episodes/1,989,126 decisions; the balanced1.6M pack
+and closure hashes verify. The original8,000-episode figure is a maximum. No
+collection, uniqueness audit, benchmark or CUDA qualification was repeated.
+Receipt artifacts/runtime/stale-collect2-alarm-reviewed-20261106.json.
+
+Original physical lane1batch8 ended normally after completing graph16k seed2 and
+355/500 GRU16k seed2 cases. Scope608.338491s,peak1,868,772KiB; worker/systemd0,
+source/segment hashes and ordinary deadline verified. Same-lane batch9 is QUEUED,
+PID1064951/start6976568, with bounded3GiB CPU launcher and exact-PID watcher.
+No completed case is recollected and no failed/partial actor is selected.
+Larger graph/MLP reviews and unpaced GPU batch2 remain ACTIVE; teacher baseline
+and original lane0batch8 remain separately queued. Original model reviews still
+show no30s survivor across the11 complete endpoints. Preserved motor pins and
+final tests unchanged; no new physical improvement or null-actor claim.
+
 ## 6 November 06:18 — stale native alarm resolved; null-wiring utilities tested
 
 The02:54 native-recorder alarm is delayed. Its qualification already PASSED:

@@ -1,8 +1,18 @@
 # Human Fly working instructions
 
-## Active GPU-only gaming hold — 6 November 2026, 15:23 Europe/Tallinn
+## Work resumed with GPU duty cycling — 6 November 2026, 19:09 Europe/Tallinn
 
-The user is gaming and requested **no GPU use for a few hours**. No exact release
+The user explicitly resumed work, including GPU use **with duty cycling**.
+The15:23 gaming hold is released. Resumed heavy GPU work must use verified
+5ms work /10ms synchronized pauses, the bounded `--gpu-daytime` path, allocator
+limits and aggregate monitoring below10GB (9GB watchdog target). Do not treat
+this permission as qualification of a new learner's pacing or resume failed
+weights. Retain the stricter8GB overnight budget and shutdown deadlines where
+applicable. Research/ideation and Claude consultations remain authorized.
+
+## Archived GPU-only gaming hold — 6 November 2026, 15:23–19:09
+
+The user was gaming and requested **no GPU use for a few hours**. No exact release
 time was specified: keep project GPU work off until the user gives an all-clear
 or a definite end time. This includes CUDA, light GPU work, hardware rendering
 and hardware video encoding, and overrides normal daytime/night GPU permissions.

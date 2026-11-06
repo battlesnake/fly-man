@@ -1,4 +1,22 @@
-# Active GPU-only gaming hold — 6 November 2026
+# GPU hold RELEASED — 6 November 2026, 19:09 Europe/Tallinn
+
+The user explicitly said: “you may resume work including using GPU with duty
+cycle”. Heavy GPU work may resume with the verified5ms work /10ms synchronized
+pause schedule, bounded runtime, allocator and aggregate monitoring below10GB
+(9GB watchdog target). Keep the stricter8GB overnight budget and existing
+shutdown deadlines when applicable. Newly permitted GPU use does not qualify an
+untested pacing path; the common fitter remains unqualified for daytime until
+its actual path is checked. No failed actor or closed campaign is resumed.
+
+At19:09 both owned host AIRA running/queued sections were empty; GPU compute query
+empty and no project worker service active. No job is launched just to consume
+GPU capacity. Next work is the separate teacher reference-target interface.
+Research/ideation and Claude consultations remain authorized. Check later messages
+for another hold. `ops/work-paused.md` remains the archived, resumed full-work pause.
+
+---
+
+# Archived GPU-only gaming hold — 6 November2026,15:23–19:09
 
 At15:23 Europe/Tallinn, the user said: “Gonna game for a bit, no GPU use for a
 few hours.” They then explicitly confirmed that continued research and ideation,

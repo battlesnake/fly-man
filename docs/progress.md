@@ -1,3 +1,46 @@
+## 6 November 19:19 — separate speed-reference editor prepared; check queued
+
+Implemented `human_fly/teacher_reference_edits.py` without changing sealed old
+teacher/plant/recorder sources. It integrates a bounded speed pulse, queries all
+six current/future target poses and relative geometry on the same edited clock,
+retains the final phase lag and keeps the nominal CycleFrame translation. Exact
+zero edit delegates to the original reference function. Source inspection found
+nearest-frame sampling upstream: smooth clock progression does not establish
+smooth poses, feasibility or slower physical motion. Foot-placement IK remains
+unimplemented; no acquisition, new labels, actor fitting or recovery gain yet.
+
+Four focused unit tests and a new two-fitting-snapshot routing check are queued,
+NOT passed. At most20 teacher inferences, zero integration or optimizer updates;
+checks exact identity and unchanged plant/measurement/student inputs. Source
+syntax and diff checks passed. Declaration: ops/reference-speed-interface-20261106.md.
+Qualification root artifacts/verification/reference-speed-interface-20261106.
+
+Both host AIRA ownership sections checked before launch; only this new CPU check
+is queued. Scope human-fly-reference-speed-interface-20261106, supervisor1740218,
+start ticks11643362, session11041. CPU3GiB, one thread, CUDA hidden, bounds180s
+worker/210s AIRA/600s including admission. Console and scope receipt under
+artifacts/runtime/reference-speed-interface-20261106-*. Existing generic watcher
+has actual PID/start-tick match and active bounded service; manifest under
+reference-speed-interface-20261106-review, review deadline19:29:04. No priority
+changes or unrelated jobs touched. GPU remains unused. Resumption ownership
+receipt: artifacts/runtime/gpu-resumed-20261106.json. Inspect actual check/exit
+before any separately declared native acquisition screen; never duplicate it.
+
+## 6 November19:09 — work resumed; honest accounting of gaming interval
+
+User explicitly resumed work including duty-cycled GPU use. Updated the hold and
+AGENTS.md: verified5ms work/10ms synchronized pauses, bounded execution and
+aggregate daytimeVRAM below10GB; stricter overnight limits still apply. Actual
+time and both owned AIRA sections checked empty, GPU compute query empty and no
+project worker service running. No duplicate, failed-weight or closed-campaign
+continuation. New learner pacing is not implicitly qualified.
+
+The user asked how much research occurred while GPU use was unavailable. Only
+the15:23 hold verification/documentation occurred: no subsequent research,
+analysis or Claude call ran during the hold. The single Claude response completed
+before it, followed by the recorded local critique. No ongoing/background work
+should be implied. Resume concrete reference-target interface preparation now.
+
 ## 6 November 15:23 — GPU-only gaming hold; research remains authorized
 
 User requested no GPU use for a few hours, then explicitly permitted continued

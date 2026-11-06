@@ -1,4 +1,40 @@
-# Active GPU-only gaming hold — 6 November15:23 Europe/Tallinn
+# Current — 6 November19:19: speed-reference check QUEUED
+
+Read ops/reference-speed-interface-20261106.md. New speed editor and four unit
+tests are prepared; actual CPU routing qualification has not run/passed yet.
+Only owned queued job: human-fly-reference-speed-interface-20261106, supervisor
+1740218/start11643362/session11041. CPU3GiB,180sworker/210sAIRA/600squeue+execution;
+CUDA hidden, at most20 teacher inferences, zero integration/optimizer/new labels.
+Existing generic watcher is bound to that actual process, active; review19:29:04.
+Receipt root artifacts/runtime/reference-speed-interface-20261106-review, console
+artifacts/runtime/reference-speed-interface-20261106-console.log. Check actual
+scope exit and artifacts/verification/reference-speed-interface-20261106/report.json
+or failure. Queued is not completed. Do not duplicate or repeat completed tests.
+All previous completed experiments remain closed. No GPU, lateral IK or actor fit
+has been launched. A pass supports declaring a bounded native acquisition screen,
+not a recovery claim. Preserve failures, pins and unopened final tests.
+
+---
+
+# Current — 6 November19:09: user resumed work, GPU duty cycle required
+
+The user explicitly released the gaming hold. See ops/gpu-hold.md and AGENTS.md.
+Heavy GPU work requires verified5ms work/10ms synchronized pauses, bounded jobs,
+allocator and aggregate monitoring below10GB daytime; stricter overnight limits
+still apply. New methods do not inherit pacing qualification. No GPU job launched.
+Both owned AIRA sections and GPU compute query were empty at resumption.
+
+Honest accounting: no research or Claude call occurred during the gaming hold.
+The one completed Claude consultation preceded it; its critique remains below.
+Resume actual work on the corrected reference-target hypothesis. First separate
+speed editor and fitting-snapshot checks are now prepared; read
+ops/reference-speed-interface-20261106.md. Check actual qualification result before
+any new physical screen. No lateral IK, student fit or recovery gain is claimed.
+All old campaigns/collection/reviews remain closed; do not follow stale alarms.
+
+---
+
+# Archived GPU-only gaming hold — 6 November15:23 Europe/Tallinn
 
 The user requested NO GPU use for a few hours, with no exact release time.
 Keep CUDA/lightGPU/hardware rendering/encoding off until an all-clear or definite

@@ -1,4 +1,15 @@
-# Current status — 6 November 2026, 08:17
+# Current status — 6 November 2026, evening
+
+**Movement acquisition remains unproven.** New research and two public-literature
+discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
+A CPU-only reference-speed screen completed12 physical teacher trials. The mild
+edit stayed stable but slowed only.014–.071m/s; the stronger edit caused three
+falls in four trials. None of the eight edited trials met the unchanged braking
+criteria. This generated no student labels or motor improvement. All12 ordinary
+and final replay checks passed with software rendering; plots and all three falls
+were inspected. [Open the saved screen](../artifacts/teaching/reference-speed-20261106/screen-1/viewer/index.html).
+The next method must acquire physically useful task behavior, rather than fit
+these failed examples or enlarge the same rate sweep automatically.
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical
@@ -56,8 +67,8 @@ for every disturbed state. Survival alone does not establish physical recovery.
 
 The teacher replay builder is prepared, but its queued CPU job was cancelled at
 the 08:15 wind-down before any work ran. All teacher physics is complete and must
-not be repeated. Next CPU work is that saved-data viewer/software/visual check;
-then a separately declared current-student takeover test can assess which labels
+not be repeated. That saved-data viewer/software/visual check remains outstanding;
+a separately declared current-student takeover test could assess which labels
 are useful before any new pooled DAgger round. Native search remains an option
 where teacher continuation fails; neither stage is claimed implemented here.
 
@@ -68,4 +79,5 @@ repertoire, swatter behavior and robust recovery remain unfinished. See the
 [design review](design-review-20261106.md), [game slice](game-slice.md)
 and [current ownership handoff](../ops/next-review-request.md) before continuing.
 
-The overnight batch is closed: no owned running or queued compute remains.
+The overnight batch is closed. Separately authorized daytime CPU research and
+movement-acquisition work continue; GPU work requires the user's duty cycle.

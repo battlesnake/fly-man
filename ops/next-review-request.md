@@ -1,4 +1,45 @@
-# Current — 6 November19:43: research and speed-reference qualification COMPLETE
+# Current — 6 November19:57: native reference-speed screen COMPLETE/REJECTED
+
+No owned AIRA running or queued jobs at19:56:52. No GPU used. The generic viewer
+watcher completed successfully; its alarm and old interface alarms are STALE.
+No duplicates/subagents. Check actual time/latest messages and pause/hold before
+new work. Gaming hold released with duty-cycle permission; no new GPU path is
+implicitly qualified. Preserve5mswork/10ms synchronized pauses and aggregate caps.
+
+Read docs/repertoire-research-20261106.md and latest progress. The four-start,
+three-rate native screen in ops/reference-speed-screen-20261106.md is COMPLETE:
+1991 physical decisions including16 new recorder-parity decisions. All12 trials
+saved, zero numerical/chart failures. All4 controls and4 mild.8 edits stable,
+but mild slowing only.014–.071m/s. Strong.6 edits:3falls and1failed stable return.
+All8 edits FAIL controlled-braking criteria. No acquisition/labels/studentfit or
+motor gain. Do not repeat physics/qualification or automatically enlarge grid.
+
+Root artifacts/teaching/reference-speed-20261106/screen-1. Native verified.json
+checks sources,pins,case traces and normal exit. Viewer/pipeline-complete.json
+binds all12 ordinary/final-frame softwareSwiftShader/loopbackHTTP checks and
+actual inspection of plots/stable and non-return trials/allthree fullfalls/COM.
+No browser failure. Native32.211s/peak2,050,723,840bytes; viewer82.465s/
+peak741,453,824bytes, CPU-only. Both scopes normal exit0. No postprocess pending.
+
+The next research decision is successful movement generation/task learning, not
+fitting failed examples. Read the local task-learner compatibility audit: old PPO
+retains cyclic references/pose reward and old collector semantics. CommonStudent
+has physical+command fields but its bank held commands fixed. A new current-body
+task learner must use fresh/admitted initialization, graph motor path, explicit
+commands, qualified physical resets and zero reference/teacher/style losses after
+its declared task-only boundary. No new learner/production endpoint has been
+declared yet. Choose bounded algorithm/budget from evidence, not another arbitrary
+short fit; preserve27 closed endpoints and their failed-weight exclusions.
+
+The new primary-source research and TWO public-only Claude exchanges are complete.
+Private brief remains UNSENT after automatic approval rejection; never resend it
+indirectly. All old27fits/13500studentcases/teacherbaseline/collection/predictors
+remain closed; teacher's optional old saved-data gallery is still outstanding,
+not permission to repeat physics. Pins/finals unchanged. Record honest outcomes.
+
+---
+
+# Archived — 6 November19:43: research and speed-reference qualification COMPLETE
 
 Read docs/repertoire-research-20261106.md and latest progress. User requested
 continued research and Claude discussion; two actual public-only exchanges and

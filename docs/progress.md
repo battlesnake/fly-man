@@ -1,3 +1,59 @@
+## 6 November 19:57 — physical reference-speed screen rejected; all trials replayed
+
+The scheduled interface alarm was stale: its actual qualification, four tests,
+12teacherqueries and normal exit were already complete. Reused that evidence;
+checked actual Tallinn time, latest authorizations, pause/hold markers and BOTH
+owned AIRA running/queued sections. No duplicate qualification or subagent.
+
+Declared and implemented scripts.screen_reference_speed under
+ops/reference-speed-screen-20261106.md. Four fitting starts20/183,21/209,22/233,
+23/257 each received rates1/.8/.6, same onset/ramp/hold and3.2s horizon with1.5s
+full falls. The new recorder's8+8 native zero-edit route comparison passed exact
+actions/qpos/final integration state and2ms solver-load timing. All12 assigned
+trials then completed;1991 physical decisions total including16 engineering,
+zero numerical/chart failures, zero optimizer updates/new fitting labels.
+
+All four controls and four.8-rate trials pass the short stable-return predicate.
+The.8 edits reduce active-window mean speed by.014–.071m/s, below the fixed.2m/s
+criterion and outside the desired.4–.8m/s band. Rate.6 produces three falls at
+1.86/2.08/2.26s; the fourth stays upright but fails stable return. Its active speed
+changes range from.050m/s acceleration to.148m/s slowing. ZERO of8 edited trials
+pass acquisition. No braking skill, graph recovery gain or usable successful
+teacher-label bank was produced. Do not enlarge this rate grid automatically.
+
+Native scope human-fly-reference-speed-screen-20261106 exited0 normally:
+32.210959s,peak2,050,723,840bytes under3GiB, one thread, CUDA hidden. Report SHA
+8b50dcd10580a00f110d6539ac7049e6e614a5409624229d2e2642cab3978a81.
+Source/pin hashes and all12 case/trace identities verified; receipt at
+artifacts/teaching/reference-speed-20261106/screen-1/verified.json.
+
+scripts.plot_reference_speed built all12 clips and two plots from saved traces.
+The separate bounded CPU viewer scope exited0 normally:82.465493s,
+peak741,453,824bytes. Actual SwiftShader renderer and loopback HTTP verified;
+all12 ordinary/final-frame checks, playback/cameras and COM/load/zero-force display
+passed with no browser failures. Inspected both plots, stable slowed trial,
+upright non-return trial, all three final falls and mechanics overlay. Full tails
+are retained. Viewer/pipeline-complete.json binds inspected images and reports;
+minor long plot-title clipping does not obscure physical data. No new physics.
+
+Added the negative result and a local task-learner compatibility audit to
+docs/repertoire-research-20261106.md. Old PPO/native collectors retain cyclic
+references/old interface and optional pose/teacher losses, so anchor-weight0 is
+not the requested current-body phase-free task-only method. CommonStudent already
+has command fields, but the completed bank held them fixed; field presence is
+not varied-command competence. Next work is a concrete current-body task learner
+or physically successful closed-loop generator, with fresh/admitted initialization,
+explicit commands and no teacher losses after the task-only boundary. No new
+learner/budget is declared by this compatibility audit. Closed27-model endpoints,
+failed weights, predictors, collection, motor pins and unopened finals stay closed.
+
+No GPU or Claude call in this screen/replay turn; the two earlier public-only
+Claude exchanges and literature checks remain complete and recorded. Both owned
+AIRA sections are EMPTY at19:56:52. Generic viewer watcher exitedsuccessfully;
+its queued completion alarm is now stale. No compute remains active. Continued
+daytime work is authorized; heavy GPU still requires verified5/10ms synchronized
+pacing and aggregate caps. Updated status/handoff and retained all artifacts.
+
 ## 6 November 19:43 — research discussion, saved-log analysis and interface check complete
 
 The user explicitly requested continued ideation/research and Claude discussion.

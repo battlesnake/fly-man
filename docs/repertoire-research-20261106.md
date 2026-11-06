@@ -149,6 +149,86 @@ these samples, not instability or off-support behavior. Full scope11.014s,
 peak2,515,316,736bytes. Report and `verified.json` are under
 `artifacts/verification/reference-speed-interface-20261106`.
 
-Both owned AIRA sections are empty at19:40; no GPU was used. The next concrete
-native experiment is drafted in `ops/reference-speed-screen-20261106.md`; its
-runner and physical trials have not been launched. No motor gain is claimed.
+At19:40 both owned AIRA sections were empty; no GPU was used. The subsequent
+fixed native experiment is now complete, as described below.
+
+## Native speed-response result and method decision
+
+The separately declared screen ran four fitting starts at reference rates1/.8/.6.
+All12 assigned trials completed, including three full falls, with zero numerical
+or teacher-chart faults. New recorder routing matched8 direct teacher decisions
+exactly in actions, qpos and final integration state. Total1991 decisions includes
+those16 engineering decisions. No student optimization or new fitting labels.
+
+| Reference rate | Stable final second | Physical falls | Active speed reduction versus matched control |
+| --- | ---: | ---: | --- |
+| 1.0 control | 4/4 | 0/4 | 0 |
+| .8 | 4/4 | 0/4 | .014–.071m/s |
+| .6 | 0/4 | 3/4 | −.050–.148m/s |
+
+All eight edits fail the unchanged acquisition criteria. The .6 trial without a
+fall still fails return to the original walking envelope; remaining upright is
+not the entire predicate. The three falls occur at1.86/2.08/2.26s, after reference
+rate returns to one at1.6s. That timing does not establish causation or isolate
+pose sampling from accumulated phase lag. All four baselines were admissible.
+The window for active speed scoring remains.4–1.4s; later slowing during a fall
+cannot be substituted for success. Some counted loaded steps precede the edit;
+they cannot by themselves demonstrate a newly acquired braking step. No trial
+passes even the speed requirements, so this limitation changes no verdict.
+
+This route influences the physical plant, but does not produce admitted braking
+demonstrations at the declared settings. Close this screen rather than enlarge
+the rate grid automatically. It neither tests nor disproves a learned repertoire's
+benefit. Report, immutable traces and verification receipt:
+`artifacts/teaching/reference-speed-20261106/screen-1`. Scope32.211s,
+peak2,050,723,840bytes under3GiB; no GPU. All-trial rendering is COMPLETE:
+all12 ordinary/final frames passed software SwiftShader over loopback HTTP.
+Both plots, stable mild edit, upright non-return trial, all three final falls and
+zero-force/COM overlay were visually inspected. Scope82.465s,
+peak741,453,824bytes; no browser failures. See `viewer/pipeline-complete.json`.
+
+The next method choice must address the missing task competence. Two distinct
+routes remain: (a) closed-loop native action search whose physical continuations
+actually acquire the commanded movement; (b) a task-trained controller, with the
+graph retained for deployed muscle control. The failed small muscle-offset search
+and this failed reference edit are not reasons to assume either route will work.
+They do rule out simply fitting their failed trials as successful new skills.
+
+### Local task-learner compatibility audit
+
+Read `human_fly/ppo.py`, `recovery.py`, `native_recovery.py` and `common_students.py`
+without executing their learners. The old PPO route retains the cyclic-reference
+observation, fixed1m/s command, optional teacher/action anchors and a soft pose
+reward. Its resume contract restores optimizers but starts new physical episodes;
+it is not exact simulator continuation. The native vector collector also targets
+the older readout interface. Merely setting an anchor weight to zero does not
+produce the requested current-body, phase-free task-only experiment.
+
+The current common student supplies the physical-state/graph route and command
+fields, but the completed bank fixed those fields to walk-forward/1m/s/rate1.
+Their existence is not trained authority over other desired velocities. Reuse
+and qualify these fields rather than silently add a teacher clock. Its sealed
+campaign and failed endpoints remain closed. Its supervised losses
+and night-only execution path do not automatically qualify a new task learner or
+daytime GPU use. Reuse qualified body/state restoration and physical measurements,
+not an incompatible training command. Do not transfer the older scalar-root
+collector's reset data into the quaternion body.
+
+Before choosing or launching another learner, make the following contract concrete:
+current physical state plus an explicit desired velocity/heading; all actor
+commands through the graph; current-body integration, activation and measurement
+state restored together; a task reward with zero reference queries, pose/style
+losses or teacher anchors after the declared task-only boundary. Initializers must
+be fresh or explicitly admitted, never one of the rejected27 endpoints. A teacher
+may initialize physical fitting states without being queried for online actions.
+Observe and count failures on learner-induced states; expert-only volume is not
+that coverage. A short engineering run qualifies the implementation only.
+
+Choose the optimization method and fixed physical/update budgets before its
+production run, using measured native cost and memory. The earlier research review
+already identifies off-policy replay as a candidate; changing to SAC/CrossQ is not
+by itself a cure for inadequate control or poor objectives. The fair scientific
+question remains task outcome per declared resource budget. Reuse existing30s
+development statistics and preserve finals; do not condition reported recovery
+on surviving until a push. Larger repertoire-transfer comparisons require actual
+competent movements first, but task learning need not wait for such a comparison.

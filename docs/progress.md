@@ -1,3 +1,36 @@
+## 7 November 05:15 — thirteenth segment verified; fourteenth segment admitted
+
+The 05:08 alarm was handled at actual Tallinn time 05:14. Segment 13 had been
+admitted after waiting and finished normally at 05:08:45.364645: worker/AIRA
+exit 0, systemd inactive/successful, supervisor 158943 absent. Current markers,
+handoff and both AIRA sections checked; no owned running or queued work remained.
+`scripts.start_native_task --verify 13` passed at 05:14:27.666936, including
+sealed sources, pins and checkpoints. No failure, CUDA or teacher queries.
+
+Saved 46,568 cumulative learning transitions / 46,056 updates, adding 3,552 of
+each and 8,427 physical decisions. Cumulative physical 109,868 / excluded tails
+63,300; 844 completed training falls, zero truncations. Scope 875.366603 s,
+peak 4,264,472,576 bytes under 6 GiB; learner 869.544767 s, setup 10.535280 s,
+checkpoint 4.084390 s. Result SHA
+048d23050b65adbdfd078b26a158af1fe462515a15e2491c4440cd7f745da4bb;
+learner SHA 03f47d7bee126028a9850ebb7858a1a672763c2d98583af53ca26aecb31a437f.
+The checkpoint is between episodes: episode 843 and its fall tail completed,
+native_prefix is null. No live native snapshot needs resuming or replaying.
+
+Started only the same endpoint's segment 14. Actual admission at 05:14:59:
+supervisor 298410/start 15226931, watcher 298431 active, CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue. First new decision 46,569/update 46,057;
+the next scheduled episode 844 starts at source13/index105, forward1m/s, no pulse.
+The new reset is expected at this episode boundary, not a repeated old episode or
+fresh learner. Runtime receipts: artifacts/runtime/native-task-segment14-20261107,
+including ownership-observed.json. Service deadline 05:44:34.899679, watcher
+05:44:04.899679. Only actual normal exit plus --verify 14 may admit segment 15.
+
+Fixed endpoint, replay/physical caps and 08:15/08:25/08:30 limits unchanged;
+save a normal checkpoint if unfinished. No intermediate evaluation, selection,
+GPU migration, fresh retry or recovery claim. Completed checks and closed
+campaigns remain closed; both motor pins and unopened finals preserved.
+
 ## 7 November 04:52 — twelfth segment verified; thirteenth segment queued
 
 Segment 12 ended normally at 04:51:14.827556: worker/AIRA exit 0, systemd inactive

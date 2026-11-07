@@ -1,3 +1,35 @@
+## 7 November 04:52 — twelfth segment verified; thirteenth segment queued
+
+Segment 12 ended normally at 04:51:14.827556: worker/AIRA exit 0, systemd inactive
+and successful, supervisor 36834 absent. Actual Tallinn time, current markers,
+latest handoff and both owned AIRA sections checked; no owner remained before
+continuation. `scripts.start_native_task --verify 12` passed at 04:51:45.797295,
+including sealed sources, pins and checkpoint artifacts. No failure, teacher
+queries or CUDA, and no completed qualification or native case repeated.
+
+Saved 43,016 learning transitions / 42,504 updates, adding 3,249 of each.
+Cumulative physical cost 101,441 decisions, including 58,425 excluded full-fall
+tail decisions; 779 completed training falls, zero truncations. Segment physical
+cost 7,149. Scope 875.260038 s, peak 4,009,181,184 bytes under 6 GiB; learner
+869.158699 s, setup 6.121462 s and checkpoint 3.873606 s. Result SHA
+65b944c6c0ee8b7e0ca9a322fe774b8d102595330f88595d64f420238ba183b5;
+learner SHA b3427ea9e53aa5d881848c04aca7c84a3a4534630ac56a93ea2e53004ddcb76e.
+The 100k endpoint counts learning transitions, not the larger physical total.
+No intermediate evaluation or recovery claim.
+
+Submitted only the same endpoint's segment 13. At 04:52:13 it was QUEUED for
+memory, not admitted: supervisor 158943/start 15090823, active watcher 158957,
+6 GiB CPU request, one thread/CUDA hidden/zero VRAM, no owned running scope or
+other queued job. No segment output, restore or learning was observed yet.
+Runtime evidence: artifacts/runtime/native-task-segment13-20261107, including
+ownership-observed.json. Service deadline 05:21:53.871238 and watcher
+05:21:23.871238 bound admission plus execution; no priority changes or duplicate.
+Only actual normal worker/scope/service completion and --verify 13 may admit
+segment 14. Queue-only expiry is not a model failure and requires ownership audit.
+
+Fixed endpoint, replay/physical caps and overnight shutdown remain unchanged;
+save a normal checkpoint if unfinished. Pins/finals and closed campaigns preserved.
+
 ## 7 November 04:37 — eleventh segment verified; twelfth segment admitted
 
 Checked actual Tallinn time, latest markers/handoff and both owned AIRA sections.

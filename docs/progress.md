@@ -1,3 +1,53 @@
+## 7 November 15:48 — mobility segment2 verified; segment3 queued; acquisition matrix sealed
+
+Actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections checked.
+Segment2 ended normally at15:37:44.921849; verification passed15:38:21.547794.
+Cumulative7408 learning transitions/6896 updates,18658 physical decisions including
+11250 excluded full-fall tails. All150 completed training episodes fell; no
+truncations, production failure, teacher queries or CUDA. Live episode150tick7
+and its isolated left-travel.25m/s command/program are checkpointed. Segment2 added
+3338learning/updates and8363physical decisions. Scope877.520100s,
+peak4,091,412,480B; learner871.914798s/setup11.600315s/checkpoint6.444208s.
+Worker/AIRA exits0; service/watcher inactive/successful and exact old owner absent.
+All source/pin/checkpoint checks passed. Result
+fb4af622290848e22c5aa8ff28d07eb11a3fce10fd224878db01504cffeba934;
+learner e3239cdd58afbffbc4b2817a9c5efa4aa80b2fbb6f7ee72018de344dad979314.
+No endpoint skill or balance improvement is established by these training rows.
+
+SAME endpoint segment3 is QUEUED, not yet learning at15:47:49. One owned queued
+request, no owned running scope: human-fly-mobility-segment3-20261107,
+supervisor3012659/start18970542; generic watcher3012677 active. Source/spec and
+exact-owner checks passed; CPU6GiB/one thread/CUDAhidden, unchanged900/960/990s
+bounds after admission. Absolute service deadline16:08:30.895395 with45s worker
+margin; watcher16:08:00.895395. Receipts artifacts/runtime/mobility-segment3-20261107,
+including ownership-after-plan.json. No queue-priority changes or duplicate work.
+Actual worker admission, first7409/6897 update and memory cap remain to be observed.
+
+Prospective acquisition CASE/METRIC plan COMPLETE/PASSED, native adapter pending.
+Four new tests passed, five existing metric tests reused by hash; zero physics,
+inference or optimizer.600 cases pair100 opened starts across stop, forward,
+backward, left, right and transitions; ten source families, five speed/pattern
+subgroups of20 cases each. Held-out intermediate speeds.35/.65m/s are requests,
+not demonstrated interpolation. Two transitions per trial require measured
+settling and survival, with pre-change falls retained in denominators. Case SHA
+6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78;
+report5d73b65aaa3d807c2678e8208afb403f67e9a3ec73b21041bf0c55efa0933f02.
+Root artifacts/verification/mobility-review-plan-20261107, verified.json saved;
+normal AIRA exit0, waited admission, scope.290900s/peak24,551,424B. Attempted
+watcher attachment found its exact supervisor already exited and created nothing;
+completed evidence was inspected without rerunning checks. Separate outer-wrapper
+exit code was not recovered; normal exit evidence is the AIRA receipt/console.
+
+Source inspection identifies adapter work still needed: the existing task review
+uses a100k endpoint guard and constant commands, while the unchanged native
+recorder includes an initial t0 frame and reports a fixed1m/s velocity diagnostic.
+The mobility adapter must use its own131072 endpoint guard, capture actual current
+commands at each action, align post-step measurements, override that diagnostic,
+and handle first-step invalid/empty traces explicitly. Keep old sources unchanged.
+No physical evaluation or recovery selector before this adapter and completed
+endpoint are admitted. Old100k baseline, closed campaigns, retained pins and finals
+remain unchanged. No GPU work, repeated native cases or new Claude consultation.
+
 ## 7 November 15:25 — mobility segment1 verified; exact continuation ACTIVE
 
 Actual Tallinn time, latest messages/pause-hold and BOTH host AIRA sections checked.

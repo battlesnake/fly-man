@@ -1,58 +1,62 @@
-# Current — 7 November 15:25: mobility segment2 ACTIVE after verified normal segment1
+# Current — 7 November15:48: mobility segment3 QUEUED;600-case plan passed
 
-Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA sections.
-No duplicate work or agents. User explicitly requested movement acquisition at
-varied speeds, transitions and later balance use. Read
-ops/mobility-repertoire-20261107.md. New production spec declared at14:58:03,
-artifacts/repertoire/mobility-20261107/spec.json, SHA
-7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
+Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
+AND queued requests. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
+User explicitly authorized daytime CPU movement acquisition at varied speeds and
+transitions. No GPU path admitted. Fixed spec artifacts/repertoire/mobility-20261107/spec.json,
+SHA7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-ONE active owner, no owned queue: human-fly-mobility-segment2-20261107,
-supervisor2849859/start18864758, learner2888763/start18878077, watcher2849885
-active. Actual admission verified; cap6442450944B, observed use3049910272B,
-CUDAhidden/thread counts1. Receipt artifacts/runtime/mobility-segment2-20261107,
-including admission-verified.json. Service deadline15:50:53.290781, generic
-watcher15:50:23.290781. First restored update4071/3559; latest4480rows/3968updates.
-CPU6GiB/one thread/CUDAhidden;900/960/990s
-learner/worker/AIRA,30min total including queue,45s admission margin. Daytime
-modest CPU work authorized; night08:15/08:25/08:30 rules retained. No GPU path.
+At15:47:49 only one owned queued job and no owned scope:
+human-fly-mobility-segment3-20261107,supervisor3012659/start18970542,
+generic watcher3012677 active. Root artifacts/runtime/mobility-segment3-20261107.
+Read launch/job/manifest/ownership-after-plan.json and actual console/scope/results.
+Not yet admitted or learning. On admission verify actual PID/startticks,6GiB cap,
+CUDAhidden/thread counts1, native episode150tick7/program restore and first new
+update7409/6897. CPU900/960/990s learner/worker/AIRA after admission,30min service
+including queue; deadline16:08:30.895395,45s margin; watcher16:08:00.895395.
+Do not duplicate an active/queued continuation or change queue priority.
 
-Exactly131072 learning transitions/130560 updates, fresh seeds and empty replay.
-First65536 rows isolated stop/forward/back/left/right travel at0/.25/.5/.75m/s;
-then smooth changes in the SAME episode. Preserve physical/program/monitor state
-and all falls. Commands are intentions, not acquired movements. Only normal
-service/worker/AIRA exit plus scripts.start_mobility --verify2 permits SAME endpoint
---segment3; exact optimizer/replay/native/program/RNG. Failed/signalled/missing
-results cannot resume; no automatic fresh retry or intermediate selection.
+Segment2 COMPLETE ordinary deadline at15:37:44.921849, verified15:38:21.547794:
+7408learning/6896updates/18658physical/11250excludedtails;150completed training
+falls,0truncations/teacherqueries/failure/CUDA. Live episode150tick7 saved.
+Scope877.520100s/peak4091412480B; normal worker/AIRA/service exit verified.
+Resultfb4af622290848e22c5aa8ff28d07eb11a3fce10fd224878db01504cffeba934;
+learnere3239cdd58afbffbc4b2817a9c5efa4aa80b2fbb6f7ee72018de344dad979314.
+After segment3 ACTUAL exit run scripts.start_mobility --verify3. ONLY a verified
+normal deadline may continue SAME endpoint --segment4 with exact optimizer,
+replay/native/program/RNG. Failed/signalled/missing result cannot resume; no
+automatic fresh retry or intermediate selection. Never repeat completed checks.
 
-Segment1 ended at an ordinary deadline, not the endpoint:4070learning/
-3558updates,10295physical/6225excluded tail decisions,83completed training falls,
-zero truncations/failure/teacher queries. Normal exit15:19:24; verification passed
-15:20:44; old exact supervisor absent and service/watcher inactive/successful.
-Scope876.157073s/peak3731492864B. Result4dc49a348bf6d306652bb12d9ade268d9467724326f7816aaee44f23a9115d29;
-learnerfcf7f52540d9ba2079f2cdccbd8b27c419d97de348f41f8bb453b5746c19a4fd.
-Live episode83tick23 restored exactly; no movement skill or recovery demonstrated.
+Exactly131072learning/130560updates. First65536 isolated stop/forward/backward/
+left/right travel at0/.25/.5/.75m/s, subsequent episodes smooth commands WITHOUT
+resetting body/monitor. Goals are intentions, not acquired skills. Physical cap
+655360 includes excluded full-fall tails. All25training sources remain sealed.
 
-Saved first-segment exposure audit COMPLETE/PASSED,13targets/266–379rows each,
-83completedfalls plus one live/censored episode. No new physics/inference/update.
-artifacts/review/mobility-prefix-20261107/report.json,
-SHA00044e67132290b00c1c20e09cdca59d79b0a36313508fc99e5ee5e461ee7902.
-Scope.809106s/87203840B, normal exit0. Do not repeat audit or select an intermediate.
+NEW600-case CASE/METRIC plan COMPLETE/PASSED; NATIVE ADAPTER NOT QUALIFIED.
+Read ops/mobility-review-plan-20261107.md. Four new schedule/pairing tests passed;
+reused five passed metric tests, zero physics/inference/optimizer. Root
+artifacts/verification/mobility-review-plan-20261107, report+verified.json.
+Report5d73b65aaa3d807c2678e8208afb403f67e9a3ec73b21041bf0c55efa0933f02;
+cases6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78.
+Scope.290900s/24551424B, normal AIRAexit0. No owned check job remains; do not rerun.
+100paired opened starts per family, ten source families; speed/pattern subgroups
+are20cases. Aggregate gate is not proof of every speed/pattern. No finals opened.
+Implement/qualify separate complete131072 endpoint guard, dynamic current-command
+capture and actual post-step metric alignment before endpoint physics. Existing
+100k task adapter and fixed1m/s recorder diagnostic must not silently stand in.
+Handle first-step numerical invalid/empty trace without excluding it. Preserve
+all fall tails and immutable case/source identities. Balance selection requires
+physically admitted repertoire, not reward or requested-command completion.
 
-New qualification COMPLETE/PASSED: seven new tests,36 engineering native decisions,
-nine engineering optimizer executions, exact mid-ramp disk continuation and two
-zero-work routed CLI exits0. All25sources/pins/prerequisites verified. Report
-d6bfb1cd7f1ecba0a09650b7c89066ca48a84aafc47ce2fc44bcccdd33d59193 under
-artifacts/verification/mobility-curriculum-20261107-repair1, verified.json saved.
-The original one-decision/zero-update replay-index failure and source bytes are
-preserved under mobility-curriculum-20261107; repaired test uses a different fitting
-case, no failed weights. Do not repeat finished engineering. Five separate metric
-tests also passed; full600-case evaluation adapter remains to be sealed before
-endpoint physics. Balance-selection training waits for actual acquired skills.
-
-Old100k baseline stays unfinished/preserved at87374rows, not the initializer.
-Old27fits/13500cases/teachercollection/predictors closed; motor pins/finals unchanged.
-No new Claude consultation. Record measured evidence/costs and active ownership.
+Completed engineering reused: seven curriculum/admission tests,36 native decisions,
+nine optimizer executions, exact mid-ramp disk continuation, two zero-workCLIexits0;
+qualificationd6bfb1cd7f1ecba0a09650b7c89066ca48a84aafc47ce2fc44bcccdd33d59193.
+Original one-decision replay-index engineering failure preserved/excluded.
+First-segment saved exposure audit complete13targets/266–379rows each; no repeats.
+Old100k baseline preserved87374rows, not initializer; old27fits/13500cases/
+teachercollection/predictors closed. Retained pins/finals unchanged. Daytime CPU
+work authorized; night08:15stoplaunch/08:25jobs/08:30report. Save actual evidence,
+costs and ownership; no automatic budget extension or new Claude claim.
 
 ---
 

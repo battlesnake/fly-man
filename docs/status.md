@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 00:26
+# Current status — 8 November 2026, 00:33
 
 The requested full recurrent replacement is implemented and qualified: all
 138,639 available brain neurons and15,091,983 connections, persistent neural
@@ -15,6 +15,10 @@ That retry is queued to restore segment8's checkpoint, including partial collect
 the live episode and persistent neural state. Counts above remain unchanged.
 It is the only owned project job, CPU-only. The two new mock
 evaluation-routing tests also passed; actual endpoint physics remains pending.
+The00:30 overnight alarm confirmed that existing owner and launched no duplicate.
+Source review documented the remaining deterministic recurrent native evaluation
+check in [the admission note](../ops/recurrent-evaluation-admission-20261108.md);
+the prior stochastic training/checkpoint pass does not qualify that route.
 Saved metadata through segment4 confirms exposure to all13 requested movement/speed
 goals,445–663 rows each; achieved speeds have not been evaluated. The within-episode
 transition phase starts later, at65536 learning rows.

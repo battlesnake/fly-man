@@ -1,4 +1,4 @@
-# Current — 8 November 00:26: segment9 zero-work queue expiry audited; retry QUEUED
+# Current — 8 November 00:33: existing segment9 retry still QUEUED; no duplicate
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
@@ -7,11 +7,14 @@ Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
 reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
 
 ONLY owned production job: human-fly-recurrent-mobility-segment9-20261107,
-NEW PID1021210/start22132258, QUEUED at00:25:53 host check. Runtime
+NEW PID1021210/start22132258, QUEUED at00:32:59 host check. Runtime
 artifacts/runtime/recurrent-mobility-segment9-20261107, exact-owner generic watcher.
 CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
 2026-11-08T00:55:29.079305+02:00,watch00:54:59.079305,45s admission margin.
 New invocation b799f5be3a7744e4b7006d117ad1e76a; watcher PID1021477.
+The00:30 overnight alarm checked this existing owner and started no new job.
+Both services active; zero project running scopes and one queued request;
+no learner output yet. Runtime overnight-start-review.json records the check.
 
 The ORIGINAL segment9 supervisor2910201/start21920669 timed out at00:20:13
 after30 minutes waiting for memory admission. Actual service failed/timeout,
@@ -80,6 +83,10 @@ After fixed endpoint, qualify RecurrentMeanActor routing through unchanged600-ca
 matrix before endpointphysics. Prepared adapter and2synthetic tests passed;
 new stateful native evaluation parity is still pending. No acquiredskills,
 recovery selector, intermediate evaluation/selection or motor promotion yet.
+Static path review is complete: ops/recurrent-evaluation-admission-20261108.md.
+It identifies deterministic mean-action native parity as the remaining gap;
+the existing stochastic training/checkpoint pass does not qualify that route.
+No tests or physics were rerun, and all sealed training sources remain unchanged.
 Old100kbaseline/closed27fits/13500cases/teachercollection/predictors remainpreserved.
 Both motorpins/finals unchanged. Noagents/prioritychanges/unrelated-job actions.
 CPU daytime explicitly authorized; night08:15stoplaunch/08:25jobs/08:30report.

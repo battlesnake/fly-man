@@ -1,3 +1,36 @@
+## 8 November 00:33 — overnight ownership checked; evaluation gap reviewed
+
+The00:30 project alarm does not start another continuation. Actual Tallinn time,
+latest user instructions, AGENTS, pause/hold, status, handoff and current method
+checked. At00:32:59 both host AIRA sections show zero owned running scopes and
+ONE queued job: the already audited segment9 retry, PID1021210/start22132258.
+Supervisor and generic watcher remain active with their recorded invocation IDs;
+no production segment directory or worker result yet. Same00:55:29 service bound
+and00:54:59 review deadline. Receipt: runtime/recurrent-mobility-segment9-20261107/
+overnight-start-review.json under artifacts/. No new launch, GPU, queue-priority
+change, repeated qualification or physical work. Verified totals remain12818
+learning transitions/800 optimizer windows; no new actor result is claimed.
+
+Reviewed the prepared stateful evaluation path using source and saved evidence.
+The recorder carries neural state between decisions and command changes, resets
+it at each new case, and verifies/skips complete cases rather than restoring a
+partial physical case. The complete-endpoint loader rejects unfinished actors.
+The remaining native qualification is specifically the deterministic recurrent
+mean-action route; the earlier32-decision pass covered stochastic training and
+checkpoint restoration, so it cannot substitute for this gate. Review fall tails
+continue actor calls, whereas excluded training tails hold the final action;
+preserve this difference and the first-adverse-outcome metric boundary.
+
+Recorded concrete remaining work in ops/recurrent-evaluation-admission-20261108.md.
+Static review receipt: artifacts/verification/recurrent-evaluation-static-review-20261108/report.json,
+SHA d6fadebe9a11bf4e639db724aed228f4cc6c81361d80282eaeefd3d177c37de2.
+Existing qualification receipts, case-matrix and all sealed training sources
+match their hashes. Zero new tests, model inference, physics or optimization;
+the new native evaluation gate is still absent and no acceptance receipt was
+fabricated. Continue the fixed learner through verified ordinary deadlines, then
+qualify this remaining route before the600-case endpoint review. Both pins,
+unopened finals, superseded shallow pilot and closed campaigns remain unchanged.
+
 ## 8 November 00:26 — segment9 queue expiry audited; one bounded retry queued
 
 The original segment9 supervisor2910201/start21920669 never received memory

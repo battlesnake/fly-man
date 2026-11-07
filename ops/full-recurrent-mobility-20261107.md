@@ -41,7 +41,8 @@ minibatches (four64-row windows times four epochs per rollout), physical cap6553
 including excluded75-step full-fall tails. Keep the first65536 isolated commands,
 then transitions within episodes. No engineering/failed/inherited weights,
 intermediate actor selection or automatic fresh retry. Production was sealed only after all actual qualification and cost measurements
-passed. Its first bounded CPU segment is queued; queue admission is not learning.
+passed. Its first bounded CPU segment was admitted and began training at about
+20:53; at20:55 saved progress shows256 transitions and8 optimizer windows.
 
 ## Required evidence before production
 
@@ -81,8 +82,8 @@ Our implementation remains standalone; no TorchRL dependency is introduced.
 The implementation is separate from all prior actor files:
 `human_fly/recurrent_connectome.py`, `human_fly/recurrent_ppo.py`,
 `human_fly/recurrent_mobility_run.py`, `scripts/train_recurrent_mobility.py` and
-`scripts/start_recurrent_mobility.py`. Eight core and two evaluation-interface
-tests passed. Full real-graph gradients/optimizer restore, 32 native checkpoint
+`scripts/start_recurrent_mobility.py`. Eight core, two evaluation-interface and
+two review-routing tests passed. Full real-graph gradients/optimizer restore, 32 native checkpoint
 parity decisions, and four real CLI partial-collection/optimization continuation
 checks all passed with normal exits. All engineering weights and rows are
 excluded. Reports live under
@@ -115,5 +116,5 @@ Prepared endpoint evaluation CLI: `scripts.review_recurrent_mobility --training
 old case recorder/reporting unchanged and changes only root, actor/spec loader,
 source identities and the required native evaluation qualification. The missing
 `artifacts/verification/recurrent-mobility-evaluation-20261107` gate deliberately
-refuses execution before loading weights. Two new routing tests are queued;
+refuses execution before loading weights. Both new routing tests passed;
 this preparation does not admit evaluation physics or intermediate checkpoints.

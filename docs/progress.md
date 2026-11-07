@@ -1,3 +1,29 @@
+## 7 November 20:55 — routing tests passed; full recurrent production is running
+
+Both new routing tests PASSED after actual admission, with outer and AIRA exit0.
+They verify unchanged recorder/statistics routing and refusal before weights or
+world creation when recurrent native evaluation qualification is missing. Console,
+scope, source hashes and unchanged source bytes since a8cb78d were checked.
+No qualification was repeated. Twelve unit/interface/routing checks are now
+complete; the separate stateful native evaluation qualification is still pending.
+
+Routing scope cost:5.365225 seconds,251797504 bytes cgroup peak; the separate
+rusage largest-process field is391962624 bytes. Queue wait exceeded510 seconds.
+Zero physical decisions, actor inference, optimizer work or GPU use. Receipt:
+artifacts/verification/full-recurrent-mobility-20261107/review-routing-verified.json.
+Completion/ownership evidence:
+artifacts/runtime/recurrent-review-routing-tests-20261107/completion-review.json.
+
+At actual Tallinn20:55:38 the ONLY running project AIRA scope is recurrent
+production segment1,4192527/start20769054; the project queue is empty. The first
+saved training progress contains256 learning transitions,8 optimizer windows and
+556 physical decisions, including300 excluded full-fall-tail decisions. Four
+completed training episodes fell; one episode is live. These are early training
+exposure counts, not learned-skill evidence or an endpoint evaluation.
+The unchanged131072-transition/8192-window endpoint continues with its existing
+21:08:16 service bound and watcher. No duplicate learner or further test job was
+launched. All sealed training sources, specification, pause/hold and pins match.
+
 ## 7 November 20:52 — runner qualification alarm verified; existing owners retained
 
 The delayed runner alarm was resolved with the existing verification command,

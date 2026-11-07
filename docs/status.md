@@ -1,14 +1,15 @@
-# Current status — 7 November 2026, 20:52
+# Current status — 7 November 2026, 20:55
 
 The requested full recurrent replacement is implemented and qualified: all
 138,639 available brain neurons and15,091,983 connections, persistent neural
-activity, and sequence PPO with64-step gradient windows. Ten unit/interface
+activity, and sequence PPO with64-step gradient windows. Twelve unit/interface/routing
 checks, full-graph gradients,32 native checkpoint-parity decisions and four real
 CLI continuation checks passed. The separate fresh131,072-transition learner is
-sealed and its first bounded CPU segment is QUEUED; queue admission is not
-training. At 20:52 both host AIRA sections showed no running project work and
-two queued jobs: this learner and separate mock evaluation-routing tests.
-The runner completion alarm reused verified evidence without repeating work.
+sealed and its first bounded CPU segment is now RUNNING. At20:55 saved progress
+shows256 learning transitions and8 optimizer windows. Four training episodes
+fell, with their full tails preserved; no movement improvement is established.
+The two new mock evaluation-routing tests passed with normal exits. The learner
+is the only running project scope and the project queue is empty.
 Source and output ownership are in
 [the current handoff](../ops/next-review-request.md).
 

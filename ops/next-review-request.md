@@ -1,4 +1,4 @@
-# Current — 7 November 23:51: recurrent segment8 verified; segment9 QUEUED
+# Current — 8 November 00:26: segment9 zero-work queue expiry audited; retry QUEUED
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
@@ -7,10 +7,27 @@ Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
 reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
 
 ONLY owned production job: human-fly-recurrent-mobility-segment9-20261107,
-PID2910201/start21920669, QUEUED at23:50:44 host check. Runtime
+NEW PID1021210/start22132258, QUEUED at00:25:53 host check. Runtime
 artifacts/runtime/recurrent-mobility-segment9-20261107, exact-owner generic watcher.
 CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
-2026-11-08T00:20:13.215633+02:00,watch00:19:43.215633,45s admission margin.
+2026-11-08T00:55:29.079305+02:00,watch00:54:59.079305,45s admission margin.
+New invocation b799f5be3a7744e4b7006d117ad1e76a; watcher PID1021477.
+
+The ORIGINAL segment9 supervisor2910201/start21920669 timed out at00:20:13
+after30 minutes waiting for memory admission. Actual service failed/timeout,
+signal15; empty scope summary, no worker-result or production segment directory.
+Explicit audit proves zero learner/native/optimizer work, not a failed actor or
+normal training deadline. All original runtime bytes and service/journal evidence
+are preserved under runtime/recurrent-mobility-segment9-20261107-queue-expired-1
+and verification/recurrent-queue-expiry-20261108 (both under artifacts/).
+Only the inactive failed transient unit was cleared after archiving its evidence.
+This is ONE audited scheduling retry of SAME segment9 using the unchanged launcher
+and verified segment8 checkpoint. No new initialization or failed weights.
+Runtime scheduling-retry-receipt.json binds both attempts and distinct host owners.
+Old deadline messages refer to the archived PID and must not create another retry.
+Do not verify the old zero-work attempt or skip directly to segment10. No automatic
+retry loop; if this attempt also expires without work, preserve and audit it first.
+
 Segment8 ended normally at23:49:07, verified after actual service/AIRA/worker exit0:
 12818 total learning transitions,800 optimizer windows,50 complete rollouts plus
 18 collected rows, optimizer cursor0. It added1042 rows/76 windows.
@@ -27,7 +44,7 @@ requested commands, not achieved velocities.
 No transition curriculum yet. Restored shard intervals are contiguous: use
 result start/end ticks, final program and restored.json; initial.json on resumed
 shards is a pre-restore constructor snapshot, not the executed start state.
-Both host AIRA sections checked before launch: empty. After launch, only this
+Both host AIRA sections checked before this retry: empty. After launch, only this
 segment9 queued; no other project scope. Check current time/messages/pause and
 both sections before any action. Queued is not resumed learning.
 After normal scope/service/worker exit run scripts.start_recurrent_mobility

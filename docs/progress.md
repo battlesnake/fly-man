@@ -1,3 +1,44 @@
+## 8 November 00:26 — segment9 queue expiry audited; one bounded retry queued
+
+The original segment9 supervisor2910201/start21920669 never received memory
+admission. It reached its30-minute service bound at00:20:13 and exited with
+actual failed/timeout, ExecMainCode2/status15. Console contains only queue waits;
+scope.json is empty, worker-result.json and production segment-0009 are absent.
+The qualified trainer creates its segment directory before model/native work.
+Explicit audit therefore records ZERO new learning/physical decisions, optimizer
+updates, teacher calls or GPU use. This is neither a model failure nor a normal
+training deadline. Original empty/missing artifacts remain represented honestly.
+
+All nine runtime files were archived byte-for-byte to
+artifacts/runtime/recurrent-mobility-segment9-20261107-queue-expired-1.
+Service exit/InvocationID and journal are preserved in
+artifacts/verification/recurrent-queue-expiry-20261108;
+report SHA fb1de7e2a84a64ae7ceb9ad3ce6faf48ffcfe67a994adcbd07e20cb379b38d52.
+Archive verification passed. Both host AIRA sections were empty, original process
+gone and watcher inactive. Only then was the inactive failed transient unit cleared
+so the unchanged launcher could schedule the SAME segment9 again. No training
+source, method, priority or unrelated job changed. Segment8 source/spec/checkpoint
+and retained assets were rechecked; no native work or qualification was repeated.
+
+At00:25:53 the ONE new CPU-only attempt was queued, no owned running scope:
+supervisor1021210/start22132258, invocation b799f5be3a7744e4b7006d117ad1e76a,
+generic watcher PID1021477. Runtime recurrent-mobility-segment9-20261107 now holds
+the new attempt and scheduling-retry-receipt.json linking both immutable identities.
+CPU8GiB/one thread,900learner/960outer/990AIRA, absolute service
+2026-11-08T00:55:29.079305+02:00, review00:54:59.079305,45s admission margin.
+Queue admission is still pending; no model work is credited. This is one audited
+operational retry, not a fresh actor or an automatic retry loop. Verify9 only after
+this attempt actually works and exits normally; no segment10 before that evidence.
+
+Last verified totals remain12818 learning transitions/800 optimizer windows,
+29993 physical decisions including17175 excluded fall-tail decisions. All229
+completed changing-policy training episodes fell; no improvement is established.
+The same segment8 checkpoint86aa4fc7f9a29a34ec6699d63be4b807330cb9420de3501a8af8d41a91e9409a
+will restore partial rollout, live neural/native/program state and optimizer/RNG.
+Pins/finals, old shallow pilot and closed campaigns remain unchanged. No GPU path
+is admitted; next substantive milestone remains fixed-endpoint training followed
+by the separately qualified600-case stateful physical review.
+
 ## 7 November 23:51 — recurrent segment8 verified; segment9 queued
 
 Segment8 ended normally at23:49:07.768081. Actual service inactive/success/0,

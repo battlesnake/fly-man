@@ -1,3 +1,36 @@
+## 7 November 06:50 — nineteenth segment verified; twentieth segment admitted
+
+Segment 19 ended normally at 06:49:12.673384: worker/AIRA exit 0, systemd
+inactive/successful, supervisor 1221010 absent. Actual Tallinn time, current markers,
+handoff and both AIRA sections checked; no owner remained before launch.
+`scripts.start_native_task --verify 19` passed at 06:49:42.933026, including
+sealed source, pin and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 66,947 cumulative learning transitions / 66,435 updates; added 3,256 of
+each and 7,231 physical decisions. Cumulative physical 155,072 / excluded full-fall
+tails 88,125; 1,175 completed training falls, zero truncations. Scope 874.691583 s,
+peak 4,047,732,736 bytes under 6 GiB; learner 868.591056 s, setup 5.454887 s,
+checkpoint 3.358103 s. Result SHA
+63bc00ca50735215950e030f7b278adee5453e629fbd1ff403919d890b696fc0;
+learner SHA 9c3aea45711c7d5c50db765e0aecd2b8e50f9aa880ab3f9def52c0dde8a2a25d.
+Replay remains capped at 50,000 rows / 950,700,000 array bytes. These training
+counts do not establish endpoint balance or recovery performance.
+
+Only the same endpoint continued as segment 20. Actual admission at 06:50:14:
+supervisor 1675541/start 15798313, active watcher 1675568, CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue or duplicate scope. Episode 1175 restored
+at tick 32 from the verified native snapshot; first new decision 66,948/update
+66,436 observed. Receipts: artifacts/runtime/native-task-segment20-20261107,
+including ownership-observed.json. Service deadline 07:19:48.650244; watcher
+07:19:18.650244. Only normal exit plus --verify 20 permits segment 21.
+
+33,053 learning transitions remain; recent throughput suggests the fixed endpoint
+will not finish before overnight shutdown. This is an estimate, not a new limit.
+Keep 100k/99,488 unchanged, stop launches 08:15, finish jobs 08:25 and report 08:30;
+preserve a verified ordinary-deadline checkpoint if unfinished. No intermediate
+selection, new evaluation, GPU migration or fresh retry. Completed stages, closed
+campaigns, retained pins and finals remain preserved.
+
 ## 7 November 06:35 — eighteenth segment verified; nineteenth segment admitted
 
 Segment 18 ended normally at 06:34:00.194865: worker/AIRA exit 0, systemd

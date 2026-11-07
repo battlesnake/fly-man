@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 17:04
+# Current status — 7 November 2026, 17:05
 
 The user has requested a separate movement-repertoire experiment: acquire useful
 movements across speeds, then physical transitions, then learn their selection
@@ -7,7 +7,7 @@ engineering qualification has **passed**. A fresh fixed131,072-transition CPU
 pilot has completed five normal segments at16,005 learning rows/15,493 updates;
 290 completed training episodes fell and one live episode was saved. Segment6
 is active on CPU from the same verified checkpoint; latest saved progress is
-16,256 transitions/15,744 updates, with the checkpoint boundary checked exactly. It
+16,640 transitions/16,128 updates, with the checkpoint boundary checked exactly. It
 starts with stop/brake and travel forward/back/left/right, followed by continuous-
 episode command changes after65536 rows. A saved-data audit confirms all13 target
 combinations received266–379 rows in the first segment. No acquired movement or

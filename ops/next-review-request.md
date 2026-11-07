@@ -1,4 +1,4 @@
-# Current — 7 November17:04: segment6 ACTIVE; mobility viewer COMPLETE
+# Current — 7 November17:05: segment6 ACTIVE; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
@@ -13,7 +13,7 @@ CUDAhidden/all threads1. Learner3862749/start19475269, first16006row/15494update
 verified, episode290tick17 isolatedgoal4(-.25,0)m/s restored from exact hashes.
 Saved boundary next-observation/command equal next segment first observation/command
 byte-for-byte. All25sources/pins unchanged. Admission-verified.json in runtime.
-Latest saved16256rows/15744updates,294training falls,zero truncations/teacher calls.
+Latest saved16640rows/16128updates,300training falls,zero truncations/teacher calls.
 Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
 No duplicate native-task/mobility continuation or queue-priority change.
 
@@ -27,7 +27,8 @@ missing actors cannot resume, no fresh retry/intermediate selection/extra update
 Exactly131072learning/130560updates; isolated stage first65536, then within-episode
 ramps. Five intentions are not skills; no recovery selector until physical admission.
 
-Viewer COMPLETE/PASSED and visually accepted. Root
+Delayed browser-completion alarm reconciled17:05:39: all evidence hashes still
+match, no repeated render/test/physics. Viewer COMPLETE/PASSED and visually accepted. Root
 artifacts/verification/mobility-review-viewer-20261107,verified.json and pipeline-complete.json.
 Report8562fb51af7468b0207a5064838796f32d823306fb4e831f5bb83101cfd84e9f;
 verified47e3ad0cd21f0a4aa77e5bad1828343fd0fbef2dd40c2e1feadc2d820a1bf074.

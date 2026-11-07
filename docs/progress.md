@@ -1,5 +1,12 @@
 ## 7 November17:04 — delayed segment5 alarm reconciled; segment6 admitted
 
+At17:05:39 the delayed16:56:49 browser-completion alarm was reconciled against
+the completed pipeline/visual receipts and unchanged report/source/screenshot/plot
+hashes. Original failure archive remains byte-identical; browser owner absent,
+watcher inactive/successful. No rendering, tests, physics or new launch repeated.
+Receipt artifacts/runtime/mobility-viewer-browser-completion-20261107-watch/delayed-alarm-review.json.
+Only segment6 remains active, owned queue empty; latest saved16640learning/16128updates.
+
 Checked actual Tallinn time/latest instructions/pause-hold and BOTH host AIRA
 sections. Segment5 already verified at16:55:50: worker/scope/service and watcher
 normal, old supervisor3546427 absent. Result/scope/worker verification identities

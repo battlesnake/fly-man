@@ -1,5 +1,14 @@
 ## 7 November 19:02 — segment11 verified; same endpoint segment12 queued
 
+19:03 admission update: segment12 is now the sole owned ACTIVE scope, owned queue
+empty. Learner2594988/start20190095,6GiB cap,CUDAhidden/threads1. Actual first
+row34,440/update33,928; episode600 restores tick21 from the exact verified final
+metadata/array hashes. Previous saved next-observation/next-command equal the
+new first observation/command byte-for-byte, with contiguous ticks. Read-only
+saved-data audit, no new physics/inference. Receipt runtime segment12/admission-verified.json.
+Latest flushed34,560 rows/34,048 updates,79,635 physical/45,075 tails,601 training
+falls,zero truncations/teacher queries. Service/watcher bounds unchanged.
+
 Checked actual Tallinn time, latest messages, unchanged pause/hold markers and
 BOTH host AIRA sections. Both owned sections were empty before continuation.
 Segment11 ended normally at18:59:34.545429; the existing verifier passed at

@@ -1,17 +1,21 @@
-# Current — 7 November19:02: segment12 QUEUED; mobility viewer COMPLETE
+# Current — 7 November19:03: segment12 ACTIVE; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
 Daytime CPU mobility work authorized; no production GPU path. Fixed spec
 7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-Only owned job QUEUED: human-fly-mobility-segment12-20261107,
-supervisor2571779/start20182867,watcher2571795 active. Runtime
+Only owned job ACTIVE: human-fly-mobility-segment12-20261107,
+supervisor2571779/start20182867,learner2594988/start20190095,watcher2571795 active.
+Owned queue empty. Runtime
 artifacts/runtime/mobility-segment12-20261107. Service19:30:34.003651,
 watch19:30:04.003651,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
-CUDAhidden/all threads1. Queued is not learning. At actual admission verify owner,
-first34440row/33928update and restored episode600tick21 isolatedgoal2(.5,0)m/s.
-Exact native/program/learner/replay/RNG restore; no saved case replayed.
+CUDAhidden/all threads1,6GiB actual cap. Admission verified19:03: first34440row/
+33928update and restored episode600tick21 isolatedgoal2(.5,0)m/s. Exact saved
+metadata/arrays and previous-next/current-first observation/command match, ticks
+contiguous. Receipt runtime segment12/admission-verified.json. Latest saved34560
+rows/34048updates/79635physical/45075tails,601training falls,zero truncations/
+teacher queries. No saved case replayed or new admission-check physics/inference.
 Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
 Do not duplicate any running or queued native-task/mobility continuation.
 

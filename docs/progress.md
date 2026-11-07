@@ -1,3 +1,40 @@
+## 7 November16:24 — mobility interface passed; live continuation checked; native parity queued
+
+Actual Tallinn time/current pause-hold/latest messages and BOTH host AIRA sections
+checked. All six interface tests PASSED; actual incomplete segment3 refused before
+loading weights. Zero physics/inference/optimizer/GPU. Outer/AIRAexit0, supervisor
+3343443 absent and watcher inactive/successful. Scope3.029785s/peak254,533,632B;
+waited admission. Source hashes and sealed600-case identity verified; receipt
+artifacts/verification/mobility-evaluation-interface-20261107/verified.json,
+report7ec31098f2b36b58be515b8a277a1fd8f7f14da5ab829eb6cba325bf2bc18c77.
+No repeated tests or qualification claim for native routing.
+
+Segment4 is ACTIVE: learner3390938/start19193372, supervisor3305233/start19143853,
+watcher3305242 active;6,442,450,944B cap,3,267,031,040B observed use at16:20,
+CUDAhidden and all thread settings1. First update9861/9349 matches continuation.
+The initial inspection incorrectly expected constructor initial.npz to equal the
+restored checkpoint; source inspection shows it is written BEFORE restore_snapshot.
+No learner failure: restored.json pins the correct segment3 final arrays/metadata,
+start_tick4; saved adjacent next-observation/current-observation and commands match
+exactly. Admission receipt records this correction and evidence. Latest observed
+11776rows/11264updates,221 completed training falls, zero truncations/teacher calls.
+All are evolving-policy training outcomes; no acquisition or recovery claim.
+
+New native adapter qualification QUEUED at16:23:34, not passed. Read
+ops/mobility-native-review-20261107.md. Owner3472785/start19236736, genericwatcher
+3478211 active,deadline16:38:09.229427. Output
+artifacts/verification/mobility-native-review-20261107; console/scope same prefix
+under artifacts/runtime. CPU4GiB/210worker/240AIRA/900absolute including queue,
+one thread/CUDAhidden. Expected32 physical decisions compare16 manual with16
+recorded, on fitting source27/index253 and fresh discarded graph seed71107391.
+107-decision cap allows preserving one full-fall tail; a failure forbids blind
+retry or actor selection. Zero optimizer/teacher; no production/intermediate
+weights. Sources include the reused TaskMeanActor and passed adapter/recorder.
+Both owned sections show segment4 running and only this qualification queued.
+The full600-case runner/summaries/heading/contact/viewer remain unfinished even
+after a native pass. Active training sources, pins/finals and old campaigns stay
+unchanged. No new Claude consultation or GPU use.
+
 ## 7 November16:12 — mobility segment3 verified; segment4 and new adapter checks queued
 
 Actual Tallinn time/current messages/pause-hold and BOTH host AIRA sections checked.

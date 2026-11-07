@@ -1,4 +1,4 @@
-# Current — 7 November16:12: segment4 and mobility adapter checks QUEUED
+# Current — 7 November16:24: segment4 ACTIVE; native adapter parity QUEUED
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queued requests. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
@@ -6,22 +6,34 @@ User explicitly authorized daytime CPU movement acquisition at varied speeds and
 transitions. No GPU path admitted. Fixed spec artifacts/repertoire/mobility-20261107/spec.json,
 SHA7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-At16:11:06 two owned QUEUED jobs, no running scopes. No learner yet admitted.
+At16:23:34 ONE owned ACTIVE scope and ONE queued qualification:
 1. human-fly-mobility-segment4-20261107,supervisor3305233/start19143853,
-watcher3305242 active. Root artifacts/runtime/mobility-segment4-20261107.
-Check actual console/worker-result/scope and learner output. On admission verify
-PID/startticks,6GiB cap,CUDAhidden/thread counts1, episode191tick4 restore and
-first9861/9349 update. CPU900/960/990s learner/worker/AIRA;30min absolute service,
+learner3390938/start19193372,watcher3305242 active. Actual admission verified:
+6GiB cap,CUDAhidden/thread counts1,first9861/9349 update. restored.json references
+segment3 final state at episode191tick4; saved adjacent observations/commands
+match exactly. initial.npz is the pre-restore constructor state, NOT a restored
+snapshot. See artifacts/runtime/mobility-segment4-20261107/admission-verified.json.
+Latest observed11776rows/11264updates/221completedfalls. No acquired skill claim.
+CPU900/960/990s learner/worker/AIRA;30min absolute service,
 deadline16:37:24.073648,45s margin; watcher16:36:54.073648. Never duplicate.
-2. human-fly-mobility-evaluation-interface-20261107,supervisor3343443/start19163777,
-watcher3354426 active,deadline16:20:59.633261. Six NEW CPU interface tests,
-synthetic/mocked traces plus refusal of actual incomplete segment3. ZERO physics,
-learned inference/optimizer/GPU. CPU3GiB/180worker/210AIRA/600absolute including
-queue. Read ops/mobility-evaluation-interface-20261107.md. Output
-artifacts/verification/mobility-evaluation-interface-20261107; console/scope same
-prefix under artifacts/runtime; exact watch manifest under that prefix-watch.
-Inspect actual report/failure, normal exit and source hashes before verified.json.
-Queued is not passed. Preserve failure or zero-work queue expiry, no blind retry.
+2. human-fly-mobility-native-review-qualification-20261107 QUEUED,
+supervisor3472785/start19236736,watcher3478211 active;deadline16:38:09.229427.
+Read ops/mobility-native-review-20261107.md. New fitting-only dynamic-command
+parity,16manual versus16recorded decisions,discarded fresh graph seed71107391,
+source27/index253.107physical cap permits one full-fall tail, zero optimizer/
+teacher/GPU; no production or intermediate weights. CPU4GiB/210worker/240AIRA/
+900absolute including queue. Root artifacts/verification/mobility-native-review-20261107;
+console/scope same prefix under artifacts/runtime; exact watcher under prefix-watch.
+Inspect actual report/failure/partial costs, sources/pins and normal exit before
+verified.json. Queued is NOT passed. Preserve failure; no blind retry or new actor.
+Full600-case runner/summaries/heading/contact/viewer remain unfinished even if
+native command parity passes. Do not repeat completed native or interface checks.
+
+Six interface tests COMPLETE/PASSED, actual incomplete segment3 refused, ZERO
+physics/inference/optimizer. Root artifacts/verification/mobility-evaluation-interface-20261107,
+report7ec31098f2b36b58be515b8a277a1fd8f7f14da5ab829eb6cba325bf2bc18c77,
+verified.json saved. Outer/AIRAexit0,scope3.029785s/254533632B; old supervisor and
+watcher exited successfully. Do not repeat these tests or the passed case plan.
 
 Segment3 COMPLETE ordinary deadline at16:06:21.369439, verified16:06:57.428789:
 9860learning/9348updates/24185physical/14325excludedtails;191completed training
@@ -50,10 +62,10 @@ Scope.290900s/24551424B, normal AIRAexit0. No owned check job remains; do not re
 are20cases. Aggregate gate is not proof of every speed/pattern. No finals opened.
 Separate adapter implementation now includes the131072 endpoint guard, dynamic
 current-command capture, post-step metric alignment, first-step fault handling
-and immutable case/command receipts. Its SIX interface tests above are not yet
-passed. Even a pass leaves actual native dynamic-command parity, dependency pins
-(including reused TaskMeanActor), full600-case resumable runner/summaries/heading/
-contact/viewer routing pending. No endpoint physics until those checks pass and
+and immutable case/command receipts. Its SIX interface tests have passed. The
+native parity job above pins the reused TaskMeanActor and recorder dependencies.
+Full600-case resumable runner/summaries/heading/contact/viewer routing remains
+pending. No endpoint physics until all remaining checks pass and
 the fixed learner is complete. Preserve all fall tails. Balance selection requires
 physically admitted repertoire, not reward or requested-command completion.
 

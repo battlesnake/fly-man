@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 02:12
+# Current status — 7 November 2026, 02:23
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -30,13 +30,24 @@ The first fresh online task learner is progressing on CPU: a fixed100,000 new
 transitions and99,488 SAC updates, covering stop/slow/forward commands and mild
 pushes without teacher targets. It has not completed or established improved
 balance. Two normal segments saved6,823 transitions/6,311 updates and143
-training falls, with no numerical faults or teacher queries. Segment3 is queued
-for memory admission from the verified checkpoint; queued is not learning. Bounded segments restore only verified normal deadlines; GPU pacing
+training falls, with no numerical faults or teacher queries. Segment 3 is now
+admitted on CPU and has reached 7,808 transitions / 7,296 updates at the latest
+saved check. Its first new decision and live-episode restoration follow the
+verified checkpoint. Bounded segments restore only verified normal deadlines; GPU pacing
 admission remains open. The700-case endpoint review is sealed and awaits the
 complete endpoint. Its saved-data plot/viewer path is now prepared and checked
 with six unit tests and software-browser command overlays on an archived
 engineering fall; this added no physics or learned inference. Stop/slow targets
 will display their actual commanded velocity. See [the active run specification](../ops/native-task-run-20261107.md).
+
+A saved-data audit of the first two segments found all 71 completed pulse episodes
+received the full scheduled push before falling. Collected rows span 1,082–1,181
+per command/force stratum. Missing pushes or gross command imbalance therefore
+do not explain that prefix; this is not a recovery result or checkpoint evaluation.
+The audit and plot are complete with zero new physics. The separate
+[observation/memory source review](task-observability-analysis-20261107.md) confirms
+muscle activation is already observed, while disturbance schedules and the fall
+monitor's dwell time are not actor inputs. No active feature or method changed.
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical

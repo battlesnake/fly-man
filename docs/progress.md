@@ -1,3 +1,62 @@
+## 7 November 02:23 — segment 3 admitted; exposure and observation audits
+
+Reconciled the stale segment-2 completion alarm with its existing normal-exit
+verification. No duplicate continuation or repeated qualification. Actual Tallinn
+time, current messages, both pause/hold markers and BOTH AIRA sections checked.
+Segment 3 is now admitted, sole active owner 3259606 / start 14124374, watcher
+3259628 active; no owned queued request at 02:22:42. CPU 6 GiB cap, no VRAM. Saved
+progress: 7,808 learning transitions / 7,296 updates, 19,958 physical decisions /
+12,150 excluded tails, 162 completed training falls, zero teacher queries and no
+failure artifact. First new decision 6,824 / update 6,312 and episode 143 restored
+at tick 17 from the exact segment-2 metadata/array hashes. Ownership receipt:
+artifacts/runtime/native-task-segment3-20261107/ownership-admitted.json. Service
+deadline 02:40:49.333038; watcher 02:40:19.333038. This is unfinished training,
+not endpoint evaluation or recovery. The fixed 100k / 99,488 endpoint stays intact.
+
+New saved-prefix audit, declared in ops/task-training-exposure-20261107.md, is
+COMPLETE. It reads only the two verified finished segments, no actor/replay
+tensors or active segment. It verifies source/result/transition hashes, joins
+episode 72 across its checkpoint boundary, reconciles all 6,823 learning rows /
+17,548 physical decisions / 10,725 excluded tails, and explicitly censors live
+episode 143. There are 144 distinct reset source/index pairs across 30 source
+families; these are not independent trajectories or replay draw counts.
+
+All 71 completed pulse episodes received all five force-bearing intervals:
+20 N for 100 ms, 2 N s before termination. None missed or partially received the
+push. One still-live pulse episode has not reached its onset and is not counted
+as a pre-push failure. Pulse-condition learning rows: 1,398 before, 355 during,
+1,635 after the pulse. Six command/force strata contain 1,082–1,181 collected rows
+each, with 24 started episodes each. Missing pulse exposure and gross row imbalance
+are not supported explanations for this prefix. These observations do not establish
+recovery, identify another bottleneck or justify changing the active endpoint.
+
+Audit root artifacts/verification/task-training-exposure-20261107; report SHA
+f6813004c5cb7eb9edc5383ba7b779d192e0dbd74c04c2a239e997e4c9c30f27.
+Actual normal systemd/AIRA exit verified: 1.415603 s scope, peak 172,683,264 bytes
+under 768 MiB, one thread, CUDA hidden. Script 0.887603 s. Plot exposure.png
+visually inspected and verified.json saved. Zero new native decisions, inference,
+optimizer updates or labels. Supervisor 3312874 / start 14176026 has exited; its
+generic alarm was delivered and is now stale. Do not repeat the audit.
+
+Also completed a source/literature analysis in docs/task-observability-analysis-
+20261107.md. The actor already receives muscle activations as well as body
+positions/velocities; missing activation is not a valid blanket explanation for
+stateless failure. Hidden pulse schedules, the 0.24 s fall-monitor dwell state
+and input clipping prevent claiming that actor inputs are a complete Markov
+state. No measured impact is assigned to those omissions. Checked MuJoCo's
+stateful-actuator documentation and Ni et al.'s publisher abstract/author recurrent
+RL code: sequence replay, actor/critic histories and masks are substantive method
+choices. PDF retrieval timed out; no full-paper reading or new Claude exchange
+claimed. Local source hashes and retrieval outcomes saved under artifacts/review/
+task-observability-20261107. No new recurrent implementation, feature or fit.
+
+Next: leave the existing segment-3 owner/watch in place. Only a normal result and
+scripts.start_native_task --verify 3 permit the same endpoint's segment 4. Failed
+or signalled states remain excluded. Actual 700-case endpoint review and gallery
+await 100k completion; their preparation is already complete. No GPU production
+admission, pin/final-test change or revival of closed campaigns. Preserve a normal
+checkpoint if the endpoint does not fit before the overnight shutdown limits.
+
 ## 7 November 02:12 — second CPU segment verified; segment3 queued
 
 The02:05 viewer alarm was stale. Its passed report and existing visual-inspection

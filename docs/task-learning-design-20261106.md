@@ -49,6 +49,13 @@ remains even when marginal action variance is matched. This is a future-method
 analysis, not a change to the active CPU baseline or a repeat of the older fixed
 teacher-residual covariance experiments.
 
+The [observation and memory analysis](task-observability-analysis-20261107.md)
+checks which physical and historical fields the task actor actually sees.
+Muscle activation is already present; hidden disturbance/termination state and
+clipping prevent an unsupported complete-Markov-state claim. A future recurrent
+comparison needs sequence replay and actor/critic history semantics, not just a
+new layer. No active observation or learning method changes.
+
 ## Concrete local interfaces
 
 The current CommonStudent already accepts2289 physical values plus15 command

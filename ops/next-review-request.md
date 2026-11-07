@@ -1,4 +1,43 @@
-# Current — 7 November 02:12: CPU task segment3 QUEUED
+# Current — 7 November 02:23: CPU task segment 3 ACTIVE
+
+Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA scopes
+and queued sections. No agents or duplicates. Segment-2 and exposure-audit alarms
+are stale; their normal exits and completed reports have already been verified.
+ONLY active owner: human-fly-native-task-segment3-20261107, AIRA 3259606 / start
+14124374, watcher 3259628 active. Admitted CPU 6 GiB, one thread, CUDA hidden /
+zero VRAM; no queued owned work at 02:22:42. Receipts/console under
+artifacts/runtime/native-task-segment3-20261107. Service deadline 02:40:49.333038,
+watcher 02:40:19.333038. Existing owner must not be duplicated.
+
+Read ops/native-task-run-20261107.md. SAME fresh fixed CPU 100k learning transitions
+/ 99,488 updates, 50k replay, 500k physical cap. Latest saved progress 7,808 /
+7,296, 19,958 physical / 12,150 excluded tails, 162 completed training falls,
+zero teacher queries/no failure. Actual restoration confirmed: first new decision
+6,824 / update 6,312; episode 143 resumed at tick 17 from verified segment 2.
+Only after actual normal segment-3 exit use scripts.start_native_task --verify 3;
+then --segment 4 may continue this SAME endpoint. No failed/signalled/engineering
+weights, automatic fresh retry or intermediate selection. No GPU migration.
+
+Saved first-two-segment exposure audit COMPLETE and plot inspected. Read
+ops/task-training-exposure-20261107.md; root artifacts/verification/task-training-
+exposure-20261107, report f6813004c5cb7eb9edc5383ba7b779d192e0dbd74c04c2a239e997e4c9c30f27,
+verified.json exists. All 71 completed pulse episodes received the full 2 N s;
+six strata have 1,082–1,181 collected rows. Episode 72 joined once, live 143
+censored. Zero new physics/inference/optimizer. Supervisor 3312874 has exited;
+its generic watcher delivered. No repeat or learning-method change.
+
+New read-only docs/task-observability-analysis-20261107.md checks actual muscle
+activation inputs, hidden pulse/fall-monitor state, clipping and recurrent replay
+requirements against local code and primary sources. No new recurrent fit or
+Claude exchange. The existing 700-case evaluator and saved-viewer preparation
+are COMPLETE; actual endpoint physics/gallery await 100k completion. No recovery
+claim, motor promotion, pin/final-test change or GPU admission. Closed campaigns
+stay closed. Night 08:15 stop launches / 08:25 jobs / 08:30 report; save an eligible
+normal checkpoint if unfinished. Continue useful measured work.
+
+---
+
+# Previous — 7 November 02:12: CPU task segment3 QUEUED
 
 CheckactualTallinntime/latestmessages/pausehold/BOTH AIRA sections. No duplicates
 or agents. Viewer/segment1/segment2 alarms are STALE; complete reports reused.

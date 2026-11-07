@@ -1,3 +1,34 @@
+## 7 November 06:05 — sixteenth segment verified; seventeenth segment admitted
+
+Segment 16 ended normally at 06:00:59.245270: worker/AIRA exit 0, systemd
+inactive/successful, supervisor 612437 absent. Actual Tallinn time, current
+markers, handoff and both AIRA sections checked; no owner remained before launch.
+`scripts.start_native_task --verify 16` passed at 06:04:05.176165, including
+sealed sources, pins and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 56,631 cumulative learning transitions / 56,119 updates; this segment added
+3,431 of each and 7,631 physical decisions. Cumulative physical 132,381 / excluded
+full-fall tails 75,750; 1,010 completed training falls, zero truncations. Scope
+874.630172 s, peak 4,000,882,688 bytes under 6 GiB; learner 869.117925 s,
+setup 5.604041 s and checkpoint 3.872784 s. Result SHA
+455a1534b99cd6b1d4ee27b0b9f5ac9ce488ed0ea37a61dcb28233c9734ad132;
+learner SHA d205fb8374c7fe6d9baae196da8adf7aa23693b4448d7edd97ce91e30b9fe6f0.
+Replay allocation remains 950,700,000 bytes with the unchanged 50,000-row cap.
+Training losses and falls do not establish endpoint balance or recovery.
+
+Only the same endpoint continued as segment 17. Actual admission at 06:04:42:
+supervisor 755187/start 15524943, active watcher 755210, CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue or duplicate scope. Episode 1010 restored
+at tick 17 from the verified native snapshot; first new decision 56,632/update
+56,120 observed. Receipts: artifacts/runtime/native-task-segment17-20261107,
+including ownership-observed.json. Service deadline 06:34:15.024613; watcher
+06:33:45.024613. Only normal exit plus --verify 17 permits segment 18.
+
+The fixed 100k/99,488 endpoint, physical/replay caps and 08:15/08:25/08:30 limits
+remain unchanged; save a normal checkpoint if unfinished. No intermediate
+selection, new evaluation, GPU migration or fresh retry. Completed qualifications,
+closed campaigns, retained pins and unopened finals are preserved.
+
 ## 7 November 05:47 — fifteenth segment verified; sixteenth segment admitted
 
 Segment 15 was admitted after waiting and ended normally at 05:45:31.386020:

@@ -1,3 +1,32 @@
+## 7 November 05:30 — fourteenth segment verified; fifteenth segment queued
+
+Segment 14 ended normally at 05:29:11.689938: worker/AIRA exit 0, systemd inactive
+and successful, supervisor 298410 absent. Actual Tallinn time, current markers,
+handoff and both AIRA sections checked; no owned running or queued work remained.
+`scripts.start_native_task --verify 14` passed at 05:29:47.418002, including sealed
+source/pin/checkpoint hashes. No failure, CUDA or teacher queries. Completed
+qualifications and native cases were not repeated.
+
+Saved 49,731 cumulative learning transitions / 49,219 updates; this segment added
+3,163 of each and 7,138 physical decisions. Cumulative physical 117,006 / excluded
+full-fall tails 67,275, completed training falls 897, truncations 0. Scope
+875.527564 s, peak 4,268,060,672 bytes under 6 GiB; learner 869.091527 s,
+setup 11.767634 s and checkpoint 3.758976 s. Result SHA
+b93df83925668094ab5b1c0cc3f6fbce4ba46e45348cc5984f815609a5a14c72;
+learner SHA 1e8335bf6b8a1de836d304dd0ebb79d30071c1253b1a088f1be1acfff8922481.
+No intermediate evaluation, model selection or recovery claim.
+
+Submitted only the same endpoint's segment 15. At 05:30:18 it remained QUEUED
+for memory, not admitted: supervisor 413538/start 15319529, active watcher 413575,
+6 GiB CPU request, one thread/CUDA hidden/zero VRAM. No owned running scope or
+other queued job; no segment output, restore or new learning observed. Receipts:
+artifacts/runtime/native-task-segment15-20261107, including ownership-observed.json.
+Service deadline 05:59:59.425093, watcher 05:59:29.425093 bound admission plus
+execution. No priority changes. Only actual normal worker/scope/service exit
+and --verify 15 may admit segment 16; queue-only expiry requires an ownership
+audit and is not a model failure. Fixed endpoint/caps/shutdown and pins/finals
+unchanged; closed campaigns remain closed.
+
 ## 7 November 05:15 — thirteenth segment verified; fourteenth segment admitted
 
 The 05:08 alarm was handled at actual Tallinn time 05:14. Segment 13 had been

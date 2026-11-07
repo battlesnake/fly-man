@@ -1,3 +1,44 @@
+## 7 November 15:25 — mobility segment1 verified; exact continuation ACTIVE
+
+Actual Tallinn time, latest messages/pause-hold and BOTH host AIRA sections checked.
+Segment1 finished normally at15:19:24.350455 after waited admission:4070 learning
+transitions/3558 updates,10295 physical decisions including6225 excluded full-fall
+tail decisions. All83 completed training episodes fell; episode83 remains live at
+tick23. No truncations, production failure, teacher inference or CUDA. These are
+early evolving-policy training outcomes, not acquired skills or endpoint review.
+Scope876.157073s, peak3,731,492,864B; learner870.770115s, setup3.939576s,
+checkpoint5.516232s. Worker/AIRA exits0, systemd and watcher inactive/successful,
+exact old supervisor absent. Verification passed15:20:44.677918, all sources/pins
+and checkpoints intact. Result4dc49a348bf6d306652bb12d9ade268d9467724326f7816aaee44f23a9115d29;
+learnerfcf7f52540d9ba2079f2cdccbd8b27c419d97de348f41f8bb453b5746c19a4fd.
+
+SAME endpoint segment2 is now ACTIVE, not merely queued:
+human-fly-mobility-segment2-20261107, supervisor2849859/start18864758;
+native learner2888763/start18878077; generic watcher2849885 active. No other owned
+running or queued job. Actual cgroup6,442,450,944B cap,3,049,910,272B observed use,
+CUDA hidden and all three Torch/BLAS environment thread counts1. First new update
+was decision4071/update3559, restoring episode83tick23 and its original isolated
+program. Latest observed4480learning/3968updates. Receipt
+artifacts/runtime/mobility-segment2-20261107/admission-verified.json.
+Service deadline15:50:53.290781; watcher15:50:23.290781. No duplicate or method change.
+
+The separately declared saved-prefix audit COMPLETE/PASSED with0 new physics,
+inference or optimizer. All13 movement/speed requests occur in4070 recorded rows,
+266–379 rows per target and6–7 episode starts each. Current/next command alignment,
+program identities and source/trace hashes passed. The83 completed falls are
+separate from one live censored episode;6225 tail decisions are excluded from row
+metrics. Requested direction does not establish executed direction or control.
+Root artifacts/review/mobility-prefix-20261107, report
+00044e67132290b00c1c20e09cdca59d79b0a36313508fc99e5ee5e461ee7902;
+normal scope0.809106s, peak87,203,840B. No checkpoint selection/training change.
+Do not repeat this completed prefix audit or engineering checks.
+
+The fixed endpoint remains131072rows/130560updates; within-episode transitions
+start in subsequent episodes after65536rows. The600-case acquisition adapter is
+still prospective and must be sealed before endpoint physics; balance selection
+waits for admitted physical skills. Old100k baseline/pins/finals/closed campaigns
+unchanged. No GPU work or Claude consultation in this review.
+
 ## 7 November 14:59 — mobility engineering passed; fresh acquisition pilot queued
 
 New acquisition admission is COMPLETE/PASSED. Seven schedule/admission tests passed

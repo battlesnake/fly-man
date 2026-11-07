@@ -1,4 +1,4 @@
-# Current — 7 November 14:59: mobility qualification PASSED; fresh pilot QUEUED
+# Current — 7 November 15:25: mobility segment2 ACTIVE after verified normal segment1
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA sections.
 No duplicate work or agents. User explicitly requested movement acquisition at
@@ -7,11 +7,13 @@ ops/mobility-repertoire-20261107.md. New production spec declared at14:58:03,
 artifacts/repertoire/mobility-20261107/spec.json, SHA
 7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-ONE owner at14:58:32: queued human-fly-mobility-segment1-20261107,
-supervisor2217950/start18727669, watcher2218035 active. No owned running scope.
-Receipt artifacts/runtime/mobility-segment1-20261107. Service deadline
-15:28:00.985694, generic watcher15:27:30.985694. Queued is not learning; inspect
-actual admission/memory/progress. CPU6GiB/one thread/CUDAhidden;900/960/990s
+ONE active owner, no owned queue: human-fly-mobility-segment2-20261107,
+supervisor2849859/start18864758, learner2888763/start18878077, watcher2849885
+active. Actual admission verified; cap6442450944B, observed use3049910272B,
+CUDAhidden/thread counts1. Receipt artifacts/runtime/mobility-segment2-20261107,
+including admission-verified.json. Service deadline15:50:53.290781, generic
+watcher15:50:23.290781. First restored update4071/3559; latest4480rows/3968updates.
+CPU6GiB/one thread/CUDAhidden;900/960/990s
 learner/worker/AIRA,30min total including queue,45s admission margin. Daytime
 modest CPU work authorized; night08:15/08:25/08:30 rules retained. No GPU path.
 
@@ -19,9 +21,23 @@ Exactly131072 learning transitions/130560 updates, fresh seeds and empty replay.
 First65536 rows isolated stop/forward/back/left/right travel at0/.25/.5/.75m/s;
 then smooth changes in the SAME episode. Preserve physical/program/monitor state
 and all falls. Commands are intentions, not acquired movements. Only normal
-service/worker/AIRA exit plus scripts.start_mobility --verify1 permits SAME endpoint
---segment2; exact optimizer/replay/native/program/RNG. Failed/signalled/missing
+service/worker/AIRA exit plus scripts.start_mobility --verify2 permits SAME endpoint
+--segment3; exact optimizer/replay/native/program/RNG. Failed/signalled/missing
 results cannot resume; no automatic fresh retry or intermediate selection.
+
+Segment1 ended at an ordinary deadline, not the endpoint:4070learning/
+3558updates,10295physical/6225excluded tail decisions,83completed training falls,
+zero truncations/failure/teacher queries. Normal exit15:19:24; verification passed
+15:20:44; old exact supervisor absent and service/watcher inactive/successful.
+Scope876.157073s/peak3731492864B. Result4dc49a348bf6d306652bb12d9ade268d9467724326f7816aaee44f23a9115d29;
+learnerfcf7f52540d9ba2079f2cdccbd8b27c419d97de348f41f8bb453b5746c19a4fd.
+Live episode83tick23 restored exactly; no movement skill or recovery demonstrated.
+
+Saved first-segment exposure audit COMPLETE/PASSED,13targets/266–379rows each,
+83completedfalls plus one live/censored episode. No new physics/inference/update.
+artifacts/review/mobility-prefix-20261107/report.json,
+SHA00044e67132290b00c1c20e09cdca59d79b0a36313508fc99e5ee5e461ee7902.
+Scope.809106s/87203840B, normal exit0. Do not repeat audit or select an intermediate.
 
 New qualification COMPLETE/PASSED: seven new tests,36 engineering native decisions,
 nine engineering optimizer executions, exact mid-ramp disk continuation and two

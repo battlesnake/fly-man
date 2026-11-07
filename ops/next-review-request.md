@@ -1,17 +1,17 @@
-# Current — 7 November 02:23: CPU task segment 3 ACTIVE
+# Current — 7 November 02:25: CPU task segment 3 ACTIVE
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA scopes
 and queued sections. No agents or duplicates. Segment-2 and exposure-audit alarms
 are stale; their normal exits and completed reports have already been verified.
 ONLY active owner: human-fly-native-task-segment3-20261107, AIRA 3259606 / start
 14124374, watcher 3259628 active. Admitted CPU 6 GiB, one thread, CUDA hidden /
-zero VRAM; no queued owned work at 02:22:42. Receipts/console under
+zero VRAM; no queued owned work at 02:24:33. Receipts/console under
 artifacts/runtime/native-task-segment3-20261107. Service deadline 02:40:49.333038,
 watcher 02:40:19.333038. Existing owner must not be duplicated.
 
 Read ops/native-task-run-20261107.md. SAME fresh fixed CPU 100k learning transitions
-/ 99,488 updates, 50k replay, 500k physical cap. Latest saved progress 7,808 /
-7,296, 19,958 physical / 12,150 excluded tails, 162 completed training falls,
+/ 99,488 updates, 50k replay, 500k physical cap. Latest saved progress 8,192 /
+7,680, 20,867 physical / 12,675 excluded tails, 169 completed training falls,
 zero teacher queries/no failure. Actual restoration confirmed: first new decision
 6,824 / update 6,312; episode 143 resumed at tick 17 from verified segment 2.
 Only after actual normal segment-3 exit use scripts.start_native_task --verify 3;
@@ -24,7 +24,9 @@ exposure-20261107, report f6813004c5cb7eb9edc5383ba7b779d192e0dbd74c04c2a239e997
 verified.json exists. All 71 completed pulse episodes received the full 2 N s;
 six strata have 1,082–1,181 collected rows. Episode 72 joined once, live 143
 censored. Zero new physics/inference/optimizer. Supervisor 3312874 has exited;
-its generic watcher delivered. No repeat or learning-method change.
+its generic watcher delivered. Its 02:20 alarm was reconciled at 02:25; existing
+inspection/normal-exit hashes unchanged, alarm-review receipt saved. No repeat
+or learning-method change.
 
 New read-only docs/task-observability-analysis-20261107.md checks actual muscle
 activation inputs, hidden pulse/fall-monitor state, clipping and recurrent replay

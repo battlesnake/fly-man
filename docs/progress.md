@@ -1,5 +1,13 @@
 ## 7 November 02:23 — segment 3 admitted; exposure and observation audits
 
+02:25 follow-up: the exposure audit's 02:20 completion alarm was stale. Existing
+report/plot/source/scope hashes and normal service/console exit checked unchanged;
+the prior visual inspection was reused, no audit or rendering repeated. Receipt:
+artifacts/runtime/task-training-exposure-20261107-alarm-review.json. Segment 3
+remains the sole active owner, watcher live, no owned queue. Latest saved counts
+8,192 learning / 7,680 updates, 20,867 physical / 12,675 tails, 169 completed falls,
+zero teacher queries/no failure. The original owner/deadline/endpoint remain.
+
 Reconciled the stale segment-2 completion alarm with its existing normal-exit
 verification. No duplicate continuation or repeated qualification. Actual Tallinn
 time, current messages, both pause/hold markers and BOTH AIRA sections checked.

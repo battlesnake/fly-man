@@ -1,3 +1,41 @@
+## 8 November 00:55 — recurrent segment9 verified; segment10 queued
+
+The audited segment9 scheduling retry received admission after at least1560s
+of logged memory waiting. The existing worker reduced its learner budget to
+120.690754s to respect the absolute service deadline and shutdown margin. It
+saved an ordinary deadline and returned0 at00:52:55.301646; AIRA records actual
+normal exit0. Supervisor1021210 is gone and both owned AIRA sections were empty.
+The transient service had already been collected, so its default success fields
+are not independent exit evidence; worker/AIRA receipts establish normal work.
+This distinction is saved in runtime/recurrent-mobility-segment9-20261107/
+exit-review.json. The unchanged --verify9 passed source/spec/checkpoint checks.
+No failure artifact, fresh initialization or intermediate selection.
+
+Added238 learning transitions,3 optimizer windows and538 physical decisions.
+Cumulative13056 transitions/803 windows comprise50 completed rollouts plus256
+saved rows at optimizer cursor3. Total30531 physical decisions include17475
+excluded full-fall-tail decisions. All233 completed training episodes fell;
+live episode233 has54 rows. Durations0.68–2.74s,mean1.116052s,median1.08s.
+The four newly completed episodes lasted0.78/0.96/1.12/1.32s; checkpoint-crossing
+episode229 counted once. These changing-policy results establish no movement or
+stability improvement. Learner65.109775s, AIRA73.951148s,peak3524681728bytes.
+No teacher or GPU use. Saved metadata review did not repeat physics or tests.
+Receipt: artifacts/runtime/recurrent-mobility-segment9-20261107/segment-review.json.
+Checkpoint SHA c26095653b51b0c96e5ed597c003b987c05411f3cda850338cd5d84463d22902;
+run-state SHA 2713a7fb5c28e4c8334c819ec3c1078e33c8fa57dfd2ef0d953f4f1f10609549.
+The original zero-work segment9 timeout remains archived and is not relabelled
+as a normal deadline by the later successful retry.
+
+After ownership checks, the unchanged launcher queued SAME-endpoint segment10:
+supervisor2052246/start22308266, invocation e941296a256a46cab153f07ff38dadbd,
+generic watcher2052283. At00:55:14 this was the sole queued project request, no
+project running scopes. CPU8GiB/one thread/noCUDA,900/960/990s bounds, absolute
+service2026-11-08T01:24:48.988658+02:00, review01:24:18.988658,45s margin.
+Only actual normal exit plus --verify10 permits segment11. Restore partial PPO
+optimization, neural/native/program and all RNG exactly. Retained pins/finals,
+superseded shallow pilot and closed campaigns remain unchanged; no GPU admission,
+priority changes, unrelated-job actions or duplicate work.
+
 ## 8 November 00:33 — overnight ownership checked; evaluation gap reviewed
 
 The00:30 project alarm does not start another continuation. Actual Tallinn time,

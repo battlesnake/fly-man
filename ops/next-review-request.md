@@ -1,61 +1,60 @@
-# Current — 8 November 00:33: existing segment9 retry still QUEUED; no duplicate
+# Current — 8 November 00:55: recurrent segment9 verified; segment10 QUEUED
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
 and all production engineering passed. Read ops/full-recurrent-mobility-20261107.md.
-Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
-reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
+Old shallow mobility is SUPERSEDED after verified segment14; never launch15 or
+reuse its unfinished actor. Old qualification/closed-campaign alarms are stale.
 
-ONLY owned production job: human-fly-recurrent-mobility-segment9-20261107,
-NEW PID1021210/start22132258, QUEUED at00:32:59 host check. Runtime
-artifacts/runtime/recurrent-mobility-segment9-20261107, exact-owner generic watcher.
+ONLY owned production job: human-fly-recurrent-mobility-segment10-20261107,
+PID2052246/start22308266, QUEUED at00:55:14 host check. Runtime
+artifacts/runtime/recurrent-mobility-segment10-20261107, generic exact-owner watcher
+PID2052283. Invocation e941296a256a46cab153f07ff38dadbd.
 CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
-2026-11-08T00:55:29.079305+02:00,watch00:54:59.079305,45s admission margin.
-New invocation b799f5be3a7744e4b7006d117ad1e76a; watcher PID1021477.
-The00:30 overnight alarm checked this existing owner and started no new job.
-Both services active; zero project running scopes and one queued request;
-no learner output yet. Runtime overnight-start-review.json records the check.
+2026-11-08T01:24:48.988658+02:00, review01:24:18.988658,45s admission margin.
+Both host AIRA sections were empty before launch; now only this queued request,
+no project running scope. Queued is not resumed learning. Check actual time,
+later messages, pause/hold and BOTH host sections before any continuation.
 
-The ORIGINAL segment9 supervisor2910201/start21920669 timed out at00:20:13
-after30 minutes waiting for memory admission. Actual service failed/timeout,
-signal15; empty scope summary, no worker-result or production segment directory.
-Explicit audit proves zero learner/native/optimizer work, not a failed actor or
-normal training deadline. All original runtime bytes and service/journal evidence
-are preserved under runtime/recurrent-mobility-segment9-20261107-queue-expired-1
-and verification/recurrent-queue-expiry-20261108 (both under artifacts/).
-Only the inactive failed transient unit was cleared after archiving its evidence.
-This is ONE audited scheduling retry of SAME segment9 using the unchanged launcher
-and verified segment8 checkpoint. No new initialization or failed weights.
-Runtime scheduling-retry-receipt.json binds both attempts and distinct host owners.
-Old deadline messages refer to the archived PID and must not create another retry.
-Do not verify the old zero-work attempt or skip directly to segment10. No automatic
-retry loop; if this attempt also expires without work, preserve and audit it first.
+Segment9's audited scheduling retry was admitted after at least1560s of logged
+memory waiting. Late admission clamped its learner budget to120.690754s; it saved
+normally at00:52:55.301646. Worker0 and AIRA normal0, supervisor gone, service
+inactive. The transient unit was already collected; its default success fields
+are not standalone exit evidence. Saved exit-review.json preserves this caveat.
+The unchanged --verify9 passed source/spec/checkpoint and endpoint-count checks.
 
-Segment8 ended normally at23:49:07, verified after actual service/AIRA/worker exit0:
-12818 total learning transitions,800 optimizer windows,50 complete rollouts plus
-18 collected rows, optimizer cursor0. It added1042 rows/76 windows.
-Total physical cost29993 decisions includes17175 excluded tail decisions.
-All229 completed training episodes fell (0.68–2.74s,mean1.1173s); one live episode
-has25 rows. This is changing-policy training, not fixed-actor evaluation.
-Checkpoint SHA 86aa4fc7f9a29a34ec6699d63be4b807330cb9420de3501a8af8d41a91e9409a.
-Segment8 scope850.897498s/peak3323207680bytes; no teacher/GPU.
-Saved segment-review.json under runtime recurrent-mobility-segment8-20261107;
-previous result/checkpoint chain verified, no repeated physics.
-Segment4's saved command-exposure-review.json remains complete and confirms all13
-requested goals received445–663 rows each through6990 rows. Reuse it; these are
-requested commands, not achieved velocities.
-No transition curriculum yet. Restored shard intervals are contiguous: use
-result start/end ticks, final program and restored.json; initial.json on resumed
-shards is a pre-restore constructor snapshot, not the executed start state.
-Both host AIRA sections checked before this retry: empty. After launch, only this
-segment9 queued; no other project scope. Check current time/messages/pause and
-both sections before any action. Queued is not resumed learning.
-After normal scope/service/worker exit run scripts.start_recurrent_mobility
---verify 9. Only verified ordinary deadline may continue SAME endpoint --segment 10
-with exact hidden/native/program/partial
-rollout/update cursor/optimizer/RNG. Failed/signalled/missing result cannot resume;
-no automatic fresh retry. Zero-work queue expiry is NOT a model failure: audit
-actual absence of physical output before any new operational attempt.
+Cumulative13056 learning transitions/803 optimizer windows:50 complete rollouts
+plus256 saved rows at optimizer cursor3. Added238 rows/3 windows/538 physical
+steps; exact partial optimization/neural/native/program/RNG continuation only.
+Total30531 physical decisions include17475 excluded full-fall-tail decisions.
+All233 completed training episodes fell (0.68–2.74s,mean1.116052s,median1.08s);
+one live episode233 has54 rows. Changing-policy training is not fixed-actor
+performance, and no movement/stability improvement is established.
+Checkpoint SHA c26095653b51b0c96e5ed597c003b987c05411f3cda850338cd5d84463d22902.
+Run-state SHA 2713a7fb5c28e4c8334c819ec3c1078e33c8fa57dfd2ef0d953f4f1f10609549.
+Segment9 learner65.109775s, AIRA73.951148s/peak3524681728bytes; no teacher/GPU.
+Saved segment-review.json under runtime recurrent-mobility-segment9-20261107.
+
+The ORIGINAL segment9 attempt (PID2910201) expired in queue with ZERO model work.
+Its failed/timeout/signal15 evidence remains under runtime/
+recurrent-mobility-segment9-20261107-queue-expired-1 and verification/
+recurrent-queue-expiry-20261108 (both under artifacts/). The successful retry
+PID1021210 has separate invocation and scheduling-retry receipts. Never overwrite
+or relabel the original timeout as a normal training deadline, nor launch another9.
+
+After actual segment10 normal worker/AIRA exit run scripts.start_recurrent_mobility
+--verify 10. Only a verified ordinary deadline may continue SAME endpoint
+--segment 11 with exact partial rollout/update cursor/neural/native/program/
+optimizer/RNG. Failed/signalled/missing-result actors cannot resume; no automatic
+fresh retry or intermediate selection. A zero-work queue expiry requires an
+explicit audit before any new operational scheduling attempt.
+
+Segment4's saved command-exposure-review.json remains complete: all13 requested
+goals received445–663 rows each through6990 rows. Reuse it; these are requested
+commands, not achieved velocities. No transition curriculum yet (starts65536).
+Restored shard intervals are contiguous: use result start/end ticks, final program
+and restored.json. initial.json on resumed shards is a pre-restore constructor
+snapshot, not the executed start state.
 
 Production root artifacts/repertoire/full-recurrent-mobility-20261107;
 spec SHAea369798d59992c886490b105041aa38e0135f40f7c6513233c4eab4d6625b34.

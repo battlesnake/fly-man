@@ -1,3 +1,37 @@
+## 7 November 19:19 — segment12 verified; same endpoint segment13 queued
+
+Checked actual Tallinn time, latest messages, unchanged pause/hold markers and
+BOTH host AIRA sections; both owned sections were empty before continuation.
+Segment12 ended normally19:16:25.305444; existing verifier passed19:17:07.158413.
+Worker/AIRA/service/watcher normal, supervisor2571779 absent, no failure.json.
+All sealed sources, retained pins and checkpoint artifacts passed verification.
+Saved37,563 learning rows/37,051 updates,86,163 physical decisions/48,600 excluded
+fall-tail decisions. All648 completed training episodes fell; zero truncations,
+teacher queries or CUDA. Added3,124 learning rows/updates and6,724 physical
+decisions. Live episode648tick34 retains isolated goal11(0,-.5)m/s, started at
+37,529 rows. The fixed transition phase and endpoint evaluation have not begun;
+movement acquisition and recovery remain unproven.
+
+Result08231eba4a9de1e58e5fc9b0b87e680d45cf6506f5443da5b86eda37c07c00e5;
+learnerc2a7a35e9cbe39544e025990fe761df906672e89c164e4512bc1a0abca447010.
+AIRA execution877.684390s/740.906035 CPU seconds, peak4,247,773,184 bytes;
+learner871.548554s/setup15.383261s/checkpoint6.355313s. Queue console lower bound
+60s, separate from computation; exact service duration unavailable from zero
+systemd timestamps. Evidence saved in artifacts/runtime/mobility-segment12-20261107/review-receipt.json
+and segments/segment-0012/verified.json. Previous admission/boundary receipt retained.
+
+At19:18:02 segment13 is the sole owned QUEUED request; owned running scopes empty.
+Supervisor2865572/start20282983, generic watcher2865616 active; runtime
+artifacts/runtime/mobility-segment13-20261107. Service19:47:15.271259,
+watcher19:46:45.271259,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+CUDAhidden/one thread. At admission expect first37,564 row/37,052 update and exact
+live episode648tick34 continuation. Queued is not learning. Same131072/130560
+endpoint, verified normal deadlines only; no failed actor or intermediate selection.
+Completed600-case evaluation prerequisites reused; physical review awaits the
+actual fixed endpoint. No repeated engineering/physics, agents, GPU, priority
+changes, consultation or changes to pins/finals, old unfinished100k baseline or
+closed campaigns.
+
 ## 7 November 19:02 — segment11 verified; same endpoint segment12 queued
 
 19:03 admission update: segment12 is now the sole owned ACTIVE scope, owned queue

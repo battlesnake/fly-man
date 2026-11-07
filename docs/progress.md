@@ -1,3 +1,32 @@
+## 7 November 04:22 — tenth segment verified; eleventh segment admitted
+
+Checked actual Tallinn time, current pause/hold, latest handoff and both owned
+AIRA sections. Segment 10 ended normally at 04:20:44.807359: worker/AIRA exit 0,
+systemd inactive/successful, supervisor 4075036 absent. No owned scope or queue
+remained. `scripts.start_native_task --verify 10` passed at 04:21:16.797654,
+including all sealed source, pin and checkpoint hashes. No failure, CUDA or teacher
+queries; completed checks were reused without replaying physics.
+
+Saved 36,239 learning transitions / 35,727 updates; this segment added 3,667 of
+each and 8,467 physical decisions. Cumulative physical 86,714, excluded fall tails
+50,475, completed training falls 673, truncations 0. Scope 877.858608 s, peak
+4,329,279,488 bytes under 6 GiB; learner 871.560551 s, setup 7.494346 s,
+checkpoint 6.144682 s. Result SHA
+dfd30b0b870c61be69b76ea56152e37e269d30b938bb48359335d71ae7629e77;
+learner SHA ccbaad3eeb7210c2f272ff8166c8516af8cc38e0798392ed84d7af65268c33cb.
+No intermediate evaluation or recovery claim from these training counts.
+
+Segment 11 continues the same fixed endpoint. Actual admission at 04:21:44:
+supervisor 4136962/start 14907984, watcher 4136982 active; CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue. Episode 673 restored at tick 9 from the
+verified native snapshot; first new decision 36,240/update 35,728 observed.
+Runtime receipts are under
+artifacts/runtime/native-task-segment11-20261107, including ownership-observed.json.
+Service deadline 04:51:25.343985, watcher 04:50:55.343985. Only normal exit plus
+--verify 11 permits segment 12. Endpoint, replay/physical caps and overnight
+shutdown unchanged; preserve a normal checkpoint if unfinished. Pins/finals and
+closed campaigns remain unchanged; no GPU migration, selection or fresh retry.
+
 ## 7 November 04:06 — ninth segment verified; tenth segment admitted
 
 Actual time, pause/hold, latest handoff and both owned AIRA sections checked.

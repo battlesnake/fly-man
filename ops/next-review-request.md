@@ -1,4 +1,80 @@
-# Current — 7 November 08:24: overnight batch CLOSED; no active owner
+# Current — 7 November 14:59: mobility qualification PASSED; fresh pilot QUEUED
+
+Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA sections.
+No duplicate work or agents. User explicitly requested movement acquisition at
+varied speeds, transitions and later balance use. Read
+ops/mobility-repertoire-20261107.md. New production spec declared at14:58:03,
+artifacts/repertoire/mobility-20261107/spec.json, SHA
+7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
+
+ONE owner at14:58:32: queued human-fly-mobility-segment1-20261107,
+supervisor2217950/start18727669, watcher2218035 active. No owned running scope.
+Receipt artifacts/runtime/mobility-segment1-20261107. Service deadline
+15:28:00.985694, generic watcher15:27:30.985694. Queued is not learning; inspect
+actual admission/memory/progress. CPU6GiB/one thread/CUDAhidden;900/960/990s
+learner/worker/AIRA,30min total including queue,45s admission margin. Daytime
+modest CPU work authorized; night08:15/08:25/08:30 rules retained. No GPU path.
+
+Exactly131072 learning transitions/130560 updates, fresh seeds and empty replay.
+First65536 rows isolated stop/forward/back/left/right travel at0/.25/.5/.75m/s;
+then smooth changes in the SAME episode. Preserve physical/program/monitor state
+and all falls. Commands are intentions, not acquired movements. Only normal
+service/worker/AIRA exit plus scripts.start_mobility --verify1 permits SAME endpoint
+--segment2; exact optimizer/replay/native/program/RNG. Failed/signalled/missing
+results cannot resume; no automatic fresh retry or intermediate selection.
+
+New qualification COMPLETE/PASSED: seven new tests,36 engineering native decisions,
+nine engineering optimizer executions, exact mid-ramp disk continuation and two
+zero-work routed CLI exits0. All25sources/pins/prerequisites verified. Report
+d6bfb1cd7f1ecba0a09650b7c89066ca48a84aafc47ce2fc44bcccdd33d59193 under
+artifacts/verification/mobility-curriculum-20261107-repair1, verified.json saved.
+The original one-decision/zero-update replay-index failure and source bytes are
+preserved under mobility-curriculum-20261107; repaired test uses a different fitting
+case, no failed weights. Do not repeat finished engineering. Five separate metric
+tests also passed; full600-case evaluation adapter remains to be sealed before
+endpoint physics. Balance-selection training waits for actual acquired skills.
+
+Old100k baseline stays unfinished/preserved at87374rows, not the initializer.
+Old27fits/13500cases/teachercollection/predictors closed; motor pins/finals unchanged.
+No new Claude consultation. Record measured evidence/costs and active ownership.
+
+---
+
+# Previous — 7 November 14:49: mobility curriculum qualification QUEUED
+
+Latest user explicitly requested a movement repertoire, multiple speeds and
+transitions, then balance use. Read ops/mobility-repertoire-20261107.md. A SEPARATE
+CPU graph-SAC curriculum is implemented; no new production learner yet. New
+qualification owner human-fly-mobility-qualification-20261107, supervisor2108914,
+session68985; host AIRA has exactly this queued job and no owned scopes. Inspect
+artifacts/runtime/mobility-qualification-20261107-console.log and -scope.json,
+artifacts/verification/mobility-curriculum-20261107/report.json/failure.json.
+This active turn owns review; no duplicate job/sub-agent. CPU6GiB/one thread,
+CUDAhidden,300worker/330AIRA/900queue+execution, task scratch. Queued is not passed.
+
+Seven new tests,36 declared engineering native decisions (four repeated only for
+explicit exact continuation parity),<=12 discarded updates, and two zero-work
+routed CLI saves/restores must pass before a fresh production declaration. Do not
+edit sealed sources during work or resume failed/engineering weights. Use existing
+passed prerequisites; never rerun old experiments/qualifications. Source files
+and learner math from the prior task run remain unchanged. No GPU path admitted.
+
+After actual successful exit, inspect all evidence and save verified.json, then
+scripts.start_mobility --declare --segment1 may launch the separately declared
+131072-row/130560-update fixed endpoint with its existing generic watcher.
+First65536 rows isolated stop/forward/back/left/right goals at0/.25/.5/.75m/s;
+subsequent episodes change commands without resetting physics. No learned skill
+or transition is inferred from requested commands. Episode program survives
+native checkpoints. Daytime modest CPU work is authorized; night shutdown still
+applies. Only exact normal-deadline continuation is allowed; no fresh retries.
+
+The old100k task baseline is unfinished/preserved at87,374rows and is not the
+mobility initializer. Old campaigns/predictors/collection remain closed; motor
+pins/finals unchanged. No new Claude consultation in this turn.
+
+---
+
+# Previous — 7 November 08:24: overnight batch CLOSED; no active owner
 
 Checked actual Tallinn time, markers and BOTH owned host AIRA sections. At 08:23:13
 running/queued sections were EMPTY, no active project services, successful empty

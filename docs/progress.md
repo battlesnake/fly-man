@@ -1,3 +1,88 @@
+## 7 November 14:59 — mobility engineering passed; fresh acquisition pilot queued
+
+New acquisition admission is COMPLETE/PASSED. Seven schedule/admission tests passed
+in the first attempt. Its subsequent replay-index failure is preserved: one
+physical decision, zero updates,9.430882s/3,010,043,904B scope. The repair used a
+different fitting case (source26/index255, program/replay episode0), fresh discarded
+weights, and reused the passed tests. Original source/outputs and exact hashes
+remain under artifacts/verification/mobility-curriculum-20261107/repair-receipt.json.
+
+The corrected qualification executed36 physical decisions (32 logical transitions
+plus four explicitly paired continuation steps) and nine engineering optimizer
+executions (seven logical updates plus two paired continuation updates). Current/
+next commands, actions, qpos, force/load arrays and optimizer/RNG continuation
+matched exactly across a disk restore inside a command ramp. No reset at command
+changes, teacher queries or numerical invalids. Both routed zero-work CLI children
+exited0 and their saved state matched exactly. Normal AIRA/outer exit0; scope
+35.008877s, peak4,200,767,488B. All25 source hashes, prerequisites and retained pins
+verify. Report d6bfb1cd7f1ecba0a09650b7c89066ca48a84aafc47ce2fc44bcccdd33d59193,
+root artifacts/verification/mobility-curriculum-20261107-repair1. Total engineering
+physics including the preserved failed attempt:37 decisions. All weights excluded.
+
+Five additional prospective metric tests passed,0.183787s CPU scope/17,412,096B:
+requested motion and survival cannot substitute for measured velocity; a full-fall
+tail, incomplete trajectory or numerical fault cannot pass; transition settling
+requires .5s of continuous actual tracking. No physics/inference/optimizer in
+these tests. They prepare metrics, not the complete600-case evaluation adapter.
+Evidence artifacts/verification/mobility-metrics-20261107/report.json.
+
+Fresh production spec declared at14:58:03, SHA
+7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
+Root artifacts/repertoire/mobility-20261107. Exactly131,072 new transitions/
+130,560updates, first65,536 isolated velocity goals then continuous-episode
+transitions. No initial actor/replay from another run. One bounded CPU segment is
+QUEUED, not yet learning at14:58:32: human-fly-mobility-segment1-20261107,
+supervisor2217950/start18727669; watcher2218035 active and exact-owner dry run
+passed. BOTH host AIRA sections inspected: no owned scope, exactly this queued
+request. Receipt artifacts/runtime/mobility-segment1-20261107/launch.json. Deadline
+15:28:00.985694, watcher15:27:30.985694; CPU6GiB/one thread/CUDAhidden with
+900/960/990s learner/worker/AIRA bounds after admission. No priority change.
+
+No movement, transition or recovery skill is demonstrated by this preparation.
+Only a fixed completed endpoint receives physical acquisition review; a later
+balance selector requires an admitted repertoire. The old100k learner stays
+unchanged at87,374rows; old campaigns, pins and finals remain preserved.
+
+## 7 November 14:49 — separate movement-repertoire curriculum implemented; qualification queued
+
+The user explicitly requested learning multiple movements at different speeds,
+transitions between them, and later their use for balance/game mobility. Actual
+Tallinn time and current pause/hold markers were checked. Host AIRA (outside the
+sandbox) shows exactly one queued CPU qualification, no owned running scope:
+human-fly-mobility-qualification-20261107, supervisor2108914, session68985.
+No GPU or production learning has started. Sandbox-local AIRA inventory was
+empty and was not treated as the host ownership result.
+
+Read ops/mobility-repertoire-20261107.md. The new separate graph-SAC curriculum
+requests stop/brake and forward/back/left/right travel at0/.25/.5/.75m/s, then
+smooth command changes in continuous physical episodes. It reuses qualified
+physics, graph/SAC/replay and reward; old files/weights remain unchanged. The
+first65,536 rows use isolated commands; the fixed131,072-row pilot then includes
+transitions, without intermediate selection or claiming the first stage acquired
+skills. Source-conditioned resets remain disclosed. Directions are world-axis
+travel goals, not proof of facing-preserving side steps. Actual movement and
+transition capability require physical evaluation.
+
+New program/recorder code preserves current-versus-next command timing and carries
+program identity in native checkpoints. A switch changes only the task request,
+not body state, muscle activation, contact solver or fall monitor. Proposed
+600-case endpoint acquisition review and later balance-selection stage are
+documented; no learned selector or recovery improvement exists yet. Earlier
+failed mocap learners and teacher-speed edits are not reused as successful skills.
+
+The queued6GiB/one-thread/CUDA-hidden qualification runs seven new schedule/
+admission tests,36 declared engineering native decisions including four paired
+continuation decisions, up to12 discarded updates, and two zero-work routed CLI
+saves/restores. Bounds300worker/330AIRA/900total including queue; scratch under
+/home/mark/tmp/human-fly/mobility-20261107. Console and scope receipts:
+artifacts/runtime/mobility-qualification-20261107-{console.log,scope.json}; output
+artifacts/verification/mobility-curriculum-20261107. Queued is not passed. This
+continuation owns inspection; never duplicate or repeat completed physics.
+
+The previous100k baseline remains at87,374 rows, unchanged and eligible only for
+its own exact continuation. Both motor pins/final tests and all closed campaigns
+are preserved. No new Claude consultation was made for this implementation.
+
 ## 7 November 08:24 — overnight batch CLOSED; fixed task endpoint unfinished
 
 Delayed segment25 alarm reconciliation at 08:24:44: reused its completed

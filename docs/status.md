@@ -1,4 +1,14 @@
-# Current status — 7 November 2026, 08:24
+# Current status — 7 November 2026, 14:59
+
+The user has requested a separate movement-repertoire experiment: acquire useful
+movements across speeds, then physical transitions, then learn their selection
+for balance. A new CPU graph-SAC curriculum is implemented and its bounded
+engineering qualification has **passed**. A fresh fixed131,072-transition CPU
+pilot is queued. It starts with stop/brake and travel forward/back/left/right,
+followed by continuous-episode command changes. Admission and actual learning
+still need verification; no acquired skills are claimed. See the
+[experiment specification](../ops/mobility-repertoire-20261107.md). The unfinished
+overnight baseline below remains separately checkpointed and unchanged.
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -123,6 +133,7 @@ repertoire, swatter behavior and robust recovery remain unfinished. See the
 [design review](design-review-20261106.md), [game slice](game-slice.md)
 and [current ownership handoff](../ops/next-review-request.md) before continuing.
 
-The6 November comparison batch is closed. The7 November CPU task-learning run
-is active under its own bounded supervision; GPU work still requires the user's
-duty cycle and separate method qualification.
+The6 November comparison batch and7 November overnight batch are closed. The
+unfinished original CPU task learner is checkpointed; only the separate mobility
+pilot is currently owned. GPU work still requires the user's duty cycle
+and separate method qualification.

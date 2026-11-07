@@ -1,3 +1,38 @@
+## 7 November17:41 — segment7 verified; same endpoint segment8 queued
+
+Checked actual Tallinn time, latest messages and unchanged pause/hold markers;
+BOTH host AIRA sections were empty before continuation. Segment7 ended normally
+17:36:51.854918 and passed scripts.start_mobility --verify 7 at17:40:01.437913.
+Worker/AIRA/service/watcher exited normally, old supervisor4007983 is absent,
+and no failure.json exists. All sealed sources, retained pins and saved checkpoint
+artifacts passed the existing verifier. Saved22,865 learning rows/22,353 updates,
+53,240 physical decisions/30,375 excluded fall-tail decisions;405 completed
+training episodes all fell, zero truncations/teacher queries/CUDA. This segment
+added3,387 learning rows/updates and7,737 physical decisions. Live episode405
+tick30 retains isolated goal2, forward(.5,0)m/s, started at22,835 learning rows.
+The transition phase has not started; this is no acquisition or recovery result.
+
+Result7064bbabb3baa918f518de69bd9264b750556ab19b9fc99b1083059320423a5d;
+learner129351504e180de317930ba66d22a03fdba3d4a1e36e9f0372b3ebe69472cb7b.
+Actual AIRA execution877.048385s/847.758366 CPU seconds, peak4,159,987,712 bytes;
+learner871.229540s, setup9.388822s, checkpoint5.977551s. Queue console gives
+225s lower bound. Exact service/outside-scope duration remains unavailable from
+zero systemd monotonic timestamps. Evidence and full identities are saved in
+artifacts/runtime/mobility-segment7-20261107/review-receipt.json and the segment's
+verified.json. Queue admission is recorded separately from computation.
+
+Same fixed131072/130560 endpoint segment8 is QUEUED as of17:40:34: sole owned
+queue request, no owned running scope. Supervisor619137/start19700200,
+generic watcher619205 active; runtime artifacts/runtime/mobility-segment8-20261107.
+Service deadline18:10:07.683991, watcher18:09:37.683991,45s admission margin;
+CPU6GiB/900learner/960worker/990AIRA, CUDA hidden and one thread. At admission,
+expect first22,866 row/22,354 update and exact episode405tick30 restoration.
+Only verified normal deadlines can continue this endpoint. No duplicate work,
+priority change, repeated engineering/physics, new actor or intermediate selection.
+The600-case adapter/reporting/viewer prerequisites are complete and reused;
+evaluation awaits the complete fixed learner. Pins/finals, old unfinished100k
+baseline and closed campaigns remain unchanged. No agents or new consultation.
+
 ## 7 November17:20 — segment6 verified; same endpoint segment7 queued
 
 Checked actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections.

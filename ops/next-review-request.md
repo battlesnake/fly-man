@@ -1,27 +1,27 @@
-# Current — 7 November17:20: segment7 QUEUED; mobility viewer COMPLETE
+# Current — 7 November17:41: segment8 QUEUED; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
 Daytime CPU mobility work authorized; no production GPU path. Fixed spec
 7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-Only owned job QUEUED: human-fly-mobility-segment7-20261107,
-supervisor4007983/start19569038,watcher4007994 active. Runtime
-artifacts/runtime/mobility-segment7-20261107. Service17:48:15.958128,
-watch17:47:45.958128,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+Only owned job QUEUED: human-fly-mobility-segment8-20261107,
+supervisor619137/start19700200,watcher619205 active. Runtime
+artifacts/runtime/mobility-segment8-20261107. Service18:10:07.683991,
+watch18:09:37.683991,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
 CUDAhidden/all threads1. Queued is not learning. At actual admission verify owner,
-first19479row/18967update and restored episode347tick8 isolatedgoal9(0,.75)m/s.
+first22866row/22354update and restored episode405tick30 isolatedgoal2(.5,0)m/s.
 Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
 Do not duplicate any running or queued native-task/mobility continuation.
 
-Segment6 NORMAL exit17:17:18.614207,verified17:17:55.189944.19478learning/
-18966updates/45503physical/26025excludedtails;347training falls,zero truncations/
-teacher/CUDA/failure. Result0b1d8270aeb73232c333df1841ce13ad0688f5301229fefd6d0ae10c5942f843,
-learnerbf254335436ed65a94728e15b1287369fda19da4e5428c893b77781b226fd20b.
-Scope879.234698s,775.743187CPU seconds,peak4310056960B; queue lower bound390s.
-Exact service duration unavailable because systemd timestamps zero; timing receipt
-corrected with original preserved. After ACTUAL normal segment7 exit run
-scripts.start_mobility --verify7, then SAME endpoint --segment8. Failed/signalled/
+Segment7 NORMAL exit17:36:51.854918,verified17:40:01.437913.22865learning/
+22353updates/53240physical/30375excludedtails;405training falls,zero truncations/
+teacher/CUDA/failure. Result7064bbabb3baa918f518de69bd9264b750556ab19b9fc99b1083059320423a5d,
+learner129351504e180de317930ba66d22a03fdba3d4a1e36e9f0372b3ebe69472cb7b.
+Scope877.048385s,847.758366CPU seconds,peak4159987712B; queue lower bound225s.
+Exact service duration unavailable because systemd timestamps zero. Evidence in
+runtime segment7/review-receipt.json. After ACTUAL normal segment8 exit run
+scripts.start_mobility --verify 8, then SAME endpoint --segment 9. Failed/signalled/
 missing actors cannot resume, no fresh retry/intermediate selection/extra updates.
 Exactly131072learning/130560updates; isolated stage first65536, then within-episode
 ramps. Five intentions are not skills; no recovery selector until physical admission.

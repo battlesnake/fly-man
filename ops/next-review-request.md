@@ -4,6 +4,10 @@ Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
 Daytime CPU movement-repertoire work explicitly authorized; no production GPU path.
 
+16:51:18 delayed runner alarm reconciled: report/source/exit verified again by
+read-only audit, no tests repeated. Latest segment5 saved15360rows/14848updates,
+277training falls; viewer still queued. Exact same owners below.
+
 ONE production CPU learner active: human-fly-mobility-segment5-20261107,
 supervisor3546427/start19288637,learner3630267/start19339193.6GiB cap,CUDAhidden,
 all threads1; admission-verified.json under artifacts/runtime/mobility-segment5-20261107.

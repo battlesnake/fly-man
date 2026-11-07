@@ -1,5 +1,14 @@
 ## 7 November16:49 — reporting verified; dynamic saved-trace viewer queued
 
+At16:51:18 reconciled delayed16:42:46 reporting alarm. Existing verified report,
+all source/diagnostic/prerequisite hashes and normal scope/outer exit still match;
+supervisor3584253 absent, watcher inactive/successful. No repeated checks or new
+physics. Receipt artifacts/runtime/mobility-review-runner-20261107-watch/delayed-alarm-review.json.
+BOTH host AIRA sections: segment5 alone active, viewer3706263 alone queued.
+Latest saved15360learning/14848updates/36135physical/20775excludedtails,
+277completed training falls,zero truncations/teacher calls. Existing owners,
+bounds and watchers retained; no duplicate launch or interpretation as acquired skills.
+
 The16:30 native-review alarm arrived after its32-decision qualification was already
 verified. Reused that completed evidence; no repeated native steps or actor work.
 Actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections checked.

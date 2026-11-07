@@ -1,83 +1,66 @@
-# Current — 7 November16:24: segment4 ACTIVE; native adapter parity QUEUED
+# Current — 7 November16:37: segment5 and review-runner checks QUEUED
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
-AND queued requests. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
-User explicitly authorized daytime CPU movement acquisition at varied speeds and
-transitions. No GPU path admitted. Fixed spec artifacts/repertoire/mobility-20261107/spec.json,
+AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
+User authorized daytime CPU movement acquisition/transition work. No GPU path.
+Fixed spec artifacts/repertoire/mobility-20261107/spec.json,
 SHA7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-At16:23:34 ONE owned ACTIVE scope and ONE queued qualification:
-1. human-fly-mobility-segment4-20261107,supervisor3305233/start19143853,
-learner3390938/start19193372,watcher3305242 active. Actual admission verified:
-6GiB cap,CUDAhidden/thread counts1,first9861/9349 update. restored.json references
-segment3 final state at episode191tick4; saved adjacent observations/commands
-match exactly. initial.npz is the pre-restore constructor state, NOT a restored
-snapshot. See artifacts/runtime/mobility-segment4-20261107/admission-verified.json.
-Latest observed11776rows/11264updates/221completedfalls. No acquired skill claim.
-CPU900/960/990s learner/worker/AIRA;30min absolute service,
-deadline16:37:24.073648,45s margin; watcher16:36:54.073648. Never duplicate.
-2. human-fly-mobility-native-review-qualification-20261107 QUEUED,
-supervisor3472785/start19236736,watcher3478211 active;deadline16:38:09.229427.
-Read ops/mobility-native-review-20261107.md. New fitting-only dynamic-command
-parity,16manual versus16recorded decisions,discarded fresh graph seed71107391,
-source27/index253.107physical cap permits one full-fall tail, zero optimizer/
-teacher/GPU; no production or intermediate weights. CPU4GiB/210worker/240AIRA/
-900absolute including queue. Root artifacts/verification/mobility-native-review-20261107;
-console/scope same prefix under artifacts/runtime; exact watcher under prefix-watch.
-Inspect actual report/failure/partial costs, sources/pins and normal exit before
-verified.json. Queued is NOT passed. Preserve failure; no blind retry or new actor.
-Full600-case runner/summaries/heading/contact/viewer remain unfinished even if
-native command parity passes. Do not repeat completed native or interface checks.
+At16:36:45 TWO owned QUEUED jobs, no owned running scope:
+1. human-fly-mobility-segment5-20261107,supervisor3546427/start19288637,
+watcher3546462 active; artifacts/runtime/mobility-segment5-20261107.
+Not yet admitted. Verify actual learner PID/startticks,6GiB cap,CUDAhidden/threads1,
+first13428/12916 update and restored episode247tick58/stop program. Initial.npz
+is pre-restore; use restored.json and saved boundary observations/commands.
+CPU900/960/990s learner/worker/AIRA,service17:01:31.907391,45s margin;
+watcher17:01:01.907391. No duplicate continuation or queue-priority change.
+2. human-fly-mobility-review-runner-20261107,supervisor3584253/start19314474,
+watcher3590802 active,deadline16:51:06.606840. Read
+ops/mobility-review-runner-20261107.md. SIX new synthetic/saved-data checks for
+source-cluster uncertainty/missingness,gate boundaries,case identity,diagnostic
+timing/censoring,partial-shard refusal and receipts, then postprocess saved
+engineering trace. ZERO new physics/inference/optimizer/GPU. CPU3GiB/180worker/
+210AIRA/900absolute including queue. Root artifacts/verification/mobility-review-runner-20261107;
+console/scope matching prefix under artifacts/runtime; exact watcher under prefix-watch.
+Inspect actual report/failure/source hashes and normal exit before verified.json.
+Queued is not passed; preserve failures/partial outputs, no blind retry.
 
-Six interface tests COMPLETE/PASSED, actual incomplete segment3 refused, ZERO
-physics/inference/optimizer. Root artifacts/verification/mobility-evaluation-interface-20261107,
-report7ec31098f2b36b58be515b8a277a1fd8f7f14da5ab829eb6cba325bf2bc18c77,
-verified.json saved. Outer/AIRAexit0,scope3.029785s/254533632B; old supervisor and
-watcher exited successfully. Do not repeat these tests or the passed case plan.
+Segment4 COMPLETE ordinary deadline16:30:16.867039, verified16:31:15.599116:
+13427learning/12915updates/31952physical/18525excludedtails;247completed training
+falls,zero truncations/failure/teacher/CUDA. Live247tick58 saved. Scope876.554899s/
+peak4319502336B; normal worker/AIRA/service/watcher exit, old exact owner absent.
+Result6031887a98da594c8be47350ca07e81b371c8e5b6771aca7b3c09cbec541c54b;
+learnerd043097d4df99d461fdd65d88a9ed750852f5595000a1dac198e9ddc05a28a9c.
+Only after segment5 ACTUAL normal exit run scripts.start_mobility --verify5, then
+SAME endpoint --segment6. Exact native/program/replay/optimizer/RNG restore only.
+Failed/signalled/missing results cannot resume; no automatic fresh retry,
+intermediate selection or fixed-budget extension. Preserve all falls and sources.
 
-Segment3 COMPLETE ordinary deadline at16:06:21.369439, verified16:06:57.428789:
-9860learning/9348updates/24185physical/14325excludedtails;191completed training
-falls,0truncations/teacherqueries/failure/CUDA. Live episode191tick4 saved.
-Scope664.158992s/peak4616990720B; normal worker/AIRA/service exit verified.
-Result24ebb8197a6f587a6d984ab5b48bf6e32f199f510e9edbb6ced3f1f764de1f4b;
-learnerc8a67354440ccf6afeb9ccdec60fd862cee8ea028417f0311114c24a37890245.
-After segment4 ACTUAL exit run scripts.start_mobility --verify4. ONLY a verified
-normal deadline may continue SAME endpoint --segment5 with exact optimizer,
-replay/native/program/RNG. Failed/signalled/missing result cannot resume; no
-automatic fresh retry or intermediate selection. Never repeat completed checks.
+NEW native adapter qualification COMPLETE/PASSED:32 discarded fitting decisions/
+32 graph inferences,zero updates/teacher/GPU/falls/invalids, exact commands/actions/
+qpos/final/force/footload and2ms timing.51 source dependencies and pins verified.
+Root artifacts/verification/mobility-native-review-20261107,verified.json,
+report334b44f8df692db9382267a032e0fc2f511cbf0aa53bb85d5b78a334599cd9b9.
+Outer/AIRAexit0,scope7.812456s/1966424064B. Do not repeat it or reuse its weights.
+Six interface checks COMPLETE/PASSED,report7ec31098f2b36b58be515b8a277a1fd8f7f14da5ab829eb6cba325bf2bc18c77;
+600-case plan/five metric checks complete,caseSHA6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78.
+All prior curriculum/graph/SAC/replay qualifications remain passed; no repeats.
 
-Exactly131072learning/130560updates. First65536 isolated stop/forward/backward/
-left/right travel at0/.25/.5/.75m/s, subsequent episodes smooth commands WITHOUT
-resetting body/monitor. Goals are intentions, not acquired skills. Physical cap
-655360 includes excluded full-fall tails. All25training sources remain sealed.
+Exactly131072learning/130560updates, first65536 isolated stop/forward/backward/
+left/right travel at0/.25/.5/.75m/s, then smooth changes WITHOUT body/monitor reset.
+Goals are intentions, not acquired skills. Physical cap655360 includes fall tails.
+All25training sources sealed. No recovery selector before physically admitted
+repertoire. New runner reports100paired cases/family,ten source families,
+20-case speed/pattern subgroups; missing velocity evidence remains null, invalids
+stay failures. No interpretation of100 cases as100 independent source families.
 
-NEW600-case CASE/METRIC plan COMPLETE/PASSED; NATIVE ADAPTER NOT QUALIFIED.
-Read ops/mobility-review-plan-20261107.md. Four new schedule/pairing tests passed;
-reused five passed metric tests, zero physics/inference/optimizer. Root
-artifacts/verification/mobility-review-plan-20261107, report+verified.json.
-Report5d73b65aaa3d807c2678e8208afb403f67e9a3ec73b21041bf0c55efa0933f02;
-cases6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78.
-Scope.290900s/24551424B, normal AIRAexit0. No owned check job remains; do not rerun.
-100paired opened starts per family, ten source families; speed/pattern subgroups
-are20cases. Aggregate gate is not proof of every speed/pattern. No finals opened.
-Separate adapter implementation now includes the131072 endpoint guard, dynamic
-current-command capture, post-step metric alignment, first-step fault handling
-and immutable case/command receipts. Its SIX interface tests have passed. The
-native parity job above pins the reused TaskMeanActor and recorder dependencies.
-Full600-case resumable runner/summaries/heading/contact/viewer routing remains
-pending. No endpoint physics until all remaining checks pass and
-the fixed learner is complete. Preserve all fall tails. Balance selection requires
-physically admitted repertoire, not reward or requested-command completion.
-
-Completed engineering reused: seven curriculum/admission tests,36 native decisions,
-nine optimizer executions, exact mid-ramp disk continuation, two zero-workCLIexits0;
-qualificationd6bfb1cd7f1ecba0a09650b7c89066ca48a84aafc47ce2fc44bcccdd33d59193.
-Original one-decision replay-index engineering failure preserved/excluded.
-First-segment saved exposure audit complete13targets/266–379rows each; no repeats.
+The full600-case CLI is prepared but NOT admitted for production: runner/report
+checks above are pending, and it explicitly requires a separate passed/verified
+mobility saved-trace viewer (unfinished). Prepare that next using saved traces,
+never repeat native trials. Only the fixed complete learner may enter evaluation.
 Old100k baseline preserved87374rows, not initializer; old27fits/13500cases/
-teachercollection/predictors closed. Retained pins/finals unchanged. Daytime CPU
-work authorized; night08:15stoplaunch/08:25jobs/08:30report. Save actual evidence,
-costs and ownership; no automatic budget extension or new Claude claim.
+teachercollection/predictors closed. Pins/finals unchanged. Daytime CPU authorized;
+night08:15stoplaunch/08:25jobs/08:30report. Record actual costs/artifacts/ownership.
 
 ---
 

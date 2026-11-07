@@ -1,3 +1,41 @@
+## 7 November16:37 — segment4 verified; native adapter passed; runner checks queued
+
+Actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections checked.
+Segment4 finished normally16:30:16.867039, verification16:31:15.599116. Saved
+13427learning/12915updates/31952physical/18525excludedtails;247completed training
+falls,zero truncations/failure/teacher/CUDA. Live episode247tick58 retains its
+isolated stop program. Segment added3567learning/updates and7767physical decisions.
+Scope876.554899s/peak4,319,502,336B; learner870.566047s/setup12.140337s/
+checkpoint5.333329s. Worker/AIRA/service/watcher exits normal; old owner absent.
+Result6031887a98da594c8be47350ca07e81b371c8e5b6771aca7b3c09cbec541c54b;
+learnerd043097d4df99d461fdd65d88a9ed750852f5595000a1dac198e9ddc05a28a9c.
+Same fixed endpoint segment5 QUEUED at16:36:45: supervisor3546427/start19288637,
+watcher3546462 active; artifacts/runtime/mobility-segment5-20261107.
+Service17:01:31.907391/watch17:01:01.907391, unchanged6GiB/900/960/990s bounds.
+No actor improvement, intermediate selection or duplicate work.
+
+Native adapter qualification COMPLETE/PASSED:32 discarded fitting decisions and
+32 fresh engineering graph inferences, zero optimizer/teacher/GPU. Manual and
+recorded dynamic routes match exactly in actor commands/actions/qpos/final native
+state/forces/foot loads; solver-load lag2ms. No falls/invalids in this.32s fixture.
+51 source hashes, prerequisite/pin/engineering/trace identities verify; outer/AIRA
+exit0 and watcher successful. Scope7.812456s/peak1,966,424,064B. Root
+artifacts/verification/mobility-native-review-20261107, verified.json;
+report334b44f8df692db9382267a032e0fc2f511cbf0aa53bb85d5b78a334599cd9b9.
+No repeats or production-weight reuse; this is routing engineering, not acquisition.
+
+Prepared immutable600-case runner plus saved mechanics/source-cluster reporting.
+SIX new checks are QUEUED: supervisor3584253/start19314474,watcher3590802 active,
+deadline16:51:06.606840. Root artifacts/verification/mobility-review-runner-20261107;
+console/scope prefix under artifacts/runtime, read ops/mobility-review-runner-20261107.md.
+CPU3GiB/180worker/210AIRA/900absolute including queue,one thread/CUDAhidden. Tests
+cover missingness/uncertainty/gates/identities/timing/partial shards/receipts, then
+postprocess existing16-step engineering trace; ZERO new physics/inference/update.
+No owned running scope, exactly segment5 and this check queued at16:36:45.
+Production review additionally refuses until the unfinished saved-trace viewer
+qualifies and the fixed learner completes. Training sources/pins/finals and old
+campaigns remain unchanged. No new Claude consultation or GPU work.
+
 ## 7 November16:24 — mobility interface passed; live continuation checked; native parity queued
 
 Actual Tallinn time/current pause-hold/latest messages and BOTH host AIRA sections

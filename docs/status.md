@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 02:23
+# Current status — 7 November 2026, 02:40
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -29,9 +29,9 @@ falls and their full tails are preserved. The job took15.0s and peaked at2.41GB.
 The first fresh online task learner is progressing on CPU: a fixed100,000 new
 transitions and99,488 SAC updates, covering stop/slow/forward commands and mild
 pushes without teacher targets. It has not completed or established improved
-balance. Two normal segments saved6,823 transitions/6,311 updates and143
-training falls, with no numerical faults or teacher queries. Segment 3 is now
-admitted on CPU and has reached 7,808 transitions / 7,296 updates at the latest
+balance. Three normal segments saved 10,411 transitions / 9,899 updates and 212
+training falls, with no numerical faults or teacher queries. Segment 4 is now
+admitted on CPU and has reached 11,776 transitions / 11,264 updates at the latest
 saved check. Its first new decision and live-episode restoration follow the
 verified checkpoint. Bounded segments restore only verified normal deadlines; GPU pacing
 admission remains open. The700-case endpoint review is sealed and awaits the
@@ -103,10 +103,11 @@ a feasibility control, not a fair phase-free architecture comparison. Calm walki
 is possible with this teacher, but it is not a reliable recovery-label generator
 for every disturbed state. Survival alone does not establish physical recovery.
 
-The teacher replay builder is prepared, but its queued CPU job was cancelled at
-the 08:15 wind-down before any work ran. All teacher physics is complete and must
-not be repeated. That saved-data viewer/software/visual check remains outstanding;
-a separately declared current-student takeover test could assess which labels
+The [teacher/student replay gallery](../artifacts/review/common-teacher-20261106-recovered-1/viewer/index.html)
+is now complete: 40 matched clips, all ordinary/final browser checks, plots and
+selected success/fall/chart-event/force images inspected. It finishes the saved-data
+job cancelled before work at the previous wind-down; no physics was repeated.
+A separately declared current-student takeover test could assess which labels
 are useful before any new pooled DAgger round. Native search remains an option
 where teacher continuation fails; neither stage is claimed implemented here.
 

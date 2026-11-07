@@ -1,4 +1,43 @@
-# Current — 7 November 02:25: CPU task segment 3 ACTIVE
+# Current — 7 November 02:40: CPU task segment 4 ACTIVE
+
+Check actual Tallinn time, latest messages, pause/hold and BOTH AIRA running/queued
+sections. No duplicates or agents. Segment3/exposure-audit/teacher-viewer alarms
+are stale; their completed evidence is already verified. Only current owner:
+human-fly-native-task-segment4-20261107, supervisor3409062/start14258777,
+watcher3409077 active. CPU6GiB, one thread, noCUDA/VRAM; no owned queue at02:40:01.
+Receipts/console artifacts/runtime/native-task-segment4-20261107. Service deadline
+03:03:13.425033, watcher03:02:43.425033. Do not duplicate this continuation.
+
+Read ops/native-task-run-20261107.md. SAME fixed100k transitions/99488updates,
+50kreplay/500kphysicalcap. Segment3 NORMAL/verified:10411learning/9899updates,
+26311physical/15900tails,212falls,zero teacher queries/failure. Scope874.821070s,
+peak4245979136B. Result b9a5f253d02a0922e527b7c60d6ea81e652b5f51840c895dbe45468c720efa68.
+Segment4 actually restored episode212tick17 and firstdecision10412/update9900.
+Latest saved11776learning/11264updates,29776physical/18000tails,240falls,no failure.
+Only actualnormal segment4 exit plus scripts.start_native_task --verify4 permits
+--segment5. No failed/signalled/engineering weights, freshretry, GPU migration or
+intermediate selection. Measured rate suggests unfinished overnight: preserve a
+normal checkpoint at08:15/08:25/08:30 limits, never shorten the fixed endpoint.
+
+Previously pending teacher saved gallery is now COMPLETE/visually inspected:
+artifacts/review/common-teacher-20261106-recovered-1/viewer/pipeline-complete.json.
+Read ops/common-teacher-viewer-20261107.md.40clips/all40ordinary+40final software
+checks passed, selected success/fall/chart/force images and plots inspected.
+Scope56.437291s/2401824768B under3GiB; no newphysics/inference/optimizer/GPU.
+Supervisor3429028/start14284735 exited, runtime verified receipt exists. Original
+cancel-before-work receipt and original builder preserved. Current operational
+markers checked separately from unchanged historical identities. No repeat of
+this gallery or the500teacher/13500student cases. Teacher privilege explicit.
+
+Saved-prefix exposure audit and observation/memory research COMPLETE, no repeat.
+The700-case task evaluator and saved-viewer preparation are COMPLETE; actual
+endpoint review waits100k. No balance improvement/promotion claimed. Pins/finals
+unchanged; old fits/collection/predictors stayclosed. GPUproductionpacing remains
+unqualified. Continue useful work under latest authorization and actual ownership.
+
+---
+
+# Previous — 7 November 02:25: CPU task segment 3 ACTIVE
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA scopes
 and queued sections. No agents or duplicates. Segment-2 and exposure-audit alarms

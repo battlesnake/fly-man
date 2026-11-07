@@ -1,3 +1,67 @@
+## 7 November 02:40 — third segment verified; saved teacher gallery completed
+
+Segment 3 ended normally at 02:32:18.601149, ordinary deadline, no failure or
+teacher queries. Actual worker/AIRA/systemd exit checked, both owned AIRA sections
+empty before continuation. `scripts.start_native_task --verify 3` passed all
+fixed source/input/pin/checkpoint and exit checks. Added 3,588 learning transitions
+and updates / 8,763 physical decisions. Cumulative 10,411 learning / 9,899 updates,
+26,311 physical / 15,900 excluded tails, 212 completed training falls, zero
+truncations. Live episode 212 is saved, no intermediate evaluation or selection.
+Scope 874.821070 s, peak 4,245,979,136 bytes under 6 GiB; learner 868.578923 s,
+setup 8.718286 s, checkpoint 3.428932 s. Result SHA
+b9a5f253d02a0922e527b7c60d6ea81e652b5f51840c895dbe45468c720efa68;
+learner SHA fafa3e86ac05c191fc3806564e128e1627f81d51609ab3fa7a2f449a45c1e9b7.
+
+The same launcher submitted segment 4, initially queued and subsequently admitted.
+ONLY current owner at 02:40:01: human-fly-native-task-segment4-20261107,
+supervisor 3409062 / start 14258777, watcher 3409077 active; no owned queued jobs.
+CPU 6 GiB, one thread, no CUDA/VRAM. Exact episode-212 snapshot resumed at tick17;
+first new decision 10,412 / update 9,900. Latest saved progress 11,776 / 11,264,
+29,776 physical / 18,000 excluded tails, 240 completed falls, zero teacher queries
+and no failure. Runtime receipts/console under native-task-segment4-20261107;
+ownership-running.json saved. Watcher deadline 03:02:43.425033, service
+03:03:13.425033. Only normal exit plus --verify 4 permits this endpoint's segment5.
+
+The three verified scopes average 3.965 learning rows/s. Constant-rate arithmetic
+at segment3 completion leaves about 6.28 hours, excluding future queues and
+changing cost. This is not a finish-time prediction and likely exceeds the night
+window. cost-forecast.json records the inputs/limits; preserve a normal checkpoint
+at the declared cutoff, never shorten 100k / 99,488 or extend past shutdown.
+
+Finished the previously unexecuted privileged-teacher gallery, an actual remaining
+postprocessing task from the November 6 handoff. The old request was cancelled
+while queued with zero work; no teacher/student physics was repeated. Before
+execution, preserved the old builder and separated current pause/hold checks from
+immutable historical marker hashes in saved case identities. The historical hold
+had legitimately changed on resumption; no marker, native/learner source, case,
+checkpoint or qualification bytes changed. Added completed-qualification receipt
+verification. Details: ops/common-teacher-viewer-20261107.md and artifacts/
+verification/common-teacher-viewer-preparation-20261107/routing-change.json.
+
+Gallery COMPLETE under artifacts/review/common-teacher-20261106-recovered-1/viewer:
+40 matched clips, all 40 ordinary and 40 final-frame browser checks passed in one
+actual SwiftShader session, no startup failure/JavaScript exception/external
+request. Inspected both all-case plots; teacher calm001 success, paired graph fall,
+teacher calm089 full fall, lateral096 chart event after a fall with7 held-command
+ticks, mixed078 pre-fall chart adverse outcome, and mixed022 force/COM display.
+The 152.2048 N force frame is labelled; load samples retain the2ms offset.
+Teacher reference privilege and fixed first160k/seed61106111 comparators remain
+explicit. No survival-to-recovery or anatomical attribution. No new skill claimed.
+
+Actual viewer worker/service/AIRA normal exit: 56.437291 s scope / 56.396553 s
+worker, peak 2,401,824,768 bytes under3GiB, software only. Supervisor3429028 /
+start14284735 exited. Build SHA
+8fbc00ae0086c8b4806d4d5bad6d6cd4be96c73e9d96ed3d754e28685f2bc03a;
+pipeline-complete.json and runtime verified.json bind inspected images/reports.
+Runtime root artifacts/runtime/common-teacher-saved-viewer-20261107; its generic
+alarm is now stale. Zero new physics/inference/optimizer/fitting labels. Do not
+rebuild or recheck completed clips. Status/replay index updated with the gallery.
+
+All other completed audits/qualifications remain reused. The700-case task endpoint
+evaluator/gallery preparation is complete, but actual review waits for100k.
+Both retained pins and unopened finals unchanged; main learned muscles remain
+through graph. No GPU production path admitted or closed campaign reopened.
+
 ## 7 November 02:23 — segment 3 admitted; exposure and observation audits
 
 02:25 follow-up: the exposure audit's 02:20 completion alarm was stale. Existing

@@ -11,6 +11,8 @@ from scripts.continue_common_teacher_review import verify, RECEIPT
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--pause-sha256')
+    parser.add_argument('--hold-sha256')
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError('Preserve existing postprocessing')
@@ -20,7 +22,19 @@ def main():
     qualification = Path('artifacts/verification/common-teacher-review-20261106/report.json')
     q = json.loads(qualification.read_text())
     assert q['passed'] and q['physical_decisions'] == 24
-    for key in ('source_sha256', 'prior_source_sha256', 'pause_sha256'):
+    checked = json.loads((qualification.parent/'completion-verified.json').read_text())
+    assert checked['passed'] and checked['normal_scope_exit']
+    assert checked['qualification_sha256'] == common.digest(qualification)
+    # Saved case identities retain their historical operational markers. Current
+    # markers gate this read-only rendering job, not a new teacher simulation.
+    assert identity['pause_sha256'] == q['pause_sha256']
+    if (args.pause_sha256 is None) != (args.hold_sha256 is None):
+        raise ValueError('Supply both current operational marker hashes or neither')
+    current_markers = (q['pause_sha256'] if args.pause_sha256 is None else
+        {'ops/work-paused.md': args.pause_sha256, 'ops/gpu-hold.md': args.hold_sha256})
+    for path, expected in current_markers.items():
+        assert common.digest(path) == expected, path
+    for key in ('source_sha256', 'prior_source_sha256'):
         for path, expected in q[key].items():
             assert common.digest(path) == expected, path
     assert not (folder/'failure.json').exists()
@@ -105,7 +119,10 @@ def main():
         source_sha256={p: common.digest(p) for p in [__file__, 'scripts/build_common_student_review.py',
             'web/viewer/common-review.html', 'web/viewer/mocap.js', 'web/viewer/mechanics.js', str(RECEIPT)]},
         clip_cases=[dict(run=c['run'], case=c['caseId'], survived=c['passed'], fall_time=c['fallTime']) for c in clips],
+        historical_markers=q['pause_sha256'], current_markers=current_markers,
         scope='Saved development feasibility baseline; privileged reference access, no fair architecture or recovery attribution.')
+    for path, expected in current_markers.items():
+        assert common.digest(path) == expected, path
     (args.output/'build.json').write_text(json.dumps(receipt, indent=2)+'\n')
     print(json.dumps(dict(completed=True, clips=len(clips), visual_inspection_pending=True)), flush=True)
 

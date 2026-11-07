@@ -1,5 +1,13 @@
 # Three.js recorded-run viewer
 
+The [privileged teacher baseline gallery](../artifacts/review/common-teacher-20261106-recovered-1/viewer/index.html)
+adds 40 matched clips from ten selected physical cases, alongside all-case outcome
+plots. It pairs the reference-fed teacher with the first declared 160k-row student
+seed, including successes, full falls and separate teacher-coordinate failures.
+All 40 ordinary/final software-browser checks passed; selected images and plots
+were inspected. This is a feasibility comparison, not a fair architecture test or
+new recovery result. No new physics was run to build it.
+
 Current matched phase-free comparisons (6 November):
 
 | Teacher rows | Seed 61106111 | Seed 61106112 | Seed 61106113 |

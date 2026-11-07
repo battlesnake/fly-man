@@ -1,4 +1,36 @@
-# Current — 7 November 07:52: CPU task segment 24 ACTIVE
+# Current — 7 November 08:08: CPU task segment 25 ACTIVE; final overnight segment
+
+Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
+No agents or duplicates. Only owner at 08:07:47:
+human-fly-native-task-segment25-20261107, supervisor 2723559/start 16262862,
+watcher 2723568 active; CPU 6 GiB/one thread, CUDA hidden/zero VRAM, no owned queue.
+Receipts artifacts/runtime/native-task-segment25-20261107. Service deadline 08:25:00,
+watcher 08:24:30; actual RuntimeMaxSec 1065. Check actual result/failure/worker/scope
+and service exit. No segment 26 launch in this overnight batch. Stop launches
+08:15, finish owned jobs 08:25, report before 08:30; never stop unrelated jobs.
+
+Read ops/native-task-run-20261107.md. Segment 24 admitted after waiting, NORMAL
+exit 08:06:18, verified 08:06:58: 83,798 learning/83,286 updates, 191,123 physical/
+107,325 excluded tails, 1,431 training falls, zero truncations/failure/teacher queries.
+Scope 872.625261 s, peak 4,195,647,488 B. Result
+f4c9f21c6a50069b3e9e2103a26f76c6db95dc5a8363e052179bf4d9903647d2.
+Replay 50,000-row cap / 950,700,000 array bytes unchanged. Segment 25 restored
+episode 1431 tick 31; first new decision 83,799/update 83,287 observed.
+Only normal exit plus scripts.start_native_task --verify 25 makes its checkpoint
+eligible for a later same-endpoint continuation. Record actual final batch costs,
+ownership and remaining work. Never interpret the generic alarm's next-segment
+suggestion as permission after cutoff. No failed/signalled/engineering weights,
+fresh retry, GPU migration or intermediate selection. Same 100k/99,488 endpoint,
+50k replay/500k physical cap; never shorten endpoint or claim completion early.
+
+Old alarms are stale. Completed qualifications/audits/galleries stay complete.
+The 700-case task adapter/viewer is ready; endpoint physics waits for 100k.
+No recovery claim or promotion; pins/finals unchanged, closed campaigns stay closed.
+No new GPU path admitted.
+
+---
+
+# Previous — 7 November 07:52: CPU task segment 24 ACTIVE
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
 No agents or duplicates. Only owner at 07:52:14:

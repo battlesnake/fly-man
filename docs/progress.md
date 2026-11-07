@@ -1,3 +1,38 @@
+## 7 November 08:08 — twenty-fourth segment verified; final overnight segment admitted
+
+Segment 24 ended normally at 08:06:18.425114 after waited admission: worker/AIRA
+exit 0, systemd inactive/successful, supervisor 2652606 absent. Checked actual
+Tallinn time, markers, handoff and both AIRA sections; no owner remained before
+launch. `scripts.start_native_task --verify 24` passed at 08:06:58.632829,
+including sealed source, pin and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 83,798 cumulative learning transitions / 83,286 updates; added 3,801 of
+each and 8,076 physical decisions. Cumulative physical 191,123 / excluded full-fall
+tails 107,325; 1,431 completed training falls, zero truncations. Scope 872.625261 s,
+peak 4,195,647,488 bytes under 6 GiB; learner 867.543119 s, setup 4.960569 s,
+checkpoint 2.426551 s. Result SHA
+f4c9f21c6a50069b3e9e2103a26f76c6db95dc5a8363e052179bf4d9903647d2;
+learner SHA 19aa77988a9176466aef002bd92f76efcbf29944eb5d3b457782236952ae946f.
+Replay remains capped at 50,000 rows / 950,700,000 array bytes. No endpoint
+balance or recovery result is established by these training counts.
+
+Only the same endpoint continued as segment 25, the final overnight segment.
+Actual admission at 08:07:47: supervisor 2723559/start 16262862, active watcher
+2723568, CPU 6 GiB/one thread, CUDA hidden/zero VRAM, no owned queue or duplicate
+scope. Episode 1431 restored at tick 31; first new decision 83,799/update 83,287
+observed. Receipts: artifacts/runtime/native-task-segment25-20261107, including
+ownership-observed.json. Service deadline is clamped to 08:25:00; watcher 08:24:30.
+Actual service RuntimeMaxSec 1065; admitted learner checks preserve 45s worker
+margin and at most 900s learning. Qualified launcher/math unchanged.
+
+16,202 learning transitions remain; this segment cannot establish completion by
+count alone. At exit verify normal worker/scope/service and --verify 25, record
+actual totals and report before 08:30. No segment 26 launch in this overnight
+batch; preserve the eligible ordinary-deadline checkpoint for a later authorized
+window. Stop new launches 08:15, finish jobs 08:25. Fixed 100k/99,488 endpoint,
+physical cap, pins/finals and closed campaigns unchanged; no intermediate
+selection, new evaluation, GPU migration or fresh retry.
+
 ## 7 November 07:52 — twenty-third segment verified; twenty-fourth admitted
 
 Segment 23 ended normally at 07:51:04.517194: worker/AIRA exit 0, systemd

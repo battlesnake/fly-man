@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 02:07
+# Current status — 7 November 2026, 02:12
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -26,12 +26,12 @@ and exact disk/minibatch restoration passed. The CPU-only integrated
 native/replay/SAC probe also passed:128 fresh learning transitions, eight discarded
 updates, exact combined checkpoint restoration and zero teacher queries. Two
 falls and their full tails are preserved. The job took15.0s and peaked at2.41GB.
-The first fresh online task learner is now running on CPU: a fixed100,000 new
+The first fresh online task learner is progressing on CPU: a fixed100,000 new
 transitions and99,488 SAC updates, covering stop/slow/forward commands and mild
 pushes without teacher targets. It has not completed or established improved
-balance. Its first normal segment saved3,517 transitions/3,005 updates and72
-training falls, with no numerical faults or teacher queries. Segment2 is running
-from the verified checkpoint. Bounded segments restore only verified normal deadlines; GPU pacing
+balance. Two normal segments saved6,823 transitions/6,311 updates and143
+training falls, with no numerical faults or teacher queries. Segment3 is queued
+for memory admission from the verified checkpoint; queued is not learning. Bounded segments restore only verified normal deadlines; GPU pacing
 admission remains open. The700-case endpoint review is sealed and awaits the
 complete endpoint. Its saved-data plot/viewer path is now prepared and checked
 with six unit tests and software-browser command overlays on an archived

@@ -1,3 +1,38 @@
+# Current — 7 November 02:12: CPU task segment3 QUEUED
+
+CheckactualTallinntime/latestmessages/pausehold/BOTH AIRA sections. No duplicates
+or agents. Viewer/segment1/segment2 alarms are STALE; complete reports reused.
+ONLY currentowner human-fly-native-task-segment3-20261107,
+AIRA3259606/start14124374,watcher3259628 active. At02:11:27 QUEUED for6GiB memory,
+not learning; no output/restore claimed. Receipts/console
+artifacts/runtime/native-task-segment3-20261107. Service02:40:49.333038,
+watcher02:40:19.333038; total30min bound,45s lateadmissionmargin. Do notduplicate,
+stealpriority or treat serviceactive as workeradmitted. NoGPU allocation.
+
+Read ops/native-task-run-20261107.md. SAME freshCPU fixed100ktransitions/99488updates,
+50kreplay,500kphysicalcap; one thread,900/960/990safteradmission. Segment2 NORMAL
+ordinarydeadline VERIFIED: cumulative6823learning/6311updates,17548physical/
+10725tail,143completedfalls,0teacherqueries/numericalfailure. New3306learning.
+Scope877.653192s/4138070016B,checkpoint6.070488s. ResultSHA
+18a86313b08a3ee1e72318f7ac4695f00e21e3cb0977c7e250b8d7c1a91194b8; learnerSHA
+255dbd6a26acdfdbf451862d024a3477ff0d2fcd9f9ad2632d3f2f43bc5a68a0.
+Existing verify2 receiptpassed; allsource/input/pinhashes unchanged.
+Only actualnormal segment3 completion plus --verify3 permits --segment4, via
+scripts.start_native_task. Exactnative/learner/replay/RNG restoration. No failed/
+signalled/rejected/engineeringweights, freshretry or intermediate selection.
+Ifqueuedatdeadline inspect exactexit/zero-workreceipt; no inventedmodelresult.
+
+Endpointreview700cases alreadyqualified; savedtaskviewer preparation passed
+3Python+3JS tests and6ordinary/final softwarecommand checks; allimages/plots
+inspected,verified/pipeline receipts exist. Do not rerun viewerqualification.
+Read ops/task-evaluation-interface-20261107.md and ops/task-review-viewer-20261107.md.
+Actual endpointphysics/gallery mustwait100kcompletion. No recoveryclaim/promotion.
+Bothpins/finals unchanged. GPUproductionpacing remains unqualified; CPUonly.
+Night08:15stoplaunches/08:25jobs/08:30report, preserve eligiblecheckpoint ifunfinished.
+Closed27fits/13500reviews/collection/predictors stayclosed. Continue measuredwork.
+
+---
+
 # Current — 7 November 02:07: CPU task segment2 ACTIVE; viewer preparation COMPLETE
 
 Check actualtime/latestmessages/pausehold and BOTH owned AIRA sections. No agents

@@ -1,3 +1,47 @@
+## 7 November 02:12 — second CPU segment verified; segment3 queued
+
+The02:05 viewer alarm was stale. Its passed report and existing visual-inspection
+receipt/hash set were checked unchanged; no tests, rendering, physics or old
+qualification repeated. Actual Tallinn time, latestmessages, pause/hold and BOTH
+host AIRA running/queued sections checked. No additional permission inferred.
+
+Segment2 ended normally at02:09:43.299235, ordinary deadline, worker/AIRA/systemd
+exit0. It added3306 learning transitions/3306updates and8631 physical decisions.
+Cumulative6823 learning/6311updates,17548physical/10725excludedfullfalltail,
+143completedepisodes/143falls,0truncations,0teacherqueries/no numericalfailure.
+Episode143 remains live in the checkpoint. These are training costs/outcomes,
+not an intermediate model evaluation or evidence of recovery.
+
+Scope877.653192s,peak4,138,070,016bytes under6GiB; learner871.394834s,
+setup6.029392s,checkpoint6.070488s. Existing scripts.start_native_task --verify2
+passed source/input/pin/checkpoint and normal-exit checks. Result SHA
+18a86313b08a3ee1e72318f7ac4695f00e21e3cb0977c7e250b8d7c1a91194b8; learner checkpoint
+255dbd6a26acdfdbf451862d024a3477ff0d2fcd9f9ad2632d3f2f43bc5a68a0.
+Receipt segments/segment-0002/verified.json under native-sac-20261107. No failed
+weights, fresh restart, intermediate selection or endpoint change.
+
+Only after both owned AIRA sections were empty, the same launcher submitted
+segment3. At02:11:27 it is QUEUED for memory admission, not executing a learner:
+human-fly-native-task-segment3-20261107, supervisor3259606/start14124374,
+watcher3259628 active. RequestedCPU6GiB,one thread,noCUDA/zeroVRAM. Console and
+receipt artifacts/runtime/native-task-segment3-20261107; ownership-observed.json
+records bothsections. No segment3 output or restore was claimed at that check.
+No queue priority change. Service deadline02:40:49.333038, watcher02:40:19.333038;
+worker clamps actual admitted duration with45s shutdown margin, normal900/960/990s
+limits otherwise. The watcher handles exit/deadline; do not duplicate this queue.
+
+Same fixed100000 transitions/99488updates,50kreplay/500kphysicalcap. Future normal
+completed segment3 must pass --verify3 before --segment4. Queue expiry with no
+work is not an actor failure; inspect actual receipts before any operational
+repair. Failed/signalled learner tensors remain unresumable. The current rate
+and queue time make overnight endpoint completion uncertain; preserve normal
+checkpoint at08:15/08:25/08:30 limits, never shorten endpoint or overrun.
+
+700-case evaluator and command-aware saved viewer preparation are complete;
+actual endpoint physics/galleries await100kcompletion. Both retainedpins/finals
+and all sealed learner/native sources unchanged. No GPU allocation or production
+GPU admission. Old27fits/13500reviews/teachercollection/predictors remain closed.
+
 ## 7 November 02:07 — task endpoint viewer prepared and checked; segment2 continues
 
 The01:54 segment1 alarm was stale. Read its existing verified result and actual

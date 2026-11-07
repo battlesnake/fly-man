@@ -1,6 +1,13 @@
-# Current status — 7 November 2026, 19:39
+# Current status — 7 November 2026, 20:07
 
-The user has requested a separate movement-repertoire experiment: acquire useful
+The user now requests full recurrent connectivity. The shallow mobility pilot
+was stopped after its normal segment14 checkpoint at43872 transitions/43360
+updates. No further shallow continuation or weight reuse. A separate full sparse
+recurrent architecture and sequence learner are being implemented and qualified;
+no new production run or GPU path is admitted yet. See
+[the replacement specification](../ops/full-recurrent-mobility-20261107.md).
+
+Previous method, now superseded: the user requested a movement-repertoire experiment: acquire useful
 movements across speeds, then physical transitions, then learn their selection
 for balance. A new CPU graph-SAC curriculum is implemented and its bounded
 engineering qualification has **passed**. A fresh fixed131,072-transition CPU

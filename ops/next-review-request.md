@@ -1,4 +1,56 @@
-# Current — 7 November19:39: segment14 QUEUED; mobility viewer COMPLETE
+# Current — 2026-11-07T20:18:20.529660+02:00: full recurrent replacement; old mobility SUPERSEDED
+
+Latest explicit user instruction: include more connections and long/deep chains
+with loopbacks, fix the architecture and resume work over coming days.
+Read ops/full-recurrent-mobility-20261107.md. NO old segment15 or later shallow
+continuations, regardless of stale alarms. Old segment14 finished normally20:02:48;
+verified43872 learning transitions/43360updates,752 falls,100272 physical decisions,
+56400 excluded tail decisions; checkpoint and unfinished campaign preserved.
+
+New full138639-node/15091983-edge recurrent core, sequence PPO and separate durable
+CPU runner implemented. Eight new CPU tests PASSED, no physics; exact deep-chain,
+loopback, sparse/dense gradient and partial optimizer/RNG checks. Unit scope3.767s,
+peak396402688bytes; prior195s+queue separate. Unit receipt under
+artifacts/verification/full-recurrent-mobility-20261107/unit-verified.json.
+
+Full real-graph stage COMPLETE/PASSED, report
+61dcaaa9bf4f94ef9aa01985d920134a66264cab0ce2f1b18cd631ef8ab0e7e0.
+All138639nodes/15091983edges, exact optimizer/RNG/cursor restoration,
+64inference2.793s/64-stepBPTT5.340s, scope30.351333s/peak2028826624bytes.
+No physics/GPU; never repeat this completed check.
+
+Native checkpoint parity COMPLETE/PASSED32 discarded physical decisions,
+report9b892d4b922bb9c022c4c000902f4660c36374414e0217b90b2b61e143806e05.
+Exact neural/native/command/action/RNG/contact equality across8+diskrestore+8
+versus16continuous; no fall/teacher/GPU,2ms contact timing. Never repeat.
+
+Current owned queue: human-fly-recurrent-runner-20261107,
+PID3906355/start20687437; generic watcher attached. Runtime
+artifacts/runtime/recurrent-runner-20261107; output
+artifacts/verification/full-recurrent-mobility-20261107/runner. CPU6GiB,
+900worker/915outer/930AIRA,30minservice. Four childCLI processes are planned:
+16continuous fresh engineering rows, then a distinct matching5-row save,
+one-update save, and completion to16. Exactly32 new discarded learningrows,
+16 optimizer executions; fullfall tails retained if needed. This explicitly
+qualifies partial collection/optimization/neural/native/RNG restoration, not a
+performance trial. Do not duplicate it or edit its frozen sources. Verify actual
+normal exit/report via scripts.start_recurrent_check --verify runner; preserve
+any failure. Only ALLpassed stages permit scripts.start_recurrent_mobility
+--declare --segment1. Fresh131072rows/8192PPOwindows; no GPU/old weights.
+
+Separate CPU1GiB new evaluation-interface unitcheck queued,2mock/synthetictests,
+no physics; scope human-fly-recurrent-evaluation-unit-20261107,PID3910009,
+console/scope evaluation-unit-* under samequalificationroot. Verify exit/tests;
+this is future evaluation preparation, not additional training admission.
+
+No acquired skills or recovery improvement yet. Both pins/finals, old100k baseline
+and closed campaigns unchanged. No agents. Check latest pauses, actual time and
+BOTH host AIRA scopes/queue before each bounded launch. Continue substantive work;
+latest user request supersedes historical alarms below.
+
+---
+
+# Previous — 7 November19:39: segment14 QUEUED; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.

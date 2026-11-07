@@ -1,3 +1,66 @@
+## 7 November20:23 — full recurrent graph qualification passed; native check queued
+
+Full graph report61dcaaa9bf4f94ef9aa01985d920134a66264cab0ce2f1b18cd631ef8ab0e7e0
+passed and actual service/AIRA/worker normal exit verified. Exactly138639nodes,
+15091983edges and2983618learned parameters; no dense full matrix. Independent
+SciPy forward/transpose comparison passed, forward maxerror0. Full64-step
+sequence gradients finite/nonzero, and disk optimizer/RNG/cursor restoration
+exact. Three discarded optimizer executions, no physics/teacher/GPU. Construction
+2.049s,64 inferences2.793s,64-step BPTT update5.340s; total qualification24.783s,
+AIRA30.351333s, peak2028826624bytes. About285s+admission waiting separate.
+This qualifies implementation/cost, not mobility or biological fidelity.
+
+Next32 discarded native decisions compare continuous16 against8+disk restore+8,
+including persistent neural activity, actual command progression, native state,
+RNG/actions/contact timing. Scope human-fly-recurrent-native-20261107 queued,
+PID3868874/start20675303,CPU4GiB,300/315/330s; existing generic watcher attached.
+No duplicate old training or new production. Runner partial collection/optimizer
+CLI parity remains pending after native pass. Stateful endpoint evaluation adapter
+and two synthetic checks prepared separately, not yet qualified for endpoint physics.
+
+## 7 November20:18 — recurrent implementation; eight tests pass, full-graph check queued
+
+Implemented full sparse recurrent dynamics, bounded learned gains/biases/time
+constants, persistent neural state and sequence PPO64-step gradients/16-step
+burn-in. Added separate fresh runner/checkpoint format, partial-rollout and
+optimizer cursor restoration, actual next-state terminal/truncation handling,
+normal-exit admission and existing generic watcher. Old sealed sources unchanged.
+Eight focused CPU tests passed in1.420s, AIRA3.766825s/peak396402688bytes;
+about195s+queue was admission waiting. No physics, inference from trained actors,
+GPU or teacher. Receipt artifacts/verification/full-recurrent-mobility-20261107/unit-verified.json.
+
+Full real-graph engineering queued under human-fly-recurrent-full-20261107,
+PID3759387/start20637505, CPU6GiB bounded600/615/630seconds with30min service.
+It measures full138639/15091983 sparse forward/transpose reference,64-step BPTT,
+actual cost and exact optimizer/RNG/cursor restoration on discarded weights.
+No production admission from queue. Native and runner checks prepared but not
+launched. Current ownership/next actions in ops/next-review-request.md.
+Old segment14 verified and explicitly superseded at43872rows/43360updates;
+recorded scope/closure in artifacts/runtime/mobility-segment14-20261107/superseded-receipt.json.
+No old weights, pins or final tests changed. Broader recurrence remains a
+hypothesis to test with fixed-endpoint physical outcomes, not a measured gain.
+
+## 7 November20:07 — user requests full recurrent connectivity; old mobility stopped normally
+
+The user explicitly requests more connections, long/deep chains and loopbacks,
+then resumed experiments over coming days. This supersedes shallow mobility
+continuations. Segment14 finished normally20:02:48; existing verifier passed.
+Preserved43872 learning transitions/43360updates,100272 physical decisions,
+56400 excluded fall-tail decisions,752 completed falls and one live episode.
+No teacher/GPU or numerical failure. Checkpoint2cfd26ae36a84acd1832a6d82add0a8014d2ca393f2c2cfc99c1720f5dc34d88.
+No segment15, old actor reuse or intermediate evaluation. Both host owned AIRA
+sections were empty after exit. An initial read-only `aira status` command was
+unsupported; corrected to the documented confine inventory without mutations.
+
+New method implementation started in ops/full-recurrent-mobility-20261107.md:
+all138639nodes/15091983edges, persistent leaky neural activity, two full sparse
+microsteps per decision, learned bounded gains/biases/time constants and sequence
+PPO. This also changes optimizer/normalization dynamics, so recurrence alone
+cannot be credited for future differences. No new production or GPU admission
+until measured engineering qualification. All engineering weights excluded.
+The old unfinished100k baseline, historical campaigns, both pins and finals stay
+preserved. No agents, priority changes or unrelated process changes.
+
 ## 7 November 19:39 — segment13 verified; same endpoint segment14 queued
 
 Checked actual Tallinn time, latest messages, unchanged pause/hold markers and

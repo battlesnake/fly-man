@@ -41,8 +41,10 @@ minibatches (four64-row windows times four epochs per rollout), physical cap6553
 including excluded75-step full-fall tails. Keep the first65536 isolated commands,
 then transitions within episodes. No engineering/failed/inherited weights,
 intermediate actor selection or automatic fresh retry. Production was sealed only after all actual qualification and cost measurements
-passed. Its first bounded CPU segment was admitted and began training at about
-20:53; at20:55 saved progress shows256 transitions and8 optimizer windows.
+passed. Its first bounded CPU segment finished normally and verified at1280
+transitions/76 optimizer windows, preserving a partial rollout/update cursor.
+Segment2 is queued as the same endpoint's exact continuation; current ownership
+and results are recorded in ops/next-review-request.md and docs/progress.md.
 
 ## Required evidence before production
 

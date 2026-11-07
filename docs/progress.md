@@ -1,3 +1,33 @@
+## 7 November 21:07 — first recurrent segment verified; exact continuation queued
+
+Segment1 finished normally at21:05:39.417317. Actual service inactive/success/0,
+worker0 and AIRA normal0 were checked before scripts.start_recurrent_mobility
+--verify1 passed. No failure artifact. Source/pin/spec and checkpoint hashes
+match. Status is ordinary-deadline, with1280 learning transitions and76 optimizer
+windows:4 complete rollouts plus256 saved rows at update cursor12. Checkpoint
+6de505916c5c64b19cc2b771b3befce73357c7fdc30f432a34e3ff8a59ab8799;
+run-state dc1ee93c0abeb8e23db878c7d5fd48529b56dcc0073f9f33afec1b7a22c9fe27.
+Neural/native/program/partial optimizer/RNG continuation is preserved for the
+same fixed endpoint, with no intermediate selection or new initialization.
+
+Actual cost:2780 physical decisions, including1500 excluded full-fall-tail
+decisions;1280 learning rows. Twenty completed episodes fell and one episode
+remains live with44 rows. A saved-metadata check found completed episode durations
+0.76–1.92s,mean1.236s,median1.19s. These are changing-policy training episodes,
+not a fixed-actor evaluation or evidence of acquired movement. Scope716.558826s,
+peak3757740032bytes, learner708.401885s; CPU-only,zero teacher queries. Queue delay
+clamped the admitted learner budget to765.909406s; it saved before shutdown.
+Receipt: artifacts/runtime/recurrent-mobility-segment1-20261107/segment-review.json.
+
+Both owned host AIRA sections were empty before continuation. The unchanged
+launcher queued segment2, supervisor424486/start20939013, with its generic
+exact-owner watcher. CPU8GiB/one thread/900learner/960outer/990AIRA; absolute
+service21:36:36.366475,watch21:36:06.366475,45s admission margin. At the ownership
+check it was the only queued project job, with no running project scope.
+No duplicate learner, qualification, GPU use or unrelated-job action. Check
+actual admission and exit before verification/segment3. All closed campaigns,
+old shallow pilot, both pins and unopened final tests remain unchanged.
+
 ## 7 November 20:55 — routing tests passed; full recurrent production is running
 
 Both new routing tests PASSED after actual admission, with outer and AIRA exit0.

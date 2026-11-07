@@ -1,4 +1,4 @@
-# Current — 7 November 20:55: full recurrent segment1 ACTIVE; routing tests passed
+# Current — 7 November 21:07: recurrent segment1 verified; segment2 QUEUED
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
@@ -6,19 +6,25 @@ and all production engineering passed. Read ops/full-recurrent-mobility-20261107
 Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
 reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
 
-ONLY owned production job: human-fly-recurrent-mobility-segment1-20261107,
-PID4192527/start20769054, ACTIVE after actual AIRA admission. Runtime
-artifacts/runtime/recurrent-mobility-segment1-20261107, exact-owner generic watcher.
+ONLY owned production job: human-fly-recurrent-mobility-segment2-20261107,
+PID424486/start20939013, QUEUED at last host check. Runtime
+artifacts/runtime/recurrent-mobility-segment2-20261107, exact-owner generic watcher.
 CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
-2026-11-07T21:08:16.167945+02:00,watch21:07:46.167945,45s admission margin.
-At20:55:38 saved progress:256 learning transitions,8 optimizer windows,
-556 physical decisions including300 excluded fall-tail decisions,4 completed
-falls and one live episode. This is initial training, not an endpoint result.
-Both host AIRA sections checked: this is the only running project scope and
-the project queue is empty. Check actual Tallinn time, latest messages/pause/hold
-and BOTH host AIRA sections before action. After normal scope/service/worker exit run
-scripts.start_recurrent_mobility --verify 1. Only verified ordinary deadline may
-continue SAME fixed endpoint --segment 2 with exact hidden/native/program/partial
+2026-11-07T21:36:36.366475+02:00,watch21:36:06.366475,45s admission margin.
+Segment1 ended normally at21:05:39, verified after actual service/AIRA/worker exit0:
+1280 learning transitions,76 optimizer windows,4 completed rollouts plus256-row
+partial rollout at update cursor12. Physical cost2780 decisions includes1500
+excluded tail decisions.20 completed training episodes fell (0.76–1.92s,mean1.236s),
+one live episode has44 rows. This is early training, not fixed-actor evaluation.
+Checkpoint6de505916c5c64b19cc2b771b3befce73357c7fdc30f432a34e3ff8a59ab8799.
+Scope716.558826s/peak3757740032bytes; no teacher/GPU. Saved segment-review.json
+under runtime recurrent-mobility-segment1-20261107; no repeated physics.
+Both host AIRA sections checked before launch: empty. After launch, only this
+segment2 queued; no other project scope. Check current time/messages/pause and
+both sections before any action. Queued is not resumed learning.
+After normal scope/service/worker exit run scripts.start_recurrent_mobility
+--verify 2. Only verified ordinary deadline may continue SAME endpoint --segment 3
+with exact hidden/native/program/partial
 rollout/update cursor/optimizer/RNG. Failed/signalled/missing result cannot resume;
 no automatic fresh retry. Zero-work queue expiry is NOT a model failure: audit
 actual absence of physical output before any new operational attempt.

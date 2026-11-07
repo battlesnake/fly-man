@@ -1,3 +1,34 @@
+## 7 November 03:06 — fifth segment verified; sixth segment admitted
+
+Segment5 finished normally at03:04:32.318047. Worker/AIRA exit0, systemd inactive
+and successful, supervisor3499168/start14359029 gone; both owned AIRA sections
+empty before continuation. Current pause/hold and Tallinn time checked.
+`scripts.start_native_task --verify 5` passed at03:05:04.133872, including sealed
+sources, pins and all checkpoint artifacts. No failures, teacher queries or CUDA.
+
+Saved17,828 cumulative learning transitions/17,316 updates, adding3,878 of each.
+Physical cost43,853 decisions, including26,025 excluded full-fall tail decisions;
+347 completed training falls, zero truncations. This segment added8,903 physical
+decisions. Scope875.127514s, peak4,159,238,144bytes under6GiB; learner869.752273s,
+setup6.519617s, checkpoint4.486583s. Result SHA
+565aae8034f63619a85cfd40810c267a7582adebefb5bf9954a133739379a10c;
+learner SHA8278228eec5a3a5af9f2827957d0662f346d8a738c230c5bd519eaf447d02150.
+No endpoint performance evaluation or recovery claim follows from these counts.
+
+Same endpoint continued through the unchanged bounded launcher as segment6.
+At03:05:53 actual AIRA admission and both sections checked: only supervisor3579986
+/start14450707, watcher3580063 active, no owned queued work. CPU6GiB, one thread,
+CUDA hidden/zero VRAM. Episode347 restored at tick18 from the verified native
+metadata/array hashes; first new decision17,829/update17,317. Ownership receipt:
+artifacts/runtime/native-task-segment6-20261107/ownership-observed.json.
+Service deadline03:35:12.913771; watcher03:34:42.913771. Only actual normal exit
+plus --verify6 may admit segment7. Fixed100k/99,488, replay/physical limits and
+08:15/08:25/08:30 shutdown unchanged; preserve a normal checkpoint if unfinished.
+
+All completed qualifications, saved reviews and research are reused. No new
+physics outside this authorized learner, GPU admission, intermediate selection,
+pin change or final-test opening. The700-case adapter/viewer waits for completion.
+
 ## 7 November 02:51 — fourth segment verified; fifth segment admitted
 
 Actual Tallinn time and current pause/hold checked. Segment 4 finished normally

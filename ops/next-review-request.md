@@ -1,4 +1,32 @@
-# Current — 7 November 06:05: CPU task segment 17 ACTIVE
+# Current — 7 November 06:20: CPU task segment 18 ACTIVE
+
+Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
+No agents or duplicates. Only owner at 06:19:49:
+human-fly-native-task-segment18-20261107, supervisor 885304/start 15616017,
+watcher 885328 active; CPU 6 GiB/one thread, CUDA hidden/zero VRAM, no owned queue.
+Receipts artifacts/runtime/native-task-segment18-20261107. Service 06:49:25.889436,
+watcher 06:48:55.889436. Check actual result/failure/worker/scope and service exit.
+
+Read ops/native-task-run-20261107.md. Segment 17 NORMAL exit 06:18:50,
+verified 06:19:19: 60,426 learning/59,914 updates, 140,676 physical/80,250 excluded
+tails, 1,070 training falls, zero truncations/failure/teacher queries. Scope
+873.945263 s, peak 3,993,968,640 B. Result
+ae9ca080087e6b81c2e2f87d8a593c59474eaebcdb2a69a72fde244527c6df31.
+Replay 50,000-row cap / 950,700,000 array bytes unchanged. Segment 18 restored
+episode 1070 tick 51; first new decision 60,427/update 59,915 observed.
+Only normal exit plus scripts.start_native_task --verify 18 permits --segment 19.
+No failed/signalled/engineering weights, fresh retry, GPU migration or intermediate
+selection. Same 100k/99,488 endpoint, 50k replay/500k physical cap. Save a normal
+checkpoint if unfinished at 08:15/08:25/08:30; never shorten endpoint or overrun.
+
+Old alarms are stale. Completed qualifications/audits/galleries stay complete.
+The 700-case task adapter/viewer is ready; endpoint physics waits for 100k.
+No recovery claim or promotion; pins/finals unchanged, closed campaigns stay closed.
+No new GPU path admitted.
+
+---
+
+# Previous — 7 November 06:05: CPU task segment 17 ACTIVE
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
 No agents or duplicates. Only owner at 06:04:42:

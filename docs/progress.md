@@ -1,3 +1,40 @@
+## 7 November17:59 — segment8 verified; same endpoint segment9 queued
+
+Actual Tallinn time, latest messages, unchanged pause/hold markers and BOTH host
+AIRA sections checked. No owned scope or queue remained before continuation.
+Segment8 ended normally17:56:55.757497; the existing verifier passed at
+17:57:38.951680. Worker/AIRA/service/watcher exited normally, supervisor619137
+is absent, no failure.json. Sealed sources, retained pins and all checkpoint
+artifacts verified unchanged. Saved25,988 learning rows/25,476 updates,
+60,488 physical decisions/34,500 excluded fall-tail decisions. All460 completed
+training episodes fell, zero truncations/teacher queries/CUDA. Added3,123
+learning rows/updates and7,248 physical decisions this segment.
+
+The segment stopped after episode459's completed fall and full tail; its last
+learning tick71 is1.42s, isolated goal4(-.25,0)m/s. run-state.native_prefix is
+null by design at this terminal boundary, not a missing live snapshot. The next
+normal episode is460, isolated goal5(-.5,0)m/s, after exact learner/replay/RNG
+restore; first expected learning row25,989/update25,477. No completed episode is
+replayed. Still below the fixed65,536-row transition phase, no acquired skills.
+
+Result f242d6ac392ba5d5a0d406035e042370f3af6fc1379f349ee6b2a4a6d3ba3ad1;
+learner2847f5c9ca5359d11b8a7fd4f2f7d9caef7a9b55a4d938aeec953f2d3edf290c.
+AIRA execution876.031592s/774.405184 CPU seconds, peak4,330,237,952 bytes;
+learner869.322638s/setup13.577848s/checkpoint3.922832s. Queue lower bound120s
+from console; exact service duration unavailable from zero systemd timestamps.
+Evidence saved in artifacts/runtime/mobility-segment8-20261107/review-receipt.json
+and segments/segment-0008/verified.json.
+
+At17:58:39 segment9 is the sole owned QUEUED request, owned running scopes empty.
+Supervisor791112/start19806858, generic watcher791132 active; runtime
+artifacts/runtime/mobility-segment9-20261107. Service18:27:54.058376,
+watcher18:27:24.058376,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+CUDA hidden/one thread. Queue status is not learning. Same131072/130560 endpoint,
+normal verified deadlines only. Completed600-case evaluation engineering reused;
+endpoint physics awaits actual completion. No repeat tests/physics, actor selection,
+GPU, agents, priority changes, new consultation or changes to pins/finals, old
+unfinished100k baseline or closed campaigns.
+
 ## 7 November17:41 — segment7 verified; same endpoint segment8 queued
 
 Checked actual Tallinn time, latest messages and unchanged pause/hold markers;

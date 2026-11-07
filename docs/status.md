@@ -1,12 +1,12 @@
-# Current status — 7 November 2026, 15:48
+# Current status — 7 November 2026, 16:12
 
 The user has requested a separate movement-repertoire experiment: acquire useful
 movements across speeds, then physical transitions, then learn their selection
 for balance. A new CPU graph-SAC curriculum is implemented and its bounded
 engineering qualification has **passed**. A fresh fixed131,072-transition CPU
-pilot has completed two normal segments at7408 learning rows/6896 updates;
-150 completed training episodes fell and one live episode was saved. The next
-exact continuation, segment3, is queued for shared-machine admission. It
+pilot has completed three normal segments at9860 learning rows/9348 updates;
+191 completed training episodes fell and one live episode was saved. The next
+exact continuation, segment4, is queued for shared-machine admission. It
 starts with stop/brake and travel forward/back/left/right, followed by continuous-
 episode command changes after65536 rows. A saved-data audit confirms all13 target
 combinations received266–379 rows in the first segment. No acquired movement or
@@ -17,8 +17,9 @@ overnight baseline below remains separately checkpointed and unchanged.
 A prospective600-case acquisition matrix is sealed:100 cases for each movement
 family and transitions, including intermediate speeds. Four CPU schedule/pairing
 tests passed, reusing five passed metric tests; no evaluation physics has run.
-Native command routing and complete-endpoint admission still need validation
-before this becomes an executable review. See the
+A separate adapter now captures executed commands, handles first-step faults and
+refuses incomplete endpoints. Its six CPU interface tests are queued, not passed;
+native dynamic-command parity and the complete reviewer remain pending. See the
 [case and metric plan](../ops/mobility-review-plan-20261107.md).
 
 **Movement acquisition remains unproven.** New research and two public-literature

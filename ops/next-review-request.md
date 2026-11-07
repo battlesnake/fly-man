@@ -1,4 +1,4 @@
-# Current — 7 November15:48: mobility segment3 QUEUED;600-case plan passed
+# Current — 7 November16:12: segment4 and mobility adapter checks QUEUED
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queued requests. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
@@ -6,24 +6,31 @@ User explicitly authorized daytime CPU movement acquisition at varied speeds and
 transitions. No GPU path admitted. Fixed spec artifacts/repertoire/mobility-20261107/spec.json,
 SHA7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-At15:47:49 only one owned queued job and no owned scope:
-human-fly-mobility-segment3-20261107,supervisor3012659/start18970542,
-generic watcher3012677 active. Root artifacts/runtime/mobility-segment3-20261107.
-Read launch/job/manifest/ownership-after-plan.json and actual console/scope/results.
-Not yet admitted or learning. On admission verify actual PID/startticks,6GiB cap,
-CUDAhidden/thread counts1, native episode150tick7/program restore and first new
-update7409/6897. CPU900/960/990s learner/worker/AIRA after admission,30min service
-including queue; deadline16:08:30.895395,45s margin; watcher16:08:00.895395.
-Do not duplicate an active/queued continuation or change queue priority.
+At16:11:06 two owned QUEUED jobs, no running scopes. No learner yet admitted.
+1. human-fly-mobility-segment4-20261107,supervisor3305233/start19143853,
+watcher3305242 active. Root artifacts/runtime/mobility-segment4-20261107.
+Check actual console/worker-result/scope and learner output. On admission verify
+PID/startticks,6GiB cap,CUDAhidden/thread counts1, episode191tick4 restore and
+first9861/9349 update. CPU900/960/990s learner/worker/AIRA;30min absolute service,
+deadline16:37:24.073648,45s margin; watcher16:36:54.073648. Never duplicate.
+2. human-fly-mobility-evaluation-interface-20261107,supervisor3343443/start19163777,
+watcher3354426 active,deadline16:20:59.633261. Six NEW CPU interface tests,
+synthetic/mocked traces plus refusal of actual incomplete segment3. ZERO physics,
+learned inference/optimizer/GPU. CPU3GiB/180worker/210AIRA/600absolute including
+queue. Read ops/mobility-evaluation-interface-20261107.md. Output
+artifacts/verification/mobility-evaluation-interface-20261107; console/scope same
+prefix under artifacts/runtime; exact watch manifest under that prefix-watch.
+Inspect actual report/failure, normal exit and source hashes before verified.json.
+Queued is not passed. Preserve failure or zero-work queue expiry, no blind retry.
 
-Segment2 COMPLETE ordinary deadline at15:37:44.921849, verified15:38:21.547794:
-7408learning/6896updates/18658physical/11250excludedtails;150completed training
-falls,0truncations/teacherqueries/failure/CUDA. Live episode150tick7 saved.
-Scope877.520100s/peak4091412480B; normal worker/AIRA/service exit verified.
-Resultfb4af622290848e22c5aa8ff28d07eb11a3fce10fd224878db01504cffeba934;
-learnere3239cdd58afbffbc4b2817a9c5efa4aa80b2fbb6f7ee72018de344dad979314.
-After segment3 ACTUAL exit run scripts.start_mobility --verify3. ONLY a verified
-normal deadline may continue SAME endpoint --segment4 with exact optimizer,
+Segment3 COMPLETE ordinary deadline at16:06:21.369439, verified16:06:57.428789:
+9860learning/9348updates/24185physical/14325excludedtails;191completed training
+falls,0truncations/teacherqueries/failure/CUDA. Live episode191tick4 saved.
+Scope664.158992s/peak4616990720B; normal worker/AIRA/service exit verified.
+Result24ebb8197a6f587a6d984ab5b48bf6e32f199f510e9edbb6ced3f1f764de1f4b;
+learnerc8a67354440ccf6afeb9ccdec60fd862cee8ea028417f0311114c24a37890245.
+After segment4 ACTUAL exit run scripts.start_mobility --verify4. ONLY a verified
+normal deadline may continue SAME endpoint --segment5 with exact optimizer,
 replay/native/program/RNG. Failed/signalled/missing result cannot resume; no
 automatic fresh retry or intermediate selection. Never repeat completed checks.
 
@@ -41,11 +48,13 @@ cases6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78.
 Scope.290900s/24551424B, normal AIRAexit0. No owned check job remains; do not rerun.
 100paired opened starts per family, ten source families; speed/pattern subgroups
 are20cases. Aggregate gate is not proof of every speed/pattern. No finals opened.
-Implement/qualify separate complete131072 endpoint guard, dynamic current-command
-capture and actual post-step metric alignment before endpoint physics. Existing
-100k task adapter and fixed1m/s recorder diagnostic must not silently stand in.
-Handle first-step numerical invalid/empty trace without excluding it. Preserve
-all fall tails and immutable case/source identities. Balance selection requires
+Separate adapter implementation now includes the131072 endpoint guard, dynamic
+current-command capture, post-step metric alignment, first-step fault handling
+and immutable case/command receipts. Its SIX interface tests above are not yet
+passed. Even a pass leaves actual native dynamic-command parity, dependency pins
+(including reused TaskMeanActor), full600-case resumable runner/summaries/heading/
+contact/viewer routing pending. No endpoint physics until those checks pass and
+the fixed learner is complete. Preserve all fall tails. Balance selection requires
 physically admitted repertoire, not reward or requested-command completion.
 
 Completed engineering reused: seven curriculum/admission tests,36 native decisions,

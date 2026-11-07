@@ -1,3 +1,52 @@
+## 7 November16:12 — mobility segment3 verified; segment4 and new adapter checks queued
+
+Actual Tallinn time/current messages/pause-hold and BOTH host AIRA sections checked.
+Segment3 and watcher exited successfully; exact old supervisor3012659 absent,
+no owned running/queued jobs at16:06:44. Worker finished16:06:21.369439, verified
+16:06:57.428789. Normal deadline saved9860learning/9348updates/24185physical,
+14325excluded full-fall tails,191completed falls/zero truncations. Live episode191
+at tick4 with isolated left-travel.75m/s program. This segment added2452 learning
+transitions/updates and5527physical decisions. No teacher inference, CUDA or
+production failure. Scope664.158992s/peak4,616,990,720B; learner657.667050s,
+setup14.675053s/checkpoint3.926390s. Queue delay shortened admitted learner budget
+to688.482566s under the unchanged absolute service deadline. All sealed sources,
+pins and checkpoint hashes verified. Result
+24ebb8197a6f587a6d984ab5b48bf6e32f199f510e9edbb6ced3f1f764de1f4b;
+learnerc8a67354440ccf6afeb9ccdec60fd862cee8ea028417f0311114c24a37890245.
+No acquired movement, transition or recovery skill is established.
+
+SAME endpoint segment4 launched with existing supervisor/watcher and is QUEUED,
+not yet learning at16:11:06. Supervisor3305233/start19143853, watcher3305242 active;
+artifacts/runtime/mobility-segment4-20261107. Service deadline16:37:24.073648,
+watcher16:36:54.073648; unchanged CPU6GiB/one thread/CUDAhidden900/960/990s bounds,
+45s admission margin. Restore only exact native/program/replay/optimizer/RNG;
+first new update must be9861/9349. No duplicate or queue-priority changes.
+
+Prepared separate human_fly/mobility_evaluation.py: a131072-row complete-endpoint
+guard, dynamic command capture around unchanged native steps, post-step metric
+alignment, first-step-invalid handling, full-fall rejection, and checksummed
+command/case receipts. Initial t0 is excluded from executed interval metrics; the
+old fixed1m/s diagnostic is retained separately. All25 training sources and old
+recorder remain unchanged. No intermediate weights loaded or evaluated.
+
+SIX new interface tests are QUEUED, not qualified. They use synthetic traces and
+mocked integration, then reject actual incomplete segment3 before loading weights;
+zero physical decisions/inference/optimizer/GPU. Read
+ops/mobility-evaluation-interface-20261107.md. Root
+artifacts/verification/mobility-evaluation-interface-20261107; console/scope use
+that prefix under artifacts/runtime. Owner3343443/start19163777, generic watcher
+3354426 active, deadline16:20:59.633261. CPU3GiB/180worker/210AIRA/600absolute
+including queue; one thread/CUDAhidden, task scratch. BOTH owned sections at16:11
+show these two queued requests and no running scope. Preserve any failure or
+zero-work queue expiry; do not repeat completed checks. Six interface passes alone
+will NOT qualify dynamic native parity or the full600-case review/summary/viewer.
+
+The already passed600-case matrix and five metric checks are reused by hash.
+Remaining native qualification must pin every consumed adapter dependency,
+including the reused TaskMeanActor, and verify actual command/physical/force/load
+parity before endpoint physics. Old100k baseline/pins/finals/closed campaigns
+remain unchanged. No GPU or new Claude consultation in this review.
+
 ## 7 November 15:48 — mobility segment2 verified; segment3 queued; acquisition matrix sealed
 
 Actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections checked.

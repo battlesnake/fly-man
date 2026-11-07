@@ -1,3 +1,33 @@
+## 7 November 05:47 — fifteenth segment verified; sixteenth segment admitted
+
+Segment 15 was admitted after waiting and ended normally at 05:45:31.386020:
+worker/AIRA exit 0, systemd inactive/successful, supervisor 413538 absent. Checked
+actual Tallinn time, markers, handoff and both AIRA sections; no owner remained.
+`scripts.start_native_task --verify 15` passed at 05:46:13.349033, including all
+sealed source, pin and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 53,200 cumulative learning transitions / 52,688 updates, adding 3,469 of
+each and 7,744 physical decisions. Cumulative physical 124,750 / excluded tails
+71,550; 954 completed training falls, zero truncations. Scope 877.885619 s,
+peak 4,213,084,160 bytes under 6 GiB; learner 870.801785 s, setup 7.193601 s,
+checkpoint 5.512314 s. Result SHA
+f093e17bff1e99cb571278f4d3e29cb2a8131e35c6d61f785d2688499a7cec68;
+learner SHA 22049766341bf40b672f8d678475836771b176adb12a83a7f0d00547f34cbddd.
+Saved replay metadata records total53,200/capacity50,000 and19,014bytes/row;
+its fixed array allocation remains950,700,000bytes. No capacity or method change.
+Passing halfway is not an evaluation, selection or recovery milestone.
+
+Only the same endpoint continued as segment 16. At 05:46:43 actual admission
+confirmed supervisor 612437/start 15417771, active watcher 612465, CPU6GiB/one
+thread, CUDA hidden/zero VRAM and no owned queue. Episode954 restored at tick41
+from the verified native snapshot; first new decision53,201/update52,689 observed.
+Runtime receipts:
+artifacts/runtime/native-task-segment16-20261107, including ownership-observed.json.
+Service deadline06:16:23.306624; watcher06:15:53.306624. Only actual normal exit
+and --verify16 permit segment17. Fixed endpoint, caps and08:15/08:25/08:30 shutdown
+unchanged; save a normal checkpoint if unfinished. Completed stages, pins/finals
+and closed campaigns preserved; no GPU migration or fresh retry.
+
 ## 7 November 05:30 — fourteenth segment verified; fifteenth segment queued
 
 Segment 14 ended normally at 05:29:11.689938: worker/AIRA exit 0, systemd inactive

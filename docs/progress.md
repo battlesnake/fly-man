@@ -1,3 +1,37 @@
+## 7 November18:19 — segment9 verified; same endpoint segment10 queued
+
+Checked actual Tallinn time/latest messages, unchanged pause/hold markers and
+BOTH host AIRA sections. No owned scope or queued request remained before launch.
+Segment9 ended normally18:16:49.494400; existing verifier passed18:17:38.365650.
+Worker/AIRA/service/watcher normal, supervisor791112 absent, no failure.json.
+All sealed sources/pins and checkpoint artifacts passed verification. Saved28,541
+learning rows/28,029 updates,66,416 physical decisions/37,875 excluded fall-tail
+decisions. All505 completed training episodes fell; zero truncations, teacher
+queries or CUDA. Added2,553 learning rows/updates and5,928 physical decisions.
+Live episode505tick24 retains isolated goal11(0,-.5)m/s, started at28,517 rows.
+This is still isolated-command acquisition; neither transitions nor useful
+movement/recovery are established. No intermediate actor is selected.
+
+Result d0a30c29ee871f0176e6f87c772d5134a1594ac13b537d1abeda65c795492b80;
+learner305b370c3fbba7db4a6381b19361a6169e244f2d76c971461229736091640834.
+Actual AIRA execution879.793782s/752.248526 CPU seconds, peak4,068,245,504 bytes;
+learner872.078217s/setup12.208304s/checkpoint6.819368s. Queue console lower bound
+240s; exact service duration unavailable from zero systemd monotonic timestamps.
+Full evidence in artifacts/runtime/mobility-segment9-20261107/review-receipt.json
+and segments/segment-0009/verified.json.
+
+Same fixed131072/130560 endpoint segment10 QUEUED as of18:18:28, sole owned
+request, owned running scopes empty. Supervisor1305152/start19926065, watcher
+1305196 active; runtime artifacts/runtime/mobility-segment10-20261107.
+Service18:47:46.166651/watch18:47:16.166651,45s admission margin,CPU6GiB,
+900learner/960worker/990AIRA,CUDAhidden/one thread. At admission expect first
+28,542 row/28,030 update and exact live episode505tick24 continuation. Queue
+status is not training. Only normal verified deadlines can continue the same
+endpoint. Completed600-case plan/adapter/reporting/viewer prerequisites reused;
+endpoint physics awaits actual completion. No repeated qualification/physics,
+agents, GPU, priority changes, new consultation or changes to pins/finals, old
+unfinished100k baseline and closed campaigns.
+
 ## 7 November17:59 — segment8 verified; same endpoint segment9 queued
 
 Actual Tallinn time, latest messages, unchanged pause/hold markers and BOTH host

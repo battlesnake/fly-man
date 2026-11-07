@@ -1,11 +1,11 @@
-# Current status — 7 November 2026, 17:59
+# Current status — 7 November 2026, 18:19
 
 The user has requested a separate movement-repertoire experiment: acquire useful
 movements across speeds, then physical transitions, then learn their selection
 for balance. A new CPU graph-SAC curriculum is implemented and its bounded
 engineering qualification has **passed**. A fresh fixed131,072-transition CPU
-pilot has completed eight normal segments at25,988 learning rows/25,476 updates;
-460 completed training episodes fell; the latest save is at an episode boundary. Segment9
+pilot has completed nine normal segments at28,541 learning rows/28,029 updates;
+505 completed training episodes fell and one live episode was saved. Segment10
 is queued to continue the same verified checkpoint on CPU. It
 starts with stop/brake and travel forward/back/left/right, followed by continuous-
 episode command changes after65536 rows. A saved-data audit confirms all13 target

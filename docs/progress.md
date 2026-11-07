@@ -1,3 +1,35 @@
+## 7 November 23:03 — recurrent segment6 verified; segment7 queued
+
+Segment6 finished normally at23:01:40.942871. Actual service inactive/success/0,
+worker0 and AIRA normal0 checked before --verify6 passed. Source/spec/checkpoint
+identities and previous result chain match; no failure artifact. Added1792
+learning transitions and113 optimizer windows. Cumulative10496 rows/656 windows
+comprise41 completed rollouts, with no pending rows or update cursor. This is an
+ordinary deadline, not the fixed endpoint. Live native/program/neural state and
+all RNG remain preserved across the rollout boundary.
+Checkpoint SHA ed1f3c8f7b2015c45a52ad214c6c3e7731a93936d7cd329b11ef608fd87650bd;
+run-state SHA e1132c461d7ae8434e9917fef5882742597a583ee249de78f1dc47724e1cb65d.
+
+Segment cost4267 physical decisions,840.388938 learner seconds;
+AIRA847.355139s,peak3560910848bytes. Cumulative24521 physical decisions include
+14025 excluded full-fall-tail decisions. All187 completed training episodes fell;
+live episode187 has80 learning rows. Saved event durations are0.68–2.74s,
+mean1.114011s,median1.08s; checkpoint-crossing episodes are counted once. These
+changing-policy observations do not establish better movement or stability.
+No repeated physics, qualifications or optimizer work in this review; no teacher
+or GPU use. Receipt:
+artifacts/runtime/recurrent-mobility-segment6-20261107/segment-review.json.
+The completed command-exposure audit remains preserved and reusable.
+
+Both host AIRA sections were empty before continuation. The unchanged launcher
+queued segment7, supervisor2166366/start21633869, with its generic exact-owner
+watcher. At23:03:01 it was the sole queued project job, no running project scope;
+host startticks and both service owners match. CPU8GiB/one thread,
+900learner/960outer/990AIRA,service23:32:25.283420,watch23:31:55.283420,45s margin.
+Inspect actual admission and normal exit before verify7 and any same-endpoint
+segment8. No duplicate work, priority changes or unrelated-job actions. Old
+shallow pilot, closed campaigns, retained pins and unopened finals unchanged.
+
 ## 7 November 22:41 — recurrent segment5 verified; segment6 queued
 
 Segment5 finished normally at22:39:47.466897. Actual service inactive/success/0,

@@ -1,3 +1,26 @@
+## 7 November 20:52 — runner qualification alarm verified; existing owners retained
+
+The delayed runner alarm was resolved with the existing verification command,
+without repeating its tests or physics. All four child exits and console hashes,
+20 source hashes, normal worker/AIRA/systemd exit, retained assets and sealed
+production specification still match. Report
+20cf15638077de3437e5155c23864533b579cf79d086b3242879e9dadee07466
+confirms exact partial collection, optimizer cursor, neural/native/program and
+RNG restoration. Its original cost remains 32 discarded physical decisions and
+16 discarded optimizer executions; scope 60.044385 seconds, peak 2608078848 bytes.
+This alarm incurred no new physical decisions or optimizer executions.
+
+At actual Tallinn 20:52:32, the host AIRA running section was empty. The two
+existing queued owners remain production segment1 (4192527/start20769054) and
+two new mock routing tests (115025/start20812305), with exact host identities and
+existing bounded watchers. Neither queue is a training/test result. No duplicate
+continuation, GPU work, priority change or unrelated-job action was launched.
+Pause/hold and both retained pins match. Receipt:
+artifacts/runtime/recurrent-runner-20261107/completed-alarm-review-20261107T205232.json.
+Next: inspect actual admission/results through those owners; preserve any
+zero-work queue expiry separately from model failures. The recurrent endpoint
+and its stateful native evaluation qualification remain unfinished.
+
 ## 7 November 20:48 — native qualification alarm closed with saved evidence
 
 Reused the completed32-decision native recurrent qualification. Its report

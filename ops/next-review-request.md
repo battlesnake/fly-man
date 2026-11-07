@@ -1,4 +1,4 @@
-# Current — 7 November20:41: full recurrent method qualified; fresh segment1 QUEUED
+# Current — 7 November 20:52: full recurrent method qualified; fresh segment1 QUEUED
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
@@ -73,3 +73,12 @@ existing productionsegment1 and newroutingtest queued, with both startticks
 verified. Native32-decision completion alarm reused saved PASS/normalexit/20source
 hashes; no new job or repeatedphysics. Do not interpret its historical
 "no production launched when armed" sentence as current ownership.
+
+Runner alarm also resolved at 20:52:32 with the existing verification command:
+all four child exits/consoles, 20 source hashes, normal worker/AIRA/service exit,
+pins and production spec unchanged. No repeated work. Receipt
+artifacts/runtime/recurrent-runner-20261107/completed-alarm-review-20261107T205232.json.
+Both host AIRA sections checked again: no running project scope; the same two
+queued owners above, both exact startticks verified. Production has not started
+learning and the two new routing tests have not passed. Existing watchers own
+their admission/deadline reviews; do not launch replacements from stale alarms.

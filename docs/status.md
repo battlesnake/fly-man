@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 20:41
+# Current status — 7 November 2026, 20:52
 
 The requested full recurrent replacement is implemented and qualified: all
 138,639 available brain neurons and15,091,983 connections, persistent neural
@@ -6,7 +6,10 @@ activity, and sequence PPO with64-step gradient windows. Ten unit/interface
 checks, full-graph gradients,32 native checkpoint-parity decisions and four real
 CLI continuation checks passed. The separate fresh131,072-transition learner is
 sealed and its first bounded CPU segment is QUEUED; queue admission is not
-training. Source and output ownership are in
+training. At 20:52 both host AIRA sections showed no running project work and
+two queued jobs: this learner and separate mock evaluation-routing tests.
+The runner completion alarm reused verified evidence without repeating work.
+Source and output ownership are in
 [the current handoff](../ops/next-review-request.md).
 
 The old shallow pilot stopped normally after segment14 at43,872transitions and
@@ -19,11 +22,11 @@ Previous method, now superseded: the user requested a movement-repertoire experi
 movements across speeds, then physical transitions, then learn their selection
 for balance. A new CPU graph-SAC curriculum is implemented and its bounded
 engineering qualification has **passed**. A fresh fixed131,072-transition CPU
-pilot has completed thirteen normal segments at40,828 learning rows/40,316 updates;
-704 completed training episodes fell and one live episode was saved. Segment14
-is queued to continue the same verified checkpoint on CPU. It
-starts with stop/brake and travel forward/back/left/right, followed by continuous-
-episode command changes after65536 rows. A saved-data audit confirms all13 target
+pilot stopped after fourteen normal segments at43,872 learning rows/43,360 updates;
+752 completed training episodes fell and one live episode was saved. Its weights
+and checkpoint remain preserved, with no further continuation. Its curriculum
+started with stop/brake and travel forward/back/left/right; the planned continuous-
+episode command changes after65536 rows were not reached. A saved-data audit confirms all13 target
 combinations received266–379 rows in the first segment. No acquired movement or
 recovery skills are claimed. See the
 [experiment specification](../ops/mobility-repertoire-20261107.md). The unfinished

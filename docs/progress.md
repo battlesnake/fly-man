@@ -1,3 +1,36 @@
+## 7 November 19:02 — segment11 verified; same endpoint segment12 queued
+
+Checked actual Tallinn time, latest messages, unchanged pause/hold markers and
+BOTH host AIRA sections. Both owned sections were empty before continuation.
+Segment11 ended normally at18:59:34.545429; the existing verifier passed at
+19:00:26.543990. Worker/AIRA/service/watcher normal, supervisor1759956 absent,
+no failure.json. All sealed sources, pins and checkpoint artifacts verified.
+Saved34,439 learning rows/33,927 updates,79,439 physical decisions/45,000 excluded
+fall-tail decisions. All600 completed TRAINING episodes fell; zero truncations,
+teacher queries or CUDA. The prospective600-case endpoint evaluation has not run.
+Added2,892 learning rows/updates and6,192 physical decisions. Live episode600tick21
+retains isolated goal2(.5,0)m/s, started at34,418 rows. The fixed transition phase
+has not started, and no acquired movement or recovery skill is claimed.
+
+Result eb1e9115875be94fb3bdaa4ae5d020c1cb998788a5f376c3c93088b94821610c;
+learner88208e91470dbc068b6c4fcbf1757e2cc335779547f9a348400ff27aa65c4492.
+AIRA execution878.271493s/808.551027 CPU seconds, peak4,070,678,528 bytes;
+learner871.549594s/setup9.944448s/checkpoint6.399560s. Queue console lower bound
+240s, separate from computation. Exact service duration unavailable from zero
+systemd timestamps. Full evidence in artifacts/runtime/mobility-segment11-20261107/review-receipt.json
+and segments/segment-0011/verified.json.
+
+At19:01:12 segment12 is the sole owned QUEUED request; owned running scopes empty.
+Supervisor2571779/start20182867, generic watcher2571795 active; runtime
+artifacts/runtime/mobility-segment12-20261107. Service19:30:34.003651,
+watcher19:30:04.003651,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+CUDAhidden/one thread. At admission expect first34,440 row/33,928 update and exact
+live episode600tick21 continuation. Queued is not training. Same131072/130560
+endpoint, verified normal deadlines only; no failed actors or intermediate selection.
+Completed evaluation engineering reused; physical review awaits the fixed endpoint.
+No repeated physics/qualifications, agents, GPU, priority changes, new consultation
+or changes to pins/finals, old unfinished100k baseline or closed campaigns.
+
 ## 7 November18:42 — segment10 verified; same endpoint segment11 queued
 
 Checked actual Tallinn time, latest messages, unchanged pause/hold markers and

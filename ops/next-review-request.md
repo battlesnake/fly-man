@@ -1,28 +1,29 @@
-# Current — 7 November18:42: segment11 QUEUED; mobility viewer COMPLETE
+# Current — 7 November19:02: segment12 QUEUED; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
 Daytime CPU mobility work authorized; no production GPU path. Fixed spec
 7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-Only owned job QUEUED: human-fly-mobility-segment11-20261107,
-supervisor1759956/start20064242,watcher1759965 active. Runtime
-artifacts/runtime/mobility-segment11-20261107. Service19:10:47.885265,
-watch19:10:17.885265,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+Only owned job QUEUED: human-fly-mobility-segment12-20261107,
+supervisor2571779/start20182867,watcher2571795 active. Runtime
+artifacts/runtime/mobility-segment12-20261107. Service19:30:34.003651,
+watch19:30:04.003651,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
 CUDAhidden/all threads1. Queued is not learning. At actual admission verify owner,
-first31548row/31036update and restored episode556tick41 isolatedgoal10(0,-.25)m/s.
+first34440row/33928update and restored episode600tick21 isolatedgoal2(.5,0)m/s.
 Exact native/program/learner/replay/RNG restore; no saved case replayed.
 Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
 Do not duplicate any running or queued native-task/mobility continuation.
 
-Segment10 NORMAL exit18:40:04.133582,verified18:40:40.714427.31547learning/
-31035updates/73247physical/41700excludedtails;556training falls,zero truncations/
-teacher/CUDA/failure. Resultb886d91e66e2f7fc6c28ad92e1ac617b965dd03a5ec5e4c1508f9db8752263ff,
-learner7aea825b2b0c3ad0f4aafae66001c66f2d49e10f69036d3bd568db4e3df7384e.
-Scope878.024750s,812.859586CPU seconds,peak4299329536B; queue lower bound450s.
+Segment11 NORMAL exit18:59:34.545429,verified19:00:26.543990.34439learning/
+33927updates/79439physical/45000excludedtails;600training falls,zero truncations/
+teacher/CUDA/failure. These are training episodes, not the600-case endpoint review.
+Resulteb1e9115875be94fb3bdaa4ae5d020c1cb998788a5f376c3c93088b94821610c,
+learner88208e91470dbc068b6c4fcbf1757e2cc335779547f9a348400ff27aa65c4492.
+Scope878.271493s,808.551027CPU seconds,peak4070678528B; queue lower bound240s.
 Exact service duration unavailable because systemd timestamps zero. Evidence in
-runtime segment10/review-receipt.json. After ACTUAL normal segment11 exit run
-scripts.start_mobility --verify 11, then SAME endpoint --segment 12. Failed/signalled/
+runtime segment11/review-receipt.json. After ACTUAL normal segment12 exit run
+scripts.start_mobility --verify 12, then SAME endpoint --segment 13. Failed/signalled/
 missing actors cannot resume, no fresh retry/intermediate selection/extra updates.
 Exactly131072learning/130560updates; isolated stage first65536, then within-episode
 ramps. Five intentions are not skills; no recovery selector until physical admission.

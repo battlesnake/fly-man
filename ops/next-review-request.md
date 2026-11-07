@@ -1,4 +1,39 @@
-# Current — 7 November 08:08: CPU task segment 25 ACTIVE; final overnight segment
+# Current — 7 November 08:24: overnight batch CLOSED; no active owner
+
+Checked actual Tallinn time, markers and BOTH owned host AIRA sections. At 08:23:13
+running/queued sections were EMPTY, no active project services, successful empty
+GPU-compute query. Segment25 and its exact-owner watcher are inactive/successful;
+supervisor2723559 is absent. No segment26 launch in this overnight batch. The
+08:15/08:25/08:30 shutdown is complete; stale completion alarms do not restart work.
+Separately authorized daytime work is not revoked by this closure.
+
+Read ops/native-task-run-20261107.md. Segment25 NORMAL exit 08:22:00,
+verified 08:22:31: cumulative87,374learning/86,862updates,198,674physical/
+111,300excluded tails,1,484training falls,zero truncations/failure/teacher queries.
+Its scope875.030711s,peak4,066,652,160B. All25 production scopes:21,869.969766s,
+20,133.124448CPU seconds,maxpeak4,382,380,032B. Costs exclude engineering and queues.
+Reconciled receipt artifacts/review/overnight-close-20261107/report.json.
+
+Checkpoint artifacts/task-learning/native-sac-20261107/segments/segment-0025;
+resultSHA b1b1a7a19bca57c133a79789799e7141d043f7f23d5939e0a20d1a80c6c2b3a1;
+learnerSHA d705c9dda141c6e10c0846a279bc6ace8b6090ca4d5dcf56d30901488ba5591b.
+Live episode1484tick29, exact optimizer/replay/native/behavior RNG state saved.
+12,626learning transitions/updates remain to the SAME100k/99,488 endpoint. This
+is an ordinary-deadline checkpoint, NOT completion, rejection or promotion.
+In a later authorized window, recheck actual time/latest instructions/markers and
+both ownership sections; --verify25 then --segment26 may continue only this endpoint.
+No failed/signalled/engineering weights, fresh retry, GPU migration or selection.
+Replay50k/950,700,000array bytes and500k physical cap unchanged. Current GPU
+production pacing remains unqualified; original failed gate/repairs preserved.
+
+The700-case task adapter/viewer is complete and waits for actual endpoint
+completion. No repeated qualifications, native cases, gallery or exposure audit.
+Old27fits/13500cases/teachercollection/predictors stay CLOSED, retained pins/finals
+unchanged. Record actual remaining work and costs; no recovery gain is established.
+
+---
+
+# Previous — 7 November 08:08: CPU task segment 25 ACTIVE; final overnight segment
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
 No agents or duplicates. Only owner at 08:07:47:

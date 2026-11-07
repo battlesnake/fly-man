@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 08:08
+# Current status — 7 November 2026, 08:24
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -29,10 +29,13 @@ falls and their full tails are preserved. The job took15.0s and peaked at2.41GB.
 The first fresh online task learner is progressing on CPU: a fixed100,000 new
 transitions and99,488 SAC updates, covering stop/slow/forward commands and mild
 pushes without teacher targets. It has not completed or established improved
-balance. Twenty-four verified normal segments saved 83,798 transitions / 83,286
-updates and 1,431 training falls, with no reported failure or teacher queries.
-Segment 25 is admitted on CPU, resuming the saved live episode at tick 31. This
-is the final overnight segment, with service shutdown bounded to 08:25.
+balance. The overnight batch is CLOSED: 25 verified normal segments saved
+87,374 transitions / 86,862 updates and 1,484 training falls, with no production
+failure or teacher queries. Segment 25 exited normally at 08:22; verification
+passed. At 08:23 both owned AIRA sections, active project services and the GPU
+compute query were empty. The exact checkpoint preserves live episode 1484 at
+tick 29. Another 12,626 transitions/updates remain for a later authorized window;
+no endpoint evaluation or model promotion has occurred.
 Replay remains capped at 50,000 rows. Bounded segments
 restore only verified normal deadlines; GPU pacing
 admission remains open. The700-case endpoint review is sealed and awaits the

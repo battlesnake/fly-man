@@ -1,3 +1,63 @@
+## 7 November 08:24 — overnight batch CLOSED; fixed task endpoint unfinished
+
+The 08:15 closing alarm was handled at actual Tallinn time 08:15:17. No new
+experiment or continuation launched. Both AIRA sections and project services
+showed only the already bounded CPU segment 25; GPU compute query was empty.
+Its normal checkpoint path was allowed to finish within the existing 08:25 bound;
+no signal was sent that would turn its state into an excluded failed actor.
+
+Segment 25 finished normally at 08:22:00.347782 after waited admission. Worker and
+AIRA exit 0, systemd inactive/successful, exact supervisor 2723559 absent, watcher
+inactive/successful. `scripts.start_native_task --verify 25` passed at
+08:22:31.136122, including all sealed sources, retained pins and checkpoint hashes.
+No production failure, teacher queries or CUDA. Added 3,576 learning transitions /
+updates and 7,551 physical decisions. Scope 875.030711 s, peak 4,066,652,160 bytes;
+setup 7.961092 s, checkpoint 4.400846 s, learner 869.547386 s.
+
+The 25 verified production segments reconcile to:
+
+- 87,374 / 100,000 learning transitions and 86,862 / 99,488 SAC updates.
+- 198,674 physical decisions, including 111,300 excluded full-fall tail decisions.
+- 1,484 completed training falls, zero 30-second truncations; not an endpoint
+  evaluation, evidence of robust walking or a recovery improvement.
+- 21,869.969766 s (6.075 h) summed admitted scope execution, excluding queue waits;
+  20,133.124448 s (5.593 CPU h), maximum scope peak 4,382,380,032 bytes under 6 GiB.
+  Setup total 157.401132 s and checkpoint total 99.576300 s are included in execution.
+  These are production-only costs; discarded engineering costs remain separately
+  recorded in their original receipts. Replay stays capped at 50,000 rows /
+  950,700,000 array bytes. No data, objective, optimizer or endpoint change.
+
+Checkpoint: artifacts/task-learning/native-sac-20261107/segments/segment-0025.
+Result SHA b1b1a7a19bca57c133a79789799e7141d043f7f23d5939e0a20d1a80c6c2b3a1;
+learner SHA d705c9dda141c6e10c0846a279bc6ace8b6090ca4d5dcf56d30901488ba5591b.
+Live episode 1484 is saved at tick 29 with exact native/monitor/force/command state,
+learner/optimizers, replay and RNGs. 12,626 learning transitions and updates remain.
+It is an eligible ordinary-deadline checkpoint, not a completed or promoted model.
+
+Closing audit at 08:23:13 confirmed BOTH owned AIRA sections empty, no active
+project services and a successful empty GPU-compute query. Old failed GPU batch2
+and teacher-summary services remain historical evidence, not active jobs. No
+unrelated process or queue priority was changed. Receipt and reconciled segment
+identities: artifacts/review/overnight-close-20261107/report.json; initial winding-
+down observations and verified prefix are preserved alongside it.
+
+Other completed work this night: native recorder/graph-SAC/replay/runner engineering,
+the sealed 700-case endpoint adapter and command-aware viewer preparation, saved
+reward/exposure/observation analysis, and the 40-clip privileged-teacher gallery.
+All engineering rows/weights remain excluded. The original CUDA cold wall-time
+pacing gate remains FAILED; metadata/parser failures and narrow artifact repairs
+are preserved. Small device-activity profiles do not admit GPU production. No
+new Claude discussion occurred during these segment reviews; completed research
+and prior consultations remain separately documented.
+
+Next: in a later authorized window, recheck time/markers/BOTH ownership sections,
+verify segment25 and continue only this SAME fixed endpoint with segment26 and
+exact restore. No more overnight launches. At actual 100k/99,488 completion run the
+already prepared 700-case physical review, full-fall replays and task metrics.
+Do not reopen the closed 27-fit/13,500-case campaign, collection or predictors.
+Both retained pins and unopened finals remain unchanged. This closes the batch,
+not the unfinished research objective or separately authorized daytime work.
+
 ## 7 November 08:08 — twenty-fourth segment verified; final overnight segment admitted
 
 Segment 24 ended normally at 08:06:18.425114 after waited admission: worker/AIRA

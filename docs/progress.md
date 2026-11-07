@@ -1,3 +1,34 @@
+## 7 November 03:21 — sixth segment verified; seventh segment admitted
+
+Checked actual Tallinn time, latest markers/handoff and both owned AIRA sections.
+Segment6 ended normally at03:19:48.454863: worker/AIRA exit0, systemd inactive and
+successful, supervisor3579986 gone. No owned running or queued work remained.
+`scripts.start_native_task --verify 6` passed at03:20:19.539404, checking sealed
+sources/pins and native/learner/replay checkpoint artifacts. No failure or CUDA;
+teacher queries remain zero. Completed engineering and physical checks were reused.
+
+Saved21,403 learning transitions/20,891 updates; this segment added3,575 of each
+and8,000 physical decisions. Cumulative physical51,853, excluded full-fall tails
+30,450, completed training falls406, truncations0. Scope874.503832s,
+peak4,104,175,616bytes under6GiB; learner869.943707s, setup3.557242s,
+checkpoint4.456867s. Result SHA
+93abc2ff7577097df12faaa5a8c658faee158d767ee5771d971348d631d59bf4;
+learner SHAe0532250adb6d7cdfdc621a39d47d52cb41e938320ec7f01e58892a90bcd0795.
+Training counts are not endpoint performance or evidence of recovery.
+
+Started only the SAME fixed endpoint's segment7. Actual admission at03:20:46:
+supervisor3694057/start14542054, watcher3694102 active, CPU6GiB/one thread,
+CUDA hidden/zero VRAM and no owned queued work. Exact episode406 native snapshot
+restored at tick1; first new decision21,404/update20,892 was observed. Runtime
+evidence: artifacts/runtime/native-task-segment7-20261107,
+including ownership-observed.json. Service deadline03:50:26.059742 and watcher
+03:49:56.059742. Only normal exit and --verify7 may admit segment8.
+
+Fixed100k/99,488 endpoint,50k replay,500k physical cap and08:15/08:25/08:30 limits
+unchanged; save a normal checkpoint if unfinished. No intermediate evaluation,
+selection, GPU migration, pin/final-test change or reopening of closed campaigns.
+The700-case task evaluator and saved-viewer preparation remain ready for completion.
+
 ## 7 November 03:06 — fifth segment verified; sixth segment admitted
 
 Segment5 finished normally at03:04:32.318047. Worker/AIRA exit0, systemd inactive

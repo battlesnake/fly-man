@@ -1,3 +1,49 @@
+## 7 November16:49 — reporting verified; dynamic saved-trace viewer queued
+
+The16:30 native-review alarm arrived after its32-decision qualification was already
+verified. Reused that completed evidence; no repeated native steps or actor work.
+Actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections checked.
+Segment5 ACTIVE, supervisor3546427/start19288637, learner3630267/start19339193,
+CUDAhidden/OMP+OpenBLAS+MKL1,6,442,450,944B cap. Correct first13428/12916 update,
+episode247tick58 restored from exact segment4 final hashes; admission receipt
+artifacts/runtime/mobility-segment5-20261107/admission-verified.json. At16:48:50
+saved progress14848learning/14336updates/34948physical/20100excludedtails,
+268completed training falls,zero truncations/teacher calls. Still isolated-goal
+acquisition; no intermediate evaluation or acquired movement claim. Existing
+segment watcher and17:01:31.907391 service deadline remain, no duplicate.
+
+The six new reporting/runner tests PASSED with zero physics/inference/optimizer.
+Scope4.851559s,peak270,630,912B,outer/AIRAexit0/normal, exact owner gone. Saved
+engineering diagnostics retain2ms load timing and crop at outcome; report/source/
+prerequisite/diagnostic hashes verified. Root
+artifacts/verification/mobility-review-runner-20261107/verified.json;
+reportb1120d5dbf90dfe54a50603b44f07e7114c87cb7ef5e21b504f6a49bdd5cfdd4.
+No repeated earlier interface/native/plan checks. This does not admit an incomplete
+endpoint or establish acquisition/recovery.
+
+Prepared a separate dynamic-command overlay and complete600-case saved-result
+builder. Historical scene/force drawing, recorder, actor and25training sources
+remain byte-identical. Initial states have no executed command/error; subsequent
+frames use the preceding recorded interval's command, horizontal tracking error,
+load timing and diagnostic hip-axis heading. Full fall tails remain visible.
+Builder requires complete verified endpoint/review, checksummed shards and matching
+recomputed summaries; no actor loading or checkpoint selection.
+
+New display check QUEUED, not passed: human-fly-mobility-review-viewer-20261107,
+supervisor3706263/start19386734,session60577; exact-owner generic watcher attached,
+deadline17:03:09.208135. Read ops/mobility-review-viewer-20261107.md. CPU3GiB,
+330worker/360AIRA/900absolute including queue, one thread/CUDAhidden. Three new
+Python/three JS checks, then one softwareSwiftShader session on saved dynamic
+engineering trace, archived full fall with explicitly counterfactual zero-command
+overlay, and synthetic initial-only invalid. ZERO new physics/inference/optimizer.
+Root artifacts/verification/mobility-review-viewer-20261107; runtime console/scope
+same prefix. Inspect actual report/failure/exit, initial/mid/final commands and
+screenshots/commands.png before visual/verified receipt. Preserve failures, no
+blind retry. Queue expiry before work is not a model failure. No queue priority
+changes. Physical600-case evaluation still requires this viewer and completion
+of the fixed131072/130560 learner. Pins/finals/oldbaseline/closedcampaigns unchanged.
+No GPU use or new Claude consultation in this review.
+
 ## 7 November16:37 — segment4 verified; native adapter passed; runner checks queued
 
 Actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections checked.

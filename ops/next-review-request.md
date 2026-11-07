@@ -1,4 +1,52 @@
-# Current — 7 November16:37: segment5 and review-runner checks QUEUED
+# Current — 7 November16:49: segment5 ACTIVE; saved viewer check QUEUED
+
+Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
+AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
+Daytime CPU movement-repertoire work explicitly authorized; no production GPU path.
+
+ONE production CPU learner active: human-fly-mobility-segment5-20261107,
+supervisor3546427/start19288637,learner3630267/start19339193.6GiB cap,CUDAhidden,
+all threads1; admission-verified.json under artifacts/runtime/mobility-segment5-20261107.
+Correct first13428/12916 update and episode247tick58 restore from segment4 hashes.
+At16:48:50 saved14848rows/14336updates/34948physical/20100excludedtails,
+268completed training falls,zero truncations/teacher calls. Existing watcher3546462,
+service17:01:31.907391/watch17:01:01.907391,45s margin; no duplicate.
+Only after ACTUAL normal exit run scripts.start_mobility --verify5, then SAME
+fixed endpoint --segment6. Never resume failed/signalled/missing actors, select
+intermediates or add updates. Goal131072rows/130560updates; first65536isolated,
+then within-episode transitions. All25training sources immutable. No acquired
+skills/recovery selector or motor promotion yet. Pins/finals unchanged.
+
+Saved viewer check QUEUED, NOT passed: human-fly-mobility-review-viewer-20261107,
+supervisor3706263/start19386734,session60577,watcher bound until17:03:09.208135.
+Read ops/mobility-review-viewer-20261107.md. Root
+artifacts/verification/mobility-review-viewer-20261107; console/scope prefix in
+artifacts/runtime; watcher manifest/result under prefix-watch. CPU3GiB,
+330worker/360AIRA/900absolute including queue,CUDAhidden/one thread,software only.
+Three Python+three JS checks then initial/mid/final command and replay browser
+checks on saved engineering traces. ZERO new physics/inference/optimizer/GPU.
+Archived fall has explicitly counterfactual zero-command overlay; initial-only
+invalid is synthetic. Do not confuse display requests with executed behavior.
+Inspect report/failure/source hashes and normal exit, actual screenshots and
+commands.png before verified/pipeline receipt. Preserve failures/partial output;
+no blind repeated browser startup or native replay. If queue expires before work,
+record zero-work queue outcome, not model failure. No priority stealing.
+
+Reporting/600-case runner tests COMPLETE/PASSED6,0physics/inference/optimizer,
+outer/AIRAexit0normal,scope4.851559s/peak270630912B. Verified receipt under
+artifacts/verification/mobility-review-runner-20261107,
+reportb1120d5dbf90dfe54a50603b44f07e7114c87cb7ef5e21b504f6a49bdd5cfdd4.
+Native32-decision parity/interface6tests/600-case plan/fivemetric tests all
+COMPLETE; do not repeat. Native report334b44f8df692db9382267a032e0fc2f511cbf0aa53bb85d5b78a334599cd9b9,
+cases6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78.
+Full review requires fixed complete learner and passed viewer; no endpoint physics
+launched.100cases/family share ten source families; subgroups20cases, pointwise
+cluster uncertainty/missingness retained. Old100k baseline87374preserved; old27fits/
+13500cases/collection/predictors closed. Night08:15stoplaunch/08:25jobs/08:30report.
+
+---
+
+# Previous — 7 November16:37: segment5 and review-runner checks QUEUED
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.

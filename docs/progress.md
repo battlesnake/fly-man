@@ -1,3 +1,34 @@
+## 7 November 22:41 — recurrent segment5 verified; segment6 queued
+
+Segment5 finished normally at22:39:47.466897. Actual service inactive/success/0,
+worker0 and AIRA normal0 checked before --verify5 passed. Source/spec/checkpoint
+and prior-result identities match; no failure artifact. Added1714 learning rows
+and111 optimizer windows. Cumulative8704 rows/543 windows comprise33 completed
+rollouts plus256 saved rows at optimizer cursor15. Partial optimization, neural
+activity, native/program state and RNG remain preserved for the same endpoint.
+Checkpointbfeaff712835450f603c05a17544e6733ebf7d148737b3c3d5b6d56662cb63c1;
+run-state415a51c0822a89bd3370a86217a6e89adc6988277a72ddf2ef5d9307f17b709e.
+
+Segment cost4114 physical decisions,847.970898 learner seconds;
+AIRA855.279338s,peak3821060096bytes. Cumulative20254 physical decisions include
+11550 excluded full-fall-tail decisions. All154 completed training episodes fell;
+one episode remains live with35 rows. Saved event durations are0.76–2.74s,
+mean1.125844s,median1.10s, counting checkpoint-crossing episodes once. These
+changing-policy training observations do not establish improved movement or
+balance. No repeated native cases, qualifications or optimizer work in this
+review; no teacher/GPU. Receipt:
+artifacts/runtime/recurrent-mobility-segment5-20261107/segment-review.json.
+The completed segment4 command-exposure audit remains reusable, without rerun.
+
+Both host AIRA sections were empty before continuation. The unchanged launcher
+queued segment6, supervisor1793416/start21502261, with its generic exact-owner
+watcher. At22:41:03 it was the sole queued project job, no running project scope;
+host startticks and both service owners match. CPU8GiB/one thread,
+900learner/960outer/990AIRA,service23:10:28.847302,watch23:09:58.847302,45s margin.
+Inspect actual admission/exit before verify6 and any same-endpoint segment7.
+Old shallow pilot, closed campaigns, both retained pins and unopened final tests
+remain unchanged. No duplicate work, priority changes or unrelated-job actions.
+
 ## 7 November 22:16 — recurrent segment4 verified; command exposure checked
 
 Segment4 ended normally at22:12:36.336013. Actual service inactive/success/0,

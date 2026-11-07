@@ -1,4 +1,4 @@
-# Current — 7 November 22:16: recurrent segment4 verified; segment5 QUEUED
+# Current — 7 November 22:41: recurrent segment5 verified; segment6 QUEUED
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
@@ -6,31 +6,32 @@ and all production engineering passed. Read ops/full-recurrent-mobility-20261107
 Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
 reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
 
-ONLY owned production job: human-fly-recurrent-mobility-segment5-20261107,
-PID1386149/start21340275, QUEUED at22:14:03 host check. Runtime
-artifacts/runtime/recurrent-mobility-segment5-20261107, exact-owner generic watcher.
+ONLY owned production job: human-fly-recurrent-mobility-segment6-20261107,
+PID1793416/start21502261, QUEUED at22:41:03 host check. Runtime
+artifacts/runtime/recurrent-mobility-segment6-20261107, exact-owner generic watcher.
 CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
-2026-11-07T22:43:29.345584+02:00,watch22:42:59.345584,45s admission margin.
-Segment4 ended normally at22:12:36, verified after actual service/AIRA/worker exit0:
-6990 total learning transitions,432 optimizer windows,27 complete rollouts plus
-78 collected rows, optimizer cursor0. It added1870 rows/115 windows.
-Total physical cost16140 decisions includes9150 excluded tail decisions.
-All122 completed training episodes fell (0.76–2.04s,mean1.1369s); one live episode
-has55 rows. This is early changing-policy training, not fixed-actor evaluation.
-Checkpoint375dca7bbf05e76e1ac3393303a417b0cc478f008e297648d6f808b25111e982.
-Segment4 scope842.604090s/peak3363037184bytes; no teacher/GPU.
-Saved segment-review.json under runtime recurrent-mobility-segment4-20261107;
+2026-11-07T23:10:28.847302+02:00,watch23:09:58.847302,45s admission margin.
+Segment5 ended normally at22:39:47, verified after actual service/AIRA/worker exit0:
+8704 total learning transitions,543 optimizer windows,33 complete rollouts plus
+256 saved rows at optimizer cursor15. It added1714 rows/111 windows.
+Total physical cost20254 decisions includes11550 excluded tail decisions.
+All154 completed training episodes fell (0.76–2.74s,mean1.1258s); one live episode
+has35 rows. This is early changing-policy training, not fixed-actor evaluation.
+Checkpointbfeaff712835450f603c05a17544e6733ebf7d148737b3c3d5b6d56662cb63c1.
+Segment5 scope855.279338s/peak3821060096bytes; no teacher/GPU.
+Saved segment-review.json under runtime recurrent-mobility-segment5-20261107;
 previous result/checkpoint chain verified, no repeated physics.
-Saved command-exposure-review.json confirms all13 requested goals received445–663
-rows each,6990 total. These are requested commands, not achieved velocities.
+Segment4's saved command-exposure-review.json remains complete and confirms all13
+requested goals received445–663 rows each through6990 rows. Reuse it; these are
+requested commands, not achieved velocities.
 No transition curriculum yet. Restored shard intervals are contiguous: use
 result start/end ticks, final program and restored.json; initial.json on resumed
 shards is a pre-restore constructor snapshot, not the executed start state.
 Both host AIRA sections checked before launch: empty. After launch, only this
-segment5 queued; no other project scope. Check current time/messages/pause and
+segment6 queued; no other project scope. Check current time/messages/pause and
 both sections before any action. Queued is not resumed learning.
 After normal scope/service/worker exit run scripts.start_recurrent_mobility
---verify 5. Only verified ordinary deadline may continue SAME endpoint --segment 6
+--verify 6. Only verified ordinary deadline may continue SAME endpoint --segment 7
 with exact hidden/native/program/partial
 rollout/update cursor/optimizer/RNG. Failed/signalled/missing result cannot resume;
 no automatic fresh retry. Zero-work queue expiry is NOT a model failure: audit

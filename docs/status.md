@@ -1,14 +1,14 @@
-# Current status — 7 November 2026, 21:27
+# Current status — 7 November 2026, 21:46
 
 The requested full recurrent replacement is implemented and qualified: all
 138,639 available brain neurons and15,091,983 connections, persistent neural
 activity, and sequence PPO with64-step gradient windows. Twelve unit/interface/routing
 checks, full-graph gradients,32 native checkpoint-parity decisions and four real
 CLI continuation checks passed. The separate fresh131,072-transition learner is
-sealed. Two CPU segments finished normally and verified at3087 total learning
-transitions and192 optimizer windows. All52 completed training episodes fell
+sealed. Three CPU segments finished normally and verified at5120 total learning
+transitions and317 optimizer windows. All88 completed training episodes fell
 after0.76–2.04s, with full tails preserved; no movement improvement is established.
-Segment3 is queued to restore the same checkpoint, including partial collection
+Segment4 is queued to restore the same checkpoint, including a partial update
 and persistent neural state. It is the only owned project job. The two new mock
 evaluation-routing tests also passed; actual endpoint physics remains pending.
 Source and output ownership are in

@@ -1,3 +1,33 @@
+## 7 November 21:46 — recurrent segment3 verified; segment4 queued
+
+Segment3 ended normally at21:44:18.919438. Service inactive/success/0, worker0
+and AIRA normal0 were checked before --verify3 passed. Checkpoint/source/spec
+identities and the previous result chain match; no failure artifact. Added2033
+learning transitions and125 optimizer windows. Cumulative5120 rows/317 windows
+comprise19 complete rollouts plus256 saved rows at optimizer cursor13. The
+partly completed update, neural/native/program state and RNG remain preserved.
+Checkpointce40272112378da72c8a9a69ef5edc61c5e14b47e53985b9b4994af5f9cc0488;
+run-state02c02e4fe3f34ce3dcf485fbb09fe07654ea145f3640a7989b32679136067517.
+
+Segment cost4733 physical decisions,844.688817 learner seconds;
+AIRA850.590000s,peak3702194176bytes. Total11720 physical decisions include6600
+excluded fall-tail decisions. All88 completed training episodes fell, with one
+live episode at29 rows. Saved event metadata across the three segments gives
+durations0.76–2.04s,mean1.157045s,median1.13s, counting checkpoint-crossing episodes
+once. These are changing-policy training observations, not a fixed-actor skill
+assessment. No movement/stability improvement is established. No repeated
+physics, tests or optimization from this review; no teacher/GPU.
+Receipt: artifacts/runtime/recurrent-mobility-segment3-20261107/segment-review.json.
+
+Both host AIRA sections were empty before continuation. The unchanged launcher
+queued segment4, supervisor931706/start21170867, and its exact-owner watcher.
+At21:45:42 it was the sole queued project job, with no running project scope;
+host startticks and both service owners match. CPU8GiB/one thread,
+900learner/960outer/990AIRA, service22:15:14.931346,watch22:14:44.931346,45s margin.
+Queue admission is not resumed learning. After actual normal exit verify4 before
+any same-endpoint segment5. Old shallow pilot and all closed campaigns remain
+preserved; both pins/final tests unchanged. No priority or unrelated-job changes.
+
 ## 7 November 21:27 — recurrent segment2 verified; segment3 queued
 
 Segment2 ended at21:25:22.316172 with ordinary-deadline status. Actual service

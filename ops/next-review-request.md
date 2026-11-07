@@ -1,4 +1,57 @@
-# Current — 7 November16:49: segment5 ACTIVE; saved viewer check QUEUED
+# Current — 7 November17:01: segment6 QUEUED; mobility viewer COMPLETE
+
+Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
+AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
+Daytime CPU mobility work authorized, no production GPU path. Fixed spec
+7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
+
+Only owned job QUEUED at17:01: human-fly-mobility-segment6-20261107,
+supervisor3780528/start19436072,watcher3780571 active. Runtime
+artifacts/runtime/mobility-segment6-20261107. Service17:26:06.362469,
+watch17:25:36.362469,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+CUDAhidden/all threads1. Queued is not learning. At admission verify exact owner,
+first16006row/15494update and restored episode290tick17 isolatedgoal4(-.25,0)m/s.
+Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
+No duplicate native-task/mobility continuation or queue-priority change.
+
+Segment5 NORMAL exit16:54:33.288388,verified16:55:50.268188.16005learning/
+15493updates/37755physical/21750excludedtails;290training falls,zero truncations/
+teacher/CUDA/failure. Resultb965372ce06fdaacf596bc574d88eefc1b0aaa3bf4e9e62e969545941dec41c8,
+learner13ab80a36ab9b330f07da9be25c3fd1787f9cae1f722ea180102a570cb7f8f17.
+Scope874.705177s,peak4142383104B. After ACTUAL normal segment6 exit run
+scripts.start_mobility --verify6, then SAME endpoint --segment7. Failed/signalled/
+missing actors cannot resume, no fresh retry/intermediate selection/extra updates.
+Exactly131072learning/130560updates; isolated stage first65536, then within-episode
+ramps. Five intentions are not skills; no recovery selector until physical admission.
+
+Viewer COMPLETE/PASSED and visually accepted. Root
+artifacts/verification/mobility-review-viewer-20261107,verified.json and pipeline-complete.json.
+Report8562fb51af7468b0207a5064838796f32d823306fb4e831f5bb83101cfd84e9f;
+verified47e3ad0cd21f0a4aa77e5bad1828343fd0fbef2dd40c2e1feadc2d820a1bf074.
+Six unit tests and build reused; one fresh browser completion passed9command
+checks/3ordinary+finalclips in actualSwiftShader. Screenshots and readable plot
+inspected; zero newphysics/inference/optimizer. First WebGL-start timeout andexit1
+preserved byte-identically under mobility-review-viewer-20261107-attempt1-failed;
+recovery-receipt records archive identities. No more retry, rebuild or checks.
+Zero-force fixtures only; no new nonzero-force display claim. Original plot with
+clippedtitles preserved; scripts.plot_mobility_commands makes commands-readable.png
+from immutable index.html after future completed builds. Readable plot inspected.
+All viewer owners exited, total133.076609scope seconds including original failure.
+
+Native32decision exact parity/interface6checks/600case matrix/reporting6checks
+COMPLETE, no repeats. CaseSHA6ae6f6adc556ddf50ab5c21fc80bc5544c9661b6493eb07d56c56efe3afb9c78;
+runnerreportb1120d5dbf90dfe54a50603b44f07e7114c87cb7ef5e21b504f6a49bdd5cfdd4.
+Full600-case CLI now has its display prerequisites, but REQUIRES actual complete
+131072endpoint before any evaluation. Current learner incomplete; no evaluation
+or promotion. Future physics uses bounded CPUAIRA and existing exact-owner watcher,
+verifies/skips complete case shards; failed/changed/partial refuses. Ten source
+families,100cases/family,20speed/pattern cases; preserve missingness/cluster intervals.
+All25training sources/pins/finals unchanged. Old100k87374baseline preserved;
+27fits/13500cases/collection/predictors closed. Night08:15stoplaunch/08:25jobs/08:30report.
+
+---
+
+# Previous — 7 November16:49: segment5 ACTIVE; saved viewer check QUEUED
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.

@@ -1,3 +1,49 @@
+## 7 November17:01 — viewer verified; segment5 verified, segment6 queued
+
+Actual Tallinn time/latest instructions/pause-hold and BOTH host AIRA sections
+checked. The saved viewer's three Python/three JS checks and gallery build passed,
+but initial Chromium attempt stalled at WebGL2 context entry before any clip check
+or JavaScript exception. Root cause remains unknown. Original outer/AIRAexit1,
+normal termination,66.843575s/952119296B; no physics/inference/optimizer. Complete
+original tree archived byte-identically at mobility-review-viewer-20261107-attempt1-failed;
+report40b58d5169de3772a7295817f3c633ab1d447ea050826f3d36b3f62c71a2d6f9.
+Recovery receipt preserves all original file hashes; no failed result relabelled.
+
+ONE fresh-browser completion on unchanged gallery/checker PASSED with actual
+SwiftShader,9 initial/mid/final command checks,3 ordinary/final clips, camera/
+playback/scrub controls. No tests/build/native/actor/update repeated. Scope64.793425s,
+peak491683840B,outer/AIRAexit0normal. Composite report
+8562fb51af7468b0207a5064838796f32d823306fb4e831f5bb83101cfd84e9f
+under artifacts/verification/mobility-review-viewer-20261107. Browser visual
+inspection saved: actual dynamic switching, full fall at1.18/2.36s, synthetic
+initial-only invalid and zero-force/COM view inspected. These fixtures contain
+ZERO applied force; no new nonzero-force display claim. Original commands.png
+has clipped long titles and an invisible single-state point. A separate readable
+companion plot completed and was visually inspected: wrapped labels, actual
+single-state marker, shaded excluded fall tail, unchanged recorded values. Original
+plot/gallery/qualified sources preserved. Plot outer/AIRAexit0normal,1.439609s/
+79552512B peak,CPU-only. Final visual-inspection/verified/pipeline-complete receipts
+saved in the viewer root; verified47e3ad0cd21f0a4aa77e5bad1828343fd0fbef2dd40c2e1feadc2d820a1bf074.
+Total failed+completion+plot scope133.076609s,zero newphysics/inference/optimizer.
+Use scripts.plot_mobility_commands after future completed gallery builds to produce
+the readable companion without modifying the sealed builder. No further browser
+startup or repeated checks are needed. At17:01 BOTH host AIRA sections have no
+running scope and only segment6 queued; all viewer owners have exited.
+
+Segment5 NORMAL exit16:54:33.288388, verified16:55:50.268188.16005learning/
+15493updates,37755physical/21750excluded tails,290completed training falls,
+zero truncations/teacher/CUDA/failure. Live290tick17, isolated goal4(-.25,0)m/s.
+Added2578learning/updates/5803physical;scope874.705177s/peak4142383104B;
+learner869.108313s/setup12.479016s/checkpoint3.971243s. Result
+b965372ce06fdaacf596bc574d88eefc1b0aaa3bf4e9e62e969545941dec41c8;
+learner13ab80a36ab9b330f07da9be25c3fd1787f9cae1f722ea180102a570cb7f8f17.
+Only same endpoint continued: segment6 QUEUED, supervisor3780528/start19436072,
+watcher3780571 active; runtime artifacts/runtime/mobility-segment6-20261107.
+Service17:26:06.362469/watch17:25:36.362469,6GiB/900/960/990s,45s admission margin.
+Check actual restore290tick17/first16006row15494update after admission. No duplicate,
+intermediate actor selection, GPU use, acquired skill or recovery claim. Pins/finals,
+25training sources, oldbaseline and closed campaigns unchanged.
+
 ## 7 November16:49 — reporting verified; dynamic saved-trace viewer queued
 
 At16:51:18 reconciled delayed16:42:46 reporting alarm. Existing verified report,

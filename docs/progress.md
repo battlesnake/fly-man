@@ -1,3 +1,31 @@
+## 7 November 04:06 — ninth segment verified; tenth segment admitted
+
+Actual time, pause/hold, latest handoff and both owned AIRA sections checked.
+Segment 9 finished at 04:05:26.887045 with normal worker/AIRA exit 0 and inactive,
+successful systemd service; supervisor 3975506 absent. No owned running or queued
+work remained. `scripts.start_native_task --verify 9` passed at 04:05:59.903136,
+including sealed source/pin/checkpoint hashes. No failure, teacher queries or CUDA.
+
+Saved 32,572 cumulative learning transitions / 32,060 updates, adding 3,970 of
+each. Physical cost 78,247 decisions / 45,675 excluded full-fall tail decisions;
+609 completed training falls, zero truncations. Segment physical cost 9,295.
+Scope 873.889152 s, peak 4,249,567,232 bytes under 6 GiB; learner 869.053988 s,
+setup 5.132760 s, checkpoint 3.876950 s. Result SHA
+baafd2d8c37af6270ad0e7876614e1124c629d7c4c5133d3b704331a603a11c3;
+learner SHA 0f5edf6e04d3996a0287e23dfb2306c8f8ae1b27430d035467c47998e74f956b.
+No intermediate selection, endpoint evaluation or recovery inference.
+
+Started only this endpoint's segment 10. Actual admission at 04:06:25: supervisor
+4075036/start 14816009, watcher 4075058 active; CPU 6 GiB/one thread, CUDA hidden,
+zero VRAM and no owned queue. Native episode 609 restored at tick 2 from the
+verified snapshot; first new decision 32,573/update 32,061 observed. Receipts:
+artifacts/runtime/native-task-segment10-20261107,
+including ownership-observed.json. Service deadline 04:36:05.755684, watcher
+04:35:35.755684. Only normal exit plus --verify 10 may admit segment 11.
+Fixed 100k/99,488 endpoint, replay/physical caps and 08:15/08:25/08:30 shutdown
+remain unchanged. Completed qualifications/audits/galleries are reused; both pins
+and unopened finals are preserved, with no closed campaign or GPU path reopened.
+
 ## 7 November 03:51 — eighth segment verified; ninth segment admitted
 
 Segment 8 finished normally at 03:50:12.051531: worker/AIRA exit 0, systemd

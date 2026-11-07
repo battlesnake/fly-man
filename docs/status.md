@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 03:51
+# Current status — 7 November 2026, 04:06
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -29,9 +29,9 @@ falls and their full tails are preserved. The job took15.0s and peaked at2.41GB.
 The first fresh online task learner is progressing on CPU: a fixed100,000 new
 transitions and99,488 SAC updates, covering stop/slow/forward commands and mild
 pushes without teacher targets. It has not completed or established improved
-balance. Eight verified normal segments saved 28,602 transitions / 28,090 updates
-and 538 training falls, with no reported failure or teacher queries. Segment 9 is
-admitted on CPU, resuming the saved live episode at tick 15. Bounded segments
+balance. Nine verified normal segments saved 32,572 transitions / 32,060 updates
+and 609 training falls, with no reported failure or teacher queries. Segment 10 is
+admitted on CPU, resuming the saved live episode at tick 2. Bounded segments
 restore only verified normal deadlines; GPU pacing
 admission remains open. The700-case endpoint review is sealed and awaits the
 complete endpoint. Its saved-data plot/viewer path is now prepared and checked

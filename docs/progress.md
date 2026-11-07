@@ -1,3 +1,32 @@
+## 7 November 04:37 — eleventh segment verified; twelfth segment admitted
+
+Checked actual Tallinn time, latest markers/handoff and both owned AIRA sections.
+Segment 11 ended normally at 04:36:01.729529: worker/AIRA exit 0, systemd inactive
+and successful, supervisor 4136962 absent. No running or queued owner remained.
+`scripts.start_native_task --verify 11` passed at 04:36:32.542370, including sealed
+source/pin/checkpoint hashes. No failure, teacher queries or CUDA; no completed
+qualification, native case or gallery was repeated.
+
+Saved 39,767 cumulative learning transitions / 39,255 updates, adding 3,528 of
+each. Physical cost 94,292 decisions / 54,525 excluded full-fall tail decisions;
+727 completed training falls, zero truncations. Segment physical cost 7,578.
+Scope 874.982375 s, peak 4,382,380,032 bytes under 6 GiB; learner 868.554803 s,
+setup 6.512799 s, checkpoint 3.337476 s. Result SHA
+17688d2f0d32dd108acbcc345a309d215779020b2bc8e65be39c3f8b8e8af473;
+learner SHA f4a3170ae61c2cc39c7b2219fadb11bd985613873da3462a74732520a030baae.
+Training counts are not endpoint performance or recovery evidence.
+
+Only the SAME fixed endpoint continued as segment 12. Actual admission at
+04:36:58: supervisor 36834/start 14999270, watcher 36855 active; CPU 6 GiB/one
+thread, CUDA hidden/zero VRAM, no owned queue. Episode 727 restored at tick 38
+from the verified native snapshot; first new decision 39,768/update 39,256 observed.
+Receipts:
+artifacts/runtime/native-task-segment12-20261107, including ownership-observed.json.
+Service deadline 05:06:38.395596, watcher 05:06:08.395596. Only its normal exit
+and --verify 12 may admit segment 13. Fixed endpoint, replay/physical limits and
+08:15/08:25/08:30 shutdown unchanged; save a normal checkpoint if unfinished.
+No intermediate selection, GPU migration, fresh retry, pin or final-test changes.
+
 ## 7 November 04:22 — tenth segment verified; eleventh segment admitted
 
 Checked actual Tallinn time, current pause/hold, latest handoff and both owned

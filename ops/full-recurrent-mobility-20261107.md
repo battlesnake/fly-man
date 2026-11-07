@@ -2,9 +2,9 @@
 
 The user requested broader connectivity and persistent feedback on 7 November,
 after the two-hop/stateless limitation was explained. This supersedes further
-shallow mobility continuations. Let already admitted segment14 finish its bounded
-normal save, then preserve that unfinished campaign; do not launch segment15 or
-use its weights to initialize this new method. Retained motor pins, unopened final
+shallow mobility continuations. Segment14 finished normally and was verified at 43,872 transitions/43,360 updates.
+Preserve that unfinished campaign; do not launch segment15 or use its weights to
+initialize this new method. Retained motor pins, unopened final
 tests, old100k baseline and closed campaigns remain unchanged.
 
 ## Architecture and training to qualify
@@ -36,12 +36,12 @@ cursor as well as actor/value/optimizer, native/program state and all RNGs.
 This also changes the learner, so a later improvement cannot establish an isolated
 causal effect of recurrence or anatomical wiring.
 
-Planned fresh endpoint:131072 learning transitions,512 rollouts,8192 optimizer
+Sealed fresh endpoint:131072 learning transitions,512 rollouts,8192 optimizer
 minibatches (four64-row windows times four epochs per rollout), physical cap655360
 including excluded75-step full-fall tails. Keep the first65536 isolated commands,
 then transitions within episodes. No engineering/failed/inherited weights,
-intermediate actor selection or automatic fresh retry. Seal production only
-after actual qualification and cost measurements; settings are not admitted yet.
+intermediate actor selection or automatic fresh retry. Production was sealed only after all actual qualification and cost measurements
+passed. Its first bounded CPU segment is queued; queue admission is not learning.
 
 ## Required evidence before production
 
@@ -81,10 +81,15 @@ Our implementation remains standalone; no TorchRL dependency is introduced.
 The implementation is separate from all prior actor files:
 `human_fly/recurrent_connectome.py`, `human_fly/recurrent_ppo.py`,
 `human_fly/recurrent_mobility_run.py`, `scripts/train_recurrent_mobility.py` and
-`scripts/start_recurrent_mobility.py`. Eight focused unit tests passed. The full
-real-graph check is queued under `scripts.start_recurrent_check`; native and CLI
-continuation checks follow only verified normal completion. Reports live under
-`artifacts/verification/full-recurrent-mobility-20261107`.
+`scripts/start_recurrent_mobility.py`. Eight core and two evaluation-interface
+tests passed. Full real-graph gradients/optimizer restore, 32 native checkpoint
+parity decisions, and four real CLI partial-collection/optimization continuation
+checks all passed with normal exits. All engineering weights and rows are
+excluded. Reports live under
+`artifacts/verification/full-recurrent-mobility-20261107`. The production spec is
+`artifacts/repertoire/full-recurrent-mobility-20261107/spec.json`, SHA
+`ea369798d59992c886490b105041aa38e0135f40f7c6513233c4eab4d6625b34`.
+The same 600-case physical endpoint review remains pending after training.
 
 PPO settings are declared in code: Adam learning rate 0.0001/epsilon 0.00001,
 clip 0.2, gamma 0.999, GAE lambda 0.95, value coefficient 0.5 multiplying the

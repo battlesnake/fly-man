@@ -1,3 +1,21 @@
+## 7 November 20:43 — stale shallow-segment14 alarm reviewed; no continuation
+
+The20:02:57 alarm was processed after the user's explicit full-recurrent reset.
+Oldsegment14 remains normally completed/verified and superseded at43872rows/
+43360updates. Service inactive/success/exit0, worker0, AIRA normal879.467889s,
+peak4132626432bytes; saved result/verification identities match. No oldsegment15,
+new job, physics, optimizer work or repeated qualification was launched.
+
+Actual host AIRA running section empty; only queued project job is the qualified
+fresh full-recurrent segment1, supervisor4192527/start20769054. Host identity
+verified exactly; sandbox /proc absence was a namespace difference, not a process
+failure. New service active with live queued supervisor; no worker result yet.
+Pause/hold unchanged. It retains its existing bound21:08:16 and generic watcher.
+Receipt: artifacts/runtime/mobility-segment14-20261107/stale-alarm-review-20261107T204327.json.
+Current handoff now excludes executable old continuation instructions; historical
+handoffs/results remain in git/progress and the preserved campaign. Pins/finals
+unchanged; no GPU or unrelated-job actions.
+
 ## 7 November20:41 — recurrent replacement qualified; fresh production segment1 QUEUED
 
 Implemented/committede202491 the full sparse138639-neuron/15091983-edge recurrent

@@ -1,10 +1,18 @@
-# Current status — 7 November 2026, 20:07
+# Current status — 7 November 2026, 20:41
 
-The user now requests full recurrent connectivity. The shallow mobility pilot
-was stopped after its normal segment14 checkpoint at43872 transitions/43360
-updates. No further shallow continuation or weight reuse. A separate full sparse
-recurrent architecture and sequence learner are being implemented and qualified;
-no new production run or GPU path is admitted yet. See
+The requested full recurrent replacement is implemented and qualified: all
+138,639 available brain neurons and15,091,983 connections, persistent neural
+activity, and sequence PPO with64-step gradient windows. Ten unit/interface
+checks, full-graph gradients,32 native checkpoint-parity decisions and four real
+CLI continuation checks passed. The separate fresh131,072-transition learner is
+sealed and its first bounded CPU segment is QUEUED; queue admission is not
+training. Source and output ownership are in
+[the current handoff](../ops/next-review-request.md).
+
+The old shallow pilot stopped normally after segment14 at43,872transitions and
+43,360updates. No further shallow continuation or weight reuse. No movement or
+balance improvement is established yet; the fixed recurrent endpoint still needs
+its600-case physical evaluation. Read
 [the replacement specification](../ops/full-recurrent-mobility-20261107.md).
 
 Previous method, now superseded: the user requested a movement-repertoire experiment: acquire useful

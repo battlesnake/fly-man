@@ -1,3 +1,56 @@
+## 7 November20:41 — recurrent replacement qualified; fresh production segment1 QUEUED
+
+Implemented/committede202491 the full sparse138639-neuron/15091983-edge recurrent
+controller and sequence PPO. All8core tests plus2evaluation-interface tests PASS.
+Full real-graph qualifier passed with64-step gradients and exact optimizer/RNG
+restoration, report61dcaaa9bf4f94ef9aa01985d920134a66264cab0ce2f1b18cd631ef8ab0e7e0.
+Native checkpoint parity passed32 discarded decisions, report
+9b892d4b922bb9c022c4c000902f4660c36374414e0217b90b2b61e143806e05,
+exact actions/neural state/body/commands/RNG/contact timing, no fall/teacher/GPU.
+Native scope16.764706s/peak2771652608bytes. Real CLI qualifier then passed four
+normal child exits:16continuous versus5row save, one-update save, completion to16.
+Partial rollout/optimizer cursor/hidden/native/program/RNG restoration EXACT.
+Runner report20cf15638077de3437e5155c23864533b579cf79d086b3242879e9dadee07466;
+32discarded physical rows/16optimizer executions, scope60.044385s,
+peak2608078848bytes. Allengineering weights/rows excluded from production.
+About705s+runner admission waiting is separate from computation.
+
+Read-only connectivity audit COMPLETE:136734nodes reachable from inputs,
+136312readout ancestors,135408nodes and15082253edges on possible input/readout
+paths (99.9355% of all edges). Largest strongly connected component135403neurons;
+136214neurons lie in multi-neuron cycles. Allstorededges are computed each
+microstep; possible paths are not evidence that every neuron has learned useful
+influence. Audit scope5.279925s/peak761958400bytes, no inference/physics/optimizer.
+Report/verified receipt under artifacts/verification/full-recurrent-mobility-20261107.
+Historical normalization/groups/retained pins/pause-hold verified unchanged.
+
+Fresh production specification SEALED before launch:
+artifacts/repertoire/full-recurrent-mobility-20261107/spec.json,
+SHAea369798d59992c886490b105041aa38e0135f40f7c6513233c4eab4d6625b34.
+131072learning rows,512rollouts,8192optimizer windows; same isolated13goals then
+within-episode transitions at65536rows, absolute655360physical cap/fullfall tails.
+Freshseed71107501; no inherited/failed/engineering actor. Neural state persists
+through decisions, command changes, rollouts and checkpoints; only real episodes
+reset it. Sequence credit64steps/1.28s plus16-step burn-in; not unlimited temporal
+credit. Optimizer also changes, so no isolated anatomical/recurrence attribution.
+
+First production scope QUEUED: human-fly-recurrent-mobility-segment1-20261107,
+PID4192527/start20769054. Existing generic watcher attached; runtime
+artifacts/runtime/recurrent-mobility-segment1-20261107. CPU8GiB/one thread,
+CUDAhidden,900learner/960outer/990AIRA after admission, absolute service
+21:08:16.167945/watch21:07:46.167945,45s admission margin. Queued is NOT training.
+Verify actual first progress/admission before claiming learning. After normal exit
+scripts.start_recurrent_mobility --verify1, then ONLYsame endpoint segment2 from
+verified ordinary deadline. Failures/signals/missing results forbid automatic
+resume/retry. Any zero-work queue expiry must be recorded as such, not model failure.
+
+Old shallow mobility explicitly SUPERSEDED at verifiedsegment14/43872rows,
+43360updates/752falls; NO segment15 despite stale alarms. Old100k baseline and
+closed campaigns/pins/finals unchanged. No recovery or movement improvement yet.
+After fixed endpoint, finish/qualify recurrent routing into the same600-case
+acquisition/transition evaluation, fullfalls and source-cluster physical metrics.
+No intermediate selection, recovery selector or promotion from reward.
+
 ## 7 November20:23 — full recurrent graph qualification passed; native check queued
 
 Full graph report61dcaaa9bf4f94ef9aa01985d920134a66264cab0ce2f1b18cd631ef8ab0e7e0

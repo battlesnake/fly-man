@@ -1,52 +1,55 @@
-# Current — 2026-11-07T20:18:20.529660+02:00: full recurrent replacement; old mobility SUPERSEDED
+# Current — 7 November20:41: full recurrent method qualified; fresh segment1 QUEUED
 
-Latest explicit user instruction: include more connections and long/deep chains
-with loopbacks, fix the architecture and resume work over coming days.
-Read ops/full-recurrent-mobility-20261107.md. NO old segment15 or later shallow
-continuations, regardless of stale alarms. Old segment14 finished normally20:02:48;
-verified43872 learning transitions/43360updates,752 falls,100272 physical decisions,
-56400 excluded tail decisions; checkpoint and unfinished campaign preserved.
+Latest explicit user instruction: include more connections and deep chains with
+loopbacks, then resume movement learning over coming days. New method implemented
+and all production engineering passed. Read ops/full-recurrent-mobility-20261107.md.
+Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
+reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
 
-New full138639-node/15091983-edge recurrent core, sequence PPO and separate durable
-CPU runner implemented. Eight new CPU tests PASSED, no physics; exact deep-chain,
-loopback, sparse/dense gradient and partial optimizer/RNG checks. Unit scope3.767s,
-peak396402688bytes; prior195s+queue separate. Unit receipt under
-artifacts/verification/full-recurrent-mobility-20261107/unit-verified.json.
+ONLY owned production job: human-fly-recurrent-mobility-segment1-20261107,
+PID4192527/start20769054, QUEUED atlastcheck. Runtime
+artifacts/runtime/recurrent-mobility-segment1-20261107, exact-owner generic watcher.
+CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
+2026-11-07T21:08:16.167945+02:00,watch21:07:46.167945,45s admission margin.
+Check actual Tallinn time, latest messages/pause/hold and BOTH host AIRA running
+AND queue before action. Queued is NOT learning. Verify actual admission/first
+progress; then after normal scope/service/worker exit run
+scripts.start_recurrent_mobility --verify 1. Only verified ordinary deadline may
+continue SAME fixed endpoint --segment 2 with exact hidden/native/program/partial
+rollout/update cursor/optimizer/RNG. Failed/signalled/missing result cannot resume;
+no automatic fresh retry. Zero-work queue expiry is NOT a model failure: audit
+actual absence of physical output before any new operational attempt.
 
-Full real-graph stage COMPLETE/PASSED, report
-61dcaaa9bf4f94ef9aa01985d920134a66264cab0ce2f1b18cd631ef8ab0e7e0.
-All138639nodes/15091983edges, exact optimizer/RNG/cursor restoration,
-64inference2.793s/64-stepBPTT5.340s, scope30.351333s/peak2028826624bytes.
-No physics/GPU; never repeat this completed check.
+Production root artifacts/repertoire/full-recurrent-mobility-20261107;
+spec SHAea369798d59992c886490b105041aa38e0135f40f7c6513233c4eab4d6625b34.
+All138639nodes/15091983edges, two persistent sparse microsteps per20ms decision,
+learned bounded node gains/biases/time constants. Freshseed71107501, no oldweights.
+131072rows/512rollouts/8192PPOwindows,64-stepBPTT/16-stepburnin. Same13 isolated
+velocity goals first65536rows, then smooth transitions withoutreset. Absolute
+655360physical cap includes75-step excluded falltails. No teacher/GPU path admitted.
 
-Native checkpoint parity COMPLETE/PASSED32 discarded physical decisions,
-report9b892d4b922bb9c022c4c000902f4660c36374414e0217b90b2b61e143806e05.
-Exact neural/native/command/action/RNG/contact equality across8+diskrestore+8
-versus16continuous; no fall/teacher/GPU,2ms contact timing. Never repeat.
+Engineering COMPLETE; never repeat passed tests/physics:
+- 8core +2evaluation-interface CPUtests pass; static undefined-name checks pass.
+- Fullgraph report61dcaaa9bf4f94ef9aa01985d920134a66264cab0ce2f1b18cd631ef8ab0e7e0,
+  exact optimizer/RNG restore,64inference2.793s/64-stepBPTT5.340s,peak2.03GB.
+- Native report9b892d4b922bb9c022c4c000902f4660c36374414e0217b90b2b61e143806e05,
+  32discarded decisions, exact command/neural/native/RNG/contact restore,2msloadlag.
+- Runner report20cf15638077de3437e5155c23864533b579cf79d086b3242879e9dadee07466,
+  four actualCLI exits,32discarded rows/16updates, exactpartial5row/oneupdate
+  restore vscontinuous. Scope60.044385s/peak2.61GB. Allweights/rows excluded.
+- Saved connectivity audit COMPLETE/PASSED, no inference/physics:135408nodes and
+  15082253edges onpossibleI/O paths;136214neurons incycles. This is structural,
+  not learned influence. Scope5.280s/peak0.762GB. No longer an active audit job.
+All evidence under artifacts/verification/full-recurrent-mobility-20261107.
 
-Current owned queue: human-fly-recurrent-runner-20261107,
-PID3906355/start20687437; generic watcher attached. Runtime
-artifacts/runtime/recurrent-runner-20261107; output
-artifacts/verification/full-recurrent-mobility-20261107/runner. CPU6GiB,
-900worker/915outer/930AIRA,30minservice. Four childCLI processes are planned:
-16continuous fresh engineering rows, then a distinct matching5-row save,
-one-update save, and completion to16. Exactly32 new discarded learningrows,
-16 optimizer executions; fullfall tails retained if needed. This explicitly
-qualifies partial collection/optimization/neural/native/RNG restoration, not a
-performance trial. Do not duplicate it or edit its frozen sources. Verify actual
-normal exit/report via scripts.start_recurrent_check --verify runner; preserve
-any failure. Only ALLpassed stages permit scripts.start_recurrent_mobility
---declare --segment1. Fresh131072rows/8192PPOwindows; no GPU/old weights.
-
-Separate CPU1GiB new evaluation-interface unitcheck queued,2mock/synthetictests,
-no physics; scope human-fly-recurrent-evaluation-unit-20261107,PID3910009,
-console/scope evaluation-unit-* under samequalificationroot. Verify exit/tests;
-this is future evaluation preparation, not additional training admission.
-
-No acquired skills or recovery improvement yet. Both pins/finals, old100k baseline
-and closed campaigns unchanged. No agents. Check latest pauses, actual time and
-BOTH host AIRA scopes/queue before each bounded launch. Continue substantive work;
-latest user request supersedes historical alarms below.
+After fixed endpoint, qualify RecurrentMeanActor routing through unchanged600-case
+matrix before endpointphysics. Prepared adapter and2synthetic tests passed;
+new stateful native evaluation parity is still pending. No acquiredskills,
+recovery selector, intermediate evaluation/selection or motor promotion yet.
+Old100kbaseline/closed27fits/13500cases/teachercollection/predictors remainpreserved.
+Both motorpins/finals unchanged. Noagents/prioritychanges/unrelated-job actions.
+CPU daytime explicitly authorized; night08:15stoplaunch/08:25jobs/08:30report.
+Continue substantive measured work while respecting actualownership.
 
 ---
 

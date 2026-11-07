@@ -1,16 +1,19 @@
-# Current — 7 November17:01: segment6 QUEUED; mobility viewer COMPLETE
+# Current — 7 November17:04: segment6 ACTIVE; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
 Daytime CPU mobility work authorized, no production GPU path. Fixed spec
 7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-Only owned job QUEUED at17:01: human-fly-mobility-segment6-20261107,
+Only owned job ACTIVE at17:04 (owned queue empty): human-fly-mobility-segment6-20261107,
 supervisor3780528/start19436072,watcher3780571 active. Runtime
 artifacts/runtime/mobility-segment6-20261107. Service17:26:06.362469,
 watch17:25:36.362469,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
-CUDAhidden/all threads1. Queued is not learning. At admission verify exact owner,
-first16006row/15494update and restored episode290tick17 isolatedgoal4(-.25,0)m/s.
+CUDAhidden/all threads1. Learner3862749/start19475269, first16006row/15494update
+verified, episode290tick17 isolatedgoal4(-.25,0)m/s restored from exact hashes.
+Saved boundary next-observation/command equal next segment first observation/command
+byte-for-byte. All25sources/pins unchanged. Admission-verified.json in runtime.
+Latest saved16256rows/15744updates,294training falls,zero truncations/teacher calls.
 Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
 No duplicate native-task/mobility continuation or queue-priority change.
 

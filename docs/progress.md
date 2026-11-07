@@ -1,3 +1,26 @@
+## 7 November17:04 — delayed segment5 alarm reconciled; segment6 admitted
+
+Checked actual Tallinn time/latest instructions/pause-hold and BOTH host AIRA
+sections. Segment5 already verified at16:55:50: worker/scope/service and watcher
+normal, old supervisor3546427 absent. Result/scope/worker verification identities
+unchanged; no repeat qualification or duplicate segment6 launch. Alarm receipt
+artifacts/runtime/mobility-segment5-20261107/delayed-alarm-review.json.
+
+Existing segment6 is now ACTIVE, supervisor3780528/start19436072,
+learner3862749/start19475269; sole owned running scope, owned queue empty.
+6GiB cap,CUDAhidden/OMP+OpenBLAS+MKL1, first16006row/15494update. Restored episode290
+tick17 isolatedgoal4(-.25,0)m/s from exact segment5 final hashes. Saved final-next
+observation/command from segment5 equal segment6's first observation/command
+byte-for-byte. This is a saved-data check, no native replay or new inference.
+All25sealed sources and both retained pins verified unchanged. Admission receipt
+artifacts/runtime/mobility-segment6-20261107/admission-verified.json.
+Latest saved16256learning/15744updates/38306physical/22050excludedtails,
+294completed training falls,zero truncations/teacher calls. Not an acquired skill
+or endpoint evaluation. Existing watcher3780571 and17:26:06.362469service bound
+remain; only normal verified exit may continue segment7. Viewer/native/reporting
+qualifications complete and reused, no repeat. Oldbaseline/closedcampaigns/finals
+unchanged. No GPU, priority change or new Claude consultation.
+
 ## 7 November17:01 — viewer verified; segment5 verified, segment6 queued
 
 Actual Tallinn time/latest instructions/pause-hold and BOTH host AIRA sections

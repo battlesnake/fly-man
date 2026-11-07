@@ -1,4 +1,4 @@
-# Current — 7 November 23:30: recurrent segment7 verified; segment8 QUEUED
+# Current — 7 November 23:51: recurrent segment8 verified; segment9 QUEUED
 
 Latest explicit user instruction: include more connections and deep chains with
 loopbacks, then resume movement learning over coming days. New method implemented
@@ -6,20 +6,20 @@ and all production engineering passed. Read ops/full-recurrent-mobility-20261107
 Old shallow mobility is SUPERSEDED after verifiedsegment14; never launch15 or
 reuse its unfinished actor. All old qualification/closed-campaign alarms are stale.
 
-ONLY owned production job: human-fly-recurrent-mobility-segment8-20261107,
-PID2567033/start21795709, QUEUED at23:29:53 host check. Runtime
-artifacts/runtime/recurrent-mobility-segment8-20261107, exact-owner generic watcher.
+ONLY owned production job: human-fly-recurrent-mobility-segment9-20261107,
+PID2910201/start21920669, QUEUED at23:50:44 host check. Runtime
+artifacts/runtime/recurrent-mobility-segment9-20261107, exact-owner generic watcher.
 CPU8GiB/one thread/noCUDA,900learner/960outer/990AIRA; absolute service
-2026-11-07T23:59:23.294593+02:00,watch23:58:53.294593,45s admission margin.
-Segment7 ended normally at23:28:36, verified after actual service/AIRA/worker exit0:
-11776 total learning transitions,724 optimizer windows,45 complete rollouts plus
-256 saved rows at optimizer cursor4. It added1280 rows/68 windows.
-Total physical cost27526 decisions includes15750 excluded tail decisions.
-All210 completed training episodes fell (0.68–2.74s,mean1.1191s); one live episode
+2026-11-08T00:20:13.215633+02:00,watch00:19:43.215633,45s admission margin.
+Segment8 ended normally at23:49:07, verified after actual service/AIRA/worker exit0:
+12818 total learning transitions,800 optimizer windows,50 complete rollouts plus
+18 collected rows, optimizer cursor0. It added1042 rows/76 windows.
+Total physical cost29993 decisions includes17175 excluded tail decisions.
+All229 completed training episodes fell (0.68–2.74s,mean1.1173s); one live episode
 has25 rows. This is changing-policy training, not fixed-actor evaluation.
-Checkpoint SHA 53e3551fe0f0bb1b104442b58009e6804f6984ccd9a752827f4b0c5f9ce5e926.
-Segment7 scope863.622768s/peak3918749696bytes; no teacher/GPU.
-Saved segment-review.json under runtime recurrent-mobility-segment7-20261107;
+Checkpoint SHA 86aa4fc7f9a29a34ec6699d63be4b807330cb9420de3501a8af8d41a91e9409a.
+Segment8 scope850.897498s/peak3323207680bytes; no teacher/GPU.
+Saved segment-review.json under runtime recurrent-mobility-segment8-20261107;
 previous result/checkpoint chain verified, no repeated physics.
 Segment4's saved command-exposure-review.json remains complete and confirms all13
 requested goals received445–663 rows each through6990 rows. Reuse it; these are
@@ -28,10 +28,10 @@ No transition curriculum yet. Restored shard intervals are contiguous: use
 result start/end ticks, final program and restored.json; initial.json on resumed
 shards is a pre-restore constructor snapshot, not the executed start state.
 Both host AIRA sections checked before launch: empty. After launch, only this
-segment8 queued; no other project scope. Check current time/messages/pause and
+segment9 queued; no other project scope. Check current time/messages/pause and
 both sections before any action. Queued is not resumed learning.
 After normal scope/service/worker exit run scripts.start_recurrent_mobility
---verify 8. Only verified ordinary deadline may continue SAME endpoint --segment 9
+--verify 9. Only verified ordinary deadline may continue SAME endpoint --segment 10
 with exact hidden/native/program/partial
 rollout/update cursor/optimizer/RNG. Failed/signalled/missing result cannot resume;
 no automatic fresh retry. Zero-work queue expiry is NOT a model failure: audit

@@ -1,4 +1,4 @@
-# Current status — 7 November 2026, 01:56
+# Current status — 7 November 2026, 02:07
 
 **Movement acquisition remains unproven.** New research and two public-literature
 discussions with Claude are complete; see [the research assessment](repertoire-research-20261106.md).
@@ -33,7 +33,10 @@ balance. Its first normal segment saved3,517 transitions/3,005 updates and72
 training falls, with no numerical faults or teacher queries. Segment2 is running
 from the verified checkpoint. Bounded segments restore only verified normal deadlines; GPU pacing
 admission remains open. The700-case endpoint review is sealed and awaits the
-complete endpoint. See [the active run specification](../ops/native-task-run-20261107.md).
+complete endpoint. Its saved-data plot/viewer path is now prepared and checked
+with six unit tests and software-browser command overlays on an archived
+engineering fall; this added no physics or learned inference. Stop/slow targets
+will display their actual commanded velocity. See [the active run specification](../ops/native-task-run-20261107.md).
 
 **Robust phase-free walking is still unsolved.** All 27 matched fresh fits and
 all 13,500 physical development trials are complete. There were no numerical

@@ -1,3 +1,36 @@
+# Current — 7 November 02:07: CPU task segment2 ACTIVE; viewer preparation COMPLETE
+
+Check actualtime/latestmessages/pausehold and BOTH owned AIRA sections. No agents
+or duplicates. Segment1 alarm is STALE; segment2 already owns continuation:
+human-fly-native-task-segment2-20261107, AIRA3048318/start14029875,watcher3048387.
+CPU6GiB,one thread,noCUDA; <=900/960/990s,service02:25:04.404266,watcher02:24:34.404266.
+At02:07:6272learning/5760updates,16022physical/9750tail,130completedfalls,
+zero teacherqueries/no failure. No endpoint or recovery claim. No queued owned
+job or GPU allocation atlastcheck. Read ops/native-task-run-20261107.md.
+Only actualnormal segment2 exit plus scripts.start_native_task --verify2 may
+permit --segment3. Never duplicate/resume failedactors/select intermediates.
+SAME100k transitions/99488updates,50kreplay/500kphysicalcap. Sealed sources unchanged.
+
+New endpoint saved-viewer preparation COMPLETE, not actual endpoint review.
+Read ops/task-review-viewer-20261107.md. scripts.build_native_task_review accepts
+only complete verifiedendpoint+all700cases; actualcommand plots and paired calm
+replays. Shared mechanics supports0/.5/1m/s, olddefault1m/s preserved; no oldgallery
+rebuilt.3Python+3JS tests, sixactualordinary/final command/error/arrow checks with
+SwiftShader passed; all6screenshots/bothplots inspected. One archivedengineering
+fall with COUNTERFACTUAL command overlays, syntheticplotcounts watermarked;
+0newphysics/inference/optimizer/GPU. Qualification report SHA
+ea15b3729c475555416beb914f4b3e482023957f0f0a17f210e055060d92a3fe,
+root artifacts/verification/task-review-viewer-20261107, verified/pipeline receipts.
+Scope65.426697s/748851200B,normalexit0. Its3126289watcher alarm is nowSTALE;
+do not repeat finishedqualification. Actual700case endpoint physics and gallery
+must wait for fixedcompletion, using already qualified task-command adapter.
+
+Bothpins/finals preserved; no modelpromotion. GPU production pacing still
+unqualified; active jobCPUonly. Night08:15stoplaunches/08:25jobs/08:30report.
+Old27fits/13500reviews/collection/predictors CLOSED. Continue useful measuredwork.
+
+---
+
 # Current — 7 November 01:56: CPU task segment2 ACTIVE
 
 Check actual Tallinn time/latest messages/pause/hold and BOTH owned AIRA running/

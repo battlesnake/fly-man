@@ -1,5 +1,18 @@
 import * as THREE from 'three';
 
+// Older walking galleries omit the command and retain their original 1 m/s goal.
+export function commandedVelocity(clip) {
+  const value = clip.commandedVelocity ?? [1, 0, 0];
+  if (!Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite))
+    throw new Error('Expected a finite three-component recorded velocity command');
+  return value;
+}
+
+export function commandedVelocityError(clip, velocity) {
+  const goal = commandedVelocity(clip);
+  return Math.hypot(...velocity.map((value, axis) => value - goal[axis]));
+}
+
 // Optional saved measurements. This module never advances the simulation.
 export function mechanicsOverlay(scene) {
   const group = new THREE.Group(); scene.add(group); group.visible = false;
@@ -30,7 +43,7 @@ export function mechanicsOverlay(scene) {
     const end = clip.time.at(-1), x = t => left + t/end*(width-left-right);
     const panels = [
       {label:'Applied force (N)', values:m.force.map(v=>Math.hypot(...v)), color:'#ff796e'},
-      {label:'COM speed error (m/s)', values:m.velocity.map(v=>Math.hypot(v[0]-1,v[1],v[2])), color:'#ffda78'},
+      {label:'Commanded COM velocity error (m/s)', values:m.velocity.map(v=>commandedVelocityError(clip,v)), color:'#ffda78'},
       {label:'|Angular momentum| (kg m²/s)', values:m.angular.map(v=>Math.hypot(...v)), color:'#9ad6ff'},
     ];
     chart.innerHTML = panels.map((p,index)=>{
@@ -62,16 +75,18 @@ export function mechanicsOverlay(scene) {
     }
     setArrow(force, m.forceOrigin[frame], applied, .006);
     setArrow(velocity, center, m.velocity[frame], .45);
-    setArrow(desired, [center[0],center[1],center[2]+.09], [1,0,0], .45);
+    const goal = commandedVelocity(clip);
+    setArrow(desired, [center[0],center[1],center[2]+.09], goal, .45);
     const panel = document.querySelector('#mechanics-values');
     const load = m.load[frame].map(v=>v === null ? 'unavailable' : `${v.toFixed(0)} N`).join(' / ');
     const clear = m.clearance[frame].flat().map(v=>(v*100).toFixed(1)).join(' / ');
-    const error = Math.hypot(m.velocity[frame][0]-1,m.velocity[frame][1],m.velocity[frame][2]);
-    if (panel) panel.textContent = `Force ${Math.hypot(...applied).toFixed(1)} N · COM velocity error ${error.toFixed(2)} m/s · |angular momentum| ${Math.hypot(...m.angular[frame]).toFixed(2)} kg m²/s · right/left solver load ${load} · toe/heel clearance R then L ${clear} cm`;
+    const error = commandedVelocityError(clip, m.velocity[frame]);
+    if (panel) panel.textContent = `Command [${goal.map(v=>v.toFixed(2)).join(', ')}] m/s · Force ${Math.hypot(...applied).toFixed(1)} N · COM velocity error ${error.toFixed(2)} m/s · |angular momentum| ${Math.hypot(...m.angular[frame]).toFixed(2)} kg m²/s · right/left solver load ${load} · toe/heel clearance R then L ${clear} cm`;
     if (chart) for (const cursor of chart.querySelectorAll('.time-cursor')) {
       const x = 20 + clip.time[frame]/clip.time.at(-1)*490;
       cursor.setAttribute('x1', x); cursor.setAttribute('x2', x);
     }
-    return {forceMagnitude:Math.hypot(...applied), comVisible:com.visible, mechanics:true};
+    return {forceMagnitude:Math.hypot(...applied), comVisible:com.visible, mechanics:true,
+            commandedVelocity:goal, commandedVelocityError:error, desiredVisible:desired.visible};
   };
 }

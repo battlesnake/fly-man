@@ -1,3 +1,57 @@
+## 7 November 02:07 — task endpoint viewer prepared and checked; segment2 continues
+
+The01:54 segment1 alarm was stale. Read its existing verified result and actual
+inactive/success service, checked time/pause/hold and BOTH AIRA sections, and
+confirmed segment2 already owned the continuation. No duplicate launch, repeated
+qualification, physics or old model review. Segment2 remains the ONLY active
+production owner3048318/start14029875; its watcher3048387 is active, deadline
+02:24:34.404266/service02:25:04.404266. No queued owned job or GPU allocation at
+the last check. Current CPU cap6GiB and all fixed endpoint rules unchanged.
+At02:07 saved progress6272 learning transitions/5760updates,16022physical/
+9750excludedtail,130completedfalls,0teacherqueries and no failure. These remain
+unfinished training outcomes, not a new recovery result.
+
+Prepared scripts.build_native_task_review for the complete fixed endpoint and
+its complete700-case review. It refuses partial/failed/foreign input, checks all
+case/trace identities and hashes, recomputes source-cluster summaries and requires
+equality with saved results. It never loads actor tensors. Seven command/condition
+strata use actual-command velocity error and explicitly labelled pelvis displacement;
+first survivors/longestfalls/firstinvalids are descriptive selections, with all
+three command variants included for selected calm starts. Full falls retained.
+Production endpoint plots/replays do NOT exist yet and must await completion.
+
+Found and corrected a display assumption: the shared mechanics viewer hard-coded
+1m/s in its target arrow and error timeline/text. It now accepts each clip's
+commanded velocity, defaults to the original1m/s for old galleries, and hides the
+zero-speed desired arrow. Existing saved galleries were not rebuilt or changed.
+The existing software checker now verifies command/error/arrow values when task
+payloads request it. Active learner, native recorder and qualified evaluator
+source hashes were rechecked unchanged; pins/finals remain untouched.
+
+Read ops/task-review-viewer-20261107.md. New qualification COMPLETE/PASSED:
+3Python admission/selection/count tests and3JS target/default/refusal tests; one
+actual SwiftShader browser session passed all3ordinary+3final command checks.
+The display reuses ONE discarded archived engineeringfall under counterfactual
+0/.5/1m/s overlays. Those commands were NOT executed; synthetic plot counts are
+visibly watermarked. Zero new native decisions, model inference or optimizer.
+Actual screenshots (all6) and bothplots inspected: stopped target has no arrow,
+slow/walk vectors and errors differ correctly, fullfall remains through2.36s.
+No production performance or nonzero-force test is claimed from this calm fixture.
+
+Root artifacts/verification/task-review-viewer-20261107; report SHA
+ea15b3729c475555416beb914f4b3e482023957f0f0a17f210e055060d92a3fe.
+verified.json and engineering pipeline-complete.json bind report/source/input/
+browser/inspection hashes and normal AIRAexit0. Scope65.426697s,peak748851200bytes
+underCPU3GiB, worker61.865576s. Supervisor3126289 exited; its generic watcher may
+deliver a now-stale alarm. Console/scope prefix artifacts/runtime/task-review-viewer-20261107.
+Do not repeat passed checks or source engineeringphysics. Actual endpoint browser
+inspection, including its selected falls and forces, remains required later.
+
+All closed27fits/13500reviews/teachercollection/predictors remain closed. No GPU
+production admission, controller promotion, teacher targets or final-test opening.
+Continue the existing fixed100k endpoint through verified normal segments only;
+night08:15/08:25/08:30 shutdown and later pauses still govern it.
+
 ## 7 November 01:56 — first CPU task segment verified; exact continuation active
 
 The01:38 runner-qualification alarm was stale. Its passed three tests, two real

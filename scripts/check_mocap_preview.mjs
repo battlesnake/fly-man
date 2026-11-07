@@ -64,7 +64,7 @@ try {
  `},s);
  await send('Page.bringToFront',{},s);
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false},s);
- const pages=[],endPages=[];let mechanicsChecks=null;
+ const pages=[],endPages=[],commandChecks=[];let mechanicsChecks=null;
  const navigation=await send('Page.navigate',{url:httpMode?localOrigin+'/index.html':pathToFileURL(join(output,'index.html')).href},s);
  assert(!navigation.errorText,navigation.errorText);
  assert(navigation.loaderId,'New local document must have a navigation loader');
@@ -85,10 +85,24 @@ try {
   if(endFrames)await evaluate(s,"document.querySelector('#frame').value=document.querySelector('#frame').max;document.querySelector('#frame').dispatchEvent(new Event('input'))");
   if(!kinematic)await evaluate(s,"document.querySelector('[data-camera=chase]').click()");
   const state=await evaluate(s,'window.mocapView');assert.equal(state.clip,clip);if(kinematic&&!endFrames)assert.equal(state.frame,30);if(endFrames)assert.equal(state.frame,Number(await evaluate(s,"document.querySelector('#frame').max")));assert.equal(state.kinematicOnly,kinematic);assert(state.visibleMarkers>=6,'Body should be visible');
+  const taskCommand=await evaluate(s,`(()=>{const p=JSON.parse(document.querySelector('#motion-data').textContent);if(!p.taskCommands)return null;const c=p.clips[${clip}],v=c.mechanics.velocity[window.mocapView.frame],goal=c.commandedVelocity;return {goal,error:Math.hypot(...v.map((x,i)=>x-goal[i])),visible:Math.hypot(...goal)>1e-6}})()`);
+  if(taskCommand){
+   assert.deepEqual(state.commandedVelocity,taskCommand.goal);
+   assert(Math.abs(state.commandedVelocityError-taskCommand.error)<1e-10);
+   assert.equal(state.desiredVisible,taskCommand.visible);
+   commandChecks.push({clip,frame:state.frame,...taskCommand});
+  }
   await screenshot(s,`browser-${endFrames?'end-':''}clip-${clip}.png`);pages.push(state);
   if(bothFrames){
    await evaluate(s,"document.querySelector('#frame').value=document.querySelector('#frame').max;document.querySelector('#frame').dispatchEvent(new Event('input'))");
    const ending=await evaluate(s,'window.mocapView');assert.equal(ending.frame,Number(await evaluate(s,"document.querySelector('#frame').max")));assert(ending.visibleMarkers>=6);
+   if(taskCommand){
+    const error=await evaluate(s,`(()=>{const p=JSON.parse(document.querySelector('#motion-data').textContent),c=p.clips[${clip}],v=c.mechanics.velocity.at(-1);return Math.hypot(...v.map((x,i)=>x-c.commandedVelocity[i]))})()`);
+    assert.deepEqual(ending.commandedVelocity,taskCommand.goal);
+    assert(Math.abs(ending.commandedVelocityError-error)<1e-10);
+    assert.equal(ending.desiredVisible,taskCommand.visible);
+    commandChecks.push({clip,frame:ending.frame,goal:taskCommand.goal,error,visible:taskCommand.visible,endFrame:true});
+   }
    await screenshot(s,`browser-end-clip-${clip}.png`);endPages.push(ending);
   }
  }
@@ -116,7 +130,7 @@ try {
  await evaluate(s,"document.querySelector('#play').click()");
  assert.equal(await evaluate(s,'document.documentElement.scrollWidth>innerWidth'),false);
  assert.deepEqual(errors,[]);assert.deepEqual(network.filter(u=>/^https?:/.test(u)&&(!localOrigin||new URL(u).origin!==localOrigin)),[]);
- const result={passed:true,pages,mechanicsChecks,browserVersion,swiftshaderMode,rendererInfo,startupTrace:startup,javascriptExceptions:errors,externalRequests:[],transport:httpMode?'loopback-http':'local-file',availableClips:expected,testedClips:selected,endFrames,scope:`Actual software-browser inspection of ${selected.length} of ${expected} saved ${kinematic?'kinematic reference':'physical rollout'} clips, playback and camera controls; no new physics.`};
+ const result={passed:true,pages,mechanicsChecks,commandChecks,browserVersion,swiftshaderMode,rendererInfo,startupTrace:startup,javascriptExceptions:errors,externalRequests:[],transport:httpMode?'loopback-http':'local-file',availableClips:expected,testedClips:selected,endFrames,scope:`Actual software-browser inspection of ${selected.length} of ${expected} saved ${kinematic?'kinematic reference':'physical rollout'} clips, playback and camera controls; no new physics.`};
  await writeFile(join(output,endFrames?'browser-end-check.json':'browser-check.json'),JSON.stringify(result,null,2)+'\n');
  if(bothFrames)await writeFile(join(output,'browser-end-check.json'),JSON.stringify({...result,pages:endPages,endFrames:true,sharedBrowserSession:true,scope:'Actual final recorded frames checked in the same software-browser session; no new physics.'},null,2)+'\n');
  console.log(JSON.stringify(result));

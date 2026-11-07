@@ -1,3 +1,35 @@
+## 7 November 07:22 — twenty-first segment verified; twenty-second admitted
+
+Segment 21 was admitted after waiting and ended normally at 07:20:34.244791:
+worker/AIRA exit 0, systemd inactive/successful, supervisor 1765209 absent. Checked
+actual Tallinn time, markers, handoff and both AIRA sections; no owner remained.
+`scripts.start_native_task --verify 21` passed at 07:21:10.315692, including sealed
+source, pin and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 73,600 cumulative learning transitions / 73,088 updates; added 3,391 of
+each and 7,366 physical decisions. Cumulative physical 169,450 / excluded full-fall
+tails 95,850; 1,278 completed training falls, zero truncations. Scope 872.501801 s,
+peak 4,112,580,608 bytes under 6 GiB; learner 867.446029 s, setup 5.971389 s,
+checkpoint 2.308770 s. Result SHA
+e3926140c043126d7e6a87462004d3055c91c59a05674b4ab5f43991a399bd47;
+learner SHA a71d8e55b6fec29cfdba2f884adccda0121b618be710a2115dc3028142f58ae4.
+Replay remains capped at 50,000 rows / 950,700,000 array bytes. No endpoint
+balance or recovery result is established by these training counts.
+
+Only the same endpoint continued as segment 22. Actual admission at 07:21:50:
+supervisor 2375982/start 15986970, active watcher 2376007, CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue or duplicate scope. Episode 1278 restored
+at tick 54 from the verified native snapshot; first new decision 73,601/update
+73,089 observed. Receipts: artifacts/runtime/native-task-segment22-20261107,
+including ownership-observed.json. Service deadline 07:51:15.551466; watcher
+07:50:45.551466. Only normal exit plus --verify 22 permits segment 23.
+
+26,400 learning transitions remain; keep the fixed 100k/99,488 endpoint and
+physical cap unchanged. Stop launches 08:15, jobs 08:25, report 08:30; preserve
+a verified ordinary-deadline checkpoint if unfinished. No intermediate selection,
+new evaluation, GPU migration or fresh retry. Completed stages, closed campaigns,
+retained pins and finals remain preserved.
+
 ## 7 November 07:06 — twentieth segment verified; twenty-first segment queued
 
 Segment 20 ended normally at 07:04:24.627966: worker/AIRA exit 0, systemd

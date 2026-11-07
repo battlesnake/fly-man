@@ -1,3 +1,40 @@
+## 8 November 01:22 — recurrent segment10 verified; segment11 queued
+
+Segment10 saved an ordinary deadline at01:19:50.257003 with actual worker0 and
+AIRA normal exit0. Supervisor2052246 is gone; both project AIRA sections were
+empty before continuation. The transient service was already collected, so its
+default success fields are not treated as independent exit evidence. Actual
+worker/scope receipts are retained in runtime/recurrent-mobility-segment10-20261107/
+exit-review.json. The unchanged --verify10 passed immutable source/spec/count
+and checkpoint checks, with no failure artifact or fresh initialization.
+
+Added1536 learning transitions,98 optimizer windows and3636 physical decisions.
+Cumulative14592 transitions/901 windows comprise56 complete rollouts plus256
+saved rows at optimizer cursor5. Total34167 physical decisions include19575
+excluded full-fall-tail decisions. All261 completed training episodes fell;
+one live episode261 has32 rows. Overall durations0.68–2.74s,mean1.115709s,
+median1.08s. The28 new completed episodes lasted0.72–1.86s,mean1.112857s;
+the episode crossing the checkpoint is counted once. These changing-policy
+training observations establish no movement or stability improvement.
+
+Logged queue wait was at least645s; admitted learner budget900s, actual learner
+841.539488s, AIRA849.040170s,peak3809193984bytes. No teacher or GPU use. Metadata
+inspection repeated no physics, optimizer execution or qualification. Receipt:
+artifacts/runtime/recurrent-mobility-segment10-20261107/segment-review.json.
+Checkpoint SHA 5c390f60ed2a3b9864e3fcb1d3d01fcf80bef31470f46beed007cc0233279c84;
+run-state SHA 05d79891bcacbea71a18701eefd69ec5e27a0aecc6d1fad0aec767cea3da2306.
+Partial PPO optimization, neural/native/program state and all RNG remain sealed
+for exact continuation. The historical segment9 queue timeout remains preserved.
+
+The unchanged launcher submitted segment11 after ownership checks:
+supervisor3533604/start22466816, invocation4cad06dd5b5b477793bf3aef84ca9d19,
+generic watcher3533635. At01:21:37 it was the only queued project job, with no
+owned running scope. CPU8GiB/one thread/noCUDA,900/960/990s bounds, absolute
+service2026-11-08T01:51:14.482850+02:00, review01:50:44.482850,45s margin.
+Only actual normal work/exit plus --verify11 permits segment12. No duplicate,
+priority change, unrelated-job action, new GPU path or intermediate selection.
+Pins/finals, superseded shallow pilot, old baseline and closed campaigns unchanged.
+
 ## 8 November 00:55 — recurrent segment9 verified; segment10 queued
 
 The audited segment9 scheduling retry received admission after at least1560s

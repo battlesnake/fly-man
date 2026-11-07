@@ -1,19 +1,20 @@
-# Current status — 8 November 2026, 00:55
+# Current status — 8 November 2026, 01:22
 
 The requested full recurrent replacement is implemented and qualified: all
 138,639 available brain neurons and15,091,983 connections, persistent neural
 activity, and sequence PPO with64-step gradient windows. Twelve unit/interface/routing
 checks, full-graph gradients,32 native checkpoint-parity decisions and four real
 CLI continuation checks passed. The separate fresh131,072-transition learner is
-sealed. Nine CPU segments finished normally and verified at13056 total learning
-transitions and803 optimizer windows. All233 completed training episodes fell
+sealed. Ten CPU segments finished normally and verified at14592 total learning
+transitions and901 optimizer windows. All261 completed training episodes fell
 after0.68–2.74s, with full tails preserved; no movement improvement is established.
+Segment10 added1536 transitions and98 optimizer windows; its28 completed episodes
+all fell, with a mean duration of1.112857s. Segment11 is queued to restore the exact
+checkpoint, including the partial optimizer pass, live episode and neural state.
 Segment9's first supervisor expired after30 minutes in the memory queue, with
 zero training or physical work. Its timeout and original bytes remain archived.
-The audited retry was admitted late and saved normally after238 new transitions
-and3 optimizer windows. Segment10 is now queued to restore that exact checkpoint,
-including a partial optimizer pass, live episode and persistent neural state.
-It is the only owned project job, CPU-only. The two new mock
+Its audited retry later completed normally. Segment11 is the only owned project
+job, CPU-only. The two new mock
 evaluation-routing tests also passed; actual endpoint physics remains pending.
 Source review documented the remaining deterministic recurrent native evaluation
 check in [the admission note](../ops/recurrent-evaluation-admission-20261108.md);

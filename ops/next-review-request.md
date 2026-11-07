@@ -67,3 +67,9 @@ review-routing-console.log and review-routing-scope.json under qualificationroot
 before saving a passed receipt. No old tests/physics repeated; training sources
 unchanged. This is separate from existing production4192527; never duplicate it.
 The old full/native/runner qualification stages remain complete and reusable.
+
+Host ownership rechecked 2026-11-07T20:48:57.069789+02:00: running section empty; exactly the
+existing productionsegment1 and newroutingtest queued, with both startticks
+verified. Native32-decision completion alarm reused saved PASS/normalexit/20source
+hashes; no new job or repeatedphysics. Do not interpret its historical
+"no production launched when armed" sentence as current ownership.

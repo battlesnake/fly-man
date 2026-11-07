@@ -55,3 +55,15 @@ Last actual host review 2026-11-07T20:43:27.587951+02:00: running scopes empty; 
 segment1 queued with exactPID4192527/start20769054. Oldsegment14alarm is stale;
 no new work or duplicate continuation from that alarm. Historical shallow handoff
 is archived in git and docs/progress.md; it must not supply executable next steps.
+
+Additional preparation at 2026-11-07T20:47:25.040345+02:00: scripts.review_recurrent_mobility
+routes only a complete recurrent endpoint through the old unchanged600-case
+runner. Its NEW native evaluation gate is absent/pending; no endpoint physics
+can run. Two NEW CPU mock-only routing tests are queued, owner
+human-fly-recurrent-review-routing-tests-20261107,PID115025/start20812305,
+CPU1GiB/60AIRA/600total. Generic watcher runtime
+artifacts/runtime/recurrent-review-routing-tests-20261107. Inspect actual
+review-routing-console.log and review-routing-scope.json under qualificationroot
+before saving a passed receipt. No old tests/physics repeated; training sources
+unchanged. This is separate from existing production4192527; never duplicate it.
+The old full/native/runner qualification stages remain complete and reusable.

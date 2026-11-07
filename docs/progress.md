@@ -1,3 +1,31 @@
+## 7 November 20:47 — completed full-graph alarm reused; evaluation routing prepared
+
+Processed the20:22 full-graph completion alarm using its existing COMPLETE/PASSED
+report and verification. Actual service inactive/success/exit0, worker0, normal
+AIRA30.351333s/peak2028826624bytes; all20 source hashes still match, no failure.
+No repeated engineering update, physics or duplicate production launch. Evidence:
+artifacts/runtime/recurrent-full-20261107/completed-alarm-review-20261107T204725.json.
+Current production recurrentsegment1 remains separately queued, exactowner
+4192527/start20769054, existing21:08:16 bound/watcher. Queued is not learning.
+
+Prepared scripts.review_recurrent_mobility: routes the COMPLETE recurrent actor
+and output root through the unchanged600-case recorder, shards, fullfalls,
+statistics and saved viewer. It requires a NEW verified recurrent native
+EVALUATION qualification before loading weights or constructing a world; that
+qualification and endpoint physics remain pending. The completed training/native
+checkpoint qualification is not substituted for this new evaluation gate.
+No active training or previously qualified source bytes changed.
+
+Two NEW mock-only routing tests are queued as
+human-fly-recurrent-review-routing-tests-20261107,PID115025/start20812305,
+CPU1GiB,60AIRA/600totalqueue+execution,noCUDA. Generic exact-owner watcher attached
+under artifacts/runtime/recurrent-review-routing-tests-20261107; console/scope
+review-routing-* under artifacts/verification/full-recurrent-mobility-20261107.
+Tests assert only routing changes and that a missing evaluation gate refuses
+before weights/world. They have NOT passed yet; previous10tests remain complete.
+Static undefined-name checks passed. No physical trials/inference/optimizer or
+pin/final changes from this preparation. Never duplicate the production learner.
+
 ## 7 November 20:43 — stale shallow-segment14 alarm reviewed; no continuation
 
 The20:02:57 alarm was processed after the user's explicit full-recurrent reset.

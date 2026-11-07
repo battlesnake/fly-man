@@ -108,3 +108,12 @@ During training, inspect exposure, actual episode duration and resource costs;
 do not select intermediate weights. At the endpoint, measure requested versus
 actual velocities, transitions, falls, contacts and momentum with source-cluster
 uncertainty. A poor result remains a poor result even if training reward rises.
+
+
+Prepared endpoint evaluation CLI: `scripts.review_recurrent_mobility --training
+<verified-complete-segment> --seconds 600`, under bounded CPU AIRA. It reuses the
+old case recorder/reporting unchanged and changes only root, actor/spec loader,
+source identities and the required native evaluation qualification. The missing
+`artifacts/verification/recurrent-mobility-evaluation-20261107` gate deliberately
+refuses execution before loading weights. Two new routing tests are queued;
+this preparation does not admit evaluation physics or intermediate checkpoints.

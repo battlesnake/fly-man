@@ -1,5 +1,11 @@
 ## 7 November 08:24 — overnight batch CLOSED; fixed task endpoint unfinished
 
+Delayed segment25 alarm reconciliation at 08:24:44: reused its completed
+08:22:31 verification; result/scope/worker receipt hashes remain unchanged.
+Both owned AIRA sections and GPU compute query remain empty; service/watcher
+inactive/successful and exact supervisor absent. No repeated qualification or
+segment26 launch. Receipt artifacts/runtime/native-task-segment25-20261107/alarm-review.json.
+
 The 08:15 closing alarm was handled at actual Tallinn time 08:15:17. No new
 experiment or continuation launched. Both AIRA sections and project services
 showed only the already bounded CPU segment 25; GPU compute query was empty.

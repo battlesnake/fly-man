@@ -1,3 +1,42 @@
+## 7 November 22:16 — recurrent segment4 verified; command exposure checked
+
+Segment4 ended normally at22:12:36.336013. Actual service inactive/success/0,
+worker0 and AIRA normal0 checked before --verify4 passed; checkpoint/source/spec
+identities and prior result chain match, no failure artifact. Added1870 learning
+rows/115 optimizer windows, reaching6990 rows/432 windows:27 completed rollouts
+and78 partial collection rows, cursor0. The same fixed endpoint continues.
+Checkpoint375dca7bbf05e76e1ac3393303a417b0cc478f008e297648d6f808b25111e982;
+run-state08f6e9ddb4c8c681fb18e41aa814a36d70015d8aa4b593cee26af71b016dfe24.
+
+Segment cost4420 physical decisions,835.305425 learner seconds;
+AIRA842.604090s,peak3363037184bytes. Queue delay clamped the learner budget to
+894.662146s. Total16140 physical decisions includes9150 excluded full-fall-tail
+decisions. All122 completed training episodes fell (0.76–2.04s,mean1.136885s,
+median1.10s); live episode122 has55 rows. These changing-policy training counts
+do not establish improved mobility. Receipt:
+artifacts/runtime/recurrent-mobility-segment4-20261107/segment-review.json.
+
+A separate saved-JSON audit checked all four segments' recorded command intervals:
+all13 goals were presented,445–663 learning rows per goal,6990 total; each goal
+has9 or10 episode IDs. This measures commanded exposure, not achieved velocity.
+No command ramps have been scheduled/executed: the transition phase starts at
+65536 rows. Three restored shards had exact snapshot references and contiguous
+non-overlapping tick intervals; episode programs matched across boundaries.
+On resumed shards, initial.json records construction before restoration, so the
+audit uses result start/end ticks, final.json program and restored.json identity,
+not that pre-restore initial state. No recorder/training source changed.
+Full input hashes and per-goal counts are in runtime
+recurrent-mobility-segment4-20261107/command-exposure-review.json.
+This audit added zero physics, inference, optimizer work or GPU use.
+
+Both host AIRA sections were empty before continuation. The unchanged launcher
+queued segment5, supervisor1386149/start21340275, with its generic exact-owner
+watcher. At22:14:03 it was the sole queued project job; no running project scope.
+CPU8GiB/one thread/900learner/960outer/990AIRA,service22:43:29.345584,
+watch22:42:59.345584,45s margin. Inspect admission and normal exit before verify5
+and any same-endpoint segment6. No duplicate work or unrelated-job changes.
+Old shallow pilot, closed campaigns, retained pins and final tests preserved.
+
 ## 7 November 21:46 — recurrent segment3 verified; segment4 queued
 
 Segment3 ended normally at21:44:18.919438. Service inactive/success/0, worker0

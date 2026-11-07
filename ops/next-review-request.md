@@ -1,4 +1,32 @@
-# Current — 7 November 02:40: CPU task segment 4 ACTIVE
+# Current — 7 November 02:51: CPU task segment 5 ACTIVE
+
+Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA running
+and queued sections. No agents or duplicates. Only current owner at02:50:20:
+human-fly-native-task-segment5-20261107, supervisor3499168/start14359029,
+watcher3499199 active. CPU6GiB, one thread, CUDA hidden/zero VRAM; no owned queue.
+Runtime receipts artifacts/runtime/native-task-segment5-20261107. Service deadline
+03:19:55.806381, watcher03:19:25.806381. Queued/admitted never means completed.
+
+Read ops/native-task-run-20261107.md. Segment4 COMPLETE NORMAL/verified at02:49:46:
+13,950learning/13,438updates,34,950physical/21,000tails,280completed training falls,
+zero truncations/teacher queries/failure. Scope875.998582s,peak4,143,673,344B.
+Result4a295d9511b124a57c25609192318d74f5c1dd71c587b3393da512a5cda40540.
+Segment5 actually restored episode280tick45; first new decision13,951/update13,439.
+Only actual normal exit plus scripts.start_native_task --verify 5 allows --segment6.
+No failed/signalled/engineering weights, fresh retry, GPU migration or selection.
+SAME fixed100k/99,488 endpoint,50k replay,500k physical cap. Preserve a verified
+normal checkpoint at08:15/08:25/08:30 limits if unfinished; do not shorten endpoint.
+
+Segment4, gallery and exposure alarms are stale. Teacher gallery COMPLETE with
+40 ordinary/40 final checks and prior visual inspection, normal exit and sealed
+receipt; its02:38 alarm reconciled without rerendering. Exposure audit and research,
+700-case task evaluation adapter/viewer preparation are complete. Actual endpoint
+physics waits100k; no intermediate evaluation or promotion. Pins/finals unchanged,
+old fits/collection/predictors stay closed. No new GPU path admitted.
+
+---
+
+# Previous — 7 November 02:40: CPU task segment 4 ACTIVE
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH AIRA running/queued
 sections. No duplicates or agents. Segment3/exposure-audit/teacher-viewer alarms

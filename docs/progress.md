@@ -1,4 +1,48 @@
+## 7 November 02:51 — fourth segment verified; fifth segment admitted
+
+Actual Tallinn time and current pause/hold checked. Segment 4 finished normally
+at 02:49:03.888988, with worker exit0, AIRA normal exit0 and inactive/successful
+systemd service; supervisor3409062/start14258777 is gone. Both owned AIRA sections
+were empty before continuation. `scripts.start_native_task --verify 4` passed at
+02:49:46.773569, including sealed sources, pins and checkpoint artifact hashes.
+No qualification, completed physics or gallery was repeated.
+
+Ordinary-deadline checkpoint: 13,950 cumulative learning transitions / 13,438
+updates, adding3,539 of each; 34,950 physical decisions / 21,000 excluded full-fall
+tail decisions, 280 completed training falls and zero truncations. This segment
+added8,639 physical decisions. No failure, CUDA or teacher queries. Scope875.998582s,
+peak4,143,673,344bytes under6GiB; learner871.012210s, setup7.156308s and
+checkpoint5.770951s. Result SHA
+4a295d9511b124a57c25609192318d74f5c1dd71c587b3393da512a5cda40540;
+learner SHA d50b44b31708a93ebfcd493ed889b0d7a5ca9bac1bb9025ff4959dd90af6c6ae.
+These are training counts and costs, not demonstrated balance or recovery.
+
+Launched only the same fixed endpoint's segment5 through the unchanged launcher.
+Actual admission confirmed at02:50:20: supervisor3499168/start14359029,
+watcher3499199 active, CPU6GiB, CUDA hidden/zero VRAM, no owned queued work.
+The recorder restored episode280 at tick45 from segment4's exact saved native
+metadata/arrays; first new learning decision13,951/update13,439. Runtime receipts
+and ownership-observed.json are under artifacts/runtime/native-task-segment5-20261107.
+Service deadline03:19:55.806381; watcher03:19:25.806381. Only its actual normal
+exit and --verify5 may admit segment6; failed/signalled actors cannot resume.
+
+The fixed100k/99,488 endpoint, replay/physical limits and08:15/08:25/08:30 cutoff
+remain unchanged. Save a normal checkpoint if unfinished overnight. The sealed
+700-case endpoint evaluator and viewer are ready, but no intermediate evaluation
+or selection occurs. Both motor pins and unopened finals are preserved. Completed
+teacher gallery/exposure research remain reused; closed campaigns stay closed.
+
 ## 7 November 02:40 — third segment verified; saved teacher gallery completed
+
+02:46 alarm follow-up: the teacher gallery completion alarm is stale. Existing
+build/browser/source/image and normal-exit receipt hashes remain unchanged;
+the prior visual inspection is reused without rendering or physics. Host service
+is inactive/success/exit0 and supervisor3429028 is gone. Both AIRA sections
+checked: only segment4 remains active (3409062/start14258777), with its watcher;
+no owned queued work and zero reserved VRAM. Its saved progress passed13,184
+learning transitions/12,672updates; this is training progress, not a recovery
+result. No duplicate job or early continuation. Receipt:
+artifacts/runtime/common-teacher-saved-viewer-20261107/alarm-review.json.
 
 Segment 3 ended normally at 02:32:18.601149, ordinary deadline, no failure or
 teacher queries. Actual worker/AIRA/systemd exit checked, both owned AIRA sections

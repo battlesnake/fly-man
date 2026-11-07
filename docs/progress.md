@@ -1,3 +1,34 @@
+## 7 November 23:30 — recurrent segment7 verified; segment8 queued
+
+Segment7 ended normally at23:28:36.534548. Actual service inactive/success/0,
+worker0 and AIRA normal0 checked before --verify7 passed. Immutable source/spec,
+checkpoint hashes and prior result chain match; no failure artifact. Added1280
+learning transitions and68 optimizer windows. Cumulative11776 rows/724 windows
+comprise45 completed rollouts plus256 saved rows at optimizer cursor4. Partial
+optimization, neural/native/program state and all RNG are preserved for the
+same fixed endpoint; no fresh initialization or intermediate selection.
+Checkpoint SHA 53e3551fe0f0bb1b104442b58009e6804f6984ccd9a752827f4b0c5f9ce5e926;
+run-state SHA a7f25bbe6b08c7d0e9481ffa81a3579e0f141d4024747e019cfb0dd140af2454.
+
+Segment cost3005 physical decisions,852.956702 learner seconds;
+AIRA863.622768s,peak3918749696bytes. Cumulative27526 physical decisions include
+15750 excluded full-fall-tail decisions. All210 completed training episodes fell;
+live episode210 has25 rows. Saved event durations are0.68–2.74s,mean1.119143s,
+median1.08s; checkpoint-crossing episodes counted once. These changing-policy
+training observations do not establish improved movement or balance. No physics,
+qualification or optimizer work was repeated by this review; no teacher/GPU.
+Receipt: artifacts/runtime/recurrent-mobility-segment7-20261107/segment-review.json.
+The completed command-exposure audit remains preserved and reusable.
+
+Both host AIRA sections were empty before continuation. The unchanged launcher
+queued segment8, supervisor2567033/start21795709, with its generic exact-owner
+watcher. At23:29:53 it was the only queued project job, with no running project
+scope; host startticks and both service owners match. CPU8GiB/one thread,
+900learner/960outer/990AIRA,service23:59:23.294593,watch23:58:53.294593,45s margin.
+Inspect actual admission and normal exit before verify8 and any same-endpoint
+segment9. No duplicate work, queue priority changes or unrelated-job actions.
+Old shallow pilot, closed campaigns, retained pins and unopened finals preserved.
+
 ## 7 November 23:03 — recurrent segment6 verified; segment7 queued
 
 Segment6 finished normally at23:01:40.942871. Actual service inactive/success/0,

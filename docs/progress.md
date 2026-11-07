@@ -1,3 +1,36 @@
+## 7 November 07:52 — twenty-third segment verified; twenty-fourth admitted
+
+Segment 23 ended normally at 07:51:04.517194: worker/AIRA exit 0, systemd
+inactive/successful, supervisor 2529011 absent. Checked actual Tallinn time,
+markers, handoff and both AIRA sections; no owner remained before launch.
+`scripts.start_native_task --verify 23` passed at 07:51:36.780012, including sealed
+source, pin and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 79,997 cumulative learning transitions / 79,485 updates; added 3,140 of
+each and 6,440 physical decisions. Cumulative physical 183,047 / excluded full-fall
+tails 103,050; 1,374 completed training falls, zero truncations. Scope 873.888776 s,
+peak 3,960,401,920 bytes under 6 GiB; learner 868.940825 s, setup 5.141957 s,
+checkpoint 3.669354 s. Result SHA
+0d8bbaef5ca2b385284afabc05d1f0627a869b694d65dfc55b0be747c5c74d51;
+learner SHA 827878d9e70881fbd6d5a4fa79e88bcb39b24a8f2ba07fe9d4fd3b8788fb456f.
+Replay remains capped at 50,000 rows / 950,700,000 array bytes. These training
+counts do not establish endpoint balance or recovery performance.
+
+Only the same endpoint continued as segment 24. Actual admission at 07:52:14:
+supervisor 2652606/start 16169693, active watcher 2652615, CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue or duplicate scope. Episode 1374 restored
+at tick 33 from the verified native snapshot; first new decision 79,998/update
+79,486 observed. Receipts: artifacts/runtime/native-task-segment24-20261107,
+including ownership-observed.json. Service deadline 08:21:42.679012; watcher
+08:21:12.679012. Only normal exit plus --verify 24 permits segment 25, subject
+to actual time, remaining shutdown margin and current pause/ownership checks.
+
+20,003 learning transitions remain; keep the fixed 100k/99,488 endpoint and
+physical cap unchanged. Stop launches 08:15, jobs 08:25, report 08:30; preserve
+a verified ordinary-deadline checkpoint if unfinished. No intermediate selection,
+new evaluation, GPU migration or fresh retry. Completed stages, closed campaigns,
+retained pins and finals remain preserved.
+
 ## 7 November 07:37 — twenty-second segment verified; twenty-third admitted
 
 Segment 22 ended normally at 07:35:50.254821: worker/AIRA exit 0, systemd

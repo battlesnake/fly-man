@@ -1,4 +1,34 @@
-# Current — 7 November 07:37: CPU task segment 23 ACTIVE
+# Current — 7 November 07:52: CPU task segment 24 ACTIVE
+
+Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
+No agents or duplicates. Only owner at 07:52:14:
+human-fly-native-task-segment24-20261107, supervisor 2652606/start 16169693,
+watcher 2652615 active; CPU 6 GiB/one thread, CUDA hidden/zero VRAM, no owned queue.
+Receipts artifacts/runtime/native-task-segment24-20261107. Service 08:21:42.679012,
+watcher 08:21:12.679012. Check actual result/failure/worker/scope and service exit.
+
+Read ops/native-task-run-20261107.md. Segment 23 NORMAL exit 07:51:04,
+verified 07:51:36: 79,997 learning/79,485 updates, 183,047 physical/103,050 excluded
+tails, 1,374 training falls, zero truncations/failure/teacher queries. Scope
+873.888776 s, peak 3,960,401,920 B. Result
+0d8bbaef5ca2b385284afabc05d1f0627a869b694d65dfc55b0be747c5c74d51.
+Replay 50,000-row cap / 950,700,000 array bytes unchanged. Segment 24 restored
+episode 1374 tick 33; first new decision 79,998/update 79,486 observed.
+Only normal exit plus scripts.start_native_task --verify 24 permits --segment 25,
+subject to actual time, shutdown margin and ownership. No failed/signalled/
+engineering weights, fresh retry, GPU migration or intermediate selection.
+Same 100k/99,488 endpoint, 50k replay/500k physical cap. Stop launches 08:15,
+jobs 08:25, report 08:30; save a normal checkpoint if unfinished, never shorten
+endpoint or overrun. Do not launch a continuation from a delayed alarm after cutoff.
+
+Old alarms are stale. Completed qualifications/audits/galleries stay complete.
+The 700-case task adapter/viewer is ready; endpoint physics waits for 100k.
+No recovery claim or promotion; pins/finals unchanged, closed campaigns stay closed.
+No new GPU path admitted.
+
+---
+
+# Previous — 7 November 07:37: CPU task segment 23 ACTIVE
 
 Check actual Tallinn time, latest messages, pause/hold and BOTH owned AIRA sections.
 No agents or duplicates. Only owner at 07:36:58:

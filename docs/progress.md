@@ -1,3 +1,36 @@
+## 7 November 07:37 — twenty-second segment verified; twenty-third admitted
+
+Segment 22 ended normally at 07:35:50.254821: worker/AIRA exit 0, systemd
+inactive/successful, supervisor 2375982 absent. Checked actual Tallinn time,
+markers, handoff and both AIRA sections; no owner remained before launch.
+`scripts.start_native_task --verify 22` passed at 07:36:21.256074, including sealed
+source, pin and checkpoint hashes. No failure, CUDA or teacher queries.
+
+Saved 76,857 cumulative learning transitions / 76,345 updates; added 3,257 of
+each and 7,157 physical decisions. Cumulative physical 176,607 / excluded full-fall
+tails 99,750; 1,330 completed training falls, zero truncations. Scope 873.683025 s,
+peak 3,995,934,720 bytes under 6 GiB; learner 868.268599 s, setup 5.255454 s,
+checkpoint 3.012457 s. Result SHA
+aff6d566bc1d9e9afe371bed75c038f727bcd2b35d021497401a5b2132b4c333;
+learner SHA d04c38fe4c0ceb10ff32bae1dc5f70324bd8cdebb98d80c1cb517b91cdbf7b81.
+Replay remains capped at 50,000 rows / 950,700,000 array bytes. No endpoint
+balance or recovery result is established by these training counts.
+
+Only the same endpoint continued as segment 23. Actual admission at 07:36:58:
+supervisor 2529011/start 16078374, active watcher 2529033, CPU 6 GiB/one thread,
+CUDA hidden/zero VRAM, no owned queue or duplicate scope. Episode 1330 restored
+at tick 25 from the verified native snapshot; first new decision 76,858/update
+76,346 observed. Receipts: artifacts/runtime/native-task-segment23-20261107,
+including ownership-observed.json. Service deadline 08:06:29.452092; watcher
+08:05:59.452092. Only normal exit plus --verify 23 permits segment 24, subject
+to actual time and latest pause/ownership checks.
+
+23,143 learning transitions remain; keep the fixed 100k/99,488 endpoint and
+physical cap unchanged. Stop launches 08:15, jobs 08:25, report 08:30; preserve
+a verified ordinary-deadline checkpoint if unfinished. No intermediate selection,
+new evaluation, GPU migration or fresh retry. Completed stages, closed campaigns,
+retained pins and finals remain preserved.
+
 ## 7 November 07:22 — twenty-first segment verified; twenty-second admitted
 
 Segment 21 was admitted after waiting and ended normally at 07:20:34.244791:

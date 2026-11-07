@@ -1,28 +1,27 @@
-# Current — 7 November17:05: segment6 ACTIVE; mobility viewer COMPLETE
+# Current — 7 November17:20: segment7 QUEUED; mobility viewer COMPLETE
 
 Check actual Tallinn time/latest messages/pause-hold and BOTH HOST AIRA scopes
 AND queue. No duplicates or agents. Read ops/mobility-repertoire-20261107.md.
-Daytime CPU mobility work authorized, no production GPU path. Fixed spec
+Daytime CPU mobility work authorized; no production GPU path. Fixed spec
 7d9ebfc499b109257641cd772af7785614b6c716e53059ea0bb02b24456b7e14.
 
-Only owned job ACTIVE at17:04 (owned queue empty): human-fly-mobility-segment6-20261107,
-supervisor3780528/start19436072,watcher3780571 active. Runtime
-artifacts/runtime/mobility-segment6-20261107. Service17:26:06.362469,
-watch17:25:36.362469,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
-CUDAhidden/all threads1. Learner3862749/start19475269, first16006row/15494update
-verified, episode290tick17 isolatedgoal4(-.25,0)m/s restored from exact hashes.
-Saved boundary next-observation/command equal next segment first observation/command
-byte-for-byte. All25sources/pins unchanged. Admission-verified.json in runtime.
-Latest saved16640rows/16128updates,300training falls,zero truncations/teacher calls.
+Only owned job QUEUED: human-fly-mobility-segment7-20261107,
+supervisor4007983/start19569038,watcher4007994 active. Runtime
+artifacts/runtime/mobility-segment7-20261107. Service17:48:15.958128,
+watch17:47:45.958128,45s admission margin,CPU6GiB/900learner/960worker/990AIRA,
+CUDAhidden/all threads1. Queued is not learning. At actual admission verify owner,
+first19479row/18967update and restored episode347tick8 isolatedgoal9(0,.75)m/s.
 Initial.npz is pre-restore; use restored.json and actual saved boundary commands.
-No duplicate native-task/mobility continuation or queue-priority change.
+Do not duplicate any running or queued native-task/mobility continuation.
 
-Segment5 NORMAL exit16:54:33.288388,verified16:55:50.268188.16005learning/
-15493updates/37755physical/21750excludedtails;290training falls,zero truncations/
-teacher/CUDA/failure. Resultb965372ce06fdaacf596bc574d88eefc1b0aaa3bf4e9e62e969545941dec41c8,
-learner13ab80a36ab9b330f07da9be25c3fd1787f9cae1f722ea180102a570cb7f8f17.
-Scope874.705177s,peak4142383104B. After ACTUAL normal segment6 exit run
-scripts.start_mobility --verify6, then SAME endpoint --segment7. Failed/signalled/
+Segment6 NORMAL exit17:17:18.614207,verified17:17:55.189944.19478learning/
+18966updates/45503physical/26025excludedtails;347training falls,zero truncations/
+teacher/CUDA/failure. Result0b1d8270aeb73232c333df1841ce13ad0688f5301229fefd6d0ae10c5942f843,
+learnerbf254335436ed65a94728e15b1287369fda19da4e5428c893b77781b226fd20b.
+Scope879.234698s,775.743187CPU seconds,peak4310056960B; queue lower bound390s.
+Exact service duration unavailable because systemd timestamps zero; timing receipt
+corrected with original preserved. After ACTUAL normal segment7 exit run
+scripts.start_mobility --verify7, then SAME endpoint --segment8. Failed/signalled/
 missing actors cannot resume, no fresh retry/intermediate selection/extra updates.
 Exactly131072learning/130560updates; isolated stage first65536, then within-episode
 ramps. Five intentions are not skills; no recovery selector until physical admission.

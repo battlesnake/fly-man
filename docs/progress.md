@@ -1,3 +1,31 @@
+## 7 November17:20 — segment6 verified; same endpoint segment7 queued
+
+Checked actual Tallinn time/latest messages/pause-hold and BOTH host AIRA sections.
+Segment6 ended normally17:17:18.614207, verified17:17:55.189944. Worker/AIRA/service/
+watcher normal, old supervisor3780528 absent, no failure.json. Saved19478learning/
+18966updates/45503physical/26025excludedtails;347completed training falls,zero
+truncations/teacher/CUDA/failure. Added3473learning/updates and7748physical.
+Liveepisode347tick8 retains isolatedgoal9(0,.75)m/s. All source/checkpoint/pin
+identities verified by unchanged launcher. Result
+0b1d8270aeb73232c333df1841ce13ad0688f5301229fefd6d0ae10c5942f843;
+learnerbf254335436ed65a94728e15b1287369fda19da4e5428c893b77781b226fd20b.
+Scope879.234698s/775.743187CPU seconds,peak4310056960B;
+learner871.960622s/setup9.706484s/checkpoint6.578977s. Queue console lower bound390s.
+Systemd returned zero monotonic timestamps after exit; exact service/outside-scope
+duration unavailable, not zero or negative queue time. Initial erroneous timing
+receipt preserved and corrected to null in runtime review-receipt.json.
+
+Same fixed endpoint segment7 QUEUED: supervisor4007983/start19569038,
+watcher4007994 active; runtime artifacts/runtime/mobility-segment7-20261107.
+Service17:48:15.958128/watch17:47:45.958128,45s admission margin,CPU6GiB/
+900learner/960worker/990AIRA,CUDAhidden/threads1. At admission verify first19479row/
+18967update and episode347tick8 restore with unchanged program/native/replay/RNG.
+Only one owned job; no duplicate or queue-priority change. Normal verified deadlines
+only; no failed actors/intermediate selection/budget extension. Viewer/native/
+reporting/case-plan engineering complete and reused, no repeated tests or physics.
+131072/130560 endpoint remains incomplete, still isolated-goal phase; no acquired
+movement/recovery/promotion. Pins/finals/oldbaseline/closedcampaigns unchanged.
+
 ## 7 November17:04 — delayed segment5 alarm reconciled; segment6 admitted
 
 At17:05:39 the delayed16:56:49 browser-completion alarm was reconciled against

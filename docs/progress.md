@@ -716,3 +716,59 @@ closed; no watcher rearmed and no segment3. Passed checks/oldplots were not repe
 Status/handoff/Claudeplan updated with the measured conclusion and next priority:
 real batched backend plus reliable telemetry/parity/full-loop cost, not an automatic
 longerfit or physicalpromotion. All historical failures, both pins/finals preserved.
+
+
+## 9 November 2026, 00:45 — GPU backend milestones and precision failure audit
+
+At00:30 actualTallinn time, read AGENTS/status/handoff/progress/designreset/active
+Claudeplan, checked releasedholds and BOTH hostAIRA sections empty. No agents or
+closedfit resumed. Existing failurebytes/pins/finals preserved. New night GPU work
+used unchanged runtime --gpu unpaced, solecompute lock, whole-device7GBwatchdog /
+8GBcap,3s telemetrydeadline and ownedprocess cleanup. No Windows commands.
+
+Added optional exclusive NVML ABI-call tracing (default unchanged). Two new CPU
+trace tests and four directly affected reader regressions passed:1.623s/17.1MBpeak.
+Existing physics/learner checks were not repeated. New cache-only diagnostic ran
+32cycles/1024worlds withphase logs for allocation/refresh/sync/interop/release,
+zero integration or inference. Complete normalexit0:22.210102sadmittedwall,
+10.792979CPU seconds,2.605GBhostpeak,2.270GBdevicepeak. All87memoryqueries returned,
+max31.6503ms;86loggedsamples/maxgap0.304117s. Integrationstate unchanged. This
+isolates one workload but does not resolve the old full-physics timeout. Receipt
+artifacts/verification/warp-telemetry-trace-20261109/review.json. Its sealed ops
+spec remains unchanged; nextreset method is a separate opsfile.
+
+Implemented ResidentResetBank Warp/Torch adapter using schema-declared worldfields,
+zero-copy views, explicit cross-library sync and latched failure. Three new CPU
+mockchecks passed:2.973077s/464.675MBpeak. Actual4world GPUqualification then passed:
+all150worldfields exact after restoringworlds0/2, worlds1/3 unchanged,12unaffected
+contacts across15payloadfields preserved, contactrebuildvalid. Exactly8 attempted /
+completedGPUsubsteps, zero nativeintegration/inference/optimizer. Normalexit0,
+8.183887swall/5.734586sCPU,1.428GBhost/0.755GBdevicepeak. Evidence under
+artifacts/verification/warp-resident-reset-20261109/gpu/verified.json. No sustained
+collector/large-worldtelemetry or daytime admission follows.
+
+New GPUfeature qualification on four worlds from three savedengineeringstates
+FAILED:58/9216normalized observations outside unchanged2e-5abs/relative tolerance,
+max4.8428774e-5. Allviolations actuatorlength. Worker/AIRAexit1; runtimefinished
+reasoncompleted/returncode1 is normalcleanup of failure, not a pass. No native/GPU
+integration or inference/optimizer. Actualwall12.531687s/CPU8.411005s,
+hostpeak1.668GB/devicepeak0.770GB. Full comparisonarrays saved before assertions;
+originalfailure preserved. No automaticGPUretry or tolerance change.
+
+CPU-only saved-output precisionaudit completed normally:3.081391s/CPU2.334762s,
+674.427MBpeak. Six native derived-cache refreshes, zero integration. Recomputed
+native referenceexactly matches savedexpected; float32input rounding stillleaves
+58violations. Normalizedlengtherror corresponds to~0.969micrometres. Allother
+observationgroups and sixmechanicsoutputs satisfy existingpointwise tolerance
+in saveddata. The failedjob's later exactstate-nonmutation assertion was never
+reached; no claim itpassed. Artifacts precision-audit.json/arrays and failure-audit.json
+under artifacts/verification/warp-observation-parity-20261109. This points to cache
+precision, not an actorfailure, and does not justify silently moving the gate.
+
+At00:44 BOTH ownedAIRA sections empty; GPUprocessquery empty, wholedevice~0.359GB
+baseline. Both retained actualcheckpointandmanifest hashes verified. All newjob
+scopes/consoles/runtime traces/inputhashes/costs saved. Console scope-integrity is
+unverified for GPUjobs while containment enforced; preserved without overclaiming.
+Next: trace actuator-length arithmetic / justifyphysicalprecision budget before a
+newrecheck, then realcollector and sustainedintegration telemetry/throughput.
+No learner launched, no completedbenchmark rerun, no policy promotion.

@@ -76,6 +76,18 @@ remain unqualified. A callback failure is partial work requiring audit, never an
 automatic retry. The payload budget excludes operator workspaces and does not
 replace aggregate GPU monitoring.
 
+On9November the actual Warp reset adapter passed a four-world isolation check:
+150 world fields restored exactly, untouched contacts preserved, eight GPU substeps
+including rebuild. The new opt-in NVML call trace also completed a1024-world
+cache-only workload. Neither establishes sustained full-physics scaling reliability.
+Actual GPU observation parity then failed the existing normalized tolerance in58
+actuator-length entries; a saved-output CPU audit finds a maximum0.969micrometre
+length-equivalent discrepancy and no violations in other observation/mechanics
+fields. Input quantization alone does not account for the error. Preserve the
+failed qualification and investigate precision before a new declaration; do not
+silently relax its gate. See current status for exact artifacts/costs. No production
+collector or PPO learner has been admitted.
+
 ## 2. Establish learnability with diagnostic controls
 
 Run MLP/GRU PPO with imitation plus task reward, reference-state initialization,

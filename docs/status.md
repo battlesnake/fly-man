@@ -1,12 +1,50 @@
-# Current status — 8 November 2026, 22:00
+# Current status — 9 November 2026, 00:45
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
 Queued segment 11 was cancelled before work; verified segment 10's checkpoint and
 evidence remain intact. No 600-case evaluation will run on this truncated actor.
-The overnight batch is closed. At 08:15:44 Tallinn time, both owned AIRA sections
+The 8 November overnight batch closed at 08:15:44 Tallinn time; both owned AIRA sections
 were empty, no worker service was running and GPU telemetry listed no processes.
 [Closeout receipt](../artifacts/runtime/overnight-closeout-20261108.json).
+
+## Current GPU backend work
+
+The 9 November night work resumed after checking actual time, released holds and
+both empty owned AIRA sections. No closed fit was restarted. Three bounded GPU
+jobs and a CPU fault audit completed; all owned running/queued sections are empty
+at 00:44 and the post-exit GPU process query is empty. Night limits remain in force.
+
+- **Telemetry instrumentation and cache workload passed.** Optional NVML ABI-call
+  tracing records begin/end/error without extra queries, changing the three-second
+  deadline or stale-sample fallback. Two new tests plus four affected regressions
+  passed. On 1,024 worlds / 32 cache-refresh cycles, all 87 memory queries returned
+  (maximum31.65ms), max sample gap0.304s, device peak2.270GB. Zero integration,
+  inference or learning. This does not qualify full-physics telemetry scaling.
+- **Actual resident selective reset passed.** The new Warp/Torch adapter uses
+  explicit synchronization and latches failures. Three new mock tests passed;
+  the GPU check restored all150 world fields exactly, preserved12 unaffected
+  contacts across15 payload fields and rebuilt contacts normally. Exactly eight
+  GPU substeps over four worlds, zero native integration/inference/optimizer.
+  GPU peak0.755GB; admittedwall8.184s; hostpeak1.428GB.
+- **GPU observation parity failed and was audited.** 58/9,216 normalized entries
+  exceed the existing2e-5 absolute/relative tolerance, all in actuator lengths.
+  Maximum normalized error4.84288e-5, length-equivalent0.969micrometres. Rounding
+  native inputs to float32 does not remove the mismatch. Other observation groups
+  and all six mechanics outputs satisfy the existing tolerance on saved arrays.
+  Original failure remains failed; no GPU retry or tolerance change. Zero physics
+  or inference in this check. GPU peak0.770GB; admittedwall12.532s; hostpeak1.668GB.
+
+Evidence: [cache telemetry](../artifacts/verification/warp-telemetry-trace-20261109/review.json),
+[actual reset](../artifacts/verification/warp-resident-reset-20261109/gpu/verified.json),
+[feature failure audit](../artifacts/verification/warp-observation-parity-20261109/failure-audit.json).
+The CPU precision audit used six derived-cache refreshes only, no integration:
+3.081s/674MB peak. Both actual retained checkpoint hashes and manifests match.
+
+Next: trace the actuator-length cache calculation and establish a justified physical
+precision budget before a separately declared recheck. Do not silently convert this
+failure into a pass. Then compose the real collector and test sustained integration
+telemetry/throughput. No PPO learner or daytime GPU path is admitted yet.
 
 ## Imitation optimization diagnostic
 

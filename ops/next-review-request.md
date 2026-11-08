@@ -1,10 +1,42 @@
-# Current handoff — 8 November 22:00
+# Current handoff — 9 November 00:45
 
-Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
-Check actual Tallinn time, latest messages, pause/hold and BOTH host AIRA sections.
-No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
-The user authorized Claude-plan preparation and launches when qualified. No new
-GPU path is qualified; all closed campaigns and final tests remain preserved.
+Read docs/status.md and docs/gpu-baseline-plan-20261108.md; check actual Tallinn
+time/latest messages/pause/hold and BOTH AIRA scopes/queue before launch. No agents,
+duplicates, priority changes, paid compute or unrelated jobs. All old fits are
+closed. No active owned jobs at00:44; post-exit GPU process list empty. The night
+window is open, but a new path still needs qualification. Stop launches08:15,
+jobs08:25/report08:30. Daytime pacing remains separately qualified only.
+
+NEW verified milestones (do not repeat):
+1. Optional NVML call trace,2new+4affected CPUchecks passed. 1024-world cache-only
+   diagnostic32cycles passed,87memorycalls/max31.65ms, samplegap0.304s,
+   devicepeak2.270GB. Zero integration/inference/learning. This is NOT full-physics
+   telemetry admission. ops/warp-telemetry-trace-20261109.md and artifact review.json.
+2. ResidentResetBank adapter,3new CPUchecks passed. Actual4-world GPU reset passed:
+   all150worldfields exact,12untouchedcontacts across15payloadfields preserved,
+   rebuildvalid, exactly8GPUsubsteps. ops/warp-resident-reset-20261109.md;
+   artifacts/verification/warp-resident-reset-20261109/gpu/verified.json.
+3. New saved-state GPU feature check FAILED at its unchanged2e-5 tolerance:
+   58/9216entries, allactuator-length, maxnormalized4.84288e-5. Workerexit1 with
+   normalruntimecleanup, not a pass. Other observationgroups/mechanics satisfy
+   tolerance in saved-output audit. No integration/teacher/inference/optimizer.
+   ops/warp-observation-parity-20261109.md;
+   artifacts/verification/warp-observation-parity-20261109/{failure.json,
+   comparison.npz,precision-audit.json,failure-audit.json}. Preserve all bytes.
+   CPU audit6cache refreshes/zero integration shows inputfloat32rounding does NOT
+   explain away the58mismatches; equivalentlengtherror~0.969micrometres. No changed
+   tolerance or GPU replay. Actualintegration-state nonmutation assertions were
+   after the failed observation assertion, so do not claim that subcheck passed.
+
+Next concrete work: inspect Warp actuator/tendon length arithmetic against native
+and establish a justified physical precision budget before a separately declared
+recheck. Never relabel the original failure or blindly repeat it. Then compose
+real batched observations/mechanics/reset with the prepared collector; sustained
+integration telemetry and actual PPO throughput remain pending. Default telemetry
+unchanged, optional tracing uses HUMAN_FLY_NVML_TRACE with a NEW exclusive file.
+The earlier large-Warp monitor failure remains unexplained, not solved by these
+small integration/cache checks. GPU cap7GBwatchdog/8GBhard at night unchanged.
+Both retained actualcheckpoint/pin hashes verified at00:44; finals unopened.
 
 The CPU imitation diagnostic has COMPLETED its fixed 262144 updates / 31478817
 target frames. Segment2 result says fixed-endpoint, diagnostics finished all ten
@@ -64,8 +96,8 @@ steps, learned inference or optimizer. Stateless critic only. GPU backend/parity
 recurrent critic, sequence optimizer and complete simulator/RNG disk restore remain
 pending. The budget is tensor payload, not total device/process memory. Do not
 repeat these passed tests or treat them as GPU/production collector admission.
-At19:14 segment2 is the sole owned running job; queueempty; watcher1 active. Frozen fitting
-source hashes still match. Continue backend preparation while it runs. Saved-loss summarizer now validates
+Historical segment2 is now complete; its alarms are satisfied. Frozen fitting
+source hashes remain preserved. Saved-loss summarizer now validates
 full predeclared passes/partition hashes/group counts and writes a NEW output only.
 CPU summary through65536 exited0 normally,4.717s; peak hit384MiB cap (largest process
 RSS88.6MB). Use512MiB for future analogous rendering, not a repeat of this result.

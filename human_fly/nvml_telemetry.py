@@ -14,6 +14,34 @@ import sys
 import time
 
 
+class CallTrace:
+    """Optional exclusive diagnostic file; never a source of memory samples."""
+    def __init__(self, path=None):
+        self.stream = None if path is None else Path(path).open('x', buffering=1)
+        self.sequence = 0
+
+    def call(self, name, fn, *args):
+        if self.stream is None:
+            return fn(*args)
+        self.sequence += 1
+        sequence = self.sequence
+        def record(event, **fields):
+            self.stream.write(json.dumps(dict(event=event, call=name, sequence=sequence,
+                pid=os.getpid(), monotonic=time.monotonic(), wall_time=time.time(), **fields))+'\n')
+        record('begin')
+        try:
+            result = fn(*args)
+        except BaseException as error:
+            record('error', error=repr(error))
+            raise
+        record('end')
+        return result
+
+    def close(self):
+        if self.stream is not None:
+            self.stream.close()
+
+
 def memory_bound(sample, expected_uuid):
     if type(sample.get('count')) is not int or sample['count'] != 1 or sample.get('uuid') != expected_uuid:
         raise RuntimeError('Expected exactly the authorized GPU in NVML inventory')
@@ -96,12 +124,17 @@ class Memory(C.Structure):
 def worker():
     # Official NVML ABI: memory.total/free are bytes, not the CLI's rounded MiB.
     # https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html
-    api=C.CDLL('libnvidia-ml.so.1')
+    # Opt-in instrumentation isolates the blocked ABI call without invoking any
+    # extra query, changing the three-second deadline, or accepting stale data.
+    trace=CallTrace(os.environ.get('HUMAN_FLY_NVML_TRACE'))
+    api=trace.call('dlopen',C.CDLL,'libnvidia-ml.so.1')
     def bind(name,args):
         fn=getattr(api,name);fn.argtypes=args;fn.restype=C.c_int
         def call(*values):
-            code=fn(*values)
-            if code:raise RuntimeError(f'{name}: NVML status {code}')
+            def invoke():
+                code=fn(*values)
+                if code:raise RuntimeError(f'{name}: NVML status {code}')
+            return trace.call(name,invoke)
         return call
     init=bind('nvmlInit_v2',[]);shutdown=bind('nvmlShutdown',[])
     count=bind('nvmlDeviceGetCount_v2',[C.POINTER(C.c_uint)])
@@ -121,7 +154,9 @@ def worker():
             except Exception as error:
                 print(json.dumps(dict(error=str(error))),flush=True);return
             print(json.dumps(reply),flush=True)
-    finally:shutdown()
+    finally:
+        try:shutdown()
+        finally:trace.close()
 
 
 if __name__=='__main__':

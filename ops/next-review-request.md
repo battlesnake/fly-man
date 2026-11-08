@@ -1,4 +1,4 @@
-# Current handoff — 8 November 10:46
+# Current handoff — 8 November 10:50
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -13,14 +13,12 @@ telemetry timeout/latched-failure tests passed4. See artifacts/verification/dayt
 No new physics, optimizer, teacher or GPU work. GPU telemetry remains unqualified
 under Warp; the CPU component tests do not change that. No Windows executable calls.
 
-Only new pending job: human-fly-room-renderer-settings-20261108, CPU1GiB,
-150s AIRA/600s absolute queue+execution. Console/scope use the same prefix in
-artifacts/runtime; output artifacts/verification/room-renderer-settings-20261108.
-The preceding diagnostic localized the stall to WebGL2 context creation. This
-changes launch settings to match the existing saved-clip checker, retaining
-softwareSwiftShader. Inspect actual exit/report/trace and screenshots before visual
-acceptance. Preserve failures; no unchanged retry. Existing generic watcher is attached: artifacts/runtime/room-renderer-settings-20261108-watch/manifest.json
-(supervisor3345541, watcherPID3364833). Job admitted and running at the latest check.
+Renderer settings check COMPLETE: six browser checks passed under SwiftShader,
+wide/glass/full-fall screenshots inspected; receipt artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json.
+All owned compute sections empty after inspection. Generic watcher already exited;
+any queued alarm for this exact job is satisfied, do not rerun it. Original startup
+failures are preserved. One successful pass does not prove the causal startup fix.
+No GPU compute or native physics was used. No learned motor or navigation claim.
 
 The user's 8 November review supersedes ALL old recurrent alarms. The CPU recurrent
 run stopped by decision after verified segment 10: no 11/12 or 600-case evaluation.
@@ -56,8 +54,8 @@ and one exact-resume qualification per changed method.
 web/game now contains a manual kinematic slice. Four tests and six initial browser
 checks passed. Initial visual occlusion is corrected in source, but v2 was queue-
 interrupted and v3 timed out during startup before scene checks. No fourth unchanged
-retry. Corrected visual acceptance, the 10 Hz perception interface and render
-latency remain unfinished. Preserve failures; make no learned-skill claim.
+retry. Corrected visual acceptance is now complete; the 10 Hz perception interface and
+render latency remain unfinished. Preserve failures; make no learned-skill claim.
 
 New progress is short; old logs/status are byte-identical archives and historical
 ops paths are preserved. Night stop launches 08:15, jobs 08:25, report 08:30.

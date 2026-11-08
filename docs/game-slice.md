@@ -7,8 +7,9 @@ keyboard movement, mouse swatter, labeled placeholder full fall, RGB64 view,
 seeded noise, pause/step/scrub, command replay and JSON export. Four deterministic
 tests passed, including 20 fixed fixture exits; these are not learned navigation
 results. Software-browser checks passed, but first visual inspection rejected
-the audience wall occlusion. A corrected cutaway view is implemented; its browser check timed out during startup,
-so visual acceptance remains pending.
+the audience wall occlusion. A corrected cutaway view passed six software-browser checks on 8 November at
+10:50; wide/glass/full-fall images were inspected. Earlier startup failures remain
+preserved. [Visual receipt](../artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json).
 No muscle control, learned vision, 10 Hz perception policy or complete latency
 acceptance is claimed. The original plan below remains the acceptance target.
 

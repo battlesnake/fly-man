@@ -176,3 +176,19 @@ priority changes; old campaigns, pins and finals remain preserved.
 The corrected software-browser check is admitted and running as supervisor3345541;
 the existing generic watcher is active (PID3364833), with exact start-tick ownership
 and a bounded review deadline. No other owned compute job is running or queued.
+
+## 8 November 10:50 — manual room visual acceptance completed
+
+The targeted software launch-setting check exited0 with six passed checks and
+actual SwiftShader renderer. Inspected wide, glass-contact and full-fall images:
+actor/fall visible through audience cutaway, first-person sensor and stand-in
+labels intact. Saved pipeline-complete.json in room-renderer-settings-20261108.
+One observed pass does not establish which setting caused the improvement.
+Original diagnostic/startup failures remain unchanged. Cost53.622 s admitted wall,
+412 MB peak; zero native physics, teacher, optimizer or hardware GPU computation.
+
+Both owned AIRA sections are empty. The watcher already exited before the stop
+request; any delivered alarm is satisfied by this review. Eight CPU component
+checks passed earlier in this continuation. The prototype still needs the10Hz
+perception interface and render-latency measurement; GPU monitoring/collector and
+learnable baseline remain pending. No motor improvement is claimed.

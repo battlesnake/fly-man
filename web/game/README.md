@@ -30,3 +30,7 @@ the 10 Hz perception/controller interface remain unfinished acceptance items.
 
 No GPU permission is implied by the browser test. Its Chrome command explicitly
 uses software rendering; interactive use follows the project's current resource rules.
+
+On 8 November at 10:50, all six software-browser checks passed and the wide,
+glass-contact and full-fall screenshots were visually accepted. Earlier startup
+failures are preserved. This is acceptance of the labeled manual prototype only.

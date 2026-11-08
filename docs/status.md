@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 10:46
+# Current status — 8 November 2026, 10:50
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -22,8 +22,10 @@ math without selecting a new learning objective or claiming GPU parity.
 [Eight-test evidence](../artifacts/verification/daytime-components-20261108/report.json).
 
 The browser diagnostic located its stall inside WebGL2 context creation, after
-successful navigation and JavaScript. A targeted CPU/software launch-setting check
-is pending as human-fly-room-renderer-settings-20261108. No learner is running.
+successful navigation and JavaScript. The targeted CPU/software launch-setting check
+passed all six checks with actual SwiftShader. Wide, glass and full-fall screenshots
+were inspected and accepted. This single pass does not establish the causal fix.
+No owned job or learner is running. [Visual receipt](../artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json).
 
 ## Active direction
 
@@ -105,8 +107,8 @@ and deterministic replay/export. Four tests and six initial software-browser che
 passed. Initial screenshots failed visual inspection because walls obscured the
 actor and fall. Cutaway rendering is implemented; the corrected checks were first
 interrupted by a queue deadline, then timed out during browser startup. Corrected
-visual acceptance, the 10 Hz perception/controller interface and render-latency
-measurement remain unfinished. No learned motor or navigation claim.
+visual acceptance completed at 10:50 after the instrumented launch-setting change;
+the 10 Hz perception/controller interface and render-latency measurement remain unfinished. No learned motor or navigation claim.
 [Build and use](../web/game/README.md).
 
 The saved-log audit confirms that none of the 27 fits logged held-out imitation

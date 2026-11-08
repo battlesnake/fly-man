@@ -1,4 +1,4 @@
-# Current handoff — 8 November 19:16
+# Current handoff — 8 November 20:12
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,9 +8,12 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-segment2-20261108,
-supervisor3949868/start28899623. At19:14 RUNNING and logged189184updates/22716844
-targetframes, proving progress beyond saved188574. Soleownedrunningjob; queueempty.
-Noresult/failure yet; admission-review.json recordsactualscope/metrics/sourcehashes.
+supervisor3949868/start28899623. At20:11 RUNNING and logged219648updates/26376355
+targetframes (83.8% endpoint), with42496updates remaining. Soleownedrunningjob; queueempty.
+Noresult/failure yet; review-hour1.json records actualscope/metrics/sourcehashes,
+parentcheckpoint and all eight savedfullpasses unchanged. Livecheckpoint hash
+is observational, not a continuation authorization. CPU1714.148s at supervisor
+age3509s; cgrouppeak2147487744bytes; zeroGPU reservation.
 The original human-fly-imitation-optimization-20261108 exited normally at its7h
 worker deadline:188574updates/22643366targetframes, systemdinactive/success and
 AIRAexit0/normal, nofailure. Its alarms are satisfied; never launch another
@@ -19,7 +22,7 @@ continuation while segment2 owns this endpoint.
 Config artifacts/repertoire/imitation-optimization-20261108/config.json unchanged;
 output segment2 there; runtime artifacts/runtime/imitation-optimization-segment2-20261108.
 Same freshCPUMLPseed81108011, fixed262144updates, exactoptimizer/RNG/diagnosticcursor
-restored from segment1/checkpoint.pt. Remaining73570updates; no freshinit/extrafit.
+restored from segment1/checkpoint.pt. Initially73570updates remained; no freshinit/extrafit.
 Final parentcheckpoint6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa.
 Verified exit/state/source/pause/split/pins and all completed fullpasses:
 artifacts/runtime/imitation-optimization-20261108/exit-verified.json and
@@ -28,8 +31,9 @@ optimizer/physics;2.444s/406MBpeak, normalAIRAexit0. Existing exactresume tests 
 Parent actualcost25,194.844sadmittedwall/11,928.215CPU seconds;2.14749GBcgrouppeak.
 
 Segment2one-thread/2GiB/7hworker/8habsolute inclqueue until2026-11-09T03:13:23Tallinn,
-45sservice admissionmargin. Genericwatcher1 active with exactPID/startticks,
-review20:08:23 or exit, manifest-hour1.json/watch-hour1-result.json under NEWruntime.
+45sservice admissionmargin. Watcher1 delivered this review and exited normally.
+Genericwatcher2 active with exactPID/startticks, review21:06:52 or exit,
+manifest-hour2.json/watch-hour2-result.json under NEWruntime.
 If still running/queued atreview, inspectactualprogress and rearmgenericwatcher;
 no duplicatefit. Only verifiednormaldeadline may restore sameoptimizer/RNG/partial
 loss cursor into another NEWoutput. Failed/signalled/missingresult cannotresume.

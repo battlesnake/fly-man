@@ -597,3 +597,33 @@ actualstate. Atfixedendpoint finalfullpasses262144will be new; savedsummary must
 combine --input segment1 --input segment2 into NEWoutput, preservingold evidence.
 No modelpromotion/pin/finaltestchange or oldcampaignrevival. GPUpreparation remains
 unqualified; this continuation grants no newGPU path.
+
+
+## 8 November 2026, 20:12 — continued diagnostic fit reviewed
+
+Actual Tallinn20:11:52. Latest user authorization unchanged; work pause archived,
+GPU hold released but no new GPU path qualified. BOTH host AIRA sections checked:
+sole owned running scope is imitation-optimization-segment2, supervisor3949868/
+start28899623; owned queue empty. Actual systemd active/running, not a completed
+exit. No result/failure or final full-loss reports yet. Console contains initial
+memory-admission wait only; no worker failure. Logged219648updates/26376355targetframes,
+42496updates remaining to fixed262144. No extra fit, duplicate continuation,
+teacher/native physics, GPU use or model selection.
+
+Source/config/pause identities, segment1 finalcheckpoint and all eight completed
+fullpass files match their exit audit. Both pin manifests unchanged. Live segment2
+checkpoint SHA d9843aed719184d783c2b5e2d278a8ddc1d3c5a7fb94c726b3980bda712f7548
+is an atomic observation only, not exit verification/resume authorization. Actual
+cumulative CPU1714.147551s, supervisor age3509s, cgrouppeak2147487744bytes, GPU
+reservation0. No resource or queue-priority changes. Evidence:
+artifacts/runtime/imitation-optimization-segment2-20261108/review-hour1.json.
+
+Generic watcher1 delivered20:08 review and is inactive/success. Rearmed same generic
+watcher as watch2, exactPID/startticks and pause/message hashes verified by dryrun;
+next review21:06:52 or earlier actual exit. manifest-hour2.json and
+watch-hour2-armed.json preserve ownership. This adds no worker or training stage.
+At actual fixed completion verify final checkpoint, normal AIRA/systemd exit and
+both262144 fullpasses; only then run NEW through-262144 saved analysis over disjoint
+segment1+segment2 inputs and inspect its plot. Prior analyses/qualifications remain
+complete and were not repeated. GPU backend/telemetry/pacing work remains pending;
+the unchanged failed CUDA probe is not retried. Closed campaigns/finals untouched.

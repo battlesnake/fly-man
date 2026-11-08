@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 19:16
+# Current status — 8 November 2026, 20:12
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -11,8 +11,8 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 ## Daytime continuation
 
 **Segment1 ended normally at its seven-hour deadline:188,574updates and
-22,643,366targetframes. Segment2 is admitted and running:189,184updates as of
-19:14.** It restored the same optimizer/RNG; no fresh initialization or repeated
+22,643,366targetframes. Segment2 is running at219,648updates/26,376,355targetframes
+as of20:11 (83.8% of the fixed endpoint).** It restored the same optimizer/RNG; no fresh initialization or repeated
 full evaluation. Full passes through 131,072 are complete:
 
 | Updates | Full train loss | Full validation loss |
@@ -35,9 +35,15 @@ One CPU thread,2GiB, same fixed262,144updates. Full passes remain at
 0/16,384/65,536/131,072/262,144; completed passes are preserved in segment1 and will
 not be repeated. Segment2 service`human-fly-imitation-optimization-segment2-20261108`,
 supervisor3949868/start28899623, is the sole owned running job; owned queue empty
-at19:14. New7hworker/8hqueue-plus-execution bound ends2026-11-09T03:13:23Tallinn.
-Generic watcher reviews by20:08:23 or exit. No duplicate continuation or freshfit.
+at20:11. New7hworker/8hqueue-plus-execution bound ends2026-11-09T03:13:23Tallinn.
+Generic watcher2 reviews by21:06:52 or exit. No duplicate continuation or freshfit.
 [Launch receipt](../artifacts/runtime/imitation-optimization-segment2-20261108/launch.json).
+Live review found no result/failure yet; active systemd status is not a completed
+exit. Sources, pause markers, parent checkpoint, all eight saved full passes and
+pin manifests match. Live checkpoint hash is observational, not resume approval.
+Segment2 cumulative CPU1,714.148s, supervisor age3,509s, cgroup peak2.14749GB;
+GPU reservation0. Final262,144 train/validation passes remain pending.
+[20:11 review](../artifacts/runtime/imitation-optimization-segment2-20261108/review-hour1.json).
 
 Original service inactive/success and AIRAexit0/normal. Finalcheckpoint hash,
 optimizer counters, RNG presence, finite tensors, completeddiagnostics, source/

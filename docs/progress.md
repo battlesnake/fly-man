@@ -524,3 +524,34 @@ artifacts/verification/imitation-summary-segments-20261108/report.json. No exist
 summary rerun. Currentlosses remain0.0056394train/0.0058417validation at131,072.
 GPUbackend parity/pacing/monitoring still outstanding; pins/finals/closedcampaigns
 preserved. Next fullmeasurement is fixedendpoint262,144.
+
+## 8 November 18:45 — live fit checked near worker deadline; continuation prepared only
+
+ActualTallinn time18:42:14; latestmessages/pause/hold/status/handoff and BOTH owned
+AIRA sections checked. The sole owned CPUfit is still active, exact503726/start26345496;
+noresult/failure/actualexit. At18:43,177,152updates; at18:44,177,920updates and
+21,365,300targetframes. Latestfullpasses remain0/16,384/65,536/131,072. Fixedendpoint
+262,144 unchanged; no intermediate selection, repeated fullpass or plot. Live scope
+cumulative cost18:44:11,304.404CPU seconds,23,824seconds age including admission,
+2,147,491,840bytes observedpeak (mappedfilecache included),zeroVRAMreservation.
+These are live counters, not completed-job costs.
+
+Frozen sources/pause and fullpass identities/counts passed. Livecheckpoint opened
+atomically: SHAa1d0f14ac94f72968ae10538b3aafb77097540eee8ce7a687e528220d2c9432a,
+31,945,077bytes, no replacement duringhash. Observationonly, noresumeapproval.
+Receipt review-hour7.json in artifacts/runtime/imitation-optimization-20261108.
+Previouswatch7 inactive afterdelivery; genericwatch8 rearmed exactPID/startticks,
+review19:38:11 or actualexit. Finalownership-hour7-final.json confirms onlyfitrunning,
+queueempty, watch8active and source/pause hashes unchanged. No duplicate/noGPU.
+
+Read the sealeddriver's existing deadline/checkpoint/resume guards and verified
+both declared integration/driver qualification receipts byhash; no passed test
+repeated. Prepared continuation-readiness.json with exact sameconfig/NEWsegment2
+resume arguments, runtime limits and required oldjobexit/checkpoint checks. It is
+explicitly not approved/launched: currentworker still running. Its7h deadline is
+approaching; the watcher catchesactualexit. A verified ordinarydeadline alone may
+restore sameoptimizer/RNG/diagnosticcursor to samefixedendpoint, using a newly
+computed absolute service deadline. Failed/signalled/missingresult cannot resume.
+Source/pin/finaltest state and closedcampaigns unchanged. No new physics, teacher,
+optimizer test, rendering or GPU work during this review; only the existing fit
+continued its declared updates. GPUbackend parity/monitoring/pacing remain pending.

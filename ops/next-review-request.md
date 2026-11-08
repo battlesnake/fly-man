@@ -1,4 +1,4 @@
-# Current handoff — 8 November 17:52
+# Current handoff — 8 November 18:45
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,7 +8,7 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-20261108, supervisor503726/start26345496.
-At17:51 it is RUNNING,155,648loggedupdates/18,691,894targetframes. Full passes at
+At18:44 it is RUNNING,177,920loggedupdates/21,365,300targetframes. Full passes at
 0/16384/65536/131072 complete. At131072 train0.00563936/validation0.00584165,
 versus0.00677603/0.00688012 at65536 (16.8%/15.1% further reduction). All6validation
 sources improve14.2–16.2%; all4conditions improve13.7–15.8%; wind still hardest.
@@ -21,8 +21,8 @@ Config artifacts/repertoire/imitation-optimization-20261108/config.json;
 output segment1 there; runtime artifacts/runtime/imitation-optimization-20261108.
 Fresh CPU MLP seed81108011,262144fixedupdates, train-only normalization, full losses
 at0/16384/65536/131072/262144. One thread/2GiB/7hworker/8habsolute until20:07:41.
-Generic watcher7 active with exact PID, review18:42:03 or exit, manifest-hour7.json
-and watch-hour7-result.json in runtime directory. Sixth live review complete, sources
+Generic watcher8 active with exact PID, review19:38:11 or exit, manifest-hour8.json
+and watch-hour8-result.json in runtime directory. Seventh live review complete, sources
 unchanged, live checkpoint observed/hash recorded, no worker exit yet. Initial8h watcher deadline
 was rejected by its1h limit; original manifest preserved, learner was not restarted.
 If still running at review, inspect progress and rearm the SAME watcher; no new fit.
@@ -39,6 +39,18 @@ under128MiB (largestprocessRSS20.9MB). Receipt:
 artifacts/verification/imitation-summary-segments-20261108/report.json. Do not copy
 old reports into the new output or rerun passed full evaluations. This preparation
 neither approves continuation before actual normalexit nor changes the learner.
+The7hworker deadline is approaching; actualexit/result controls continuation, not
+an estimated clock. Prepared but NOT launched/approved:
+artifacts/runtime/imitation-optimization-20261108/continuation-readiness.json.
+It records existing qualification receipt hashes, exact future --resume/NEWsegment2
+arguments and same2GiB/one-thread/7hworker/8hservice limits. Before any launch require
+normal old systemd/AIRAexit0, no old populated scope or existing queuedcontinuation,
+ordinary-deadline result with complete:false, matching config/finalcheckpoint hash,
+and unchanged source/pause/pin identities. Compute a NEW absolute deadline at
+launch; do not copy the old20:07:41 service bound. Restore exactoptimizer/RNG and
+partialdiagnosticcursor; no repeat qualification/old fullpasses or fresh initialization.
+If failed/signalled/missing/uncertain result, preserve it and do not resume.
+
 
 
 CPU probe COMPLETE:36 discarded updates, exact disk restore;32timedupdates2.450s.
@@ -62,7 +74,7 @@ steps, learned inference or optimizer. Stateless critic only. GPU backend/parity
 recurrent critic, sequence optimizer and complete simulator/RNG disk restore remain
 pending. The budget is tensor payload, not total device/process memory. Do not
 repeat these passed tests or treat them as GPU/production collector admission.
-At17:51 the fit is the sole owned scope; queue empty, watcher7 active. Frozen fitting
+At18:44 the fit is the sole owned scope; queue empty, watcher8 active. Frozen fitting
 source hashes still match. Continue backend preparation while it runs. Saved-loss summarizer now validates
 full predeclared passes/partition hashes/group counts and writes a NEW output only.
 CPU summary through65536 exited0 normally,4.717s; peak hit384MiB cap (largest process

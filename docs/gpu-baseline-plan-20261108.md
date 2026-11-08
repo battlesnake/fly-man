@@ -174,6 +174,11 @@ condition improves. The within-run comparison supports spending more optimizatio
 budget before declaring convergence; it does not establish a data-size benefit or
 physical stability. The fixed262,144-update run continues without selection.
 [Saved analysis](../artifacts/analysis/imitation-losses-20261108/through-65536/report.json).
+The131,072-update passes further reduce train/validation to0.0056394/0.0058417
+(16.8%/15.1% below65,536), again across all six held-out sources and four conditions.
+The fixed endpoint is unchanged; no closed-loop controller claim follows.
+[Updated saved analysis](../artifacts/analysis/imitation-losses-20261108/through-131072/report.json).
+
 
 ## Primary-source checks
 

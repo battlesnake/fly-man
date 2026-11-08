@@ -1,4 +1,4 @@
-# Current handoff — 8 November 16:00
+# Current handoff — 8 November 16:55
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,20 +8,21 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-20261108, supervisor503726/start26345496.
-At15:59 it is RUNNING,111,360loggedupdates/13,370,289targetframes. Full passes at
-0/16384/65536 complete. At65536 train loss0.00677603,validation0.00688012; versus
-0.01206451/0.01190140 at16384 (43.8%/42.2% reduction). All6validation sources and
-all4conditions improve; wind still hardest. Saved analysis/actual plot inspected:
-artifacts/analysis/imitation-losses-20261108/through-65536/inspection.json.
-Do not repeat this completed summary. This is imitation optimization evidence,
-not physical recovery/data-size benefit/checkpoint selection. Next full pass131072.
+At16:54 it is RUNNING,132,352loggedupdates/15,893,744targetframes. Full passes at
+0/16384/65536/131072 complete. At131072 train0.00563936/validation0.00584165,
+versus0.00677603/0.00688012 at65536 (16.8%/15.1% further reduction). All6validation
+sources improve14.2–16.2%; all4conditions improve13.7–15.8%; wind still hardest.
+New saved analysis/actual plot inspected at
+artifacts/analysis/imitation-losses-20261108/through-131072/inspection.json.
+Do not repeat completed summaries. No physical recovery/data-dose benefit or
+checkpoint-selection claim. Next full pass is fixedendpoint262144.
 No other owned running/queued compute. No new GPU work.
 Config artifacts/repertoire/imitation-optimization-20261108/config.json;
 output segment1 there; runtime artifacts/runtime/imitation-optimization-20261108.
 Fresh CPU MLP seed81108011,262144fixedupdates, train-only normalization, full losses
 at0/16384/65536/131072/262144. One thread/2GiB/7hworker/8habsolute until20:07:41.
-Generic watcher5 active with exact PID, review16:49:47 or exit, manifest-hour5.json
-and watch-hour5-result.json in runtime directory. Fourth live review complete, sources
+Generic watcher6 active with exact PID, review17:45:34 or exit, manifest-hour6.json
+and watch-hour6-result.json in runtime directory. Fifth live review complete, sources
 unchanged, live checkpoint observed/hash recorded, no worker exit yet. Initial8h watcher deadline
 was rejected by its1h limit; original manifest preserved, learner was not restarted.
 If still running at review, inspect progress and rearm the SAME watcher; no new fit.
@@ -50,13 +51,18 @@ steps, learned inference or optimizer. Stateless critic only. GPU backend/parity
 recurrent critic, sequence optimizer and complete simulator/RNG disk restore remain
 pending. The budget is tensor payload, not total device/process memory. Do not
 repeat these passed tests or treat them as GPU/production collector admission.
-At15:59 the fit is the sole owned scope; queue empty, watcher5 active. Frozen fitting
+At16:54 the fit is the sole owned scope; queue empty, watcher6 active. Frozen fitting
 source hashes still match. Continue backend preparation while it runs. Saved-loss summarizer now validates
 full predeclared passes/partition hashes/group counts and writes a NEW output only.
 CPU summary through65536 exited0 normally,4.717s; peak hit384MiB cap (largest process
 RSS88.6MB). Use512MiB for future analogous rendering, not a repeat of this result.
 No model weights loaded. Console scope-integrity unverified, containment enforced;
 inspection receipt preserves both without overstating the containment audit.
+Updated summary through131072 used unchanged tool with new output; normalouter/
+AIRAexit0,1.539s,122.4MBpeak under512MiB. Actualplot inspected, no missingpoints;
+left update ticks crowded near100k/120k, exact values remain inreport. No rerender
+needed for this descriptive review. Physics/inference/optimizer/GPU costzero.
+
 
 Resident batched_reset bookkeeping:4new synthetic CPUtests PASSED, normal outer/
 AIRAexit0,2.719s,406MBpeak. Receipt artifacts/verification/batched-reset-20261108/report.json.

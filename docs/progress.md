@@ -451,3 +451,40 @@ artifacts/verification/batched-reset-20261108/report.json (includes inspected Wa
 source hash; does not imply Warp was executed). Actual Warp adapter/contactpayload
 isolation/nativeGPUparity/streamordering/pacing remain unqualified. No training
 source edits, old campaign revival, pin changes or final-test access.
+
+## 8 November 16:55 — halfway full evaluation completed, held-out loss improves again
+
+Checked actualTallinn time16:49:54, latestmessages, pause/hold/status/handoff and
+BOTH hostAIRA sections. The same freshCPUMLP remains active, exact supervisor
+503726/start26345496; no result/failure or actual workerexit. Initially131,072updates
+with full training loss saved and validation still running; allowed that existing
+pass tofinish, never repeated inference. At16:52 both full passes complete and
+optimization resumed. At16:54,132,352updates/15,893,744targetframes. Only thefit
+running, queueempty; noGPU/newphysics/duplicate learner or selection.
+
+Source/pause hashes and saved full-pass identities/counts passed. Atomically opened
+live checkpoint SHAfd0f9338276f08424881c5c6527da734110f8ad00d60b10ced276367b3a47016,
+31,946,293bytes, no path replacement. Observation only, not continuation approval.
+Receipt review-hour5.json under artifacts/runtime/imitation-optimization-20261108.
+Previouswatch5 inactive afterdelivery; rearmed unchangedgenericwatch6 with exact
+PID/startticks, review17:45:34 or exit. Finalownership-hour5-final.json preserves
+actualscope/watchstate, unchangedsource/pausehashes and complete lossfilelisting.
+
+At131,072, fulltrain loss0.00563936366721613 on1,279,500rows; fullvalidation
+0.0058416500542228305 on320,500rows. Versus65,536:train16.7748% lower,validation
+15.0938% lower. Allsix held-outtrajectories improve14.16–16.21%; allfourconditions
+13.67–15.81%. Wind remains hardest (~0.0091334) versus calm~0.0038283. These are
+expert-state imitation losses, not balance, independent movement-style generalization,
+a data-size effect or selectedactor. Fixed262,144updates unchanged; no earlystop or
+intermediate evaluation. Earlier16,384budget did not establish convergence here.
+
+Reused the saved-report summarizer with NEW through-131072 output; no oldsummary
+rerun or weights loaded. Validated completepredeclaredpass/config/split/partition/
+group identities and counts. CPU512MiB, normalAIRA/outerexit0,1.539329s execution,
+122,368,000bytes peak. Inspected actual losses.png: four fixedfull-loss points,
+six pairedsource curves and four conditionbars. Left100k/120kticks crowded; exact
+update values inreport; no missingdata. Zero analysisphysics/inference/optimizer/
+teacher/GPU. Artifacts: artifacts/analysis/imitation-losses-20261108/through-131072/
+report.json,losses.png,inspection.json. New result retained alongside previousplots.
+GPUbackend parity/telemetry/pacing remain unqualified; CPUcomponent checks reused,
+not repeated. Pins/finals/closedcampaigns and the currentfit's resources unchanged.

@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 16:00
+# Current status — 8 November 2026, 16:55
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,29 +10,37 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**The fresh long MLP imitation diagnostic is running: 111,360 logged updates as
-of 15:59.** Full passes at 0, 16,384 and 65,536 updates are complete. From 16,384
-to 65,536, train action+excitation loss fell 0.0120645 → 0.0067760 (43.8%), and
-validation fell 0.0119014 → 0.0068801 (42.2%). All six held-out source trajectories
-improved by 40.4–44.4%; all four collection conditions improved by 41.0–44.6%.
-Wind remains hardest (validation loss 0.0107981 versus calm 0.0044347).
-These are full 1,279,500/320,500-row evaluations. This fresh fit was not converged
-at 16,384 updates. No physical stability, data-size benefit, unseen movement-style
-generalization or checkpoint-selection claim follows from these imitation losses.
-[Inspected plot and analysis](../artifacts/analysis/imitation-losses-20261108/through-65536/report.json).
+**The fresh long MLP imitation diagnostic is running: 132,352 logged updates as
+of 16:54.** Full passes through 131,072 are complete:
+
+| Updates | Full train loss | Full validation loss |
+| ---: | ---: | ---: |
+| 0 | 0.7352632 | 0.7357793 |
+| 16,384 | 0.0120645 | 0.0119014 |
+| 65,536 | 0.0067760 | 0.0068801 |
+| 131,072 | 0.0056394 | 0.0058417 |
+
+From65,536 to131,072, train loss fell16.8% and held-out loss15.1%. Every held-out
+source improved (six trajectories,14.2–16.2%) and every collection condition
+improved (13.7–15.8%). Wind remains hardest: validation0.0091334 versus calm0.0038283.
+These are full1,279,500/320,500-row passes. The earlier16,384 budget was insufficient
+to establish convergence in this fresh fit; fixed262,144endpoint remains unchanged.
+No physical stability, data-size benefit, independent movement-style generalization
+or checkpoint-selection claim follows from these losses.
+[Inspected analysis/plot](../artifacts/analysis/imitation-losses-20261108/through-131072/report.json).
 
 One CPU thread, 2 GiB, 262,144 fixed updates; full passes at
 0/16,384/65,536/131,072/262,144. One confined process checkpoints approximately every
 minute; 7h worker/8h queue-plus-execution bound. Service
 `human-fly-imitation-optimization-20261108`, supervisor503726/start26345496;
-generic watcher5 reviews by16:49:47 or exit. Do not duplicate the fit.
+generic watcher6 reviews by17:45:34 or exit. Do not duplicate the fit.
 [Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
 
-At15:54 frozen source/pause hashes, full-loss identities/counts and an atomically
+At16:50 frozen source/pause hashes, full-loss identities/counts and an atomically
 opened checkpoint were checked. No result/failure or actual worker exit yet;
-no continuation approval. At15:59 only this fit is running; owned queue empty,
-watcher5 active. Next full measurement:131,072. Resources remain unchanged.
-[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour4.json).
+no continuation approval. At16:54 only this fit is running; owned queue empty,
+watcher6 active. Next full measurement:262,144. Resources remain unchanged.
+[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour5.json).
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,

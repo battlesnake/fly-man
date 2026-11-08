@@ -116,3 +116,28 @@ left blocked by approval. Allfailedwork,partialcosts and sourcehashes preserved.
 Current next work is actualWarpmonitor diagnosis and GPUcollector parity, followed
 by a measuredlearnablePPO baseline. Correctedgamevisualacceptance also remainspending.
 No controller improvement claimed, nooldactorcontinuation, no pins/final changes.
+
+## 8 November 08:15 — overnight batch closed
+
+Checked actual Europe/Tallinn time at 08:15:44 and reread current instructions,
+pause/hold markers, status and handoff. BOTH owned AIRA sections are empty; the
+host queue count is zero. No Human Fly worker service is running. The two failed
+6 November services remain preserved as historical evidence; daily alarm timers
+are waiting and were not changed. No job needed checkpointing or stopping.
+
+The authorized RTX 5080 reports no compute/graphics processes. Total minus free
+memory is 342 MiB, matching the earlier idle baseline; this includes driver memory
+and is not a project allocation. No unrelated job was touched and no experiment
+was launched during closeout. [Shutdown receipt](../artifacts/runtime/overnight-closeout-20261108.json).
+
+Measured results remain those recorded above: partial GPU scaling evidence,
+passed CPU observation checks, and a manual room prototype with visual acceptance
+still pending. CLI and NVML monitoring both failed under Warp despite the separate
+dense-load pass; long Warp training remains unqualified. The recurrent endpoint
+stays truncated by decision, with its checkpoint preserved and evaluation cancelled.
+No controller improvement or completed large PPO baseline is claimed.
+
+Next work: diagnose actual-workload telemetry, validate the GPU collector, then
+measure and train matched learning baselines. CPU prototype work can continue
+under the existing daytime authorization. This overnight batch is closed; it does
+not transfer unpaced GPU permission into daytime. Pins and final tests unchanged.

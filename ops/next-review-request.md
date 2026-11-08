@@ -1,8 +1,10 @@
-# Current handoff — 8 November 02:45
+# Current handoff — 8 November 08:15
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
-sections. No owned jobs remained at 02:44:56; GPU allocations were released. No
+sections. Overnight batch CLOSED at 08:15:44; no owned running/queued jobs or
+reported GPU processes. No new overnight experiments. Explicit daytime CPU and
+separately qualified paced GPU work retain their existing authorization. No
 completion watcher was installed because both jobs exited before attachment.
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 

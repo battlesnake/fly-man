@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 20:12
+# Current status — 8 November 2026, 21:08
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,10 +10,11 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**Segment1 ended normally at its seven-hour deadline:188,574updates and
-22,643,366targetframes. Segment2 is running at219,648updates/26,376,355targetframes
-as of20:11 (83.8% of the fixed endpoint).** It restored the same optimizer/RNG; no fresh initialization or repeated
-full evaluation. Full passes through 131,072 are complete:
+**Segment 2 is running at 244,992 / 262,144 updates (93.5%), with
+29,419,751 target frames logged at 21:07.** It is the same fixed CPU diagnostic
+MLP restored from segment 1's verified ordinary deadline. No new initialization,
+extra updates or repeated evaluations. Final train/validation passes are pending;
+completed full passes remain:
 
 | Updates | Full train loss | Full validation loss |
 | ---: | ---: | ---: |
@@ -31,19 +32,20 @@ No physical stability, data-size benefit, independent movement-style generalizat
 or checkpoint-selection claim follows from these losses.
 [Inspected analysis/plot](../artifacts/analysis/imitation-losses-20261108/through-131072/report.json).
 
-One CPU thread,2GiB, same fixed262,144updates. Full passes remain at
-0/16,384/65,536/131,072/262,144; completed passes are preserved in segment1 and will
-not be repeated. Segment2 service`human-fly-imitation-optimization-segment2-20261108`,
-supervisor3949868/start28899623, is the sole owned running job; owned queue empty
-at20:11. New7hworker/8hqueue-plus-execution bound ends2026-11-09T03:13:23Tallinn.
-Generic watcher2 reviews by21:06:52 or exit. No duplicate continuation or freshfit.
-[Launch receipt](../artifacts/runtime/imitation-optimization-segment2-20261108/launch.json).
-Live review found no result/failure yet; active systemd status is not a completed
-exit. Sources, pause markers, parent checkpoint, all eight saved full passes and
-pin manifests match. Live checkpoint hash is observational, not resume approval.
-Segment2 cumulative CPU1,714.148s, supervisor age3,509s, cgroup peak2.14749GB;
-GPU reservation0. Final262,144 train/validation passes remain pending.
-[20:11 review](../artifacts/runtime/imitation-optimization-segment2-20261108/review-hour1.json).
+One CPU thread, 2 GiB, fixed 262,144 updates. Segment 2 is the sole owned
+running AIRA job; the owned queue was empty at 21:07. Service
+`human-fly-imitation-optimization-segment2-20261108`, supervisor 3949868 /
+start 28899623, retains its absolute deadline of 9 November 03:13:23 Tallinn.
+Watcher 3 checks by **22:02:44**, or earlier on exit. No duplicate continuation.
+
+Actual systemd state is active/running. There is no result or failure report,
+and the AIRA exit receipt is still empty; no normal exit is claimed. Sources,
+pause markers, parent checkpoint, all eight saved full passes and both pin
+manifests match. The live checkpoint hash is observational, not resume approval.
+Segment 2 cumulative CPU time is 3,113.151 s, supervisor age 6,860 s, cgroup
+peak 2.14749 GB and GPU reservation zero. Final analysis must wait for the fixed
+endpoint, both full evaluations and verified normal exit.
+[21:07 review](../artifacts/runtime/imitation-optimization-segment2-20261108/review-hour2.json).
 
 Original service inactive/success and AIRAexit0/normal. Finalcheckpoint hash,
 optimizer counters, RNG presence, finite tensors, completeddiagnostics, source/

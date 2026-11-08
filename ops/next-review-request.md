@@ -1,4 +1,4 @@
-# Current handoff — 8 November 20:12
+# Current handoff — 8 November 21:08
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,12 +8,14 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-segment2-20261108,
-supervisor3949868/start28899623. At20:11 RUNNING and logged219648updates/26376355
-targetframes (83.8% endpoint), with42496updates remaining. Soleownedrunningjob; queueempty.
-Noresult/failure yet; review-hour1.json records actualscope/metrics/sourcehashes,
-parentcheckpoint and all eight savedfullpasses unchanged. Livecheckpoint hash
-is observational, not a continuation authorization. CPU1714.148s at supervisor
-age3509s; cgrouppeak2147487744bytes; zeroGPU reservation.
+supervisor 3949868 / start 28899623. At 21:07 it was the sole owned running
+scope, with the owned queue empty: 244992 updates / 29419751 target frames,
+17152 updates remaining. No result/failure or final loss files yet. The AIRA
+scope receipt is empty while running; do not infer completed exit from systemd's
+live Result=success. review-hour2.json records measured state and live checkpoint
+hash, unchanged source/pause/config/parent checkpoint/eight full passes/pin
+manifests. Cumulative CPU 3113.151 s, supervisor age 6860 s, cgroup peak
+2147487744 bytes. GPU reservation zero.
 The original human-fly-imitation-optimization-20261108 exited normally at its7h
 worker deadline:188574updates/22643366targetframes, systemdinactive/success and
 AIRAexit0/normal, nofailure. Its alarms are satisfied; never launch another
@@ -31,9 +33,9 @@ optimizer/physics;2.444s/406MBpeak, normalAIRAexit0. Existing exactresume tests 
 Parent actualcost25,194.844sadmittedwall/11,928.215CPU seconds;2.14749GBcgrouppeak.
 
 Segment2one-thread/2GiB/7hworker/8habsolute inclqueue until2026-11-09T03:13:23Tallinn,
-45sservice admissionmargin. Watcher1 delivered this review and exited normally.
-Genericwatcher2 active with exactPID/startticks, review21:06:52 or exit,
-manifest-hour2.json/watch-hour2-result.json under NEWruntime.
+45sservice admissionmargin. Watcher2 delivered this review and exited normally.
+Generic watcher3 is active with exact PID/startticks; review22:02:44 or exit.
+manifest-hour3.json/watch-hour3-result.json are under the segment2 runtime.
 If still running/queued atreview, inspectactualprogress and rearmgenericwatcher;
 no duplicatefit. Only verifiednormaldeadline may restore sameoptimizer/RNG/partial
 loss cursor into another NEWoutput. Failed/signalled/missingresult cannotresume.

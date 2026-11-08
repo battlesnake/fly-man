@@ -627,3 +627,31 @@ both262144 fullpasses; only then run NEW through-262144 saved analysis over disj
 segment1+segment2 inputs and inspect its plot. Prior analyses/qualifications remain
 complete and were not repeated. GPU backend/telemetry/pacing work remains pending;
 the unchanged failed CUDA probe is not retried. Closed campaigns/finals untouched.
+
+
+## 8 November 2026, 21:08 — fixed CPU fit at 93.5%
+
+At actual Tallinn21:07:44, checked latest authorization, unchanged pause/hold,
+status/handoff and BOTH host AIRA sections. Same segment2 supervisor3949868 /
+start28899623 is the sole owned running job; owned queue empty. Logged244992
+updates /29419751targetframes, leaving17152updates to the fixed262144 endpoint.
+No result/failure/final-loss reports; scope.json remains empty while active.
+Systemd active/running is not a normal exit. Console has only the original
+admission wait; no new worker error. No duplicate fit, extra updates or GPU.
+
+Source/config/pause hashes, segment1 checkpoint and all eight full-loss reports
+match the exit audit; both pin manifests unchanged. Atomic live-checkpoint SHA
+b5cc215d6d6ff04fba898dc8e2b7be8aa0ded6fbb72c16043da43262a5d32a77
+is recorded only as an observation. Segment2 cumulative CPU3113.150599s,
+supervisor age6860s, cgrouppeak2147487744bytes, GPUreservation0. Receipt:
+artifacts/runtime/imitation-optimization-segment2-20261108/review-hour2.json.
+Watcher2 delivered review and exited normally; watcher3 now monitors the same
+PID/startticks through22:02:44 or earlier exit, with matched pause/message hashes.
+
+Final full evaluations and saved through-262144 analysis remain pending. No
+premature summary, repeated qualifications or physical evaluation. Last full
+held-out loss remains0.00584165 at131072; no recovery claim. GPU backend parity,
+telemetry and pacing remain unqualified; failed CUDA probe not retried. Current
+prepared collector/reset components and historical outputs preserved. Next action
+on actual completion: verify normal exit/final state and both complete fullpasses,
+then use the existing disjoint-input summary once and inspect its actual plot.

@@ -488,3 +488,39 @@ teacher/GPU. Artifacts: artifacts/analysis/imitation-losses-20261108/through-131
 report.json,losses.png,inspection.json. New result retained alongside previousplots.
 GPUbackend parity/telemetry/pacing remain unqualified; CPUcomponent checks reused,
 not repeated. Pins/finals/closedcampaigns and the currentfit's resources unchanged.
+
+## 8 November 17:52 — fit remains active; continuation report aggregation prepared
+
+ActualTallinn time17:45:41; latestmessages/pause/hold/status/handoff and BOTH owned
+AIRA sections checked. The same CPUfit remains active, exact503726/start26345496,
+with no result/failure or actual exit. At17:47,153,856updates; at17:51,155,648updates/
+18,691,894targetframes. Latestfull measurements remain131,072; no repeatedplot,
+evaluation or new physicalresult. Fixed262,144 endpoint/resources unchanged.
+
+Source/pause hashes and all completepass identities/counts verified. Livecheckpoint
+observed atomically: SHAaf04e39ed4e137e7f5bad07ba8d3271ab1faa61e5a252ce7eef793ca7f5154bc,
+31,945,077bytes, no replacement duringhash. Observation only, no selection/resume
+approval. Receipt review-hour6.json under artifacts/runtime/imitation-optimization-20261108.
+Previouswatch6 inactive afterdelivery; genericwatch7 rearmed with exactowner,
+review18:42:03 or exit. Finalownership-hour6-final.json: onlyfitrunning, queueempty,
+watch7active, frozen source/pause identities unchanged. No learner restart or GPU.
+
+Preparation found a reporting incompatibility with normal-deadline continuation:
+the driver saves newpasses in the NEW output and skips completedoldpasses, but
+summarize_imitation_losses previously accepted only one directory. It now accepts
+repeated --input directories, requiring exactlyone file per declared update and
+partition. Existing config/partition/group/count checks apply across all segments;
+missing, duplicate(even identical), or mismatched reports refuse. No implicit
+precedence, copying oldreports, re-evaluation or model loading. Training sources
+remain sealed and untouched. Actualexit/checkpoint admission remains a separate
+required check before any continuation; none has been authorized by this live audit.
+
+Three new synthetic saved-report tests passed in bounded CPUAIRA, normalouter/scope
+exit0: disjoint input/provenance/nonmutation, missingoridenticalduplicate refusal,
+and changed latersegment modelidentity/groupcount refusal.0.081067s execution,
+14,336,000bytes cgrouppeak; largestprocessRSS20,856,832bytes (distinctmeasurements),
+128MiBreservation. Zero physics/inference/optimizer/teacher/GPU/plotrenders. Receipt:
+artifacts/verification/imitation-summary-segments-20261108/report.json. No existing
+summary rerun. Currentlosses remain0.0056394train/0.0058417validation at131,072.
+GPUbackend parity/pacing/monitoring still outstanding; pins/finals/closedcampaigns
+preserved. Next fullmeasurement is fixedendpoint262,144.

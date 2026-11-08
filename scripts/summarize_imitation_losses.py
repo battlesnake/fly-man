@@ -12,23 +12,14 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', type=Path, required=True)
-    parser.add_argument('--split', type=Path, required=True)
-    parser.add_argument('--input', type=Path, required=True)
-    parser.add_argument('--through', type=int, required=True)
-    parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args()
-    config = json.loads(args.config.read_text())
-    split = json.loads(args.split.read_text())
-    config_hash = digest(args.config)
-    if digest(args.split) != config['split_sha256']:
-        raise ValueError('Changed split')
-    if args.through not in config['evaluate_updates']:
-        raise ValueError('Require a predeclared evaluation point')
-    updates = [u for u in config['evaluate_updates'] if u <= args.through]
-    inputs = {str(args.config): config_hash, str(args.split): digest(args.split)}
+def verified_passes(roots, split, config_hash, updates):
+    """Combine disjoint continuation outputs; reject ambiguous or missing passes.
+
+    No copying, precedence, repeated evaluation or model loading. Existing config,
+    partition, group and count checks apply equally to every segment.
+    """
+    roots = [Path(root) for root in roots]
+    inputs = {}
     passes = {}
     for part in ('train', 'validation'):
         rows = split['partitions'][part]
@@ -39,7 +30,11 @@ def main():
                 counts[key] += row['rows']
         passes[part] = {}
         for u in updates:
-            path = args.input / f'loss-{u}-{part}.json'
+            matches = [root / f'loss-{u}-{part}.json' for root in roots
+                       if (root / f'loss-{u}-{part}.json').exists()]
+            if len(matches) != 1:
+                raise ValueError(f'Expected exactly one loss-{u}-{part}.json; found {len(matches)}')
+            path = matches[0]
             value = json.loads(path.read_text())
             expected = dict(model_sha256=f'{config_hash}:update:{u}', rows_sha256=identity)
             if (not value['complete'] or value['update'] != u or value['partition'] != part
@@ -54,6 +49,29 @@ def main():
                     raise ValueError(f'Invalid group metric: {path}:{key}')
             inputs[str(path)] = digest(path)
             passes[part][u] = value['metrics']
+    return passes, inputs
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config', type=Path, required=True)
+    parser.add_argument('--split', type=Path, required=True)
+    parser.add_argument('--input', type=Path, action='append', required=True,
+                        help='Repeat for disjoint ordinary-deadline segment outputs')
+    parser.add_argument('--through', type=int, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    config = json.loads(args.config.read_text())
+    split = json.loads(args.split.read_text())
+    config_hash = digest(args.config)
+    if digest(args.split) != config['split_sha256']:
+        raise ValueError('Changed split')
+    if args.through not in config['evaluate_updates']:
+        raise ValueError('Require a predeclared evaluation point')
+    updates = [u for u in config['evaluate_updates'] if u <= args.through]
+    inputs = {str(args.config): config_hash, str(args.split): digest(args.split)}
+    passes, loss_inputs = verified_passes(args.input, split, config_hash, updates)
+    inputs.update(loss_inputs)
     if len(updates) < 2:
         raise ValueError('Need two declared full passes for a comparison')
     before, after = updates[-2:]

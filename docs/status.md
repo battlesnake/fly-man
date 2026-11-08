@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 16:55
+# Current status — 8 November 2026, 17:52
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,8 +10,8 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**The fresh long MLP imitation diagnostic is running: 132,352 logged updates as
-of 16:54.** Full passes through 131,072 are complete:
+**The fresh long MLP imitation diagnostic is running: 155,648 logged updates as
+of 17:51.** Full passes through 131,072 are complete:
 
 | Updates | Full train loss | Full validation loss |
 | ---: | ---: | ---: |
@@ -33,14 +33,23 @@ One CPU thread, 2 GiB, 262,144 fixed updates; full passes at
 0/16,384/65,536/131,072/262,144. One confined process checkpoints approximately every
 minute; 7h worker/8h queue-plus-execution bound. Service
 `human-fly-imitation-optimization-20261108`, supervisor503726/start26345496;
-generic watcher6 reviews by17:45:34 or exit. Do not duplicate the fit.
+generic watcher7 reviews by18:42:03 or exit. Do not duplicate the fit.
 [Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
 
-At16:50 frozen source/pause hashes, full-loss identities/counts and an atomically
+At17:47 frozen source/pause hashes, full-loss identities/counts and an atomically
 opened checkpoint were checked. No result/failure or actual worker exit yet;
-no continuation approval. At16:54 only this fit is running; owned queue empty,
-watcher6 active. Next full measurement:262,144. Resources remain unchanged.
-[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour5.json).
+no continuation approval. At17:51 only this fit is running; owned queue empty,
+watcher7 active. Next full measurement:262,144. Resources remain unchanged.
+[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour6.json).
+
+Saved-loss reporting now supports disjoint continuation output directories via
+repeated `--input` arguments. Three synthetic CPU tests passed: exact provenance
+without copying, missing/duplicate refusal, and changed-identity/count refusal.
+No continuation, loss evaluation, plotting or GPU work was launched by these tests.
+The existing fit remains bounded; only an actual verified ordinary deadline can
+permit restoration into a new output directory.
+[Reporting checks](../artifacts/verification/imitation-summary-segments-20261108/report.json).
+
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,

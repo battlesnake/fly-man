@@ -224,3 +224,68 @@ Both owned AIRA scopes and queue are empty; no watcher needed. Next: split-aware
 sampling and deterministic loss reporting, then a measured cost screen before
 selecting the longer MLP budget. GPU monitoring/collector remains unqualified;
 old campaigns, stopped recurrent endpoint, pins and unopened finals unchanged.
+
+## 8 November 12:09 — imitation diagnostic submitted; collector preparation advanced
+
+User authorized continued Claude-plan preparations and launching when ready.
+Checked actual Tallinn time, pause/hold, status/handoff and both host AIRA sections;
+initially empty. No agents or unrelated-job changes. Continued the fresh source-split
+branch and GPU collector measurements while preserving all closed campaigns.
+
+Implemented training-only sequence routing and deterministic full-pass MLP loss
+reporting (weighted action/excitation, per source and condition), with diagnostic
+RNG isolation. The first test attempt expired in the queue after180s, zero work.
+The next run passed4checks and exposed an overstrict exact floating-sum assertion
+(~2e-16 regrouping difference). Preserved failure, corrected assertion to1e-14,
+and reran only that failed check alongside2new saved-state mechanics checks; all3
+passed. Batched current COM/velocity/momentum/upright/height measurements match three
+saved native states within2e-5; experimental Warp refresh remains unqualified.
+No physics integration, teacher calls or GPU occurred in those tests.
+
+CPU cost/exact-restore probe COMPLETE:32timedupdates2.450s;36actual discarded updates
+including two updates each before/after disk restoration. On2,000 selected rows
+per partition, total loss went train0.73857→0.53469 andvalidation0.73319→0.52738.
+These first-eight-episode diagnostics are NOT full validation or physical evidence.
+Admitted probe scope31.988s,2GiB peak including hash/mapped data; normal exit.
+Two pure loss-pass cursor/accounting tests also passed. Receipt:
+artifacts/verification/imitation-baseline-cpu-20261108/verified.json.
+
+One new daytime MLP CUDA engineering probe FAILED after1discardedupdate. Setup
+synchronized host-wall block1.007s, cold update1.208s; synchronized pauses10.1ms.
+Stopped at the overrun gate. No unchanged retry or production GPU admission.
+Wall timing includes CPU dispatch/synchronization and is not device occupancy.
+The unchanged CLI monitor remained responsive, observed0.910GB maximum and0.359GB
+at the last sample; worker exit1/normal supervisor cleanup,10.663s scope wall.
+Failure preserved under artifacts/verification/imitation-baseline-cuda-20261108.
+This does not resolve the different Warp supervision failure.
+
+Added one config-driven fresh-fit worker with minute-spaced atomic checkpoints and
+resumable full-loss-pass cursors. Its first synthetic driver test caught a real
+doubled shutdown margin (zero work at30s). Preserved failure, fixed the margin,
+and confirmed continuous versus partial-loss/optimizer disk restore exactly.
+That test performs6discarded tiny synthetic updates; pacing-unit comparison added2.
+Total new engineering optimizer work this turn:44CPU +1GPU updates; zero physics
+or teacher queries. No engineering weights enter the declared fit.
+
+Declared and submitted fresh diagnostic MLP seed81108011,262,144fixedupdates,
+train1,279,500/validation320,500rows, full losses at0/16384/65536/131072/262144.
+Same MLP widths1024/256, shared action+excitation loss andAdam3e-5; stateless sampler
+uses zero unnecessary context and32target frames×4windows. Six-hour-scale estimate
+is from the32-update CPU timing, not a guarantee. One CPU thread,2GiB,7hworker and
+8habsolute service through20:07:41 includingqueue. Initial8h watcher deadline was
+rejected by its existing1h limit; original manifest preserved. Attached the unchanged
+generic watcher with55minute review instead; did NOT restart or duplicate learner.
+
+At12:08 both sections showed only this queued job, no running project computation:
+human-fly-imitation-optimization-20261108, PID503726/start26345496. Watcher reviews
+at13:03:31 or exit. Config artifacts/repertoire/imitation-optimization-20261108/config.json;
+runtime artifacts/runtime/imitation-optimization-20261108. Queued is not started.
+Only normal deadlines may restore this same endpoint's optimizer/RNG/diagnostic
+cursor. No intermediate selection, motor promotion, pin/final-test opening or
+old-campaign resumption. Continue batched collector preparation independently.
+
+12:11 admission update: the same PID503726 is now the sole owned running scope;
+queue empty. A periodic checkpoint and empty optimizer metrics file exist, with no
+completed loss pass yet: initial full training-set diagnostics are in progress.
+Ownership saved in artifacts/runtime/imitation-optimization-20261108/latest-ownership.json.
+No learner restart, extra GPU use or watcher duplication.

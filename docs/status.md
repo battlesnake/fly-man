@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 10:58
+# Current status — 8 November 2026, 12:11
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,6 +10,36 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
+**A fresh long MLP imitation diagnostic is admitted and executing as of12:11.**
+It has written a periodic checkpoint and is in the initial full training-loss pass;
+no optimizer metric or completed loss pass exists yet. It was queued at12:08.
+One CPU thread,2GiB,262,144 fixed updates (16× the previous budget), full train and
+validation passes at0/16,384/65,536/131,072/262,144. One confined process checkpoints
+approximately every minute;7h worker/8h queue-plus-execution bound. Service
+`human-fly-imitation-optimization-20261108`, supervisor503726/start26345496; generic
+watcher reviews by13:03 or exit. Do not duplicate it or restore engineering weights.
+[Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
+
+The CPU integration probe passed exact disk restoration:32 timed updates took
+2.450s, approximately5.6h extrapolated for262k before evaluation/I/O/contention.
+Small-subset loss fell0.739→0.535 train and0.733→0.527 validation; these are only
+2,000 rows per partition, not full validation or physical outcomes. All36 actual
+probe updates are discarded. Two diagnostic-cursor tests and a real driver test
+passed, including partial evaluation plus optimizer continuation. Original test
+failures (float summation expectation and a doubled shutdown margin) are preserved.
+
+The separate paced CUDA probe **failed after one discarded update**: cold
+synchronized host-wall block1.208s, setup1.007s. It paused after synchronization,
+then stopped; no unchanged retry or daytime production admission. These wall
+times are not measured device occupancy. The CLI monitor remained responsive,
+observed0.910GB peak and returned to0.359GB before normal cleanup. This does not
+resolve the separate Warp monitoring failure.
+[Probe review](../artifacts/verification/imitation-baseline-cuda-20261108/review.json).
+
+Two saved-state CPU checks now verify batched COM/linear/angular momentum and
+upright/height measurements, without integration. The experimental Warp refresh
+adapter remains unqualified on GPU. New code/tests do not establish recovery.
+
 The fresh imitation baseline now has an audited source-family split: 1,279,500
 training rows from 24 archived trajectories and 320,500 validation rows from six.
 All four collection conditions occur in both partitions. Full packed-array and
@@ -18,9 +48,9 @@ archived-source hashes matched. The new normalizer uses training rows only;
 Three split/leakage tests passed. This is prospective validation for a fresh fit,
 not a held-out score for historical models or evidence of improved balance.
 [Data and audit](../artifacts/analysis/imitation-split-20261108/verified.json).
-No optimizer or GPU work ran; both owned AIRA sections were empty at completion.
-Next on this branch: split-aware sampling and deterministic train/validation loss
-reporting, then a bounded cost screen before declaring the longer MLP fit.
+That split audit used no optimizer or GPU and ended with empty ownership. Subsequent
+preparation and the now-queued diagnostic are described above. The split-aware
+sampler and full-pass source/condition loss reporting are implemented.
 
 Following the user's WSL guidance, verified that the earlier CLI and library were
 Linux ELF programs, not Windows executable launches. The WSL driver/interface
@@ -37,7 +67,7 @@ The browser diagnostic located its stall inside WebGL2 context creation, after
 successful navigation and JavaScript. The targeted CPU/software launch-setting check
 passed all six checks with actual SwiftShader. Wide, glass and full-fall screenshots
 were inspected and accepted. This single pass does not establish the causal fix.
-No owned job or learner is running. [Visual receipt](../artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json).
+That renderer job is complete. [Visual receipt](../artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json).
 
 ## Active direction
 

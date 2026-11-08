@@ -118,6 +118,15 @@ present partition uses1.2795M training rows, not1.6M. Validation may diagnose
 overfitting but must not silently select a checkpoint for physical promotion.
 No longer fit has started; declare its budget after a bounded measured cost screen.
 
+At12:07 a fresh CPU diagnostic was submitted after that screen:262,144 updates,
+seed81108011, with full passes at0/16,384/65,536/131,072/262,144. It uses one bounded
+process and minute-spaced checkpoints, including partially completed diagnostic
+cursors. The32-update CPU probe took2.450s (about5.6h extrapolated before other
+costs); the worker has7h with an8h absolute service bound including queue. At12:08
+it was queued; at12:11 it was admitted and writing checkpoints during the initial
+full-loss pass. The separate GPU pacing probe failed after one cold update, so
+this fit is CPU-only. See current status/config; no full losses or motor gain yet.
+
 A saved-log audit of all 27 complete endpoints confirmed that training minibatch
 errors exist but no held-out imitation losses were logged. For first-seed MLP,
 mean action MSE over the last 16 logged batches was .00535/.00713/.00782 for

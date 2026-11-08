@@ -1,4 +1,4 @@
-# Current handoff — 8 November 14:13
+# Current handoff — 8 November 15:02
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,16 +8,20 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-20261108, supervisor503726/start26345496.
-At14:12 it is RUNNING,65280loggedupdates/7,839,434targetframes. Full losses at0 and
-16384 complete: train0.0120645/validation0.0119014 at16384 versus0.735263/0.735779
-at0. These are imitation losses, not physical results or checkpoint selection.
-No other owned running/queued compute. It was queued at12:08.
+At15:01 it is RUNNING,85,632loggedupdates/10,284,518targetframes. Full passes at
+0/16384/65536 complete. At65536 train loss0.00677603,validation0.00688012; versus
+0.01206451/0.01190140 at16384 (43.8%/42.2% reduction). All6validation sources and
+all4conditions improve; wind still hardest. Saved analysis/actual plot inspected:
+artifacts/analysis/imitation-losses-20261108/through-65536/inspection.json.
+Do not repeat this completed summary. This is imitation optimization evidence,
+not physical recovery/data-size benefit/checkpoint selection. Next full pass131072.
+No other owned running/queued compute. No new GPU work.
 Config artifacts/repertoire/imitation-optimization-20261108/config.json;
 output segment1 there; runtime artifacts/runtime/imitation-optimization-20261108.
 Fresh CPU MLP seed81108011,262144fixedupdates, train-only normalization, full losses
 at0/16384/65536/131072/262144. One thread/2GiB/7hworker/8habsolute until20:07:41.
-Generic watcher3 active with exact PID, review14:57:11 or exit, manifest-hour3.json
-and watch-hour3-result.json in runtime directory. Second live review complete, sources
+Generic watcher4 active with exact PID, review15:53:13 or exit, manifest-hour4.json
+and watch-hour4-result.json in runtime directory. Third live review complete, sources
 unchanged, live checkpoint observed/hash recorded, no worker exit yet. Initial8h watcher deadline
 was rejected by its1h limit; original manifest preserved, learner was not restarted.
 If still running at review, inspect progress and rearm the SAME watcher; no new fit.
@@ -46,8 +50,13 @@ steps, learned inference or optimizer. Stateless critic only. GPU backend/parity
 recurrent critic, sequence optimizer and complete simulator/RNG disk restore remain
 pending. The budget is tensor payload, not total device/process memory. Do not
 repeat these passed tests or treat them as GPU/production collector admission.
-At14:12 the fit is the sole owned scope; queue empty, watcher3 active. Frozen fitting
-source hashes still match. Continue backend preparation while it runs.
+At15:01 the fit is the sole owned scope; queue empty, watcher4 active. Frozen fitting
+source hashes still match. Continue backend preparation while it runs. Saved-loss summarizer now validates
+full predeclared passes/partition hashes/group counts and writes a NEW output only.
+CPU summary through65536 exited0 normally,4.717s; peak hit384MiB cap (largest process
+RSS88.6MB). Use512MiB for future analogous rendering, not a repeat of this result.
+No model weights loaded. Console scope-integrity unverified, containment enforced;
+inspection receipt preserves both without overstating the containment audit.
 
 Saved-data split COMPLETE, no rerun: artifacts/analysis/imitation-split-20261108/verified.json.
 Fresh-fit train1,279,500/validation320,500 rows, 24/6 whole archived source trajectories.

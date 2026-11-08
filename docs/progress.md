@@ -371,3 +371,42 @@ observation/reward/reset operations, shared-contact isolation, GPU/native timing
 parity, reliable telemetry/pacing and complete collector+PPO throughput. Recurrent
 critic/sequence updates and full simulator/RNG disk restore remain unimplemented
 here. Old fits, recurrent/shallow endpoints, pins and unopened finals preserved.
+
+## 8 November 15:02 — 65,536-update full losses improve across held-out sources
+
+Actual Tallinn time14:57:20; checked latest messages, pause/hold/status/handoff and
+BOTH host AIRA running/queued sections. The same CPU fit remains active with exact
+supervisor503726/start26345496, no duplicate or queued owned learner. At14:58 it
+had84,224updates; at15:01,85,632updates/10,284,518targetframes. No result/failure or
+worker exit exists. Normal-deadline continuation rules unchanged; no restart.
+
+Frozen source/pause hashes and full-loss identities/counts passed. Live checkpoint
+observed through one opened inode: SHA3baa06b7c11c0e95448c4687fa7d8dc94397bbecea6992c74781a6b1a6c19e32,
+31,945,077bytes, no path replacement during hash. This is neither checkpoint
+selection nor continuation approval. Receipt review-hour3.json under
+artifacts/runtime/imitation-optimization-20261108. Watcher3 exited after delivery;
+rearmed unchanged generic watcher4, exact PID/startticks,15:53:13 or exit. Final
+ownership-hour3-final.json confirms only fit running, queue empty, watcher4 active.
+
+Full passes at65,536 now complete: train1,279,500rows loss0.00677603005 and
+validation320,500rows loss0.00688012276. At16,384:0.01206450812/0.01190140296.
+Relative reductions43.835%/42.191%. Every held-out source improves (six trajectories,
+40.36–44.38%); every validation collection condition improves (40.99–44.60%).
+Wind remains hardest:0.01079814893 versus calm0.00443471189. Training/validation
+remain close at these measured points. The fresh fit was not converged at16,384;
+this supports the optimization-budget diagnostic. It does not establish physical
+stability, data-dose gains, independent motion styles or a selected controller.
+Fixed262,144endpoint unchanged; next full pass131,072. Old campaigns/pins/finals intact.
+
+Added saved-report-only summarize_imitation_losses: checks predeclared full passes,
+config/split/partition identities, all source/condition counts and finite metrics;
+never loads weights or selects a checkpoint. New output only. Bounded CPU job
+rendered through65536 once; inspected actual losses.png (aggregate log curves,
+six paired source curves, four condition bars). Normal outer/AIRA exit0,4.716623s
+execution,384MiB cgroup peak (cap reached); largest processRSS88,592,384bytes.
+Console reports containment=enforced and scope-integrity=unverified; receipt keeps
+that distinction. Future comparable renders should reserve512MiB. No rerun needed.
+Zero physics/inference/optimizer/teacher/GPU work in this analysis. Outputs and
+source/input hashes: artifacts/analysis/imitation-losses-20261108/through-65536/
+report.json, losses.png and inspection.json. No new GPU path admitted; real backend
+parity/telemetry/pacing and end-to-end PPO throughput remain outstanding.

@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 14:13
+# Current status — 8 November 2026, 15:02
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,24 +10,29 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**The fresh long MLP imitation diagnostic is running:65,280 logged updates as of14:12.**
-Full loss passes at0 and16,384 updates are complete. At16,384, train action+excitation
-loss is0.0120645 and validation0.0119014, down from0.735263/0.735779 at initialization.
-Those are full1,279,500/320,500-row passes, not minibatches. They show imitation
-learning on held-out source trajectories, not balance/recovery or a selected actor.
-One CPU thread,2GiB,262,144 fixed updates (16× the previous budget), full train and
-validation passes at0/16,384/65,536/131,072/262,144. One confined process checkpoints
-approximately every minute;7h worker/8h queue-plus-execution bound. Service
-`human-fly-imitation-optimization-20261108`, supervisor503726/start26345496; generic
-watcher3 reviews by14:57:11 or exit. Do not duplicate it or restore engineering weights.
+**The fresh long MLP imitation diagnostic is running: 85,632 logged updates as
+of 15:01.** Full passes at 0, 16,384 and 65,536 updates are complete. From 16,384
+to 65,536, train action+excitation loss fell 0.0120645 → 0.0067760 (43.8%), and
+validation fell 0.0119014 → 0.0068801 (42.2%). All six held-out source trajectories
+improved by 40.4–44.4%; all four collection conditions improved by 41.0–44.6%.
+Wind remains hardest (validation loss 0.0107981 versus calm 0.0044347).
+These are full 1,279,500/320,500-row evaluations. This fresh fit was not converged
+at 16,384 updates. No physical stability, data-size benefit, unseen movement-style
+generalization or checkpoint-selection claim follows from these imitation losses.
+[Inspected plot and analysis](../artifacts/analysis/imitation-losses-20261108/through-65536/report.json).
+
+One CPU thread, 2 GiB, 262,144 fixed updates; full passes at
+0/16,384/65,536/131,072/262,144. One confined process checkpoints approximately every
+minute; 7h worker/8h queue-plus-execution bound. Service
+`human-fly-imitation-optimization-20261108`, supervisor503726/start26345496;
+generic watcher4 reviews by15:53:13 or exit. Do not duplicate the fit.
 [Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
 
-At14:02 frozen sources/pause identities, completed full-loss identities/counts and
-an atomically opened periodic checkpoint were checked. The service remains active;
-there is no worker result/failure or exit to approve for continuation. The next
-full loss pass is65,536. Only this fit was running and the owned queue was empty
-at review. Its unchanged2GiB declaration includes substantial mapped-file cache.
-[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour2.json).
+At14:58 frozen source/pause hashes, full-loss identities/counts and an atomically
+opened checkpoint were checked. No result/failure or actual worker exit yet;
+no continuation approval. At15:01 only this fit is running; owned queue empty,
+watcher4 active. Next full measurement:131,072. Resources remain unchanged.
+[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour3.json).
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,
@@ -43,7 +48,7 @@ terminal/timeout returns, pre-step memory refusal and failure propagation. No ne
 physics, learned inference, optimizer or GPU work. GPU backend, recurrent critic,
 sequence optimizer and full simulator/RNG disk restore remain pending.
 [Collector evidence](../artifacts/verification/batched-collector-20261108/report.json).
-At14:12 only the fit is running; owned queue empty and watcher3 active.
+The collector remains CPU-component qualified only; no GPU launch from these checks.
 
 
 The CPU integration probe passed exact disk restoration:32 timed updates took

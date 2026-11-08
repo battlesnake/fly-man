@@ -156,6 +156,13 @@ counts of independent full epochs under the random-window sampler. These are
 different training minibatches, not a common held-out score or convergence proof.
 [Audit with source hashes](../artifacts/analysis/common-fit-log-audit-20261108/report.json).
 
+At the fresh diagnostic's65,536-update full evaluation, train/validation loss is
+0.0067760/0.0068801, versus0.0120645/0.0119014 at16,384. Every held-out source and
+condition improves. The within-run comparison supports spending more optimization
+budget before declaring convergence; it does not establish a data-size benefit or
+physical stability. The fixed262,144-update run continues without selection.
+[Saved analysis](../artifacts/analysis/imitation-losses-20261108/through-65536/report.json).
+
 ## Primary-source checks
 
 MuscleMimic reports 8192 environments on an H100 80 GB and 15.87 billion full-body

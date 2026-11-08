@@ -555,3 +555,45 @@ computed absolute service deadline. Failed/signalled/missingresult cannot resume
 Source/pin/finaltest state and closedcampaigns unchanged. No new physics, teacher,
 optimizer test, rendering or GPU work during this review; only the existing fit
 continued its declared updates. GPUbackend parity/monitoring/pacing remain pending.
+
+## 8 November 19:16 — verified ordinary deadline; same endpoint resumed in segment2
+
+ActualTallinn time19:09:38; latestmessages/pause/hold/status/handoff and BOTH AIRA
+sections checked. Original service inactive, MainPID0, Resultsuccess/ExecMainStatus0;
+AIRA scopeempty and normalexit0. No otherownedrunning/queued jobs. Actualresult
+complete:false, reason:ordinary-deadline,188,574updates/22,643,366targetframes,
+elapsed25,185.407s. ParentAIRAwall25,194.844s,CPUuser6,679.383s+system5,248.832s=
+11,928.215s; peakcgroup2,147,491,840bytes (largestprocessrusage2,596,286,464bytes is
+separate accounting). No failure, signalledexit or fabricated completion.
+
+Bounded CPU checkpointaudit passed: finalSHA6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa,
+matchingconfig/source/pause/split identities,29finite checkpointtensors, optimizer
+stepcounts188574, CPUgenerator/torchRNGstates, targetframecounter, completeddiagnostics
+and all eightfullpassfiles. Active diagnosticcursornull. Bothretainedpinmanifest/
+checkpoint hashes match. Existing CPUintegration/driverexactresume receipts verified
+and reused, no repeated qualification. No modelconstruction/inference/update/
+physics/GPU duringaudit. AuditnormalAIRA/outerexit0,2.443997s,406,061,056bytespeak
+under1GiB. Checker importpath was made explicit while the audit was stillqueued.
+Artifacts in originalruntime:exit-checkpoint-audit.json,exit-verified.json and
+exit-audit-evidence.json (checker/console/scope/receipt hashes). Exit-verified bytes
+referenced by launchrequest remain unchanged. Oldsegment1 output/passedplots intact.
+
+Immediately beforelaunch bothownedAIRA sections empty, oldserviceinactive andoldPID
+gone; noexistingsegment2output. Launched SAME fixedendpoint CPUcontinuation using
+unchangedconfig and --resume segment1/checkpoint.pt, NEWsegment2 output. No fresh
+claim/initialization, failedactor or extraexperiment. Remainingatlaunch73,570updates.
+Sameone-thread/2GiB/7hworker/25230sAIRA, NEW8habsolute service bound
+2026-11-09T03:13:23.087936+02:00 with45sadmissionmargin. CPUonly, noGPU. Runtime:
+artifacts/runtime/imitation-optimization-segment2-20261108; service
+human-fly-imitation-optimization-segment2-20261108, PID3949868/start28899623.
+Exactownergenericwatch1 attached, review20:08:23 or actualexit. Originaljobalarms
+are now satisfied and must never create anothercontinuation while segment2 ownsit.
+
+Initiallyqueued19:13, then actualAIRAadmission verified19:14:56. Soleownedrunning
+scope, queueempty; logs189,184updates/22,716,844targetframes with noresult/failure.
+This confirms restoredcounterprogress beyond188,574; source/pausehashesunchanged.
+No completedlossfiles copiedorregenerated insegment2. admission-review.json records
+actualstate. Atfixedendpoint finalfullpasses262144will be new; savedsummary must
+combine --input segment1 --input segment2 into NEWoutput, preservingold evidence.
+No modelpromotion/pin/finaltestchange or oldcampaignrevival. GPUpreparation remains
+unqualified; this continuation grants no newGPU path.

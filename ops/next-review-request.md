@@ -1,4 +1,4 @@
-# Current handoff — 8 November 18:45
+# Current handoff — 8 November 19:16
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -7,50 +7,42 @@ Claude-plan preparation and launches when ready. Daytime CPU and separately
 qualified paced GPU work retain authorization. The room alarm is already satisfied.
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
-ACTIVE OWNERSHIP: human-fly-imitation-optimization-20261108, supervisor503726/start26345496.
-At18:44 it is RUNNING,177,920loggedupdates/21,365,300targetframes. Full passes at
-0/16384/65536/131072 complete. At131072 train0.00563936/validation0.00584165,
-versus0.00677603/0.00688012 at65536 (16.8%/15.1% further reduction). All6validation
-sources improve14.2–16.2%; all4conditions improve13.7–15.8%; wind still hardest.
-New saved analysis/actual plot inspected at
-artifacts/analysis/imitation-losses-20261108/through-131072/inspection.json.
-Do not repeat completed summaries. No physical recovery/data-dose benefit or
-checkpoint-selection claim. Next full pass is fixedendpoint262144.
-No other owned running/queued compute. No new GPU work.
-Config artifacts/repertoire/imitation-optimization-20261108/config.json;
-output segment1 there; runtime artifacts/runtime/imitation-optimization-20261108.
-Fresh CPU MLP seed81108011,262144fixedupdates, train-only normalization, full losses
-at0/16384/65536/131072/262144. One thread/2GiB/7hworker/8habsolute until20:07:41.
-Generic watcher8 active with exact PID, review19:38:11 or exit, manifest-hour8.json
-and watch-hour8-result.json in runtime directory. Seventh live review complete, sources
-unchanged, live checkpoint observed/hash recorded, no worker exit yet. Initial8h watcher deadline
-was rejected by its1h limit; original manifest preserved, learner was not restarted.
-If still running at review, inspect progress and rearm the SAME watcher; no new fit.
-Only normal deadlines may resume SAME optimizer/RNG/partial-loss cursor in a NEW
-output, through scripts.train_imitation_baseline with the same config and verified
-checkpoint. No failed/engineering weights or automatic fresh retry. No promotion.
-If a normal deadline occurs before262144, the driver writes only NEW full-pass
-files into the new segment and retains prior diagnostics in its checkpoint. Keep
-all prior lossfiles in their original directories. The saved summarizer now accepts
-repeated --input arguments (e.g. segment1 and a verified futuresegment2), requires
-exactly one report per declared update/partition, and refuses missing/duplicate or
-changed identities/counts. Three synthetic input tests PASSED, normalAIRA/outerexit0,0.081s,14.3MBcgrouppeak
-under128MiB (largestprocessRSS20.9MB). Receipt:
-artifacts/verification/imitation-summary-segments-20261108/report.json. Do not copy
-old reports into the new output or rerun passed full evaluations. This preparation
-neither approves continuation before actual normalexit nor changes the learner.
-The7hworker deadline is approaching; actualexit/result controls continuation, not
-an estimated clock. Prepared but NOT launched/approved:
-artifacts/runtime/imitation-optimization-20261108/continuation-readiness.json.
-It records existing qualification receipt hashes, exact future --resume/NEWsegment2
-arguments and same2GiB/one-thread/7hworker/8hservice limits. Before any launch require
-normal old systemd/AIRAexit0, no old populated scope or existing queuedcontinuation,
-ordinary-deadline result with complete:false, matching config/finalcheckpoint hash,
-and unchanged source/pause/pin identities. Compute a NEW absolute deadline at
-launch; do not copy the old20:07:41 service bound. Restore exactoptimizer/RNG and
-partialdiagnosticcursor; no repeat qualification/old fullpasses or fresh initialization.
-If failed/signalled/missing/uncertain result, preserve it and do not resume.
+ACTIVE OWNERSHIP: human-fly-imitation-optimization-segment2-20261108,
+supervisor3949868/start28899623. At19:14 RUNNING and logged189184updates/22716844
+targetframes, proving progress beyond saved188574. Soleownedrunningjob; queueempty.
+Noresult/failure yet; admission-review.json recordsactualscope/metrics/sourcehashes.
+The original human-fly-imitation-optimization-20261108 exited normally at its7h
+worker deadline:188574updates/22643366targetframes, systemdinactive/success and
+AIRAexit0/normal, nofailure. Its alarms are satisfied; never launch another
+continuation while segment2 owns this endpoint.
 
+Config artifacts/repertoire/imitation-optimization-20261108/config.json unchanged;
+output segment2 there; runtime artifacts/runtime/imitation-optimization-segment2-20261108.
+Same freshCPUMLPseed81108011, fixed262144updates, exactoptimizer/RNG/diagnosticcursor
+restored from segment1/checkpoint.pt. Remaining73570updates; no freshinit/extrafit.
+Final parentcheckpoint6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa.
+Verified exit/state/source/pause/split/pins and all completed fullpasses:
+artifacts/runtime/imitation-optimization-20261108/exit-verified.json and
+exit-checkpoint-audit.json. CPUaudit loaded checkpoint only, no model/inference/
+optimizer/physics;2.444s/406MBpeak, normalAIRAexit0. Existing exactresume tests reused.
+Parent actualcost25,194.844sadmittedwall/11,928.215CPU seconds;2.14749GBcgrouppeak.
+
+Segment2one-thread/2GiB/7hworker/8habsolute inclqueue until2026-11-09T03:13:23Tallinn,
+45sservice admissionmargin. Genericwatcher1 active with exactPID/startticks,
+review20:08:23 or exit, manifest-hour1.json/watch-hour1-result.json under NEWruntime.
+If still running/queued atreview, inspectactualprogress and rearmgenericwatcher;
+no duplicatefit. Only verifiednormaldeadline may restore sameoptimizer/RNG/partial
+loss cursor into another NEWoutput. Failed/signalled/missingresult cannotresume.
+
+Fullpasses0/16384/65536/131072 stayin segment1; no repeated fullpasses. At131072
+train0.00563936/validation0.00584165, all6heldoutsources and4conditions improve;
+no physicalrecovery/data-sizeeffect/selectionclaim. Final262144fullpasses will be
+written tosegment2. Atcompleteendpoint verifyactualexit/finalcheckpoint and BOTH
+fullpasses, then use summarize_imitation_losses with repeated --input segment1
+--input segment2 and a NEW through-262144 output. Missing/duplicate/changedinput
+refusal tests already passed; nevercopyoldreports or repeatcompletedanalysis.
+Saved through-131072 analysis/plot inspected and preserved. NoGPU path admitted.
+Bothpins/finals and oldclosedcampaigns unchanged.
 
 
 CPU probe COMPLETE:36 discarded updates, exact disk restore;32timedupdates2.450s.
@@ -74,7 +66,7 @@ steps, learned inference or optimizer. Stateless critic only. GPU backend/parity
 recurrent critic, sequence optimizer and complete simulator/RNG disk restore remain
 pending. The budget is tensor payload, not total device/process memory. Do not
 repeat these passed tests or treat them as GPU/production collector admission.
-At18:44 the fit is the sole owned scope; queue empty, watcher8 active. Frozen fitting
+At19:14 segment2 is the sole owned running job; queueempty; watcher1 active. Frozen fitting
 source hashes still match. Continue backend preparation while it runs. Saved-loss summarizer now validates
 full predeclared passes/partition hashes/group counts and writes a NEW output only.
 CPU summary through65536 exited0 normally,4.717s; peak hit384MiB cap (largest process

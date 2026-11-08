@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 18:45
+# Current status — 8 November 2026, 19:16
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,8 +10,10 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**The fresh long MLP imitation diagnostic is running: 177,920 logged updates as
-of 18:44.** Full passes through 131,072 are complete:
+**Segment1 ended normally at its seven-hour deadline:188,574updates and
+22,643,366targetframes. Segment2 is admitted and running:189,184updates as of
+19:14.** It restored the same optimizer/RNG; no fresh initialization or repeated
+full evaluation. Full passes through 131,072 are complete:
 
 | Updates | Full train loss | Full validation loss |
 | ---: | ---: | ---: |
@@ -29,18 +31,22 @@ No physical stability, data-size benefit, independent movement-style generalizat
 or checkpoint-selection claim follows from these losses.
 [Inspected analysis/plot](../artifacts/analysis/imitation-losses-20261108/through-131072/report.json).
 
-One CPU thread, 2 GiB, 262,144 fixed updates; full passes at
-0/16,384/65,536/131,072/262,144. One confined process checkpoints approximately every
-minute; 7h worker/8h queue-plus-execution bound. Service
-`human-fly-imitation-optimization-20261108`, supervisor503726/start26345496;
-generic watcher8 reviews by19:38:11 or exit. Do not duplicate the fit.
-[Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
+One CPU thread,2GiB, same fixed262,144updates. Full passes remain at
+0/16,384/65,536/131,072/262,144; completed passes are preserved in segment1 and will
+not be repeated. Segment2 service`human-fly-imitation-optimization-segment2-20261108`,
+supervisor3949868/start28899623, is the sole owned running job; owned queue empty
+at19:14. New7hworker/8hqueue-plus-execution bound ends2026-11-09T03:13:23Tallinn.
+Generic watcher reviews by20:08:23 or exit. No duplicate continuation or freshfit.
+[Launch receipt](../artifacts/runtime/imitation-optimization-segment2-20261108/launch.json).
 
-At18:43 frozen source/pause hashes, full-loss identities/counts and an atomically
-opened checkpoint were checked. No result/failure or actual worker exit yet;
-no continuation approval. At18:44 only this fit is running; owned queue empty,
-watcher8 active. Next full measurement:262,144. Resources remain unchanged.
-[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour7.json).
+Original service inactive/success and AIRAexit0/normal. Finalcheckpoint hash,
+optimizer counters, RNG presence, finite tensors, completeddiagnostics, source/
+pause/split identities and both retainedpins verified. Finalcheckpoint SHA
+`6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa`.
+The continuation keeps the same endpoint; no model selection or physical promotion.
+[Exit verification](../artifacts/runtime/imitation-optimization-20261108/exit-verified.json).
+Parent cost:25,194.844s admittedwall,11,928.215CPU seconds,2.14749GB cgrouppeak.
+Checkpoint audit:2.444s CPU-only execution,406MBpeak,zero inference/optimizer/physics.
 
 Saved-loss reporting now supports disjoint continuation output directories via
 repeated `--input` arguments. Three synthetic CPU tests passed: exact provenance
@@ -50,14 +56,10 @@ The existing fit remains bounded; only an actual verified ordinary deadline can
 permit restoration into a new output directory.
 [Reporting checks](../artifacts/verification/imitation-summary-segments-20261108/report.json).
 
-The seven-hour worker limit is approaching. Its fixed endpoint is still unfinished;
-no continuation is launched or approved before actual normal exit. Existing CPU
-integration and driver exact-resume receipts were verified by hash and reused.
-[Prepared exit checks/continuation arguments](../artifacts/runtime/imitation-optimization-20261108/continuation-readiness.json).
-At18:44 the live scope reports11,304CPU seconds and23,824seconds age including
-admission; these are cumulative live counters, not final job cost.
-
-
+The original job's ordinary deadline is now verified and segment2 has been
+admitted and has advanced beyond the saved checkpoint. Old segment1 alarms are satisfied; consult the new
+segment2 runtime/owner before any action. No more continuation from segment1 while
+segment2 is queued or active.
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,

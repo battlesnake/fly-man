@@ -6,5 +6,6 @@ artifacts/
 vendor/
 web/viewer/node_modules/
 web/viewer/dist/
+web/game/dist/
 MUJOCO_LOG.TXT
 

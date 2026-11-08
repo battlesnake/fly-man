@@ -5,6 +5,7 @@ workloads must additionally bound their framework allocations below the budget.
 """
 
 import argparse
+from contextlib import ExitStack
 import csv
 from datetime import datetime, timezone
 import fcntl
@@ -197,9 +198,15 @@ def run(args: argparse.Namespace) -> int:
         if args.seconds > 1800:
             raise ValueError('Daytime GPU jobs are limited to 30 minutes per supervised job')
     gpu = args.gpu or paced
+    telemetry = getattr(args, 'gpu_telemetry', 'cli')
+    if telemetry not in ('cli','nvml') or (telemetry == 'nvml' and not args.gpu):
+        raise ValueError('NVML telemetry is currently an explicit night-only GPU path')
+    nvml_reader = None
     selective_cpu = getattr(args, 'verify_cpu_selective', False)
     verify_cpu = args.verify_cpu or selective_cpu
     def read_usage(cgroup):
+        if nvml_reader is not None:
+            return nvml_reader.read()
         if selective_cpu:
             from human_fly.process_telemetry import read_selective_process_vram
             return read_selective_process_vram(cgroup, GPU_UUID)
@@ -210,8 +217,11 @@ def run(args: argparse.Namespace) -> int:
     state_dir = ROOT / "artifacts" / "runtime"
     state_dir.mkdir(parents=True, exist_ok=True)
     # Serialize compute jobs so the budget applies to the whole project.
-    with (state_dir / "compute.lock").open("w") as lock:
+    with (state_dir / "compute.lock").open("w") as lock, ExitStack() as resources:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if telemetry == 'nvml':
+            from human_fly.nvml_telemetry import Reader
+            nvml_reader = resources.enter_context(Reader(GPU_UUID))
         environment = dict(os.environ)
         environment.update({
             "CUDA_VISIBLE_DEVICES": GPU_UUID if gpu else "",
@@ -252,6 +262,7 @@ def run(args: argparse.Namespace) -> int:
                 log.flush()
             stop_bytes, max_bytes = gpu_budget(started, paced)
             record("start", command=args.command, seconds=budget, gpu=gpu,
+                   telemetry=telemetry,
                    overnight=overnight, paced_gpu=paced,
                    pacing=pacing,
                    accounting="whole-device upper bound; single authorized GPU inventory verified" if gpu else "selective owned process list; single GPU inventory" if selective_cpu else "owned scope processes",
@@ -297,6 +308,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=float, default=300)
     parser.add_argument("--gpu", action="store_true", help="GPU compute; restricted to the overnight window")
+    parser.add_argument("--gpu-telemetry", choices=['cli','nvml'], default='cli',
+                        help="Whole-device reader; opt-in NVML is night-only and keeps the three-second deadline")
     parser.add_argument("--gpu-daytime", action="store_true", help="Paced GPU work, at most 30 minutes; synchronized yields and daytime VRAM budget")
     parser.add_argument("--gpu-work-ms", type=float, default=5., help="With --gpu-daytime: accumulated work target, positive and at most 20 ms; default 5")
     parser.add_argument("--gpu-pause-ms", type=float, default=10., help="With --gpu-daytime: synchronized pause after the work target; 1–1000 ms, default 10")

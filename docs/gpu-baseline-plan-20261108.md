@@ -1,0 +1,146 @@
+# GPU baseline before architecture claims — 8 November
+
+The user's supplied review changes the active experiment. The full recurrent CPU
+endpoint is **truncated by decision** at verified segment 10, with all checkpoints,
+failures and costs preserved. Its 600-case evaluation is cancelled. This does not
+reject recurrence as an idea; the run supplied no observed survival improvement.
+
+Claude's original plan is preserved at
+`/home/mark/tmp/review-20261108/gpu-baseline-plan.md`. The implementation sequence
+below accepts its priorities while distinguishing measurements from estimates.
+
+## 0. Measure the actual body and compute budget
+
+Extend `scripts/benchmark_mjwarp.py`, retaining its historical entry point. Use the
+current quaternion-root 700-muscle body and one saved fitting engineering state.
+The old benchmark used a different root representation. Run 16, 64, 256, 1024,
+4096 worlds only when allocations fit: Warp 3.5 GB, Torch 0.5 GB, expansion guard
+6.5 GB, external whole-device watchdog 7 GB and hard project limit 8 GB. Contact
+and constraint capacities are explicit; overflow stops expansion.
+
+Measure cold setup, 10-substep physics, isolated actuation, CPU observation build,
+host/device transfers, GPU dummy MLP, resets, validation and total wall time. Use
+the actual phase-free observation builder on CPU, and separately a resident random
+2304-vector stub. The latter is an optimistic compute ceiling, not a collector.
+Identical initial clones receive fixed excitations; dummy outputs are discarded.
+No native integration, teacher inference, production learning or new labels.
+
+The suggested 500/2000 aggregate decisions/s thresholds are feasibility screens.
+At 2000/s, 100M decisions alone take 13.9 h; optimizer, diverse contacts, observation,
+reward, termination, initialization and evaluation costs must still be added.
+Do not launch a 100M-step run based only on raw physics or stub performance.
+Memory estimates from the old 0.59 MB/world array count excluded CUDA overhead,
+temporary buffers and learner state. They are not a 4096-world admission result.
+
+Actual first measurements are now in [current status](status.md). The serial host
+observation bottleneck is measured, but both CLI and experimental persistentNVML
+monitoring timed out under Warp. A45s denseMLP monitor test passed and did not
+generalize. Resolve actual-workload telemetry before a long GPU run; preserve all
+partial points and use no stale counters or relaxed caps.4096 was not attempted.
+
+## 1. Build a real batched environment
+
+Move observations, reward, termination and selective resets onto GPU. Check the
+new observation/measurement timing against saved native states, including the
+2 ms solver-cache offset; preserve termination versus truncation and invalid-state
+handling. Verify independent resets and recurrent-state masks once. Reference-state
+initialization and perturbation sampling must vary across environments. Measure
+the complete collector and PPO update loop before selecting a fixed budget.
+
+## 2. Establish learnability with diagnostic controls
+
+Run MLP/GRU PPO with imitation plus task reward, reference-state initialization,
+early termination and perturbations. Declare fresh and behavior-cloning initialized
+arms separately. **BC initialization from the existing sequence bank is allowed**;
+it is not permission to resume failed actors. Verify sequence identities, masks,
+normalization and action grouping. Keep teacher phase unavailable to phase-free
+actors unless explicitly declaring a privileged diagnostic arm.
+
+Start with a bounded integration/throughput pilot, then choose an affordable fixed
+30M/100M-or-larger budget from actual measurements. Track training and held-out
+imitation loss separately. Native development evaluations must measure calm and
+disturbed survival, speed/heading, contact mechanics and time-to-fall. Graph motor
+control remains the main deliverable; successful non-graph models are controls.
+
+## 3. Scale recurrence, then isolate wiring
+
+Implement batched sparse recurrent operations with recomputed/checkpointed BPTT.
+Measure CPU/GPU output and gradient agreement on fixed sequences, real peak memory,
+and update throughput. Scalar hidden state alone costs 554,556 bytes/environment;
+saved activations, sparse matrices, optimizer and physics add to this. Rollout and
+gradient minibatch sizes need not match. Account for recurrent states retained at
+rollout/window boundaries as well as gradient activations: checkpointing BPTT does
+not make the rollout's history storage free. Do not assert a 2 ms graph cost unmeasured.
+
+Compare full graph, GRU and sign-aware degree-preserving shuffled graphs, followed
+by random-sparse/no-graph controls, at matched exposure and explicit compute costs.
+Use multiple training and shuffle seeds. Paired survival curves and restricted
+mean survival with source-family uncertainty replace small pass-count comparisons.
+
+## 4. Improve data and teacher only with a measured need
+
+The current teacher fails severe disturbances; copying its labels is not a recovery
+solution. This does not establish a mathematical upper bound on every student.
+Train a perturbation-randomized teacher only after the batched learner works.
+Nearest-phase labeling is a hypothesis requiring a velocity/contact-aware distance,
+local temporal continuity and ambiguity handling. A nearest pose can select the
+wrong support phase; do not silently replace clock labels throughout the bank.
+Then test DAgger on actual student states with assistance and label failures logged.
+
+The original data-dose result is a valid fixed-update/exposure comparison. It does
+not establish convergence or that data cannot help. A longer MLP fit should report
+train/held-out curves, unique sequences and target exposure before another large
+architecture matrix. Do not commit millions of updates without a convergence/cost
+screen. A smaller or PD body is an explicitly labeled method-development fallback,
+not evidence that the original 700-muscle controller has improved.
+Declare whole-episode/source-family train/validation splits before the longer fit;
+a subset already used by a completed model cannot retrospectively become held-out.
+Keep unopened final tests separate. Saved teacher development traces may support a
+separate diagnostic only with valid-label and post-fall-hold masks made explicit.
+
+A saved-log audit of all 27 complete endpoints confirmed that training minibatch
+errors exist but no held-out imitation losses were logged. For first-seed MLP,
+mean action MSE over the last 16 logged batches was .00535/.00713/.00782 for
+16k/160k/1.6M rows. Target-frame/dataset-size ratios were 122.95/12.29/1.23, not
+counts of independent full epochs under the random-window sampler. These are
+different training minibatches, not a common held-out score or convergence proof.
+[Audit with source hashes](../artifacts/analysis/common-fit-log-audit-20261108/report.json).
+
+## Primary-source checks
+
+MuscleMimic reports 8192 environments on an H100 80 GB and 15.87 billion full-body
+pretraining steps. Its body has 416 muscles. It also reports instability with extra
+PPO epochs in that setup. This supports investigating scale and update stability,
+not importing its throughput or hyperparameters unchanged.
+[Paper, throughput and Table 8](https://arxiv.org/html/2603.25544v1).
+
+KINESIS v2 describes an A100 with 128 CPU threads/environments and 51,200 collected
+steps per PPO iteration. The inspected main text does not establish the claimed
+total training-step count.
+[Paper, implementation details](https://arxiv.org/html/2503.14637v2).
+
+The local released teacher's saved SB3 JSON metadata reports **45M timesteps**,
+50M planned total, 702,968 updates and 64 environments. This is stronger evidence
+than its config alone, though it is not an independent training-history audit.
+It is about343 times the abandoned131,072-transition budget; algorithms and prior
+tasks differ, so the ratio is not a sample-complexity lower bound. The serialized
+callable was not decoded and no weights were loaded.
+[Saved metadata audit](../artifacts/analysis/common-fit-log-audit-20261108/teacher-training-metadata.json).
+
+MuJoCo Warp is designed for aggregate throughput, and its documentation cautions
+about single connected mechanisms beyond roughly 60 DoF. Contact capacity is
+aggregate across worlds, while the constraint limit applies per world. Our 85-DoF
+body needs measurement and overflow checks, not a linear extrapolation.
+[Version 3.17 documentation](https://mujoco.readthedocs.io/en/3.17.0/mjwarp/index.html).
+
+## Delivery and operations
+
+Use one bounded driver/config and periodic atomic checkpoints for a training run.
+Test exact resume once per changed method; inspect each actual exit without repeating
+qualification. Right-size AIRA from measured memory. No queue priority changes.
+`status.md` is the single current view; old progress and ops evidence remain archived.
+
+Separately timebox a labeled stand-in game slice to 1–2 days: room, controllable
+walker, 64×64 visual input, swatter, deterministic replay and visible failure states.
+It must remain playable independently of motor-research progress and visibly identify
+assisted/stand-in control. No learned skill is inferred from it.

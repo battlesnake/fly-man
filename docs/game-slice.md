@@ -1,5 +1,17 @@
 # One-room vertical slice
 
+**8 November implementation:** the first manual kinematic prototype now exists at
+[web/game/index.html](../web/game/index.html), with [build/use instructions](../web/game/README.md).
+It has shared render/collision geometry, a solid glass door/window, open exit,
+keyboard movement, mouse swatter, labeled placeholder full fall, RGB64 view,
+seeded noise, pause/step/scrub, command replay and JSON export. Four deterministic
+tests passed, including 20 fixed fixture exits; these are not learned navigation
+results. Software-browser checks passed, but first visual inspection rejected
+the audience wall occlusion. A corrected cutaway view is implemented; its browser check timed out during startup,
+so visual acceptance remains pending.
+No muscle control, learned vision, 10 Hz perception policy or complete latency
+acceptance is claimed. The original plan below remains the acceptance target.
+
 **Goal:** one watchable character tries to reach an exit, sometimes mistakes glass
 for open space, and flees a nearby swatter. This exposes perception, control-rate,
 camera and interaction risks while muscle-control research continues. It is a

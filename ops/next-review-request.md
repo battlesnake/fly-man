@@ -1,4 +1,4 @@
-# Current handoff — 8 November 13:09
+# Current handoff — 8 November 14:13
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,7 +8,7 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-20261108, supervisor503726/start26345496.
-At13:08 it is RUNNING,32768loggedupdates/3,932,824targetframes. Full losses at0 and
+At14:12 it is RUNNING,65280loggedupdates/7,839,434targetframes. Full losses at0 and
 16384 complete: train0.0120645/validation0.0119014 at16384 versus0.735263/0.735779
 at0. These are imitation losses, not physical results or checkpoint selection.
 No other owned running/queued compute. It was queued at12:08.
@@ -16,8 +16,8 @@ Config artifacts/repertoire/imitation-optimization-20261108/config.json;
 output segment1 there; runtime artifacts/runtime/imitation-optimization-20261108.
 Fresh CPU MLP seed81108011,262144fixedupdates, train-only normalization, full losses
 at0/16384/65536/131072/262144. One thread/2GiB/7hworker/8habsolute until20:07:41.
-Generic watcher2 active with exact PID, review14:00:27 or exit, manifest-hour2.json
-and watch-hour2-result.json in runtime directory. First review complete, sources
+Generic watcher3 active with exact PID, review14:57:11 or exit, manifest-hour3.json
+and watch-hour3-result.json in runtime directory. Second live review complete, sources
 unchanged, live checkpoint observed/hash recorded, no worker exit yet. Initial8h watcher deadline
 was rejected by its1h limit; original manifest preserved, learner was not restarted.
 If still running at review, inspect progress and rearm the SAME watcher; no new fit.
@@ -38,7 +38,16 @@ values are captured before reset; timeout bootstrap and world-local recurrent
 memory resets checked. Stateless critic only, GPU reset adapter still pending.
 Fit cgroup has0OOM events;0.299GB anonymous/1.783GB file cache and~7.5% memory
 pressure stalls. Leave declared resources and frozen fitting sources unchanged.
-Continue collector preparation while the CPU diagnostic runs; preserve its sources.
+Five new batched_collector synthetic CPU checks PASSED, normal AIRA/outer exit0,
+2.924s/305MB peak. Receipt artifacts/verification/batched-collector-20261108/report.json.
+Action-time snapshots, actor memory/episode continuity across chunks, GAE and a
+retained-buffer memory guard now compose with the tested reset boundary. No physical
+steps, learned inference or optimizer. Stateless critic only. GPU backend/parity,
+recurrent critic, sequence optimizer and complete simulator/RNG disk restore remain
+pending. The budget is tensor payload, not total device/process memory. Do not
+repeat these passed tests or treat them as GPU/production collector admission.
+At14:12 the fit is the sole owned scope; queue empty, watcher3 active. Frozen fitting
+source hashes still match. Continue backend preparation while it runs.
 
 Saved-data split COMPLETE, no rerun: artifacts/analysis/imitation-split-20261108/verified.json.
 Fresh-fit train1,279,500/validation320,500 rows, 24/6 whole archived source trajectories.

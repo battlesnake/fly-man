@@ -47,6 +47,23 @@ handling. Verify independent resets and recurrent-state masks once. Reference-st
 initialization and perturbation sampling must vary across environments. Measure
 the complete collector and PPO update loop before selecting a fixed budget.
 
+The tensor components now cover observations, current-state COM measurements,
+task terms, terminal/timeout masks and GAE, with CPU evidence. The new
+`batched_collector` composes action-time snapshots, actual-next-state bootstrap,
+selective resets and per-world actor memory into a bounded rollout. Its five synthetic
+CPU checks passed; this is not an admitted GPU collector. Its memory preflight
+counts returned rollout tensors and the final frontier, including retained neural
+states; simulator, model, temporary and allocator memory need separate accounting.
+
+The remaining backend work is concrete: replace the serial `HostBatch` paths and
+host-copy reset loop with measured resident operations, preserve shared-contact
+ownership across selective resets, and validate observation/measurement refresh
+after integration. The historical `ResetBank` restores the shared contact count
+and marks reset entries invalid; a new implementation must preserve unaffected
+worlds and rebuild contacts before consuming them. Recurrent actor memory is
+supported by the collector interface, but its critic is stateless; recurrent
+critic bootstrap and sequence minibatching require their own implementation.
+
 ## 2. Establish learnability with diagnostic controls
 
 Run MLP/GRU PPO with imitation plus task reward, reference-state initialization,

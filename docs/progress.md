@@ -329,3 +329,45 @@ and failure cases. Zero physical integration/model inference/optimizer/GPU work.
 Normal AIRA exit0;2.492s admitted wall,283MB peak under768MiB reservation. Receipt:
 artifacts/verification/batched-transition-20261108/report.json. No completed physics
 or old qualification repeated. Both retained pins and unopened finals unchanged.
+
+## 8 November 14:13 — second live fit review; bounded collector composition
+
+Checked actual Tallinn time, latest messages, pause/hold, current status/handoff
+and BOTH host AIRA running/queued sections. The same fresh CPU imitation fit is
+still active, supervisor503726/start26345496. At14:02 it had58,880updates; at14:12,
+65,280updates/7,839,434targetframes. No result/failure or worker exit yet. Full train
+and validation passes at0/16,384 remain the latest completed measurements;65,536
+is next. Fixed262,144endpoint/resources unchanged. No duplicate fit, GPU use,
+physics, intermediate selection or promotion.
+
+Verified frozen sources/pause identities, full loss file identities/counts and an
+atomically opened live checkpoint: SHA04df294b5dbfa7b1420dbaa570ebfc835fb2084e987cef9d2fe91f274734252f,
+31,945,013bytes, no path replacement while hashing. This is an observation, not
+continuation approval. Evidence: artifacts/runtime/imitation-optimization-20261108/review-hour2.json.
+Prior watcher2 exited after delivery; the existing generic watcher was rearmed as
+watch3 with exact PID/startticks, next review14:57:11 or exit. No learner restart.
+Final ownership receipt ownership-hour2-final.json confirms only the fit running,
+queue empty and watcher3 active. Fit source hashes remain unchanged after edits.
+
+Added human_fly/batched_collector.py for future batched PPO: preallocate bounded
+rollout buffers, record action-time data before mutable backend calls, compose
+actual-next-state bootstrap/selective reset with GAE, and retain per-world ticks,
+episode IDs and actor memory across collection chunks. Retained tensor payload
+(including memory history and final frontier) is checked before callbacks. This
+budget excludes simulator/model/transient/allocator memory; aggregate runtime
+monitoring is still required. Critic callback is stateless. Failures propagate
+without retry, and partial physical/reset work must be audited by the future driver.
+
+Five new synthetic CPU tests passed after normal AIRA queue admission, with
+normal outer/scope exit0:2.923551s execution,304,857,088bytes peak under768MiB.
+Checks cover mutable-view aliasing, terminal/timeout GAE, chunk forward continuity,
+large recurrent-memory budget refusal before callbacks, invalid policy/backend
+refusal and partial reset failure propagation. No physics, learned inference,
+optimizer, teacher or GPU work. Receipt/source hashes:
+artifacts/verification/batched-collector-20261108/report.json.
+
+Remaining real-backend requirements are recorded in the active plan: resident
+observation/reward/reset operations, shared-contact isolation, GPU/native timing
+parity, reliable telemetry/pacing and complete collector+PPO throughput. Recurrent
+critic/sequence updates and full simulator/RNG disk restore remain unimplemented
+here. Old fits, recurrent/shallow endpoints, pins and unopened finals preserved.

@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 13:09
+# Current status — 8 November 2026, 14:13
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,7 +10,7 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**The fresh long MLP imitation diagnostic is running:32,768 logged updates as of13:08.**
+**The fresh long MLP imitation diagnostic is running:65,280 logged updates as of14:12.**
 Full loss passes at0 and16,384 updates are complete. At16,384, train action+excitation
 loss is0.0120645 and validation0.0119014, down from0.735263/0.735779 at initialization.
 Those are full1,279,500/320,500-row passes, not minibatches. They show imitation
@@ -19,15 +19,15 @@ One CPU thread,2GiB,262,144 fixed updates (16× the previous budget), full train
 validation passes at0/16,384/65,536/131,072/262,144. One confined process checkpoints
 approximately every minute;7h worker/8h queue-plus-execution bound. Service
 `human-fly-imitation-optimization-20261108`, supervisor503726/start26345496; generic
-watcher2 reviews by14:00:27 or exit. Do not duplicate it or restore engineering weights.
+watcher3 reviews by14:57:11 or exit. Do not duplicate it or restore engineering weights.
 [Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
 
-At13:05 frozen sources/pause identities and the live periodic checkpoint were
-checked; the service is active, so no exit or continuation approval exists yet.
-Only this fit is running, with no queued owned compute. Cgroup evidence at13:07:
-0OOM events,0.299GB anonymous memory/1.783GB file cache, about7.5% recent memory
-pressure stall. The2GiB resource declaration remains unchanged.
-[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour1.json).
+At14:02 frozen sources/pause identities, completed full-loss identities/counts and
+an atomically opened periodic checkpoint were checked. The service remains active;
+there is no worker result/failure or exit to approve for continuation. The next
+full loss pass is65,536. Only this fit was running and the owned queue was empty
+at review. Its unchanged2GiB declaration includes substantial mapped-file cache.
+[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour2.json).
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,
@@ -35,6 +35,16 @@ clear only reset worlds' memory, and propagate invalid/partial reset failures.
 The GPU reset backend and recurrent critic adapter remain unqualified; no new
 physics, model inference or optimizer work occurred in these checks.
 [Evidence](../artifacts/verification/batched-transition-20261108/report.json).
+
+The rollout collector now composes those boundaries with policy-time snapshots,
+per-world episode/memory state, GAE and an explicit retained-buffer memory budget.
+Five synthetic CPU checks passed (2.924s,305MB peak): alias safety, chunk continuity,
+terminal/timeout returns, pre-step memory refusal and failure propagation. No new
+physics, learned inference, optimizer or GPU work. GPU backend, recurrent critic,
+sequence optimizer and full simulator/RNG disk restore remain pending.
+[Collector evidence](../artifacts/verification/batched-collector-20261108/report.json).
+At14:12 only the fit is running; owned queue empty and watcher3 active.
+
 
 The CPU integration probe passed exact disk restoration:32 timed updates took
 2.450s, approximately5.6h extrapolated for262k before evaluation/I/O/contention.

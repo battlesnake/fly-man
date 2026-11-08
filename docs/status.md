@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 10:50
+# Current status — 8 November 2026, 10:58
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -9,6 +9,18 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 [Closeout receipt](../artifacts/runtime/overnight-closeout-20261108.json).
 
 ## Daytime continuation
+
+The fresh imitation baseline now has an audited source-family split: 1,279,500
+training rows from 24 archived trajectories and 320,500 validation rows from six.
+All four collection conditions occur in both partitions. Full packed-array and
+archived-source hashes matched. The new normalizer uses training rows only;
+14 episodes in the historical normalizer belong to this validation partition.
+Three split/leakage tests passed. This is prospective validation for a fresh fit,
+not a held-out score for historical models or evidence of improved balance.
+[Data and audit](../artifacts/analysis/imitation-split-20261108/verified.json).
+No optimizer or GPU work ran; both owned AIRA sections were empty at completion.
+Next on this branch: split-aware sampling and deterministic train/validation loss
+reporting, then a bounded cost screen before declaring the longer MLP fit.
 
 Following the user's WSL guidance, verified that the earlier CLI and library were
 Linux ELF programs, not Windows executable launches. The WSL driver/interface

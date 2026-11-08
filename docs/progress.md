@@ -192,3 +192,35 @@ request; any delivered alarm is satisfied by this review. Eight CPU component
 checks passed earlier in this continuation. The prototype still needs the10Hz
 perception interface and render-latency measurement; GPU monitoring/collector and
 learnable baseline remain pending. No motor improvement is claimed.
+
+## 8 November 10:58 — prospective imitation validation prepared
+
+The room-renderer alarm was already satisfied; its accepted checks/screenshots
+were not repeated. Actual Tallinn time and both owned AIRA sections were checked;
+no duplicate job or agent was launched. Continued Claude's longer-fit recommendation
+with a concrete saved-data split rather than restarting any completed learner.
+
+Added deterministic whole-source splitting and streaming train-only normalization.
+Three CPU tests passed: source grouping/order invariance, duplicate/gap/overlap
+refusal, and validation changes cannot affect the normalizer. Test cost0.247s,
+57MB peak, normal exit. The bounded data audit matched full hashes of the existing
+packed arrays and30 archived source traces, then checked all6,400 episode metadata
+against packed identities. Original compressed episode shards were not reread.
+No labels, physical decisions, inference, optimizer updates or GPU use occurred.
+
+Fixed salted hash ranking selected validation seeds12,13,14,15,25,37 before any
+fresh fit: 1,279,500 train rows/5,118 episodes/24 sources and320,500 validation
+rows/1,282 episodes/6 sources, with every condition present on each side. Fourteen
+historical normalization episodes belong to validation. Saved a new train-only
+normalizer, preserving the old one and all completed fits. This validation applies
+only to future fresh fits and shares the expert/reference domain; no new motion
+style, recovery or retrospective held-out result is claimed.
+
+Audit exited0 normally after56.931s. Observed scope peak reached its1GiB cap;
+recorded AIRA's warning. Use1.5GiB or explicit mapped-page release for a future
+similar scan, not a repeat of this completed audit. Evidence:
+[verified split](../artifacts/analysis/imitation-split-20261108/verified.json).
+Both owned AIRA scopes and queue are empty; no watcher needed. Next: split-aware
+sampling and deterministic loss reporting, then a measured cost screen before
+selecting the longer MLP budget. GPU monitoring/collector remains unqualified;
+old campaigns, stopped recurrent endpoint, pins and unopened finals unchanged.

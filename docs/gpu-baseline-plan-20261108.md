@@ -98,6 +98,26 @@ a subset already used by a completed model cannot retrospectively become held-ou
 Keep unopened final tests separate. Saved teacher development traces may support a
 separate diagnostic only with valid-label and post-fall-hold masks made explicit.
 
+The prospective split is now materialized in
+`artifacts/analysis/imitation-split-20261108/report.json`. Fixed salted SHA ranking
+holds out six of thirty archived source trajectories (seeds12,13,14,15,25,37),
+keeping every derived episode and neighboring frame together: 1,279,500 train and
+320,500 validation rows. It references the existing verified packed arrays without
+copying them. Fresh train-only physical normalization is stored beside the manifest;
+the historical normalizer overlaps14 validation episodes and is unsuitable here.
+These trajectories still share one expert/reference domain; this is not a test of
+unseen movement styles, recovery, or the historical models that trained on all rows.
+
+Before fitting, wire the manifest into sampling and report deterministic full-pass
+train/validation action and excitation losses, plus per-source and per-condition
+values. Keep the optimizer sampler's RNG independent of diagnostics. Log target
+exposure and measured time alongside update counts. If comparing data doses again,
+select nested training-only subsets and use the same held-out trajectories and
+normalizer; label a shared train-pool normalizer explicitly. A longer fit on the
+present partition uses1.2795M training rows, not1.6M. Validation may diagnose
+overfitting but must not silently select a checkpoint for physical promotion.
+No longer fit has started; declare its budget after a bounded measured cost screen.
+
 A saved-log audit of all 27 complete endpoints confirmed that training minibatch
 errors exist but no held-out imitation losses were logged. For first-seed MLP,
 mean action MSE over the last 16 logged batches was .00535/.00713/.00782 for

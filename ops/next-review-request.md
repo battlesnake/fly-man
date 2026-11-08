@@ -1,12 +1,23 @@
-# Current handoff — 8 November 10:50
+# Current handoff — 8 November 10:58
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
 sections. Overnight batch CLOSED at 08:15:44; no owned running/queued jobs or
 reported GPU processes. No new overnight experiments. Explicit daytime CPU and
 separately qualified paced GPU work retain their existing authorization. No
-completion watcher was installed because both jobs exited before attachment.
+completion watcher is active; the room watcher already delivered its satisfied alarm.
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
+
+Saved-data split COMPLETE, no rerun: artifacts/analysis/imitation-split-20261108/verified.json.
+Fresh-fit train1,279,500/validation320,500 rows, 24/6 whole archived source trajectories.
+Validation seeds12,13,14,15,25,37 chosen by fixed salted source-hash ranking, not loss.
+Train-only normalization saved; old normalizer contains14 validation episodes and
+must not be used for this fresh baseline. All old fits saw these rows; no retrospective
+held-out claim. Three tests passed and actual audit exited0 normally (56.931s).
+Scope peak reached1GiB; allow1.5GiB for future similar scans or release mapped pages,
+without repeating this completed audit. Both owned running/queued sections empty.
+Next CPU work: split-aware sampler and deterministic train/validation evaluator,
+then a bounded cost screen and declared longer diagnostic MLP fit. No fit launched.
 
 Daytime continuation: batched task reward/boundary/GAE tests passed4; Linux-local
 telemetry timeout/latched-failure tests passed4. See artifacts/verification/daytime-components-20261108/report.json.

@@ -116,7 +116,7 @@ select nested training-only subsets and use the same held-out trajectories and
 normalizer; label a shared train-pool normalizer explicitly. A longer fit on the
 present partition uses1.2795M training rows, not1.6M. Validation may diagnose
 overfitting but must not silently select a checkpoint for physical promotion.
-No longer fit has started; declare its budget after a bounded measured cost screen.
+The budget was subsequently declared after the bounded measured cost screen below.
 
 At12:07 a fresh CPU diagnostic was submitted after that screen:262,144 updates,
 seed81108011, with full passes at0/16,384/65,536/131,072/262,144. It uses one bounded
@@ -126,6 +126,10 @@ costs); the worker has7h with an8h absolute service bound including queue. At12:
 it was queued; at12:11 it was admitted and writing checkpoints during the initial
 full-loss pass. The separate GPU pacing probe failed after one cold update, so
 this fit is CPU-only. See current status/config; no full losses or motor gain yet.
+By13:08 the fit reached32,768 logged updates. Full16,384-update losses are
+train0.0120645 andvalidation0.0119014; current status records the full-pass evidence.
+The fixed endpoint remains unchanged. No physical/motor improvement follows from
+imitation loss alone.
 
 A saved-log audit of all 27 complete endpoints confirmed that training minibatch
 errors exist but no held-out imitation losses were logged. For first-seed MLP,

@@ -289,3 +289,43 @@ queue empty. A periodic checkpoint and empty optimizer metrics file exist, with 
 completed loss pass yet: initial full training-set diagnostics are in progress.
 Ownership saved in artifacts/runtime/imitation-optimization-20261108/latest-ownership.json.
 No learner restart, extra GPU use or watcher duplication.
+
+## 8 November 13:09 — live fit reviewed; collector reset boundary checked
+
+Actual Tallinn time13:03:46, latest messages/pause/hold/status/handoff and BOTH
+AIRA sections checked. The exact CPU fit remains active, PID503726/start26345496;
+no queued owned job or duplicate learner. At review31,488updates were logged;
+by13:08,32,768updates/3,932,824targetframes. Full passes at0 and16,384 are complete.
+At16,384 train loss(action+excitation)=0.0120645081 andvalidation=0.0119014030,
+versus0.7352631974/0.7357792731 at0. Covers1,279,500train/320,500validationrows.
+This is held-out-source imitation learning, not survival, balance, recovery or
+checkpoint selection. Fixed262,144 endpoint unchanged; next full pass65,536.
+
+Verified frozen source and pause hashes, loss identities/counts and an atomically
+opened live periodic checkpoint: SHA05722fd64f5eab7000d6c1f34732c5e038c85238687aa5a4eccff9aaa8f13b93,
+31,945,013bytes, path not replaced while hashing. This is an observed intermediate
+checkpoint, NOT continuation approval or a selected model. No result/failure file
+or actual service exit exists yet. One read-only audit command initially used the
+wrong config key(train versus training); corrected before any mutation or review
+receipt. Live evidence: artifacts/runtime/imitation-optimization-20261108/review-hour1.json.
+Original watcher exited after delivery; rearmed the unchanged generic watcher as
+watch2, exact owner, review14:00:27 or exit. No learner restart.
+
+Measured cgroup at13:07:0OOM/kill events,~0.299GB anonymous and1.783GB file memory,
+~7.5% recent memory-pressure stalls. Resource declaration unchanged. Evidence
+cgroup-hour1.json distinguishes cache pressure from model memory; source/cache
+optimizations must not modify this running fit. GPU remains unused by this fit.
+
+Added batched_transition.finish_step for future PPO collection: snapshot actual
+post-step observations/values before selective reset, zero true-terminal bootstrap,
+preserve timeout bootstrap, clear recurrent actor memory only for reset worlds,
+and maintain per-world episode/tick identities. Invalid inputs refuse before reset;
+partial reset errors propagate for audit. Stateless critic callback only; recurrent
+critic state and GPU backend/pacing remain unqualified.
+
+Five new synthetic CPU checks passed, including an aliasing reset overwriting the
+simulator-backed tensor, integration with existing GAE, world permutation/isolation,
+and failure cases. Zero physical integration/model inference/optimizer/GPU work.
+Normal AIRA exit0;2.492s admitted wall,283MB peak under768MiB reservation. Receipt:
+artifacts/verification/batched-transition-20261108/report.json. No completed physics
+or old qualification repeated. Both retained pins and unopened finals unchanged.

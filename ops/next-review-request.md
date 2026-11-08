@@ -1,4 +1,4 @@
-# Current handoff — 8 November 12:11
+# Current handoff — 8 November 13:09
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -8,14 +8,17 @@ qualified paced GPU work retain authorization. The room alarm is already satisfi
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
 
 ACTIVE OWNERSHIP: human-fly-imitation-optimization-20261108, supervisor503726/start26345496.
-At12:11 it is ADMITTED/executing, checkpoint written, initial full training-loss
-pass in progress; optimizer metrics and completed loss passes not yet present.
+At13:08 it is RUNNING,32768loggedupdates/3,932,824targetframes. Full losses at0 and
+16384 complete: train0.0120645/validation0.0119014 at16384 versus0.735263/0.735779
+at0. These are imitation losses, not physical results or checkpoint selection.
 No other owned running/queued compute. It was queued at12:08.
 Config artifacts/repertoire/imitation-optimization-20261108/config.json;
 output segment1 there; runtime artifacts/runtime/imitation-optimization-20261108.
 Fresh CPU MLP seed81108011,262144fixedupdates, train-only normalization, full losses
 at0/16384/65536/131072/262144. One thread/2GiB/7hworker/8habsolute until20:07:41.
-Generic watcher active with exact PID, review13:03 or exit. Initial8h watcher deadline
+Generic watcher2 active with exact PID, review14:00:27 or exit, manifest-hour2.json
+and watch-hour2-result.json in runtime directory. First review complete, sources
+unchanged, live checkpoint observed/hash recorded, no worker exit yet. Initial8h watcher deadline
 was rejected by its1h limit; original manifest preserved, learner was not restarted.
 If still running at review, inspect progress and rearm the SAME watcher; no new fit.
 Only normal deadlines may resume SAME optimizer/RNG/partial-loss cursor in a NEW
@@ -29,6 +32,12 @@ setup1.007s. Monitor normal/0.910GBpeak, allocations released. Preserve review a
 artifacts/verification/imitation-baseline-cuda-20261108/review.json. No unchanged
 retry or GPU fit admission. This does not fix the older Warp monitor failure.
 Batched mechanics2saved-state CPUchecks passed; no GPU parity or new physics.
+Five additional synthetic CPU transition/reset-boundary checks passed in
+artifacts/verification/batched-transition-20261108/report.json. Actual final-state
+values are captured before reset; timeout bootstrap and world-local recurrent
+memory resets checked. Stateless critic only, GPU reset adapter still pending.
+Fit cgroup has0OOM events;0.299GB anonymous/1.783GB file cache and~7.5% memory
+pressure stalls. Leave declared resources and frozen fitting sources unchanged.
 Continue collector preparation while the CPU diagnostic runs; preserve its sources.
 
 Saved-data split COMPLETE, no rerun: artifacts/analysis/imitation-split-20261108/verified.json.
@@ -40,7 +49,7 @@ held-out claim. Three tests passed and actual audit exited0 normally (56.931s).
 Scope peak reached1GiB; allow1.5GiB for future similar scans or release mapped pages,
 without repeating this completed audit. Both owned running/queued sections empty.
 Split-aware sampler/evaluator and cost screen are now complete; the diagnostic
-fit above has been submitted. No full-partition learned results exist yet.
+fit above is running and its first full-partition learned losses are recorded above.
 
 Daytime continuation: batched task reward/boundary/GAE tests passed4; Linux-local
 telemetry timeout/latched-failure tests passed4. See artifacts/verification/daytime-components-20261108/report.json.

@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 12:11
+# Current status — 8 November 2026, 13:09
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,15 +10,31 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**A fresh long MLP imitation diagnostic is admitted and executing as of12:11.**
-It has written a periodic checkpoint and is in the initial full training-loss pass;
-no optimizer metric or completed loss pass exists yet. It was queued at12:08.
+**The fresh long MLP imitation diagnostic is running:32,768 logged updates as of13:08.**
+Full loss passes at0 and16,384 updates are complete. At16,384, train action+excitation
+loss is0.0120645 and validation0.0119014, down from0.735263/0.735779 at initialization.
+Those are full1,279,500/320,500-row passes, not minibatches. They show imitation
+learning on held-out source trajectories, not balance/recovery or a selected actor.
 One CPU thread,2GiB,262,144 fixed updates (16× the previous budget), full train and
 validation passes at0/16,384/65,536/131,072/262,144. One confined process checkpoints
 approximately every minute;7h worker/8h queue-plus-execution bound. Service
 `human-fly-imitation-optimization-20261108`, supervisor503726/start26345496; generic
-watcher reviews by13:03 or exit. Do not duplicate it or restore engineering weights.
+watcher2 reviews by14:00:27 or exit. Do not duplicate it or restore engineering weights.
 [Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
+
+At13:05 frozen sources/pause identities and the live periodic checkpoint were
+checked; the service is active, so no exit or continuation approval exists yet.
+Only this fit is running, with no queued owned compute. Cgroup evidence at13:07:
+0OOM events,0.299GB anonymous memory/1.783GB file cache, about7.5% recent memory
+pressure stall. The2GiB resource declaration remains unchanged.
+[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour1.json).
+
+Five new CPU synthetic collector-boundary checks passed: capture actual next-state
+values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,
+clear only reset worlds' memory, and propagate invalid/partial reset failures.
+The GPU reset backend and recurrent critic adapter remain unqualified; no new
+physics, model inference or optimizer work occurred in these checks.
+[Evidence](../artifacts/verification/batched-transition-20261108/report.json).
 
 The CPU integration probe passed exact disk restoration:32 timed updates took
 2.450s, approximately5.6h extrapolated for262k before evaluation/I/O/contention.
@@ -49,7 +65,7 @@ Three split/leakage tests passed. This is prospective validation for a fresh fit
 not a held-out score for historical models or evidence of improved balance.
 [Data and audit](../artifacts/analysis/imitation-split-20261108/verified.json).
 That split audit used no optimizer or GPU and ended with empty ownership. Subsequent
-preparation and the now-queued diagnostic are described above. The split-aware
+preparation and the running diagnostic are described above. The split-aware
 sampler and full-pass source/condition loss reporting are implemented.
 
 Following the user's WSL guidance, verified that the earlier CLI and library were

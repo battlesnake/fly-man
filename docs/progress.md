@@ -410,3 +410,44 @@ Zero physics/inference/optimizer/teacher/GPU work in this analysis. Outputs and
 source/input hashes: artifacts/analysis/imitation-losses-20261108/through-65536/
 report.json, losses.png and inspection.json. No new GPU path admitted; real backend
 parity/telemetry/pacing and end-to-end PPO throughput remain outstanding.
+
+## 8 November 16:00 — fourth live fit review; resident reset bookkeeping checked
+
+Actual Tallinn time15:53:22. Latest messages/pause/hold/status/handoff and BOTH
+host AIRA running/queued sections checked. Existing CPU fit still active, exact
+supervisor503726/start26345496; no result/failure or exit. At15:54,109,056updates;
+at15:59,111,360updates/13,370,289targetframes. Latest complete full passes remain
+0/16,384/65,536; no new loss curve or physical result claimed. Next131,072.
+
+Frozen source/pause hashes and saved full-loss identities/counts passed. Atomically
+opened checkpoint SHA d1c20a0820cb3594e2f9dfc8ca0e86202a5f066cc7c6684419ac88d27beecc88,
+31,945,077bytes; no path replacement while hashing. Observation only, no checkpoint
+selection or continuation approval. Receipt review-hour4.json in runtime directory.
+Prior watcher4 exited; same generic watcher rearmed aswatch5, exact PID/startticks,
+review16:49:47 or exit. No learner restart. ownership-hour4-final.json confirms
+only fit running, queueempty, watcher5 active and frozen source/pause hashes intact.
+
+Read-only cgroup audit cgroup-hour4.json:0OOM/kill,0.300638GBanon/1.780601GBfile;
+60sCPUpressure14.06%,memory6.39%,I/O5.39%. io.stat unavailable; initial read failed
+before writing, corrected to preserve missing counters asnull. Resources unchanged.
+The cap peak includes mapped-file cache; do not equate it with model heap or claim
+all runtime slowdown is attributable to memory from these counters alone.
+
+Inspected installed pinned Warp3.17 reset_data source: worldzero reset clears
+sharednacon; cleared contact slots receive ownerzero. Added batched_reset tensor
+bookkeeping for future resident backend: schema/indices/layout/selected-template
+validation, planned-payload guard, snapshot selected rows before mutation, upstream
+reset callback then template restoration and shared owner/count restoration. Existing
+holes stayinvalid; removed contacts become-1 until collision rebuild; otherworlds
+remain assigned. No bulk CPU array download. Scalar predicates may synchronize.
+The caller must supply schema-declared worldfields and ordered stream semantics;
+callback failure propagates as partial work, with no automatic reset retry.
+
+Four new synthetic CPUtests passed: worldzero/sharedcount/hole/unaffectedowner case,
+aliased-template swaps, invalid/overbudget refusals, emptyselection and partial
+callback failure. Normal AIRA/outerexit0,2.718817s,406,302,720bytes peak under768MiB.
+Zero physicaldecisions/inference/optimizer/teacher/GPU. Receipt and sourcehashes:
+artifacts/verification/batched-reset-20261108/report.json (includes inspected Warp
+source hash; does not imply Warp was executed). Actual Warp adapter/contactpayload
+isolation/nativeGPUparity/streamordering/pacing remain unqualified. No training
+source edits, old campaign revival, pin changes or final-test access.

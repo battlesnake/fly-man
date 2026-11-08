@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 15:02
+# Current status — 8 November 2026, 16:00
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,8 +10,8 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Daytime continuation
 
-**The fresh long MLP imitation diagnostic is running: 85,632 logged updates as
-of 15:01.** Full passes at 0, 16,384 and 65,536 updates are complete. From 16,384
+**The fresh long MLP imitation diagnostic is running: 111,360 logged updates as
+of 15:59.** Full passes at 0, 16,384 and 65,536 updates are complete. From 16,384
 to 65,536, train action+excitation loss fell 0.0120645 → 0.0067760 (43.8%), and
 validation fell 0.0119014 → 0.0068801 (42.2%). All six held-out source trajectories
 improved by 40.4–44.4%; all four collection conditions improved by 41.0–44.6%.
@@ -25,14 +25,14 @@ One CPU thread, 2 GiB, 262,144 fixed updates; full passes at
 0/16,384/65,536/131,072/262,144. One confined process checkpoints approximately every
 minute; 7h worker/8h queue-plus-execution bound. Service
 `human-fly-imitation-optimization-20261108`, supervisor503726/start26345496;
-generic watcher4 reviews by15:53:13 or exit. Do not duplicate the fit.
+generic watcher5 reviews by16:49:47 or exit. Do not duplicate the fit.
 [Declared fit](../artifacts/repertoire/imitation-optimization-20261108/config.json).
 
-At14:58 frozen source/pause hashes, full-loss identities/counts and an atomically
+At15:54 frozen source/pause hashes, full-loss identities/counts and an atomically
 opened checkpoint were checked. No result/failure or actual worker exit yet;
-no continuation approval. At15:01 only this fit is running; owned queue empty,
-watcher4 active. Next full measurement:131,072. Resources remain unchanged.
-[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour3.json).
+no continuation approval. At15:59 only this fit is running; owned queue empty,
+watcher5 active. Next full measurement:131,072. Resources remain unchanged.
+[Live review](../artifacts/runtime/imitation-optimization-20261108/review-hour4.json).
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,
@@ -49,6 +49,17 @@ physics, learned inference, optimizer or GPU work. GPU backend, recurrent critic
 sequence optimizer and full simulator/RNG disk restore remain pending.
 [Collector evidence](../artifacts/verification/batched-collector-20261108/report.json).
 The collector remains CPU-component qualified only; no GPU launch from these checks.
+
+Resident selective-reset bookkeeping now has four passing synthetic CPU checks:
+selected template snapshots, shared contact count/owner preservation (including
+world-zero resets), invalid-input refusal, and partial failure without retry.
+Execution2.719s,406MB peak, normal AIRA/outer exit0. The installed Warp reset source
+was inspected; real Warp calls/contact payload isolation/stream ordering/GPU pacing
+remain unqualified. No new physics, inference or optimizer work.
+[Reset evidence](../artifacts/verification/batched-reset-20261108/report.json).
+Fit cgroup at15:58:0OOM events,0.301GB anonymous/1.781GB file cache; recent60s
+CPU/memory/I/O pressure14.1%/6.4%/5.4%. Declared resources remain unchanged.
+
 
 
 The CPU integration probe passed exact disk restoration:32 timed updates took

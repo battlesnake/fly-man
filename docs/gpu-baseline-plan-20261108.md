@@ -64,6 +64,18 @@ worlds and rebuild contacts before consuming them. Recurrent actor memory is
 supported by the collector interface, but its critic is stateless; recurrent
 critic bootstrap and sequence minibatching require their own implementation.
 
+`batched_reset.restore_worlds` now prepares the resident template-copy portion:
+validate the declared world-field schema and destination/template indices, gather
+all selected template rows before mutation, call upstream reset, then restore
+selected fields and shared contact ownership/count. Existing holes stay invalid;
+untouched worlds retain their owner entries even when world zero resets. This
+follows the installed Warp3.17 reset semantics, which clear `nacon` on world-zero
+reset and write owner zero into cleared slots. Four synthetic CPU checks passed (2.719s,406MB peak; zero physics).
+The Warp adapter, stream ordering, actual contact-payload isolation and GPU timing
+remain unqualified. A callback failure is partial work requiring audit, never an
+automatic retry. The payload budget excludes operator workspaces and does not
+replace aggregate GPU monitoring.
+
 ## 2. Establish learnability with diagnostic controls
 
 Run MLP/GRU PPO with imitation plus task reward, reference-state initialization,

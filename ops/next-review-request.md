@@ -1,55 +1,47 @@
-# Current handoff — 8 November 21:08
+# Current handoff — 8 November 22:00
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
-Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
-sections. Overnight batch CLOSED at08:15:44. The user explicitly authorized further
-Claude-plan preparation and launches when ready. Daytime CPU and separately
-qualified paced GPU work retain authorization. The room alarm is already satisfied.
+Check actual Tallinn time, latest messages, pause/hold and BOTH host AIRA sections.
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
+The user authorized Claude-plan preparation and launches when qualified. No new
+GPU path is qualified; all closed campaigns and final tests remain preserved.
 
-ACTIVE OWNERSHIP: human-fly-imitation-optimization-segment2-20261108,
-supervisor 3949868 / start 28899623. At 21:07 it was the sole owned running
-scope, with the owned queue empty: 244992 updates / 29419751 target frames,
-17152 updates remaining. No result/failure or final loss files yet. The AIRA
-scope receipt is empty while running; do not infer completed exit from systemd's
-live Result=success. review-hour2.json records measured state and live checkpoint
-hash, unchanged source/pause/config/parent checkpoint/eight full passes/pin
-manifests. Cumulative CPU 3113.151 s, supervisor age 6860 s, cgroup peak
-2147487744 bytes. GPU reservation zero.
-The original human-fly-imitation-optimization-20261108 exited normally at its7h
-worker deadline:188574updates/22643366targetframes, systemdinactive/success and
-AIRAexit0/normal, nofailure. Its alarms are satisfied; never launch another
-continuation while segment2 owns this endpoint.
+The CPU imitation diagnostic has COMPLETED its fixed 262144 updates / 31478817
+target frames. Segment2 result says fixed-endpoint, diagnostics finished all ten
+predeclared passes, active cursor null. Normal AIRA exit0 and systemd inactive /
+success confirmed; original supervisor3949868 gone and watcher3 inactive/success.
+Both owned AIRA sections were empty at training closeout. No segment3 or extra fit;
+stale continuation alarms are satisfied. Finalcheckpoint:
+5d58c0fe3df89d2327d8975319bfe16f5fed8e35c40fcd93b2bf5512f3fe84aa.
 
-Config artifacts/repertoire/imitation-optimization-20261108/config.json unchanged;
-output segment2 there; runtime artifacts/runtime/imitation-optimization-segment2-20261108.
-Same freshCPUMLPseed81108011, fixed262144updates, exactoptimizer/RNG/diagnosticcursor
-restored from segment1/checkpoint.pt. Initially73570updates remained; no freshinit/extrafit.
-Final parentcheckpoint6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa.
-Verified exit/state/source/pause/split/pins and all completed fullpasses:
-artifacts/runtime/imitation-optimization-20261108/exit-verified.json and
-exit-checkpoint-audit.json. CPUaudit loaded checkpoint only, no model/inference/
-optimizer/physics;2.444s/406MBpeak, normalAIRAexit0. Existing exactresume tests reused.
-Parent actualcost25,194.844sadmittedwall/11,928.215CPU seconds;2.14749GBcgrouppeak.
+Final full losses: train0.00460205253, validation0.00488806569, covering
+1279500/320500rows. Held-out loss falls16.3% from halfway and58.9% from16384;
+all six source trajectories/four conditions improve. No physical recovery,
+new-style generalization, data-dose benefit or controller promotion follows.
+Segment2 runtime: artifacts/runtime/imitation-optimization-segment2-20261108.
+Outputs: artifacts/repertoire/imitation-optimization-20261108/segment1 and segment2.
+Parent checkpoint6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa
+and old fullpasses must remain unchanged. Original exit verification preserved.
 
-Segment2one-thread/2GiB/7hworker/8habsolute inclqueue until2026-11-09T03:13:23Tallinn,
-45sservice admissionmargin. Watcher2 delivered this review and exited normally.
-Generic watcher3 is active with exact PID/startticks; review22:02:44 or exit.
-manifest-hour3.json/watch-hour3-result.json are under the segment2 runtime.
-If still running/queued atreview, inspectactualprogress and rearmgenericwatcher;
-no duplicatefit. Only verifiednormaldeadline may restore sameoptimizer/RNG/partial
-loss cursor into another NEWoutput. Failed/signalled/missingresult cannotresume.
+Final checkpoint audit PASSED; normal outer/AIRA exit0,2.068s/421724160bytes
+peak,1GiB reserve. Metadata/state only, no inference/updates/physics. Final
+exit-verified.json binds audit, normal host exit, ten saved fullpasses and empty
+owned sections at21:57. Both retained actual checkpoint hashes match; prior
+segment1 checkpoint and fullpasses unchanged. No repeated engineering checks.
 
-Fullpasses0/16384/65536/131072 stayin segment1; no repeated fullpasses. At131072
-train0.00563936/validation0.00584165, all6heldoutsources and4conditions improve;
-no physicalrecovery/data-sizeeffect/selectionclaim. Final262144fullpasses will be
-written tosegment2. Atcompleteendpoint verifyactualexit/finalcheckpoint and BOTH
-fullpasses, then use summarize_imitation_losses with repeated --input segment1
---input segment2 and a NEW through-262144 output. Missing/duplicate/changedinput
-refusal tests already passed; nevercopyoldreports or repeatcompletedanalysis.
-Saved through-131072 analysis/plot inspected and preserved. NoGPU path admitted.
-Bothpins/finals and oldclosedcampaigns unchanged.
+NO ACTIVE OWNED JOBS at closeout: BOTH AIRA running/queued sections empty.
+The final summary completed once using saved segment1+segment2 reports, normal
+outer/AIRAexit0:1.122121s/100147200bytespeak under512MiB. Final losses.png actually
+inspected: all five evaluation points, six decreasing source lines and four
+condition comparisons present/readable, explicit one-seed/no-physical-evaluation
+label. Receipt artifacts/analysis/imitation-losses-20261108/through-262144/inspection.json;
+report.json and losses.png there. No rerender/re-evaluation required. This diagnostic,
+its training and its alarms are CLOSED. No further watcher or automatic segment3.
 
+Next development priority remains the real resident GPU backend and actual-workload
+telemetry, then bounded parity/throughput qualification before PPO scale. CPU
+collector/reset/GAE checks are already passed; they grant no GPU admission. Do not
+launch a longer imitation fit or another architecture matrix automatically.
 
 CPU probe COMPLETE:36 discarded updates, exact disk restore;32timedupdates2.450s.
 New driver partial-loss/optimizer restore and2loss-accumulator tests passed.
@@ -106,7 +98,7 @@ held-out claim. Three tests passed and actual audit exited0 normally (56.931s).
 Scope peak reached1GiB; allow1.5GiB for future similar scans or release mapped pages,
 without repeating this completed audit. Both owned running/queued sections empty.
 Split-aware sampler/evaluator and cost screen are now complete; the diagnostic
-fit above is running and its first full-partition learned losses are recorded above.
+fit above has completed and its full-partition learned losses are recorded above.
 
 Daytime continuation: batched task reward/boundary/GAE tests passed4; Linux-local
 telemetry timeout/latched-failure tests passed4. See artifacts/verification/daytime-components-20261108/report.json.

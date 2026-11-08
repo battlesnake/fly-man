@@ -180,6 +180,20 @@ The fixed endpoint is unchanged; no closed-loop controller claim follows.
 [Updated saved analysis](../artifacts/analysis/imitation-losses-20261108/through-131072/report.json).
 
 
+The fixed262,144-update diagnostic is now complete and verified. Full train/
+validation loss is0.00460205/0.00488807:61.9%/58.9% below16,384updates and18.4%/16.3%
+below131,072. All six held-out trajectories and four collection conditions improve.
+The final plot has been inspected. This establishes continuing optimization gains
+within one fresh fit and fixed source partition; it does not isolate data dose,
+establish convergence, or demonstrate physical control. Do not extend this completed
+endpoint automatically. Preserve its checkpoint as diagnostic evidence; any BC
+initialization of a new PPO arm requires an explicit declaration of provenance and
+compatible normalization/action mapping. Next priority stays the resident batched
+backend, reliable workload telemetry, native/GPU parity and measured full-loop
+throughput before selecting a PPO budget.
+[Verified final analysis](../artifacts/analysis/imitation-losses-20261108/through-262144/report.json).
+
+
 ## Primary-source checks
 
 MuscleMimic reports 8192 environments on an H100 80 GB and 15.87 billion full-body

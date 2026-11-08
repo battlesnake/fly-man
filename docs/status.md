@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 21:08
+# Current status — 8 November 2026, 22:00
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -8,13 +8,12 @@ The overnight batch is closed. At 08:15:44 Tallinn time, both owned AIRA section
 were empty, no worker service was running and GPU telemetry listed no processes.
 [Closeout receipt](../artifacts/runtime/overnight-closeout-20261108.json).
 
-## Daytime continuation
+## Imitation optimization diagnostic
 
-**Segment 2 is running at 244,992 / 262,144 updates (93.5%), with
-29,419,751 target frames logged at 21:07.** It is the same fixed CPU diagnostic
-MLP restored from segment 1's verified ordinary deadline. No new initialization,
-extra updates or repeated evaluations. Final train/validation passes are pending;
-completed full passes remain:
+**The fixed 262,144-update fit completed at 21:46, with 31,478,817 target
+frames.** Segment 2 and its watcher exited normally; both owned AIRA sections
+were empty immediately after training. The final checkpoint audit and saved-loss plot inspection are complete.
+Both owned AIRA running and queued sections are empty at closeout. No further training or evaluation replay is launched.
 
 | Updates | Full train loss | Full validation loss |
 | ---: | ---: | ---: |
@@ -22,36 +21,34 @@ completed full passes remain:
 | 16,384 | 0.0120645 | 0.0119014 |
 | 65,536 | 0.0067760 | 0.0068801 |
 | 131,072 | 0.0056394 | 0.0058417 |
+| 262,144 | 0.0046021 | 0.0048881 |
 
-From65,536 to131,072, train loss fell16.8% and held-out loss15.1%. Every held-out
-source improved (six trajectories,14.2–16.2%) and every collection condition
-improved (13.7–15.8%). Wind remains hardest: validation0.0091334 versus calm0.0038283.
-These are full1,279,500/320,500-row passes. The earlier16,384 budget was insufficient
-to establish convergence in this fresh fit; fixed262,144endpoint remains unchanged.
-No physical stability, data-size benefit, independent movement-style generalization
-or checkpoint-selection claim follows from these losses.
-[Inspected analysis/plot](../artifacts/analysis/imitation-losses-20261108/through-131072/report.json).
+Final full passes cover 1,279,500 training and 320,500 held-out rows. Validation
+loss is 58.9% below 16,384 updates and 16.3% below 131,072. Train loss fell 61.9%
+and 18.4%, respectively. All six held-out sources and all four conditions improved
+since halfway; wind remains hardest. These descriptive results support the concern
+that the earlier optimization budget did not establish convergence. They do not
+establish a data-size benefit, independent movement-style generalization or physical
+stability. This diagnostic endpoint is complete; no automatic extension or promotion.
 
-One CPU thread, 2 GiB, fixed 262,144 updates. Segment 2 is the sole owned
-running AIRA job; the owned queue was empty at 21:07. Service
-`human-fly-imitation-optimization-segment2-20261108`, supervisor 3949868 /
-start 28899623, retains its absolute deadline of 9 November 03:13:23 Tallinn.
-Watcher 3 checks by **22:02:44**, or earlier on exit. No duplicate continuation.
+Final checkpoint SHA:
+`5d58c0fe3df89d2327d8975319bfe16f5fed8e35c40fcd93b2bf5512f3fe84aa`.
+AIRA exit 0/normal and systemd inactive/success are confirmed. Checkpoint counters,
+optimizer/RNG, all ten full reports, sources and retained pins passed the final
+audit. The final plot was generated once from disjoint saved reports and visually
+inspected: all five full-pass points, six sources and four conditions are present.
+[Final analysis and plot](../artifacts/analysis/imitation-losses-20261108/through-262144/report.json).
+[Final verification](../artifacts/runtime/imitation-optimization-segment2-20261108/exit-verified.json). No GPU, teacher queries or native decisions.
+Segment 2 cost: 9,185.499 s admitted wall and 4,238.707 s CPU, 2.14749 GB cgroup
+peak. Both segments total 34,380.343 s admitted wall and 16,166.923 s CPU; these
+are sums of actual execution receipts, excluding queue waits and separate audits.
+[Endpoint result](../artifacts/repertoire/imitation-optimization-20261108/segment2/result.json).
 
-Actual systemd state is active/running. There is no result or failure report,
-and the AIRA exit receipt is still empty; no normal exit is claimed. Sources,
-pause markers, parent checkpoint, all eight saved full passes and both pin
-manifests match. The live checkpoint hash is observational, not resume approval.
-Segment 2 cumulative CPU time is 3,113.151 s, supervisor age 6,860 s, cgroup
-peak 2.14749 GB and GPU reservation zero. Final analysis must wait for the fixed
-endpoint, both full evaluations and verified normal exit.
-[21:07 review](../artifacts/runtime/imitation-optimization-segment2-20261108/review-hour2.json).
-
-Original service inactive/success and AIRAexit0/normal. Finalcheckpoint hash,
+Historical segment 1 deadline: service inactive/success and AIRAexit0/normal. Checkpoint hash,
 optimizer counters, RNG presence, finite tensors, completeddiagnostics, source/
-pause/split identities and both retainedpins verified. Finalcheckpoint SHA
+pause/split identities and both retainedpins verified. Parent checkpoint SHA
 `6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa`.
-The continuation keeps the same endpoint; no model selection or physical promotion.
+Its verified continuation completed the same endpoint in segment 2; no model selection or physical promotion.
 [Exit verification](../artifacts/runtime/imitation-optimization-20261108/exit-verified.json).
 Parent cost:25,194.844s admittedwall,11,928.215CPU seconds,2.14749GB cgrouppeak.
 Checkpoint audit:2.444s CPU-only execution,406MBpeak,zero inference/optimizer/physics.
@@ -60,14 +57,11 @@ Saved-loss reporting now supports disjoint continuation output directories via
 repeated `--input` arguments. Three synthetic CPU tests passed: exact provenance
 without copying, missing/duplicate refusal, and changed-identity/count refusal.
 No continuation, loss evaluation, plotting or GPU work was launched by these tests.
-The existing fit remains bounded; only an actual verified ordinary deadline can
-permit restoration into a new output directory.
+The fixed fit is now complete; it must not be extended or resumed.
 [Reporting checks](../artifacts/verification/imitation-summary-segments-20261108/report.json).
 
-The original job's ordinary deadline is now verified and segment2 has been
-admitted and has advanced beyond the saved checkpoint. Old segment1 alarms are satisfied; consult the new
-segment2 runtime/owner before any action. No more continuation from segment1 while
-segment2 is queued or active.
+Both segment alarms are satisfied by fixed-endpoint completion. No segment 3.
+Preserve both output trees and the normal-deadline provenance from segment 1.
 
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,
@@ -126,7 +120,7 @@ Three split/leakage tests passed. This is prospective validation for a fresh fit
 not a held-out score for historical models or evidence of improved balance.
 [Data and audit](../artifacts/analysis/imitation-split-20261108/verified.json).
 That split audit used no optimizer or GPU and ended with empty ownership. Subsequent
-preparation and the running diagnostic are described above. The split-aware
+preparation and the completed diagnostic are described above. The split-aware
 sampler and full-pass source/condition loss reporting are implemented.
 
 Following the user's WSL guidance, verified that the earlier CLI and library were

@@ -655,3 +655,64 @@ telemetry and pacing remain unqualified; failed CUDA probe not retried. Current
 prepared collector/reset components and historical outputs preserved. Next action
 on actual completion: verify normal exit/final state and both complete fullpasses,
 then use the existing disjoint-input summary once and inspect its actual plot.
+
+
+## 8 November 2026, 21:59 — fixed imitation endpoint completed and verified
+
+Actual21:46 service check confirmed segment2 complete at262144updates and31478817
+targetframes. Result reason fixed-endpoint, all ten full diagnostics finished,
+activecursor null; no failure or pending checkpoint. Actual AIRAexit0/normal,
+systemdinactive/success/MainPID0, supervisor3949868 gone and watcher3 inactive.
+Both owned AIRA sections empty before artifact audit. No further training,
+segment3, extra updates, teacher queries, physical decisions or GPU use.
+
+Finalcheckpoint5d58c0fe3df89d2327d8975319bfe16f5fed8e35c40fcd93b2bf5512f3fe84aa.
+Final audit queued within600s absolute, eventually admitted and passed with normal
+outer/AIRAexit0:2.068066s,CPU1.405068s,cgrouppeak421724160bytes under1GiB. Verified
+config/source/pause/split/qualification hashes, final checkpoint SHA, finite tensors,
+optimizersteps262144, CPU RNG states, exact final counters/diagnosticcursor, all ten
+full report identities/counts across both segments, preserved segment1 checkpoint/
+eight prior fullpasses, BOTH actual pinnedcheckpoint and manifest hashes. No model
+construction/inference/optimizer or repeated loss pass. Receipt in segment2runtime:
+exit-checkpoint-audit.json; exit-verified.json binds it to host-exit-review.json,
+actual audit exits/console/checker hashes and empty ownedsections at21:57.
+
+Segment2 actualcost9185.498762s admittedwall,4238.707425CPU seconds,
+cgrouppeak2147487744bytes; rusage largestprocess2922930176bytes is a distinct
+accounting measure, preserved separately. Workerelapsed9182.701045s. Combined
+segments:34380.342798s admittedwall (9.55h),16166.922762CPU seconds (4.49h),
+excluding queue waits and separate audits. No resource or priority changes.
+
+Final fulltrain loss0.00460205253, validation0.00488806569 on1279500/320500rows.
+Compared with131072, reductions18.4%/16.3%; compared with16384,61.9%/58.9%.
+All six heldoutsource losses improve14.96–17.89% sincehalfway; fourconditions
+13.94–19.55%. Wind0.00786021 versuscalm0.00308004 remains hardest. This supports
+optimization insufficiency at the earlier fixed budget, not convergence, data-dose
+benefit, independent movement-style generalization or physical recovery. No model
+selection/promotion; fixedendpoint remainsclosed.
+
+At21:57 submitted final saved-report analysis under512MiB/90s AIRA/600s absolute,
+NEWthrough-262144 output, unchanged tool with disjoint segment1+segment2 inputs.
+At21:58 only this jobqueued, supervisor2830241; no trainingjob. Actual report/plot
+and inspection stillpending; do not duplicate or claim queue admission as success.
+Old summaries/pins/finals/closed campaigns preserved. GPUbackend parity, monitoring
+and pacing stillpending; failed CUDAprobe not retried. Next research priority stays
+a real batched baseline path, not another automatic imitation extension.
+
+
+### 22:00 — final saved analysis and visual inspection complete
+
+Summary admitted and exited normally, outer/AIRA0,1.122121s execution,
+CPU0.896091s,cgrouppeak100147200bytes under512MiB. Saved reports only: no model
+load, new evaluation, optimizer, teacher, physics or GPU. NEWthrough-262144/report.json
+and losses.png created once; input hashes rechecked. Actual plot inspected: all
+five declared train/validation points, six downward heldoutsource lines, four
+condition pairs with windlargest, readable axes/legends and explicit one-seed /
+no-physical-evaluation title. PlotSHA116c8e0268cd5206d42938b7974a157837e8e4e07a980ae7cbd8e329a0d09105.
+Inspection receipt artifacts/analysis/imitation-losses-20261108/through-262144/
+inspection.json binds actualreport/plot/console/scope and final ownership.
+BOTH owned AIRA sections empty at closeout. This diagnostic and all its alarms are
+closed; no watcher rearmed and no segment3. Passed checks/oldplots were not repeated.
+Status/handoff/Claudeplan updated with the measured conclusion and next priority:
+real batched backend plus reliable telemetry/parity/full-loop cost, not an automatic
+longerfit or physicalpromotion. All historical failures, both pins/finals preserved.

@@ -141,3 +141,38 @@ Next work: diagnose actual-workload telemetry, validate the GPU collector, then
 measure and train matched learning baselines. CPU prototype work can continue
 under the existing daytime authorization. This overnight batch is closed; it does
 not transfer unpaced GPU permission into daytime. Pins and final tests unchanged.
+
+## 8 November 10:46 — WSL guidance and daytime CPU components
+
+User flagged poor behavior from WSL host process calls and requested continuation.
+Verified that /usr/bin/nvidia-smi and the WSL NVML library are Linux ELF files;
+previous telemetry did not launch a Windows executable or PowerShell. This does
+not exclude WSL driver/interface behavior as the cause. No new GPU diagnostic or
+training was launched during this daytime continuation, and no cap was relaxed.
+Both owned AIRA sections were empty before work.
+
+Added batched native-v1 task reward terms, per-world termination/truncation masks,
+and time-by-world PPO GAE. Four CPU tests passed against checksummed saved recorder
+rows and synthetic edge cases, including fall-at-horizon precedence, timeout
+bootstrapping and no advantage leakage across resets/worlds. The 12 saved rows
+include four restored duplicates; these are equivalence checks, not new trials.
+Cost2.157 s admitted wall/461 MB peak. This is a reusable task component, not a
+newly selected imitation objective, GPU mechanics measurement, collector or learner.
+
+Telemetry timeouts now collect Linux proc/cgroup scheduling evidence without
+launching another command. Readers latch failures and refuse delayed replies on
+reuse. Four CPU fault/counter/cleanup tests passed,1.364 s/17 MB peak. GPU timeout
+cause remains unproven; no GPU admission follows. [Component evidence](../artifacts/verification/daytime-components-20261108/report.json).
+
+Instrumented the software-browser checker with context-start/end and CDP timings.
+The diagnostic exited1 after61.818 s,695 MB peak: document navigation/initialJS
+query succeeded promptly, then WebGL2 getContext never returned. No scene checks
+ran. Original failure/trace preserved under room-startup-diagnostic-20261108.
+A targeted launch-setting correction now matches the existing saved-clip checker's
+background/render-document settings; one CPU-only check is pending. No new physics,
+optimizer, teacher query, Windows host command or GPU computation. No agents or
+priority changes; old campaigns, pins and finals remain preserved.
+
+The corrected software-browser check is admitted and running as supervisor3345541;
+the existing generic watcher is active (PID3364833), with exact start-tick ownership
+and a bounded review deadline. No other owned compute job is running or queued.

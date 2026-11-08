@@ -1,4 +1,4 @@
-# Current handoff — 8 November 08:15
+# Current handoff — 8 November 10:46
 
 Read [status](../docs/status.md) and [the active plan](../docs/gpu-baseline-plan-20261108.md).
 Check actual Tallinn time, latest messages, pause/hold markers and BOTH host AIRA
@@ -7,6 +7,20 @@ reported GPU processes. No new overnight experiments. Explicit daytime CPU and
 separately qualified paced GPU work retain their existing authorization. No
 completion watcher was installed because both jobs exited before attachment.
 No agents, duplicate work, paid compute, priority changes or unrelated-job changes.
+
+Daytime continuation: batched task reward/boundary/GAE tests passed4; Linux-local
+telemetry timeout/latched-failure tests passed4. See artifacts/verification/daytime-components-20261108/report.json.
+No new physics, optimizer, teacher or GPU work. GPU telemetry remains unqualified
+under Warp; the CPU component tests do not change that. No Windows executable calls.
+
+Only new pending job: human-fly-room-renderer-settings-20261108, CPU1GiB,
+150s AIRA/600s absolute queue+execution. Console/scope use the same prefix in
+artifacts/runtime; output artifacts/verification/room-renderer-settings-20261108.
+The preceding diagnostic localized the stall to WebGL2 context creation. This
+changes launch settings to match the existing saved-clip checker, retaining
+softwareSwiftShader. Inspect actual exit/report/trace and screenshots before visual
+acceptance. Preserve failures; no unchanged retry. Existing generic watcher is attached: artifacts/runtime/room-renderer-settings-20261108-watch/manifest.json
+(supervisor3345541, watcherPID3364833). Job admitted and running at the latest check.
 
 The user's 8 November review supersedes ALL old recurrent alarms. The CPU recurrent
 run stopped by decision after verified segment 10: no 11/12 or 600-case evaluation.

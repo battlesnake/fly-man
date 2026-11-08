@@ -9,7 +9,7 @@ class TelemetryTests(unittest.TestCase):
     def test_inventory_and_reserved_memory(self):
         good=dict(count=1,uuid='expected',total=100,free=60,used=20)
         self.assertEqual(memory_bound(good,'expected'),40)
-        for change in [dict(count=0),dict(count=2),dict(uuid='wrong'),dict(total=0),
+        for change in [dict(count=0),dict(count=2),dict(count=True),dict(uuid='wrong'),dict(total=0),
                        dict(free=-1),dict(free=101),dict(free=None),dict(free=True)]:
             with self.assertRaises(RuntimeError):memory_bound({**good,**change},'expected')
 
@@ -26,7 +26,8 @@ class TelemetryTests(unittest.TestCase):
         for prefix in ['',"print('{',end='',flush=True);"]:
             started=time.monotonic()
             with self.reader('import time;input();'+prefix+'time.sleep(30)') as r:
-                with self.assertRaises(TimeoutError):r.read()
+                with self.assertRaisesRegex(TimeoutError,'Linux diagnostics'):r.read()
+                with self.assertRaisesRegex(RuntimeError,'failed previously'):r.read()
             self.assertIsNotNone(r.proc.poll());self.assertLess(time.monotonic()-started,2)
 
     def test_failures_never_supply_a_memory_sample(self):

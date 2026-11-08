@@ -7,6 +7,7 @@ No CUDA context or GPU computation is created here.
 import ctypes as C
 import json
 import os
+from pathlib import Path
 import selectors
 import subprocess
 import sys
@@ -14,7 +15,7 @@ import time
 
 
 def memory_bound(sample, expected_uuid):
-    if sample.get('count') != 1 or sample.get('uuid') != expected_uuid:
+    if type(sample.get('count')) is not int or sample['count'] != 1 or sample.get('uuid') != expected_uuid:
         raise RuntimeError('Expected exactly the authorized GPU in NVML inventory')
     total, free = sample.get('total'), sample.get('free')
     if type(total) is not int or type(free) is not int or total <= 0 or not 0 <= free <= total:
@@ -27,6 +28,7 @@ class Reader:
         self.uuid, self.timeout = expected_uuid, timeout
         self.command = command or [sys.executable, '-u', '-m', __name__, '--worker']
         self.proc = None
+        self.failed = False
 
     def __enter__(self):
         self.proc = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -34,6 +36,30 @@ class Reader:
         return self
 
     def read(self):
+        if self.failed:
+            raise RuntimeError('NVML reader failed previously; stale replies cannot be reused')
+        try:
+            return self._read()
+        except Exception:
+            self.failed = True
+            raise
+
+    def diagnostics(self):
+        """Linux-local evidence only; never invoke a Windows or GPU query here."""
+        result={'helper_pid':self.proc.pid,'helper_exit':self.proc.poll()}
+        paths={'helper_stat':Path(f'/proc/{self.proc.pid}/stat'),
+               'helper_wchan':Path(f'/proc/{self.proc.pid}/wchan')}
+        try:
+            group=next(line.split(':',2)[2] for line in Path('/proc/self/cgroup').read_text().splitlines() if line.startswith('0::'))
+            for name in ('cpu.stat','cpu.pressure','memory.events'):
+                paths[name]=Path('/sys/fs/cgroup')/group.lstrip('/')/name
+        except (OSError,StopIteration):pass
+        for name,path in paths.items():
+            try:result[name]=path.read_text()[:2048]
+            except OSError as error:result[name]=type(error).__name__
+        return result
+
+    def _read(self):
         if self.proc is None or self.proc.poll() is not None:
             raise RuntimeError('NVML telemetry helper is not running')
         self.proc.stdin.write(b'\n');self.proc.stdin.flush()
@@ -43,7 +69,7 @@ class Reader:
             while b'\n' not in buffer:
                 remaining=deadline-time.monotonic()
                 if remaining <= 0 or not selector.select(remaining):
-                    raise TimeoutError('NVML memory query exceeded response deadline')
+                    raise TimeoutError('NVML memory query exceeded response deadline; Linux diagnostics: '+json.dumps(self.diagnostics()))
                 block=os.read(self.proc.stdout.fileno(),4096)
                 if not block:raise RuntimeError('NVML helper exited before memory response')
                 buffer+=block

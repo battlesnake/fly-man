@@ -1,4 +1,4 @@
-# Current status — 8 November 2026, 08:15
+# Current status — 8 November 2026, 10:46
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -7,6 +7,23 @@ evidence remain intact. No 600-case evaluation will run on this truncated actor.
 The overnight batch is closed. At 08:15:44 Tallinn time, both owned AIRA sections
 were empty, no worker service was running and GPU telemetry listed no processes.
 [Closeout receipt](../artifacts/runtime/overnight-closeout-20261108.json).
+
+## Daytime continuation
+
+Following the user's WSL guidance, verified that the earlier CLI and library were
+Linux ELF programs, not Windows executable launches. The WSL driver/interface
+remains a possible cause; no new GPU work or relaxed monitoring was attempted.
+New timeout diagnostics read Linux proc/cgroup files and permanently refuse reuse
+after a failed reply. Four CPU tests passed.
+
+Batched native task terms, per-world episode boundaries and PPO GAE now pass four
+CPU tests against saved rows and analytical cases. This advances the collector's
+math without selecting a new learning objective or claiming GPU parity.
+[Eight-test evidence](../artifacts/verification/daytime-components-20261108/report.json).
+
+The browser diagnostic located its stall inside WebGL2 context creation, after
+successful navigation and JavaScript. A targeted CPU/software launch-setting check
+is pending as human-fly-room-renderer-settings-20261108. No learner is running.
 
 ## Active direction
 

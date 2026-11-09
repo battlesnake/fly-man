@@ -31,6 +31,24 @@ def loss_terms(actor, xb, yb, weights):
     return action, excitation
 
 
+def read_dropping_cache(path, chunk=1 << 28):
+    """Load an .npy into anonymous memory in chunks, dropping each chunk's page
+    cache as it goes, so a memory-capped job is not charged for the file twice."""
+    src = np.load(path, mmap_mode='r')
+    out = np.empty(src.shape, src.dtype)
+    flat_src, flat_out = src.reshape(-1), out.reshape(-1)
+    step = max(1, chunk//src.dtype.itemsize)
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        for i in range(0, flat_src.size, step):
+            flat_out[i:i+step] = flat_src[i:i+step]
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+    finally:
+        os.close(fd)
+    del src
+    return out
+
+
 class Loader:
     """Training rows from the compact cache (scripts/build_bc_cache.py), held in RAM.
 
@@ -38,14 +56,9 @@ class Loader:
     own normalisation returns the same value up to float16 rounding.
     """
     def __init__(self, cache, seed, mean, scale):
-        import os
         self.mean, self.scale = torch.from_numpy(mean.astype(np.float32)), torch.from_numpy(scale.astype(np.float32))
-        self.x = np.load(cache/'train_x.npy')
-        self.y = np.load(cache/'train_y.npy')
-        for name in ('train_x.npy', 'train_y.npy'):
-            fd = os.open(cache/name, os.O_RDONLY)
-            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-            os.close(fd)
+        self.x = read_dropping_cache(cache/'train_x.npy')
+        self.y = read_dropping_cache(cache/'train_y.npy')
         self.rng = np.random.default_rng(seed)
 
     def add_extra(self, folders, fraction):

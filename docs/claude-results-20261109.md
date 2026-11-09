@@ -81,3 +81,22 @@ conditions have not been evaluated for the graph yet.
   rows from 300 disturbed episodes (`/home/mark/tmp/human-fly/claude/dagger/r1`).
   The teacher itself fell in 15/17 strong-shove episodes, so its labels cannot
   teach shove recovery. Not yet used for a fit.
+
+## 5. Fly-graph student, full matrix (9 November evening, CPU)
+
+The 28,000-update graph checkpoint (`artifacts/claude/bc/graph-a/checkpoint.pt`)
+on all 500 development cases, unassisted native physics
+(`artifacts/claude/eval/graph-a-28000/report.json`):
+
+| Condition | Graph 28k survivors /100 | mean s | MLP 262k | Clock teacher |
+|---|---|---|---|---|
+| calm | **86** | 28.0 | 96 | 82 |
+| wind | 0 | 9.5 | 0 | 0 |
+| lateral | 25 | 12.4 | 36 | 17 |
+| back | 1 | 4.0 | 1 | 11 |
+| mixed | 0 | 4.0 | 0 | 0 |
+
+Every muscle command passes through the FlyWire graph; it beats the privileged
+teacher on calm and lateral. Wind is only an O(15 N) slowly varying push, yet all
+three controllers fall after about 10 s: the failure is slow drift off the
+walking manifold, not a single knock-down.

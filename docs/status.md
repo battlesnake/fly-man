@@ -1,3 +1,12 @@
+# Current status — 9 November 2026 (Claude)
+
+**Phase-free walking works when trained long enough:** the 262k-update MLP walks
+96/100 calm 30 s cases, 36/100 lateral, but 0/100 wind and 1/100 back shoves.
+Details and the phase-resynchronised teacher in
+[Claude results](claude-results-20261109.md). Next: graph student with the same
+large-batch imitation recipe, then disturbance fine-tuning. Earlier text below
+predates this result.
+
 # Current status — 9 November 2026, Claude handoff
 
 **Ownership transferred to Claude at the user's request on9November. Codex

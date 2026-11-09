@@ -4,16 +4,12 @@ A simulated human controlled through a trainable fruit-fly connectome. The inten
 game character searches a room for an exit, mistakes glass for open space, flees a
 fly-swatter, and eventually responds to hits with gestures.
 
-**Current result:** all 27 matched graph/MLP/GRU fits and 13,500 physical trials
-are complete, with zero 30-second survivors and zero numerical invalids. Increasing
-expert data from 16k to 1.6M rows did not solve phase-free walking. The privileged
-teacher survives 82/100 calm trials but fails many disturbances. No connectome
-advantage or new robust recovery controller is established.
-
-**Next work:** inspect the saved teacher replays, then qualify useful labels on
-current student-visited states and continue the matched controls. The larger bank
-contains expert-state coverage, not current-student DAgger. The learned-dynamics
-predictor series is stopped. No training or collection is currently running.
+**Current result (9 November, Claude):** a phase-free MLP student trained for
+262k updates walks unassisted for 30 s in **96/100** calm development cases
+(privileged teacher: 82/100) and survives 36/100 lateral jabs (teacher 17/100).
+The earlier zero-survivor results were undertrained. Wind and back shoves still
+defeat every controller. See [Claude results](docs/claude-results-20261109.md).
+The fly-graph student has not yet been trained with the same recipe.
 
 - [Current status and what's actually running](docs/status.md)
 - [Design review, corrections and revised experiments](docs/design-review-20261106.md)

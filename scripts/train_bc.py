@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from human_fly.common_students import CommonStudent
-from human_fly.imitation_baseline import load_data, SPLIT
+from human_fly.imitation_baseline import SPLIT
 from human_fly.pacing import CudaPacer
 
 
@@ -32,34 +32,32 @@ def loss_terms(actor, xb, yb, weights):
 
 
 class Loader:
-    """Training rows cached once in host RAM as clipped normalised float16.
+    """Training rows from the compact cache (scripts/build_bc_cache.py), held in RAM.
 
-    Random gathers from the 14.7 GB memory map dominated update time. The cache
-    holds (raw-mean)/scale clipped to the model's own +/-10 range, so the
-    reconstruction raw' = x*scale+mean normalises to the same value up to
-    float16 rounding (<= ~0.004 normalised units). Command fields pass unchanged.
+    x is clipped normalised float16; reconstruct raw' = x*scale+mean so the model's
+    own normalisation returns the same value up to float16 rounding.
     """
-    def __init__(self, raw, target, rows, seed, mean, scale, chunk=65536):
-        self.mean, self.scale = mean.astype(np.float32), scale.astype(np.float32)
-        self.x = np.empty((len(rows), 2304), np.float16)
-        self.y = np.empty((len(rows), target.shape[1]), np.float32)
-        for s in range(0, len(rows), chunk):
-            pick = rows[s:s+chunk]
-            block = np.asarray(raw[pick], dtype=np.float32)
-            block[:, :2289] = np.clip((block[:, :2289]-self.mean)/self.scale, -10, 10)
-            self.x[s:s+len(pick)] = block
-            self.y[s:s+len(pick)] = target[pick]
+    def __init__(self, cache, seed, mean, scale):
+        import os
+        self.mean, self.scale = torch.from_numpy(mean.astype(np.float32)), torch.from_numpy(scale.astype(np.float32))
+        self.x = np.load(cache/'train_x.npy')
+        self.y = np.load(cache/'train_y.npy')
+        for name in ('train_x.npy', 'train_y.npy'):
+            fd = os.open(cache/name, os.O_RDONLY)
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            os.close(fd)
         self.rng = np.random.default_rng(seed)
 
     def batch(self, n, device):
         pick = self.rng.integers(0, len(self.x), n)
-        x = torch.from_numpy(self.x[pick].astype(np.float32))
-        x[:, :2289] = x[:, :2289]*torch.from_numpy(self.scale)+torch.from_numpy(self.mean)
-        y = torch.from_numpy(self.y[pick])
-        return x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+        x = torch.from_numpy(self.x[pick]).to(device, non_blocking=True).float()
+        x[:, :2289] = x[:, :2289]*self.scale.to(device)+self.mean.to(device)
+        y = torch.from_numpy(self.y[pick]).to(device, non_blocking=True)
+        return x, y
 
 
-def evaluate(actor, raw, target, rows, weights, device, chunk=4096):
+def evaluate(actor, raw, target, rows, weights, device, chunk=4096, pacer=None):
+    from contextlib import nullcontext
     totals = np.zeros(2)
     actor.eval()
     with torch.no_grad():
@@ -67,8 +65,10 @@ def evaluate(actor, raw, target, rows, weights, device, chunk=4096):
             pick = rows[s:s+chunk]
             x = torch.from_numpy(np.asarray(raw[pick], dtype=np.float32)).to(device)
             y = torch.from_numpy(np.asarray(target[pick], dtype=np.float32)).to(device)
-            a, e = loss_terms(actor, x, y, weights)
-            totals += (float(a)*len(pick), float(e)*len(pick))
+            with pacer.block() if pacer is not None else nullcontext():
+                a, e = loss_terms(actor, x, y, weights)
+                a, e = float(a), float(e)
+            totals += (a*len(pick), e*len(pick))
     actor.train()
     totals /= len(rows)
     return dict(action_mse=totals[0], excitation_mse=totals[1], loss=float(totals.sum()))
@@ -86,13 +86,16 @@ def main():
     p.add_argument('--eval-every', type=int, default=2000)
     p.add_argument('--eval-rows', type=int, default=65536)
     p.add_argument('--threads', type=int, default=1)
+    p.add_argument('--cache', type=Path, default=Path('/home/mark/tmp/human-fly/claude/bc-cache'))
     p.add_argument('--seconds', type=float, default=1e9, help='stop and checkpoint after this wall time')
     a = p.parse_args()
     device = os.environ.get('HUMAN_FLY_DEVICE', 'cpu')
     torch.set_num_threads(a.threads)
-    report, raw, target = load_data()
-    train_rows, val_rows = rows_of(report['partitions']['train']), rows_of(report['partitions']['validation'])
-    val_subset = np.sort(np.random.default_rng(7).choice(val_rows, min(a.eval_rows, len(val_rows)), replace=False))
+    meta = json.loads((a.cache/'meta.json').read_text())
+    assert meta['split'] == str(SPLIT)
+    val_x, val_y = np.load(a.cache/'val_x.npy'), np.load(a.cache/'val_y.npy')
+    train_rows = np.arange(meta['train_rows'])
+    val_rows = np.arange(meta['val_rows_total'])
     groups = json.loads(Path('configs/fullbody-muscle-groups.json').read_text())['groups']
     matrix = None
     if a.kind == 'graph':
@@ -111,7 +114,7 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     ckpt_path = a.out/'checkpoint.pt'
     t_load = time.monotonic()
-    loader = Loader(raw, target, train_rows, a.seed, actor.mean.cpu().numpy(), actor.scale.cpu().numpy())
+    loader = Loader(a.cache, a.seed, actor.mean.cpu().numpy(), actor.scale.cpu().numpy())
     print(json.dumps(dict(cached_rows=len(loader.x), cache_seconds=time.monotonic()-t_load)), flush=True)
     updates = 0
     if ckpt_path.exists():
@@ -150,7 +153,7 @@ def main():
             optimizer.step()
         updates += 1
         if updates % a.eval_every == 0 or updates == a.updates:
-            val = evaluate(actor, raw, target, val_subset, weights, device)
+            val = evaluate(actor, val_x, val_y, np.arange(len(val_x)), weights, device, pacer=pacer)
             row = dict(updates=updates, train_loss=float(loss), val=val, lr=schedule(updates), grad_norm=float(norm),
                        wall=time.monotonic()-started, data_seconds=data_time,
                        vram=torch.cuda.max_memory_allocated() if device.startswith('cuda') else 0)
@@ -159,8 +162,8 @@ def main():
             save()
     save()
     if updates >= a.updates:
-        final = evaluate(actor, raw, target, val_rows, weights, device)
-        (a.out/'final-validation.json').write_text(json.dumps(dict(updates=updates, full_validation=final), indent=1))
+        final = evaluate(actor, val_x, val_y, np.arange(len(val_x)), weights, device, pacer=pacer)
+        (a.out/'final-validation.json').write_text(json.dumps(dict(updates=updates, validation_subset=final, rows=len(val_x)), indent=1))
         print(json.dumps(dict(final=final)), flush=True)
     print(json.dumps(dict(pacing=pacer.report(), updates=updates, wall=time.monotonic()-started)), flush=True)
 

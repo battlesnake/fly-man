@@ -25,7 +25,7 @@ VRAM_STOP_BYTES = 7_000_000_000
 VRAM_MAX_BYTES = 8_000_000_000
 DAY_VRAM_STOP_BYTES = 9_000_000_000
 DAY_VRAM_MAX_BYTES = 10_000_000_000
-PACED_MODULES = {'human_fly.ppo', 'human_fly.imitation', 'scripts.check_paced_cuda', 'scripts.check_paced_warp',
+PACED_MODULES = {'human_fly.ppo', 'human_fly.imitation', 'scripts.train_bc', 'scripts.check_paced_cuda', 'scripts.check_paced_warp',
                  'scripts.probe_warp_batch', 'scripts.check_vector_gpu', 'scripts.check_impact_gpu', 'human_fly.vector_ppo',
                  'scripts.check_vector_terminals', 'scripts.smoke_vector_terminals', 'scripts.run_vector_terminal_pilot',
                  'scripts.qualify_correlated_ppo', 'scripts.qualify_readout_ppo',

@@ -55,3 +55,29 @@ DAgger (its action depends on physical state, not a clock). Not yet used for lab
    matched settings, then the same 500-case evaluation.
 2. Native CPU PPO fine-tuning of the walking student under randomised pushes and
    wind, with an anchor to the imitation policy and calm-retention gating.
+
+## 3. Fly-graph student walks (9 November afternoon)
+
+Same CommonStudent graph architecture as the 27 earlier fits (fixed signed
+FlyWire wiring, two compiled hops, 1024 input / 512 output neurons, learned
+encoder/decoder and neuron gains/biases; every muscle command goes through the
+graph). Trained with `scripts/train_bc.py`: batch 4096, Adam 1e-3 cosine to 1e-5,
+on the same 1.28M-row training split. The checkpoint at **22,000 updates** (mid-schedule)
+walked **19/20 calm 30 s development cases**, mean 28.6 s, 29.6 m progress, zero
+teacher calls (`artifacts/claude/eval/graph-a-22000/report.json`). Validation-subset
+loss 0.0049 at 20k updates, 0.0046 at ~26k. The run was stopped at 28,000 updates
+(`artifacts/claude/bc/graph-a/checkpoint.pt`, resumable) when the user reported the
+desktop locking up; see `ops/gpu-desktop-lockup-20261109.md`. Disturbance
+conditions have not been evaluated for the graph yet.
+
+## 4. Disturbance learning so far (negative)
+
+- Native PPO fine-tuning (`scripts/ppo_finetune.py`, 6 CPU workers, about 400
+  steps/s): run a (lr 5e-6, sigma 0.05, ramped difficulty) showed no improvement
+  in 300k steps; run b (lr 3e-5, sigma 0.08) destroyed calm walking within 230k
+  steps (calm falls 1/28 → 31/39). Both were stopped; checkpoints kept under
+  `artifacts/claude/ppo/`.
+- DAgger round 1 (`scripts/dagger_collect.py`): 154,890 resync-teacher-labelled
+  rows from 300 disturbed episodes (`/home/mark/tmp/human-fly/claude/dagger/r1`).
+  The teacher itself fell in 15/17 strong-shove episodes, so its labels cannot
+  teach shove recovery. Not yet used for a fit.

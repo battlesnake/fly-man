@@ -97,6 +97,46 @@ on all 500 development cases, unassisted native physics
 | mixed | 0 | 4.0 | 0 | 0 |
 
 Every muscle command passes through the FlyWire graph; it beats the privileged
-teacher on calm and lateral. Wind is only an O(15 N) slowly varying push, yet all
-three controllers fall after about 10 s: the failure is slow drift off the
-walking manifold, not a single knock-down.
+teacher on calm and lateral. Wind is a slowly varying push of at most 15 N (mean
+|F| per axis before the fall only 3.7 N), yet all three controllers fall, after
+about 10 s on average. Measured on the graph's 100 wind cases: fall times are
+broad (10/50/90th percentiles 4.6/8.7/15.5 s); 3 s before the fall heading
+error is 10 degrees and lateral COM offset 0.24 m (calm at 9.5 s: 3.4 degrees,
+0.11 m), and most of the divergence happens in the final second. This reads as a
+raised per-step stumble hazard under small perturbations with mild drift, not a
+systematic heading drift, so heading feedback alone is unlikely to fix wind.
+
+## 6. Physics-verified recovery search (9–10 November, CPU) — negative for learning
+
+`scripts/recovery_search.py` runs the deterministic student on training-source
+episodes (`ppo_finetune.episode_spec`, difficulty 1.0) until it falls, restores
+the exact saved simulator state at branch points before the fall (clamped to the
+latest push onset), and runs a cross-entropy search over temporally correlated
+noise in the 138-group pre-tanh command (16 samples x 3 iterations, 1 s window).
+Surviving branches become labels. Snapshot/restore replays a fall bit-exactly.
+
+On the graph 28k student (160 episodes, `/home/mark/tmp/human-fly/claude/rs/graph-r1`):
+90/196 falls rescued, 4,500 rows; with rescues every wind episode and 16/43 jab
+episodes reach the 15 s horizon; 0/33 long shoves are rescued.
+
+But the rescues do not teach a recovery policy. Replaying the same 160 episodes
+deterministically (`scripts/replay_episodes.py`, falls per kind):
+
+| Student | MSE to rescue labels | calm /35 | jab /43 | shove /33 | wind /49 |
+|---|---|---|---|---|---|
+| graph 28k | 0.0189 | 4 | 41 | 33 | 28 |
+| + 8% rescue rows, lr 3e-5, 1.2k updates | 0.0146 | 3 | 41 | 33 | 23 |
+| + 30% rescue rows, lr 1e-4, 1.5k updates | 0.0095 | 0 | 39 | 33 | 27 |
+
+A robustness probe (40 new episodes, 19 rescues) re-ran each rescue with extra
+noise of sigma 0.1: only 35% of jittered re-runs still survive (median 2/8).
+Rescues are mostly knife-edge open-loop sequences in a chaotic system, not a
+consistent state-feedback correction, so regression on them averages to almost
+nothing. Fit validation loss rose 0.0047 -> 0.0052 in the strong fit.
+
+Conclusion: robustness must come from a consistent, state-dependent correction
+law (how a noisy, drifting human stays upright: foot placement driven by the
+extrapolated COM, and step timing that quickens or delays during recovery),
+not from searched lucky sequences. Next: `scripts/balance_teacher_sweep.py`,
+a capture-point foot-placement and step-timing layer on the resync teacher,
+evaluated on training-source mirrors of the development disturbances.

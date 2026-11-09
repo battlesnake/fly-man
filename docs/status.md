@@ -1,4 +1,4 @@
-# Current status — 9 November 2026, 00:45
+# Current status — 9 November 2026, 02:04
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -10,41 +10,51 @@ were empty, no worker service was running and GPU telemetry listed no processes.
 
 ## Current GPU backend work
 
-The 9 November night work resumed after checking actual time, released holds and
-both empty owned AIRA sections. No closed fit was restarted. Three bounded GPU
-jobs and a CPU fault audit completed; all owned running/queued sections are empty
-at 00:44 and the post-exit GPU process query is empty. Night limits remain in force.
+The original strict normalized feature check remains **failed**. A new diagnostic
+localized much of its actuator-length discrepancy to GPU geometry coordinates:
+native tendon arithmetic using those coordinates reduces RMS error from 0.171 to
+0.051 micrometres. Residual wrapping/arithmetic differences remain. No simulator
+source or solver option was changed to hide the discrepancy.
 
-- **Telemetry instrumentation and cache workload passed.** Optional NVML ABI-call
-  tracing records begin/end/error without extra queries, changing the three-second
-  deadline or stale-sample fallback. Two new tests plus four affected regressions
-  passed. On 1,024 worlds / 32 cache-refresh cycles, all 87 memory queries returned
-  (maximum31.65ms), max sample gap0.304s, device peak2.270GB. Zero integration,
-  inference or learning. This does not qualify full-physics telemetry scaling.
-- **Actual resident selective reset passed.** The new Warp/Torch adapter uses
-  explicit synchronization and latches failures. Three new mock tests passed;
-  the GPU check restored all150 world fields exactly, preserved12 unaffected
-  contacts across15 payload fields and rebuilt contacts normally. Exactly eight
-  GPU substeps over four worlds, zero native integration/inference/optimizer.
-  GPU peak0.755GB; admittedwall8.184s; hostpeak1.428GB.
-- **GPU observation parity failed and was audited.** 58/9,216 normalized entries
-  exceed the existing2e-5 absolute/relative tolerance, all in actuator lengths.
-  Maximum normalized error4.84288e-5, length-equivalent0.969micrometres. Rounding
-  native inputs to float32 does not remove the mismatch. Other observation groups
-  and all six mechanics outputs satisfy the existing tolerance on saved arrays.
-  Original failure remains failed; no GPU retry or tolerance change. Zero physics
-  or inference in this check. GPU peak0.770GB; admittedwall12.532s; hostpeak1.668GB.
+A **separate prospective precision contract passed** on 28 archived fitting poses
+from all seven training clips. Maximum raw length error was 0.785 micrometres,
+within the predeclared 10-micrometre absolute budget and 0.0005 normalized budget.
+All other observations and mechanics retained the original 2e-5 absolute/relative
+tolerance; commands and integration state were exact. The length budget is an
+explicit engineering approximation, not proof that controllers are insensitive to
+it. These reference poses are not physically qualified movement skills.
+[Attribution](../artifacts/verification/warp-tendon-attribution-20261109/review.json),
+[new precision contract](../ops/warp-feature-precision-20261109.md),
+[verified result](../artifacts/verification/warp-feature-precision-20261109/verified.json).
 
-Evidence: [cache telemetry](../artifacts/verification/warp-telemetry-trace-20261109/review.json),
-[actual reset](../artifacts/verification/warp-resident-reset-20261109/gpu/verified.json),
-[feature failure audit](../artifacts/verification/warp-observation-parity-20261109/failure-audit.json).
-The CPU precision audit used six derived-cache refreshes only, no integration:
-3.081s/674MB peak. Both actual retained checkpoint hashes and manifests match.
+The **resident task backend is implemented and CPU tested**. It composes current
+observations/mechanics, the existing task reward, physical-fall sampling, explicit
+per-world episode boundaries and the qualified resident reset adapter. Seven new
+CPU tests passed; three affected fall regressions were rerun after adding invalid
+contact-owner refusal. Tests cover final-state bootstrap before reset, native fall
+dwell timing, independent resets, and latched partial failures with physical-work
+counters. No physical simulation or learned inference occurred in these tests.
+[CPU receipt](../artifacts/verification/warp-task-backend-20261109/verified.json).
 
-Next: trace the actuator-length cache calculation and establish a justified physical
-precision budget before a separately declared recheck. Do not silently convert this
-failure into a pass. Then compose the real collector and test sustained integration
-telemetry/throughput. No PPO learner or daytime GPU path is admitted yet.
+**Actual four-world collector integration passed.** It completed exactly120 GPU
+substeps with constant muscle controls. Independent horizons produced the expected
+resets; actual-next bootstrap values, untouched-world integration fields, restored
+fields and final episode identities all passed. No unexpected fall or numerical
+fault. The three-decision collector portion took1.660s; total admitted job12.059s,
+host peak2.175GB and device peak0.785GB. This tiny setup is not a sustained
+throughput estimate. No teacher, learned inference or optimizer ran.
+[Verified result](../artifacts/verification/warp-task-backend-20261109/gpu/verified.json).
+Both owned AIRA running/queued sections and the GPU compute-process query are empty
+at closeout. Actual retained checkpoint and manifest hashes match.
+
+Earlier milestones remain valid: actual resident resets passed across 150 world
+fields and preserved untouched contact payloads; the 1,024-world cache-only NVML
+trace passed. Neither establishes sustained full-physics telemetry reliability.
+The earlier large-Warp telemetry failures remain unresolved. The new backend is
+calm engineering only: randomized disturbances, imitation/reference reward,
+complete simulator/RNG disk resume and PPO are still pending. No production
+learner or new daytime GPU path is admitted. Night cap/watchdog and 08:15/08:25
+cutoffs remain unchanged; closed campaigns, pins and finals remain preserved.
 
 ## Imitation optimization diagnostic
 

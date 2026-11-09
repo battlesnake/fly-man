@@ -772,3 +772,80 @@ unverified for GPUjobs while containment enforced; preserved without overclaimin
 Next: trace actuator-length arithmetic / justifyphysicalprecision budget before a
 newrecheck, then realcollector and sustainedintegration telemetry/throughput.
 No learner launched, no completedbenchmark rerun, no policy promotion.
+
+## 9 November 2026, 02:00 — tendon attribution and resident collector implementation
+
+Continued after the user's explicit request. At01:43/01:46 Tallinn, checked
+released holds, current status/handoff and both owned AIRA sections empty. No
+agents or old campaign resumed. All GPU work uses the existing night runtime,
+NVML call trace, allocator limits, whole-device7GB watchdog/8GB cap and owned
+cleanup. No Windows host calls or queue priority changes.
+
+Tendon attribution completed normally: three previously saved engineering states,
+zero integration/inference/optimizer. Saved previously unavailable raw GPU site,
+geometry and tendon caches. Native tendon evaluation with GPU geometry reduced
+RMS length error from0.171 to0.051 micrometres; raw maximum0.975 micrometres before
+substitution, residual maximum0.529 micrometres after geometry/parameter rounding.
+This localizes a substantial geometry contribution but does not prove identical
+wrapping arithmetic. Integration state was exactly unchanged. Wall15.652219s,
+CPU9.598776s, hostpeak1,901,957,120bytes, devicepeak700,846,080bytes. Evidence:
+artifacts/verification/warp-tendon-attribution-20261109/review.json.
+
+Original strict observation qualification remains FAILED, with unchanged bytes.
+Declared a separate engineering precision contract before seeing new poses:
+raw muscle length absolute error <=10 micrometres AND normalized length error
+<=0.0005; all other fields retain2e-5abs/relative tolerance. This is0.05% of the
+historical0.02m normalization scale, an explicit approximation budget rather than
+a numerical theorem or demonstrated controller robustness. Tested28 new archived
+fitting-reference poses, seven TRAIN_IDS clips at fractions.10/.35/.60/.85.
+Passed: raw maximum0.785333micrometres; normalizedmaximum3.817864e-5; commands and
+integration state exact. Eight entries would still fail the original strict gate;
+the original result is not relabelled. No integration, teacher, inference or fit.
+Wall12.594253s/CPU7.812224s/hostpeak2,522,238,976bytes/devicepeak803,606,528bytes.
+artifacts/verification/warp-feature-precision-20261109/verified.json binds the
+prospective specification, code, outputs and actual normal runtime/AIRAexit0.
+
+Implemented WarpTaskBackend and BatchedFalls: resident observations/mechanics,
+existing task reward, 20ms native fall sampling with integer dwell ticks, actual
+next-state values before resets, per-world boundaries, selective resident resets,
+explicit cross-library synchronization and failure latching. Physics counters
+separate attempted and synchronized completed world-substeps. This first adapter
+accepts actual700-muscle excitations, fixed commands and calm templates only.
+No new imitation reward, perturbations, learner or full disk-resume claim.
+Six new CPU tests passed:4.202838s/CPU1.863579s/348,577,792bytespeak. Static review
+then found occupied out-of-range contact owners were silently ignored; added
+refusal plus one new test and reran three affected regressions. Passed2.643086s/
+CPU1.464839s/280,801,280bytespeak. Original six-test source receipts preserved.
+Zero physical steps/inference/optimizer. CPU verified.json under
+artifacts/verification/warp-task-backend-20261109.
+
+One bounded actual collector check now queued under human-fly-warp-task-backend-
+20261109: four worlds, three decisions each, constant0.1 excitations, horizons
+1/2/3/4, exactly120GPU substeps maximum, no native steps/learned inference/optimizer.
+CPU3GiB/VRAM2GiB,180worker/210AIRA/600absolute queue+execution. Code checks exact
+prerequisite receipts before work. Runtime/output roots share warp-task-backend-
+20261109. Do not infer success or launch another instance from this pending entry.
+
+02:04 closeout: actual collector check PASSED, outer/AIRA/runtimeexit0. Exactly
+120GPU substeps completed/attempted; reset sequence[0],[0,1],[0,2], final ticks
+[0,1,0,3] and episode IDs[3,1,1,0]. Actual-next values captured before reset;
+untouched worlds and selected restored integration fields exact. No unexpected
+fall, nonfinite state, capacity overflow or clock fault. Collector portion
+1.659559s for12world-decisions, including frequent resets; not a sustained scale
+benchmark. Full admittedwall12.059469s, CPU7.407663s, hostpeak2,175,033,344bytes,
+devicepeak784,732,160bytes; no learned inference/teacher/optimizer/native steps.
+Receipt artifacts/verification/warp-task-backend-20261109/gpu/verified.json binds
+actual source/report/rollout/runtime/exit identities. Source hash checks passed.
+Original strict failure audit bytes remain unchanged; both actual retained
+checkpoints and manifests hash-match. Both owned AIRA running/queued sections
+empty; GPU compute-process list empty, device baseline~359MB. Containment enforced;
+GPU console scope-integrity remains reported unverified, not silently upgraded.
+
+Next is sustained complete collector telemetry/throughput, followed by explicit
+imitation+task/PPO integration. Review found two important upcoming interfaces:
+BC expects raw input and its train-only normalization (clamped variance), while
+this engineering backend uses the historical normalized fixture. Do not normalize
+twice or reuse overlapping normalization for a held-out study. PPO must retain
+138-dimensional sampled group likelihoods, not treat700 duplicated muscles as
+independent actions. These are recorded in the active plan, not claimed implemented.
+No model promotion, closed campaign resurrection, or final-test opening.

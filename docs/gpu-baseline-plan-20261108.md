@@ -71,8 +71,8 @@ selected fields and shared contact ownership/count. Existing holes stay invalid;
 untouched worlds retain their owner entries even when world zero resets. This
 follows the installed Warp3.17 reset semantics, which clear `nacon` on world-zero
 reset and write owner zero into cleared slots. Four synthetic CPU checks passed (2.719s,406MB peak; zero physics).
-The Warp adapter, stream ordering, actual contact-payload isolation and GPU timing
-remain unqualified. A callback failure is partial work requiring audit, never an
+At that stage the Warp adapter and GPU isolation were unqualified; the subsequent
+9November result below supersedes that status. A callback failure is partial work requiring audit, never an
 automatic retry. The payload budget excludes operator workspaces and does not
 replace aggregate GPU monitoring.
 
@@ -80,13 +80,24 @@ On9November the actual Warp reset adapter passed a four-world isolation check:
 150 world fields restored exactly, untouched contacts preserved, eight GPU substeps
 including rebuild. The new opt-in NVML call trace also completed a1024-world
 cache-only workload. Neither establishes sustained full-physics scaling reliability.
-Actual GPU observation parity then failed the existing normalized tolerance in58
-actuator-length entries; a saved-output CPU audit finds a maximum0.969micrometre
-length-equivalent discrepancy and no violations in other observation/mechanics
-fields. Input quantization alone does not account for the error. Preserve the
-failed qualification and investigate precision before a new declaration; do not
-silently relax its gate. See current status for exact artifacts/costs. No production
-collector or PPO learner has been admitted.
+Actual GPU observation parity then failed the original normalized tolerance in58
+actuator-length entries. That failure remains preserved. A subsequent cache
+attribution localized much of the discrepancy to GPU geometry coordinates, with
+residual wrapping/arithmetic differences. A separately declared physical precision
+contract passed28 new archived fitting poses: raw length error <=10micrometres
+AND normalized length error <=0.0005; other fields retain2e-5abs/relative. Actual
+raw maximum0.785micrometres. This explicit approximation does not establish policy
+insensitivity or physical feasibility. See ops/warp-feature-precision-20261109.md.
+
+The resident calm task backend now composes observations, mechanics, existing
+reward, native fall semantics and selective resets with the bounded collector.
+Seven new CPU tests passed. Its four-world,120substep actual integration check passed with independent resets
+and actual-next bootstrap values;1.660s collector portion is not a sustained
+throughput estimate. Both owned scopes/queue are empty after normal exit. No
+production or daytime admission.
+Remaining work includes sustained telemetry/throughput, disturbances, reference
+reward, complete disk restore and a batched optimizer. Preserve the original
+feature and full-physics telemetry failures instead of retrospectively passing them.
 
 ## 2. Establish learnability with diagnostic controls
 
@@ -102,6 +113,25 @@ Start with a bounded integration/throughput pilot, then choose an affordable fix
 imitation loss separately. Native development evaluations must measure calm and
 disturbed survival, speed/heading, contact mechanics and time-to-fall. Graph motor
 control remains the main deliverable; successful non-graph models are controls.
+
+Before connecting the new resident backend to BC/PPO, resolve two concrete
+interfaces found during implementation review. The engineering backend currently
+returns historically normalized observations; the completed BC student expects raw
+features and applies its **train-only** mean/scale internally. Its scale is
+`sqrt(variance.clamp_min(1e-4))`, whereas the historical fixture uses
+`sqrt(variance+1e-8)`. Feeding one into the other would normalize twice. Explicitly
+choose raw inputs or an exactly matched train-only normalization adapter and verify
+BC outputs before collecting training data; the historical precision fixture does
+not authorize using its overlapping normalization for a new held-out study.
+
+Likewise, the engineering backend accepts700 executed muscle excitations. PPO
+must retain the sampled138-dimensional group action (preferably its pre-transform
+Gaussian sample), behavior likelihood, and the declared deterministic expansion/
+squash/excitation mapping. Do not compute importance ratios on700 duplicated
+muscles or reconstruct saturated latent samples from executed controls. This
+interface and the optimizer still need implementation. Calm reset templates must
+also be checked for zero external forces before treating the backend as calm;
+perturbation-enabled resets need their own explicit force schedule/state.
 
 ## 3. Scale recurrence, then isolate wiring
 

@@ -64,14 +64,16 @@ class Loader:
     def add_extra(self, folders, fraction):
         """Aggregated student-state episodes (scripts/dagger_collect.py npz files)."""
         xs, ys = [], []
+        mean, scale = self.mean.numpy(), self.scale.numpy()
         for folder in folders:
             for f in sorted(Path(folder).glob('*.npz')):
                 with np.load(f) as d:
                     if len(d['raw']):
-                        xs.append(d['raw']); ys.append(d['label'])
-        x = np.concatenate(xs)
-        x[:, :2289] = np.clip((x[:, :2289]-self.mean.numpy())/self.scale.numpy(), -10, 10)
-        self.extra_x, self.extra_y, self.fraction = x.astype(np.float16), np.concatenate(ys).astype(np.float32), fraction
+                        x = d['raw']  # normalise per file straight to float16 (bounded memory)
+                        x[:, :2289] = np.clip((x[:, :2289]-mean)/scale, -10, 10)
+                        xs.append(x.astype(np.float16)); ys.append(d['label'].astype(np.float32))
+        self.extra_x, self.extra_y, self.fraction = np.concatenate(xs), np.concatenate(ys), fraction
+        del xs, ys
         return len(self.extra_x)
 
     def batch(self, n, device):

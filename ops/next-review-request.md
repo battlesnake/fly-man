@@ -1,4 +1,4 @@
-# Current handoff — 9 November 02:04
+# Current handoff — 9 November 08:16
 
 Read docs/status.md and docs/gpu-baseline-plan-20261108.md. Check actual Tallinn
 time, latest messages, pause/hold and BOTH owned AIRA scopes/queue. No duplicate
@@ -8,6 +8,13 @@ allocator limits, whole-device7GBwatchdog/8GBcap and owned cleanup. Daytime need
 separately verified5ms/10ms synchronized pacing; no new daytime path admitted.
 
 ## Active ownership
+
+The9November overnight batch is CLOSED. At08:16 both owned AIRA sections, running
+Human Fly user services and GPU compute-process query were empty. No stop or new
+checkpoint needed; no new experiment launched. Receipt:
+artifacts/runtime/overnight-closeout-20261109.json. Do not reopen this night batch.
+Existing explicitly authorized daytime CPU/light-GPU/rendering work remains allowed;
+heavy daytime GPU still needs qualified synchronized5ms/10ms pacing and caps.
 
 NO ACTIVE OWNED JOBS at02:04: both AIRA running/queued sections empty, GPU compute
 process query empty. The four-world collector check completed normally with outer/

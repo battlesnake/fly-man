@@ -1,12 +1,14 @@
-# Current status — 9 November 2026, 02:04
+# Current status — 9 November 2026, 08:16
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
 Queued segment 11 was cancelled before work; verified segment 10's checkpoint and
 evidence remain intact. No 600-case evaluation will run on this truncated actor.
-The 8 November overnight batch closed at 08:15:44 Tallinn time; both owned AIRA sections
-were empty, no worker service was running and GPU telemetry listed no processes.
-[Closeout receipt](../artifacts/runtime/overnight-closeout-20261108.json).
+The 9 November overnight batch is **closed at08:16 Tallinn time**. Both owned AIRA
+sections are empty, no Human Fly worker service is running, and the GPU compute
+process list is empty. Nothing needed stopping or a new checkpoint. No new
+experiment launched; existing daytime permissions remain unchanged.
+[Closeout receipt](../artifacts/runtime/overnight-closeout-20261109.json).
 
 ## Current GPU backend work
 

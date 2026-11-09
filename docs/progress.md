@@ -849,3 +849,35 @@ twice or reuse overlapping normalization for a held-out study. PPO must retain
 138-dimensional sampled group likelihoods, not treat700 duplicated muscles as
 independent actions. These are recorded in the active plan, not claimed implemented.
 No model promotion, closed campaign resurrection, or final-test opening.
+
+
+## 9 November 2026, 08:16 — overnight batch closed
+
+Processed the08:15 alarm at08:15:16 Europe/Tallinn. Checked latest handoff/status,
+released pause/hold markers and BOTH host AIRA sections. Rechecked at08:16:02:
+no owned running scopes, no queued requests, no running Human Fly user service,
+and no GPU compute processes. Nothing needed stopping or a new checkpoint; all
+owned GPU allocations were already released. No new experiment launched, no
+unrelated job touched and no queue priority changed. Closed before08:25/08:30.
+Receipt: artifacts/runtime/overnight-closeout-20261109.json.
+
+Night results are unchanged from their measured receipts:1024-world cache-only
+telemetry passed; resident reset isolation passed; original strict feature parity
+FAILED and its failure bytes remain intact; tendon attribution completed; the
+separately declared physical precision contract passed28 fitting poses; four-world
+resident collector integration passed120GPU substeps. Total GPU physical work
+was128world-substeps including the earlier8 reset-check substeps. No learned
+inference, teacher calls, native integration or optimizer work in those GPU jobs.
+The six GPU-job scope receipts total83.231617s admitted wall/49.757233s CPU,
+excluding queue waits and separate CPU tests/audits; scope details and hashes are
+in the closeout receipt. These are engineering milestones, not learned stability.
+
+Actual retained checkpoint and manifest hashes match. Original feature-failure
+audit sources remain byte-identical; final tests and closed campaigns unchanged.
+Next: sustained complete collector throughput and full-physics telemetry, exact
+train-only BC normalization and138-group action likelihood interface, then
+perturbations/imitation-plus-task reward/full-state resume and batched PPO.
+No production learner or new daytime GPU path is admitted. Existing authorization
+for modest CPU/light-GPU work and ordinary rendering remains; separately qualified
+heavy daytime work still requires synchronized5ms work/10ms pauses and its caps.
+This shutdown does not revoke that authorization and launches no daytime job.

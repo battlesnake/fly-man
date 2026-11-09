@@ -199,12 +199,25 @@ def run(args: argparse.Namespace) -> int:
             raise ValueError('Daytime GPU jobs are limited to 30 minutes per supervised job')
     gpu = args.gpu or paced
     telemetry = getattr(args, 'gpu_telemetry', 'cli')
-    if telemetry not in ('cli','nvml') or (telemetry == 'nvml' and not args.gpu):
+    if telemetry not in ('cli','nvml','inproc') or (telemetry == 'nvml' and not args.gpu):
         raise ValueError('NVML telemetry is currently an explicit night-only GPU path')
+    if telemetry == 'inproc' and not gpu:
+        raise ValueError('In-process heartbeat telemetry requires a GPU mode')
+    heartbeat = dict(path=None, seen=False)
+    HEARTBEAT_STALE_SECONDS = 5.
     nvml_reader = None
     selective_cpu = getattr(args, 'verify_cpu_selective', False)
     verify_cpu = args.verify_cpu or selective_cpu
     def read_usage(cgroup):
+        if heartbeat['path'] is not None and (heartbeat['seen'] or heartbeat['path'].exists()):
+            # Once the job publishes, supervisor-side nvidia-smi is never called again:
+            # it blocks in the WSL driver while the job keeps the GPU busy.
+            value = json.loads(heartbeat['path'].read_text())
+            heartbeat['seen'] = True
+            age = time.time()-value['time']
+            if not 0 <= age <= HEARTBEAT_STALE_SECONDS:
+                raise RuntimeError(f'Stale in-process VRAM heartbeat ({age:.1f} s)')
+            return int(value['used_bytes'])
         if nvml_reader is not None:
             return nvml_reader.read()
         if selective_cpu:
@@ -223,6 +236,9 @@ def run(args: argparse.Namespace) -> int:
             from human_fly.nvml_telemetry import Reader
             nvml_reader = resources.enter_context(Reader(GPU_UUID))
         environment = dict(os.environ)
+        if telemetry == 'inproc':
+            heartbeat['path'] = state_dir/f"heartbeat-{os.getpid()}-{time.time_ns()}.json"
+            environment['HUMAN_FLY_VRAM_HEARTBEAT'] = str(heartbeat['path'])
         environment.update({
             "CUDA_VISIBLE_DEVICES": GPU_UUID if gpu else "",
             "MUJOCO_GL": "osmesa",
@@ -308,8 +324,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=float, default=300)
     parser.add_argument("--gpu", action="store_true", help="GPU compute; restricted to the overnight window")
-    parser.add_argument("--gpu-telemetry", choices=['cli','nvml'], default='cli',
-                        help="Whole-device reader; opt-in NVML is night-only and keeps the three-second deadline")
+    parser.add_argument("--gpu-telemetry", choices=['cli','nvml','inproc'], default='cli',
+                        help="Whole-device reader; opt-in NVML is night-only and keeps the three-second deadline; "
+                             "inproc reads the job's own cudaMemGetInfo heartbeat (human_fly.vram_heartbeat), failing closed after 5 s staleness")
     parser.add_argument("--gpu-daytime", action="store_true", help="Paced GPU work, at most 30 minutes; synchronized yields and daytime VRAM budget")
     parser.add_argument("--gpu-work-ms", type=float, default=5., help="With --gpu-daytime: accumulated work target, positive and at most 20 ms; default 5")
     parser.add_argument("--gpu-pause-ms", type=float, default=10., help="With --gpu-daytime: synchronized pause after the work target; 1–1000 ms, default 10")

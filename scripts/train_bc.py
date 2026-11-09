@@ -48,11 +48,30 @@ class Loader:
             os.close(fd)
         self.rng = np.random.default_rng(seed)
 
+    def add_extra(self, folders, fraction):
+        """Aggregated student-state episodes (scripts/dagger_collect.py npz files)."""
+        xs, ys = [], []
+        for folder in folders:
+            for f in sorted(Path(folder).glob('*.npz')):
+                with np.load(f) as d:
+                    if len(d['raw']):
+                        xs.append(d['raw']); ys.append(d['label'])
+        x = np.concatenate(xs)
+        x[:, :2289] = np.clip((x[:, :2289]-self.mean.numpy())/self.scale.numpy(), -10, 10)
+        self.extra_x, self.extra_y, self.fraction = x.astype(np.float16), np.concatenate(ys).astype(np.float32), fraction
+        return len(self.extra_x)
+
     def batch(self, n, device):
-        pick = self.rng.integers(0, len(self.x), n)
-        x = torch.from_numpy(self.x[pick]).to(device, non_blocking=True).float()
+        if getattr(self, 'fraction', 0) > 0:
+            k = int(round(n*self.fraction))
+            a, b = self.rng.integers(0, len(self.x), n-k), self.rng.integers(0, len(self.extra_x), k)
+            xs, ys = np.concatenate((self.x[a], self.extra_x[b])), np.concatenate((self.y[a], self.extra_y[b]))
+        else:
+            pick = self.rng.integers(0, len(self.x), n)
+            xs, ys = self.x[pick], self.y[pick]
+        x = torch.from_numpy(xs).to(device, non_blocking=True).float()
         x[:, :2289] = x[:, :2289]*self.scale.to(device)+self.mean.to(device)
-        y = torch.from_numpy(self.y[pick]).to(device, non_blocking=True)
+        y = torch.from_numpy(ys).to(device, non_blocking=True)
         return x, y
 
 
@@ -86,6 +105,9 @@ def main():
     p.add_argument('--eval-every', type=int, default=2000)
     p.add_argument('--eval-rows', type=int, default=65536)
     p.add_argument('--threads', type=int, default=1)
+    p.add_argument('--extra', nargs='*', default=[])
+    p.add_argument('--extra-fraction', type=float, default=.5)
+    p.add_argument('--init', default=None, help='initialise weights from a CommonStudent checkpoint')
     p.add_argument('--cache', type=Path, default=Path('/home/mark/tmp/human-fly/claude/bc-cache'))
     p.add_argument('--seconds', type=float, default=1e9, help='stop and checkpoint after this wall time')
     a = p.parse_args()
@@ -104,8 +126,20 @@ def main():
         matrix = sparse.load_npz(PROCESSED/'incoming_l2.npz')
     with np.load(SPLIT/'normalization.npz') as norm:
         actor = CommonStudent(a.kind, groups, norm['mean'], norm['variance'], seed=a.seed, matrix=matrix)
+    if a.init:
+        from scripts.eval_student import load_student
+        source = load_student(a.init)
+        if source.config['kind'] != a.kind:
+            raise ValueError('Initialiser kind differs')
+        for name in ('mean', 'scale', 'group_index'):
+            if not torch.allclose(source.state_dict()[name].double(), actor.state_dict()[name].double(), rtol=1e-6, atol=0):
+                raise ValueError('Initialiser fixed buffer differs: '+name)
+        actor.load_state_dict(source.state_dict())
     actor.to(device)
+    heartbeat = None
     if device.startswith('cuda'):
+        from human_fly.vram_heartbeat import Heartbeat
+        heartbeat = Heartbeat(torch)
         limit = int(os.environ.get('HUMAN_FLY_TORCH_LIMIT_BYTES', '6000000000'))
         torch.cuda.set_per_process_memory_fraction(limit/torch.cuda.get_device_properties(0).total_memory, 0)
     optimizer = torch.optim.Adam(actor.parameters(), lr=a.lr)
@@ -115,7 +149,8 @@ def main():
     ckpt_path = a.out/'checkpoint.pt'
     t_load = time.monotonic()
     loader = Loader(a.cache, a.seed, actor.mean.cpu().numpy(), actor.scale.cpu().numpy())
-    print(json.dumps(dict(cached_rows=len(loader.x), cache_seconds=time.monotonic()-t_load)), flush=True)
+    extra = loader.add_extra(a.extra, a.extra_fraction) if a.extra else 0
+    print(json.dumps(dict(cached_rows=len(loader.x), extra_rows=extra, cache_seconds=time.monotonic()-t_load)), flush=True)
     updates = 0
     if ckpt_path.exists():
         saved = torch.load(ckpt_path, map_location='cpu', weights_only=False)
@@ -126,7 +161,7 @@ def main():
         print(json.dumps(dict(resumed=updates)), flush=True)
     else:
         (a.out/'config.json').write_text(json.dumps(dict(vars(a), out=str(a.out), device=device,
-            split=str(SPLIT), train_rows=len(train_rows), val_rows=len(val_rows)), indent=1))
+            split=str(SPLIT), train_rows=len(train_rows), val_rows=len(val_rows)), indent=1, default=str))
     pacer = CudaPacer(torch, device)
     log = (a.out/'metrics.jsonl').open('a')
     schedule = lambda u: a.lr_final + .5*(a.lr-a.lr_final)*(1+np.cos(np.pi*min(u, a.updates)/a.updates))
@@ -166,6 +201,8 @@ def main():
         (a.out/'final-validation.json').write_text(json.dumps(dict(updates=updates, validation_subset=final, rows=len(val_x)), indent=1))
         print(json.dumps(dict(final=final)), flush=True)
     print(json.dumps(dict(pacing=pacer.report(), updates=updates, wall=time.monotonic()-started)), flush=True)
+    if heartbeat is not None:
+        heartbeat.close()
 
 
 if __name__ == '__main__':

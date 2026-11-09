@@ -187,7 +187,12 @@ def stop_group(proc: subprocess.Popen) -> None:
         os.killpg(proc.pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
-    proc.wait(timeout=3)
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        # A process blocked in the GPU driver ignores SIGKILL until the call
+        # returns; report rather than crash before the finish record.
+        print('stop_group: process still exiting after SIGKILL', flush=True)
 
 
 def run(args: argparse.Namespace) -> int:
@@ -204,7 +209,10 @@ def run(args: argparse.Namespace) -> int:
     if telemetry == 'inproc' and not gpu:
         raise ValueError('In-process heartbeat telemetry requires a GPU mode')
     heartbeat = dict(path=None, seen=False)
-    HEARTBEAT_STALE_SECONDS = 5.
+    # 9 Nov: a 5 s limit tripped once on a multi-second WSL driver stall of the
+    # job itself (it could not be killed for >5 s either). The job's own
+    # allocator cap (HUMAN_FLY_TORCH_LIMIT_BYTES) bounds growth meanwhile.
+    HEARTBEAT_STALE_SECONDS = 20.
     nvml_reader = None
     selective_cpu = getattr(args, 'verify_cpu_selective', False)
     verify_cpu = args.verify_cpu or selective_cpu
@@ -326,7 +334,7 @@ def main() -> int:
     parser.add_argument("--gpu", action="store_true", help="GPU compute; restricted to the overnight window")
     parser.add_argument("--gpu-telemetry", choices=['cli','nvml','inproc'], default='cli',
                         help="Whole-device reader; opt-in NVML is night-only and keeps the three-second deadline; "
-                             "inproc reads the job's own cudaMemGetInfo heartbeat (human_fly.vram_heartbeat), failing closed after 5 s staleness")
+                             "inproc reads the job's own cudaMemGetInfo heartbeat (human_fly.vram_heartbeat), failing closed after 20 s staleness")
     parser.add_argument("--gpu-daytime", action="store_true", help="Paced GPU work, at most 30 minutes; synchronized yields and daytime VRAM budget")
     parser.add_argument("--gpu-work-ms", type=float, default=5., help="With --gpu-daytime: accumulated work target, positive and at most 20 ms; default 5")
     parser.add_argument("--gpu-pause-ms", type=float, default=10., help="With --gpu-daytime: synchronized pause after the work target; 1–1000 ms, default 10")

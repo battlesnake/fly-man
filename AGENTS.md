@@ -1,5 +1,12 @@
 # Human Fly working instructions
 
+## GPU hold — 9 November 2026, ~17:30 (desktop lockup)
+
+Paced daytime GPU training (5 ms/10 ms duty cycle) froze the Windows desktop on
+9 November. **No GPU work until the user explicitly re-authorises it.** This
+supersedes the duty-cycled GPU permission below. See
+`ops/gpu-desktop-lockup-20261109.md`. CPU work is unaffected.
+
 ## Work resumed with GPU duty cycling — 6 November 2026, 19:09 Europe/Tallinn
 
 The user explicitly resumed work, including GPU use **with duty cycling**.

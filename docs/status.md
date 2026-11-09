@@ -1,4 +1,12 @@
-# Current status — 9 November 2026, 08:16
+# Current status — 9 November 2026, Claude handoff
+
+**Ownership transferred to Claude at the user's request on9November. Codex
+scheduled/autonomous continuations are on hold until explicit user resumption.**
+No owned AIRA running or queued jobs at14:01. See the
+[consolidated handoff](handoff-to-claude-20261109.md),
+[local evidence index](handoff-evidence-20261109.json), and
+[ownership marker](../ops/agent-handoff.md). Existing Claude work authorization
+and resource limits remain; stale alarms do not return ownership to Codex.
 
 **No robust controller is established. The full recurrent CPU endpoint is stopped
 by decision.** The user's 8 November review supersedes its continuation alarms.
@@ -116,25 +124,28 @@ Preserve both output trees and the normal-deadline provenance from segment 1.
 Five new CPU synthetic collector-boundary checks passed: capture actual next-state
 values before reset, preserve timeout bootstrap, zero true-terminal bootstrap,
 clear only reset worlds' memory, and propagate invalid/partial reset failures.
-The GPU reset backend and recurrent critic adapter remain unqualified; no new
-physics, model inference or optimizer work occurred in these checks.
+These CPU checks did not qualify a GPU backend. The9November small resident GPU
+collector/reset checks above now pass; the recurrent critic remains unfinished.
+No physics, model inference or optimizer work occurred in these CPU checks.
 [Evidence](../artifacts/verification/batched-transition-20261108/report.json).
 
 The rollout collector now composes those boundaries with policy-time snapshots,
 per-world episode/memory state, GAE and an explicit retained-buffer memory budget.
 Five synthetic CPU checks passed (2.924s,305MB peak): alias safety, chunk continuity,
 terminal/timeout returns, pre-step memory refusal and failure propagation. No new
-physics, learned inference, optimizer or GPU work. GPU backend, recurrent critic,
-sequence optimizer and full simulator/RNG disk restore remain pending.
+physics, learned inference, optimizer or GPU work in those CPU tests. The GPU
+backend later passed the small9November check above; recurrent critic, sequence
+optimizer and full simulator/RNG disk restore remain pending.
 [Collector evidence](../artifacts/verification/batched-collector-20261108/report.json).
-The collector remains CPU-component qualified only; no GPU launch from these checks.
+The CPU tests alone granted no GPU admission; later GPU evidence is listed above.
 
 Resident selective-reset bookkeeping now has four passing synthetic CPU checks:
 selected template snapshots, shared contact count/owner preservation (including
 world-zero resets), invalid-input refusal, and partial failure without retry.
 Execution2.719s,406MB peak, normal AIRA/outer exit0. The installed Warp reset source
-was inspected; real Warp calls/contact payload isolation/stream ordering/GPU pacing
-remain unqualified. No new physics, inference or optimizer work.
+was inspected; at that stage actual Warp isolation was pending. The9November
+resident reset check above subsequently passed. Daytime GPU pacing remains
+unqualified for the new path. No physics, inference or optimizer work in these CPU tests.
 [Reset evidence](../artifacts/verification/batched-reset-20261108/report.json).
 Fit cgroup at15:58:0OOM events,0.301GB anonymous/1.781GB file cache; recent60s
 CPU/memory/I/O pressure14.1%/6.4%/5.4%. Declared resources remain unchanged.
@@ -159,7 +170,8 @@ resolve the separate Warp monitoring failure.
 
 Two saved-state CPU checks now verify batched COM/linear/angular momentum and
 upright/height measurements, without integration. The experimental Warp refresh
-adapter remains unqualified on GPU. New code/tests do not establish recovery.
+adapter subsequently passed the9November feature check above. These engineering
+results do not establish recovery.
 
 The fresh imitation baseline now has an audited source-family split: 1,279,500
 training rows from 24 archived trajectories and 320,500 validation rows from six.
@@ -251,18 +263,18 @@ The driver or scheduling cause remains unestablished. Both monitors fail closed.
 The default CLI and daytime behavior remain unchanged; opt-in NVML is experimental
 and is not admitted for long Warp training. No further unchanged retry is queued.
 
-Next: diagnose monitoring under the actual workload while preserving memory caps
-and freshness requirements. Then validate GPU observations, rewards, termination
-and selective resets, and measure a complete PPO collector/update loop before
-choosing training budgets. A smaller or PD body remains a labeled fallback.
+Next: diagnose monitoring under sustained actual workloads while preserving memory
+caps and freshness. The small GPU feature/reset/collector checks now pass, but a
+complete sustained collector/PPO update loop still needs implementation and
+measurement before selecting a budget. A smaller/PD body remains a labeled fallback.
 
 ## Other concrete progress
 
 Batched physical tensor features in `human_fly/warp_observations.py` passed three
 CPU checks against saved native states: parity within 2e-5, unchanged inputs and
 exact commands, no world mixing, and refusal of the old body. Cost: 5.404 seconds,
-778 MB peak; zero new physics, inference or GPU use. GPU cache refresh and the
-collector remain unqualified. [Verification](../artifacts/verification/batched-observation-20261108/verified.json).
+778 MB peak; zero physics, inference or GPU use in those CPU checks. Subsequent
+small GPU feature and collector checks are recorded above. [Verification](../artifacts/verification/batched-observation-20261108/verified.json).
 
 The [manual kinematic room prototype](../web/game/index.html) now has keyboard
 movement, solid glass, an open exit, RGB64 sensor, swatter, placeholder full fall

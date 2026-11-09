@@ -881,3 +881,31 @@ No production learner or new daytime GPU path is admitted. Existing authorizatio
 for modest CPU/light-GPU work and ordinary rendering remains; separately qualified
 heavy daytime work still requires synchronized5ms work/10ms pauses and its caps.
 This shutdown does not revoke that authorization and launches no daytime job.
+
+
+## 9 November 2026, 14:01 onward — knowledge committed for Claude handoff
+
+The user requested a write-up and commit of all current session knowledge so
+Claude can take over. Rechecked BOTH host AIRA sections: no owned running scopes
+or queued requests. No new experiment, test replay or GPU job launched. Existing
+working tree was clean at the start of documentation work.
+
+Created docs/handoff-to-claude-20261109.md: measured learning/physical outcomes,
+closed campaigns, GPU scaling partial failures, the explicitly changed precision
+contract, actual small collector qualification, code map, normalization/action/
+reset pitfalls, operating limits, game slice and remaining work. Corrected stale
+historical GPU-unqualified statements in status to distinguish earlier CPU tests
+from the later small GPU qualification. No new learning or robustness claim.
+
+Copied Claude's original scratch plan byte-for-byte into docs/archive/claude-gpu-
+baseline-plan-20261108.md for durable version control. Added tracked local evidence
+index docs/handoff-evidence-20261109.json with hashes/sizes of key existing receipts,
+checkpoint pins, final diagnostic checkpoint and body. Large artifacts remain
+local/gitignored; a clone alone is not a full data/environment transfer.
+
+Created ops/agent-handoff.md and updated status/current handoff: Codex autonomous
+and scheduled continuations are on hold until explicit user return of ownership.
+This avoids competing with Claude and does not revoke Claude's existing project
+work authorization. Timers were not disabled; stale messages must respect the
+ownership hold. No active job needed stopping. Both retained checkpoint hashes
+were checked while indexing evidence; pins/finals and original failures preserved.

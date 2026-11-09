@@ -1,0 +1,127 @@
+{
+  "created_at": "2026-11-09T14:06:36.780734+02:00",
+  "purpose": "Compact tracked index of local handoff evidence; binaries remain gitignored and must be transferred separately for another machine. This is not a new experimental result.",
+  "claude_original_plan": {
+    "original": "/home/mark/tmp/review-20261108/gpu-baseline-plan.md",
+    "tracked_copy": "docs/archive/claude-gpu-baseline-plan-20261108.md",
+    "sha256": "dbf4f8967cb71f81671699c225f7e8e82f87117e6cf006835a65c137e09e6b6a"
+  },
+  "files": {
+    "artifacts/runtime/overnight-closeout-20261109.json": {
+      "bytes": 6836,
+      "sha256": "0b1b7c5c1652c905444af365eb5bb06c30a099b694a16535e501312745abe5ec"
+    },
+    "artifacts/runtime/imitation-optimization-segment2-20261108/exit-verified.json": {
+      "bytes": 2032,
+      "sha256": "19e1e9afed51f2dec59d75747bbc1cc32011e8cb6c69ccc16ad7a82d4e7e0cdc"
+    },
+    "artifacts/repertoire/imitation-optimization-20261108/config.json": {
+      "bytes": 2864,
+      "sha256": "89a9f9a88b4fa02a4ea0bc2304065971c5fcb363d0dd8125ebf73079cca9e8be"
+    },
+    "artifacts/repertoire/imitation-optimization-20261108/segment2/result.json": {
+      "bytes": 1402,
+      "sha256": "f4f172e1b674f72d29bbb3884259b172c719fd196d0ca5731ed0e9ec39681c51"
+    },
+    "artifacts/repertoire/imitation-optimization-20261108/segment2/checkpoint.pt": {
+      "bytes": 31945141,
+      "sha256": "5d58c0fe3df89d2327d8975319bfe16f5fed8e35c40fcd93b2bf5512f3fe84aa"
+    },
+    "artifacts/analysis/imitation-split-20261108/report.json": {
+      "bytes": 3254216,
+      "sha256": "47f2d37d3639dfea9baa182468af6da1774135721273e00e6d5202572758841a"
+    },
+    "artifacts/analysis/imitation-split-20261108/verified.json": {
+      "bytes": 1518,
+      "sha256": "b319cb61eb2cf052a2bf689a8937567a777e1bdc72d9befaf01341d014a9cb13"
+    },
+    "artifacts/analysis/imitation-split-20261108/normalization.npz": {
+      "bytes": 18822,
+      "sha256": "2f2cc08b893f876a6887225ad0cd895bec38071b452f9dfcf9b9d1321c4843cb"
+    },
+    "artifacts/analysis/imitation-losses-20261108/through-262144/report.json": {
+      "bytes": 60730,
+      "sha256": "792ad4f5f633e30b6f1a8b4704242ca28cb9de2154c6923bc5b5c0afe1f0b048"
+    },
+    "artifacts/analysis/imitation-losses-20261108/through-262144/inspection.json": {
+      "bytes": 1609,
+      "sha256": "75325a88fbc312d47ecb1484057b5867c9d97ed1652cf8179616621bd6bc7aed"
+    },
+    "artifacts/verification/mjwarp-scaling-summary-20261108.json": {
+      "bytes": 4142,
+      "sha256": "3e1521434ac1639320d29f0cfc5c4c7ad18f3313aa5f1ad02614fe2afc8583aa"
+    },
+    "artifacts/verification/mjwarp-scaling-nvml-20261108/failure-audit.json": {
+      "bytes": 1337,
+      "sha256": "91f5d06f368a52f151301101f89417edee2df9ca49857475abec30d7f74adb20"
+    },
+    "artifacts/verification/warp-telemetry-trace-20261109/review.json": {
+      "bytes": 2964,
+      "sha256": "693e0a52c359438ea6a08e60fe85ac88570da068fd2c8b0b1e3901600a68fae7"
+    },
+    "artifacts/verification/warp-resident-reset-20261109/gpu/verified.json": {
+      "bytes": 1934,
+      "sha256": "3a4da5d35a285d9a5445bb1899755fbca6ccf7dd428696e908e1476d926947b7"
+    },
+    "artifacts/verification/warp-observation-parity-20261109/failure.json": {
+      "bytes": 2921,
+      "sha256": "7cbb232d537efe2246ee5209d0319d93842f954a8b01141868662be719503a4c"
+    },
+    "artifacts/verification/warp-observation-parity-20261109/failure-audit.json": {
+      "bytes": 3982,
+      "sha256": "85c51e91f43f72ec0a443f64bd160133a1ccec7e0300d3fcaf1df6111b33a46c"
+    },
+    "artifacts/verification/warp-tendon-attribution-20261109/review.json": {
+      "bytes": 2501,
+      "sha256": "e3ab908cc347f8a415d1a990b8e967a7f13b139d49acc5ed5f092a5774d72996"
+    },
+    "artifacts/verification/warp-feature-precision-20261109/verified.json": {
+      "bytes": 2618,
+      "sha256": "2753a02dba64d97afc96a069e77a311c49b15c7751ed4515563e847beb441b6b"
+    },
+    "artifacts/verification/warp-task-backend-20261109/verified.json": {
+      "bytes": 1681,
+      "sha256": "69f87f3606fd6d3370a778092da45503f5be494bbe54f5faa7aab01a5a1e025d"
+    },
+    "artifacts/verification/warp-task-backend-20261109/gpu/verified.json": {
+      "bytes": 3822,
+      "sha256": "d50834d7be9a657b55101c5453a6d97443581c02ba099d20b678373522743c38"
+    },
+    "artifacts/verification/imitation-baseline-cuda-20261108/review.json": {
+      "bytes": 1594,
+      "sha256": "3df214ff5c536bcb92f52e7ac6c754bcde4701a3d05ccd001cdf610f55db296e"
+    },
+    "artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json": {
+      "bytes": 2232,
+      "sha256": "d92c226c42a331335c667baa208c9a9aa05bbd819f31b5fd683c9310b961fd9f"
+    },
+    "artifacts/repertoire/common-students-20261106/comparisons/all-27/report.json": {
+      "bytes": 69715,
+      "sha256": "6588b85b96a235d7cd18357371b1a5fe15b6ad3a70a321144ae2f5dd6d9d2b5e"
+    },
+    "artifacts/review/common-teacher-20261106-recovered-1/report.json": {
+      "bytes": 77262,
+      "sha256": "63e5f9db994c2c43aee7d52955003b1facc44aa17a74c3f2545381571655fe8c"
+    },
+    "artifacts/verification/free-root-20261104/model.mjb": {
+      "bytes": 90454378,
+      "sha256": "66068bdc0ef98c2cd774b307ff3c124c78d40ca18b16b5597c5223b568fcb106"
+    },
+    "configs/retained-controller.json": {
+      "bytes": 3223,
+      "sha256": "3979241a5e349dfb93eb2b6b7116937d44832fd3ba562d4711edbe5872502e89"
+    },
+    "configs/readout-recovery-candidate.json": {
+      "bytes": 1099,
+      "sha256": "f8b911f53f355d730a1ca17932f4a2769fbdfd3de4b4f8619cde7454c9bf1c78"
+    },
+    "artifacts/imitation/fullbody-qualified-recovery-300k/checkpoint-300000.pt": {
+      "bytes": 48473578,
+      "sha256": "2e3f9dc68d23872a007b1f1be45061e4e64423119ae47c887bbb4712e11b07d0"
+    },
+    "artifacts/recovery/impact-readout-supervised-20261102/training/checkpoint-004096.pt": {
+      "bytes": 17025661,
+      "sha256": "80bfffd9b69023f1169a429ea2a0fc16479a027704fd51be7cc359a5fa675b18"
+    }
+  }
+}

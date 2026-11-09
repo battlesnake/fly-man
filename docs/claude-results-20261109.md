@@ -140,3 +140,35 @@ extrapolated COM, and step timing that quickens or delays during recovery),
 not from searched lucky sequences. Next: `scripts/balance_teacher_sweep.py`,
 a capture-point foot-placement and step-timing layer on the resync teacher,
 evaluated on training-source mirrors of the development disturbances.
+
+## 7. A human balance law makes the teacher robust (10 November, CPU)
+
+Human walkers, though noisy and drifting, stay upright mainly by placing the
+next foot according to the extrapolated COM (Hof 2005). The resync teacher pins
+its horizontal position to the reference and so never sees drift.
+`scripts/balance_teacher_sweep.py` offsets that anchored position by
+`k * (v_body - v_reference)` per horizontal axis (k in seconds), so a velocity
+error appears as a position error the tracking teacher corrects by stepping.
+Training-source mirrors of the development disturbances (sources 10-19, n=10
+per cell; no development source used):
+
+| k forward:lateral | calm | wind | lateral | back | mixed |
+|---|---|---|---|---|---|
+| 0 (plain resync) | – | 0 (5.5 s) | 4 | 2 | – |
+| -0.15 / -0.30 | – | 0 | 0 | 0 | – |
+| 0.15 | – | 2 (16.7 s) | 7 | 3 | – |
+| 0.30 | 10 | 5 (24.3 s) | 8 | 6 | 0 |
+| 0.45 | 10 | 9 | 6 | 4 | 0 |
+| 0.60:0.30 | 10 | 10 | 7 | 2 | 0 |
+| **0.60** | **10** | **10** | 6 | 5 | 0 |
+| 0.90 | 8 | 3 | 3 | 1 | 0 |
+
+The sign agrees with human mechanics (negative gains fail everything); wind
+goes from 0/10 to 10/10 with calm intact. A crude step-timing variant (constant
+phase lead of k_t x forward velocity error, clipped to 0.1 s) hurt every
+condition; rhythm adaptation needs a gentler, rate-based form. Mixed (first
+pulse a ~150 N arm jab) is unchanged. n=10: differences of 1-2 are noise.
+
+Next: DAgger with the k=0.6 balance teacher as labeller on fly-graph student
+states, with DART-style OU motor noise (sigma .05) on executed actions
+(`scripts/dagger_collect.py --gains --noise`).

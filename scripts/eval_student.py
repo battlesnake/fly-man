@@ -44,6 +44,13 @@ def init(checkpoint):
     torch.set_num_threads(1)
     if checkpoint.startswith('teacher:'):
         variant = checkpoint.split(':', 1)[1]
+        if variant == 'balance':
+            # Capture-point balance teacher, gains fixed from training-source sweeps.
+            from scripts.balance_teacher_sweep import make_world
+            _W['actor'] = None
+            _W['world'] = make_world()
+            _W['world'].gains = (.6, .6, 0., 0.)
+            return
         if variant == 'clock':
             from human_fly.common_teacher_review import TeacherReviewWorld as World
         else:

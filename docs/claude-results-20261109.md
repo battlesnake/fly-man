@@ -228,3 +228,9 @@ this teacher's reference phase, even smoothly, hurts: a phase-shifted reference
 appears to it as a large tracking error. Rhythm still varies naturally because
 the hard phase estimator follows the body each tick, but rhythm as an active
 recovery strategy must come from training, not from this teacher's inputs.
+
+Teacher ceiling check on the same 100 development cases (`teacher:balance`, gains
+0.6:0.6 fixed from training-source sweeps; `artifacts/claude/eval/teacher-balance-n20`):
+balance teacher calm 20, wind 14, lateral 15, back 7, mixed 0, against the
+fly-graph `graph-bal2x` student calm 20, wind 15, lateral 14, back 10, mixed 0.
+The unprivileged fly-graph student now equals the privileged balance teacher.

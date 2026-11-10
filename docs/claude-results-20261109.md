@@ -366,3 +366,27 @@ The neck is actuated: 54 of the 700 muscles span the three `T1_head_neck`
 joints (sternocleidomastoid, scalenes, longus colli, splenius, trapezius ...;
 passive joint stiffness 10, damping 5), so head-in-space stabilisation is
 physically available to the controller; it has simply not been learned.
+
+## 12. Can the walking teacher follow dance/fight/footwork clips? (10 November, CPU)
+
+User suggestion: learn mocap dance/fight moves to broaden recovery motions.
+`scripts/clip_teacher_probe.py` appends a retargeted clip
+(`artifacts/mocap/oriented-curriculum-20261104/<id>/reference.npz`) to the
+privileged teacher's trajectory bank, starts the body in the clip's first frame
+and lets the clock teacher track it. Control through the identical splice: the
+teacher's own walking cycle runs 3.0 s without falling. Every clip fails within
+about 1.5 s: walk (ACCAD) 1.00 s, side_left 1.34, side_right 1.54,
+quick_side 1.00, stance 0.86, basketball 0.86, dance_steps 0.74, jab_left 1.46,
+jab_right 0.94, tai_chi 0.74; pelvis-relative marker RMS 28-41 cm until the
+fall. The teacher was trained on a single 1.17 s walking cycle at 1.04 m/s; the
+retargeted ACCAD walk moves at 1.53 m/s with a different root orientation, and
+the side-steps barely progress forward. The teacher is a single-gait
+specialist, so splicing clips into it cannot supply new recovery moves. (The
+4 November audit also found the retargets need ~250-550 N of missing root
+force, i.e. they are not dynamically consistent as given.)
+
+Using the clips therefore means learning a general muscle-driven motion
+tracker (MuscleMimic/KINESIS style: ~1e8 samples) on physics-consistent
+references. Native CPU runs ~400 decisions/s; the MuJoCo Warp backend measured
+~2,000-9,000 decisions/s at 64-1,024 worlds (random-stub, 8 November) but is not
+qualified for sustained runs (telemetry hangs, float32 drift vs native).

@@ -306,3 +306,39 @@ teacher's ceiling. The simple foot-placement rule is saturated at roughly
 wind 10/10, lateral 6-8/10, back 5-6/10, mixed 0; stronger shoves need a
 different mechanism (extra/crossover steps, trunk and arm momentum), not
 retuning this rule.
+
+## 11. Head motion (10 November, CPU)
+
+Prompted by the user: in humans the head leads intentional movement and lags
+unwanted movement (head-in-space stabilisation by inertia and neck reflexes),
+except when the head itself is hit.
+
+**Measured (`scripts/head_lag.py`, k=0.6 balance-teacher rollouts on training
+mirrors, 102 push onsets).** Velocity change along the push direction after
+onset, 40 / 100 / 200 ms: pelvis 0.01 / 0.08 / 0.15 m/s, centre of mass
+0.04 / 0.11 / 0.18, sternum 0.10 / 0.19 / 0.28, head 0.13 / 0.20 / 0.27. The
+simulated head moves first and fastest: it whips with the pushed upper trunk,
+the opposite of a human. In calm walking (pre-disturbance windows) horizontal
+head acceleration is 4.4 m/s^2 RMS against sternum 3.7 and pelvis 3.9, so the
+head is not attenuated relative to the trunk either. Nothing in the teacher or
+student stabilises the head.
+
+**Teacher sweep 5: which motion drives the foot-placement offset** (training
+mirrors, n=10, wind/lateral/back survivors; pelvis 0.6 reference 10/6/5 = 21):
+centre of mass 0.6 → 10/7/5 (22), 0.9 → 8/5/6 (19); head 0.6 → 3/4/3 (10),
+0.9 → 0/0/0; centre of mass + 0.5 (head − pelvis) 0.6 → 6/7/5 (18), 0.9 →
+2/6/2 (10). Centre of mass equals pelvis (within noise). Stepping on head
+velocity is strongly destabilising: in this body the head's motion is mostly
+trunk wobble, not whole-body momentum. This matches the human picture: the head
+is a reference to be kept still, not the signal to step on.
+
+**Consequence:** head stabilisation becomes an objective, not an input. PPO
+gains an optional head cost (`--head-weight`; horizontal head acceleration
+scaled by 4 m/s^2 plus pitch/roll rate scaled by 2 rad/s, squared, clipped at
+10; yaw free). Smoke test from `graph-bal2x` (4 workers, lr 2e-6): KL
+0.06 → 0.009, head acceleration ~6 m/s^2 RMS, pitch/roll rate ~1.1 rad/s under
+mild disturbances. Two 6-hour CPU runs started from `graph-bal2x` with the same
+seed: head weight 0.05 and a control without it
+(`/home/mark/tmp/human-fly/claude/ppo-bal2x-{head,ctrl}`). Head leading
+intentional movement needs episodes with changing speed or heading commands;
+deferred to the goal-pursuit work.

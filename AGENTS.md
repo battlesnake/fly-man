@@ -1,6 +1,12 @@
 # Human Fly working instructions
 
-## GPU re-authorised tonight — 10 November 2026, 01:37, until 08:00
+## GPU update — 10 November 2026, 05:25
+
+The user wrote: "run on CPU now since GPU isn't available until 0100". No GPU
+work from now until **01:00 Europe/Tallinn** (night of 10/11 November) unless the
+user says otherwise. CPU work under aira continues.
+
+## GPU re-authorised tonight — 10 November 2026, 01:37, until 08:00 (superseded at 05:25)
 
 The user wrote: "You may use the local GPU RTX 5080 also until 0800." This lifts
 the hold below for tonight only; all GPU work must have finished and released

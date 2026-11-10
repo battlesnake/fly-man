@@ -37,6 +37,7 @@ def make_world():
     class BalanceTeacherWorld(ResyncTeacherWorld):
         gains = (0., 0., 0., 0.)
         lead = 0.
+        extra = np.zeros(2)  # additional (forward, lateral) offset in m, for searched rescues
 
         def set_case(self, case):
             super().set_case(case)
@@ -78,8 +79,8 @@ def make_world():
             ref_velocity = (poses[0, [0, 2]]-here[0, [0, 2]])/base.dt
             error = self.adapter.current.qvel[[0, 2]]-ref_velocity
             s = self.frame.slices['qpos']
-            raw[s.start+0] = here[0, 0]+k_forward*error[0]
-            raw[s.start+2] = here[0, 2]+k_lateral*error[1]
+            raw[s.start+0] = here[0, 0]+k_forward*error[0]+self.extra[0]
+            raw[s.start+2] = here[0, 2]+k_lateral*error[1]+self.extra[1]
             framed, _, _ = self.frame.transform(raw, base, reference_time=virtual+base.dt)
             with torch.inference_mode():
                 action, _ = self.teacher.predict(self.normalization.normalize_obs(framed), deterministic=True)

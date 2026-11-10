@@ -40,6 +40,43 @@ def make_world():
         lead = 0.
         filtered = None
         extra = np.zeros(2)  # additional (forward, lateral) offset in m, for searched rescues
+        # Which body motion drives the offset: 'pelvis' (root, default), 'com'
+        # (whole-body centre of mass, Hof's XcoM), 'head' (the vestibular
+        # platform), or 'sway:a' = com + a*(head - pelvis), i.e. the centre of
+        # mass plus a trunk-sway rate term.
+        velocity_source = 'pelvis'
+        _kin = None
+
+        def body_velocities(self):
+            """World-frame linear velocities of pelvis origin, head origin and
+            whole-body centre of mass, from a private kinematics copy."""
+            import mujoco
+            m = self.model
+            if self._kin is None:
+                self._kin = mujoco.MjData(m)
+                self._ids = (m.body('pelvis').id, m.body('head_neck').id)
+            d = self._kin
+            d.qpos[:], d.qvel[:] = self.data.qpos, self.data.qvel
+            mujoco.mj_kinematics(m, d); mujoco.mj_comPos(m, d); mujoco.mj_comVel(m, d); mujoco.mj_subtreeVel(m, d)
+            out, res = {}, np.zeros(6)
+            for name, i in zip(('pelvis', 'head'), self._ids):
+                mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_BODY, i, res, 0)
+                out[name] = res[3:].copy()
+            out['com'] = d.subtree_linvel[1].copy()
+            return out
+
+        def source_shift(self):
+            """(forward, lateral) velocity of the chosen source minus the pelvis,
+            in the scalar chart's horizontal axes (0, 2)."""
+            if self.velocity_source == 'pelvis':
+                return np.zeros(2)
+            v = self.body_velocities()
+            if self.velocity_source.startswith('sway:'):
+                target = v['com']+float(self.velocity_source[5:])*(v['head']-v['pelvis'])
+            else:
+                target = v[self.velocity_source]
+            local = self.adapter.initial_rotation.T@(target-v['pelvis'])
+            return local[[2, 0]]
 
         def set_case(self, case):
             super().set_case(case)
@@ -79,7 +116,7 @@ def make_world():
             raw = self.adapter.observe(self.data, self.measurement, poses[0], poses[1:], relative)
             here, _, _ = base.trajectory.query_batch(np.array([virtual]), self.trajectory)
             ref_velocity = (poses[0, [0, 2]]-here[0, [0, 2]])/base.dt
-            error = self.adapter.current.qvel[[0, 2]]-ref_velocity
+            error = self.adapter.current.qvel[[0, 2]]+self.source_shift()-ref_velocity
             if self.tau > 0:
                 # Smooth the within-step pelvis oscillation (humans act on whole-body
                 # motion, not the pelvis bob): exponential low-pass, time constant tau.
@@ -105,14 +142,14 @@ def init():
 
 def run(job):
     from human_fly.common_teacher_review import record_teacher_case
-    gains, case, folder = job
+    gains, source, case, folder = job
     if 'world' not in _W:
         _W['world'] = make_world()
     g = tuple(gains)+(0.,)*(5-len(gains))
-    _W['world'].gains, _W['world'].tau = g[:4], g[4]
+    _W['world'].gains, _W['world'].tau, _W['world'].velocity_source = g[:4], g[4], source
     started = time.monotonic()
     result = record_teacher_case(_W['world'], case, folder)
-    return dict(gains=list(gains), id=case['id'], condition=case['condition'], outcome=result['outcome'],
+    return dict(gains=list(gains), source=source, id=case['id'], condition=case['condition'], outcome=result['outcome'],
                 progress=result['forward_progress_m'], lateral=result['lateral_displacement_m'],
                 seconds=time.monotonic()-started)
 
@@ -122,6 +159,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--gains', default='0:0,0.15:0.15,0.3:0.3,-0.15:-0.15,-0.3:-0.3,0:0:0.1,0:0:-0.1,0.15:0.15:0.1',
                    help='k_forward:k_lateral[:k_time[:k_rate[:tau]]] list')
+    p.add_argument('--sources', default='pelvis', help="comma list: pelvis, com, head, sway:<a>")
     p.add_argument('--conditions', default='wind,lateral,back')
     p.add_argument('--pairs', type=int, default=10)
     p.add_argument('--workers', type=int, default=6)
@@ -135,11 +173,13 @@ def main():
             chosen.append(c)
     gains = [tuple(float(x) for x in g.split(':')) for g in a.gains.split(',')]
     jobs = []
-    for g in gains:
-        for c in chosen:
-            folder = a.out/('k'+'_'.join(f'{x:+.2f}' for x in g))/c['id']
-            if not folder.exists():
-                jobs.append((g, c, str(folder)))
+    for source in a.sources.split(','):
+        for g in gains:
+            for c in chosen:
+                tag = ('' if source == 'pelvis' else source.replace(':', '')+'-')+'k'+'_'.join(f'{x:+.2f}' for x in g)
+                folder = a.out/tag/c['id']
+                if not folder.exists():
+                    jobs.append((g, source, c, str(folder)))
     # Group by gain so each worker rebuilds its world rarely.
     log = (a.out/'rows.jsonl')
     a.out.mkdir(parents=True, exist_ok=True)
@@ -149,7 +189,7 @@ def main():
     rows = [json.loads(l) for l in log.open()]
     summary = {}
     for r in rows:
-        k = ':'.join(f'{x:+.2f}' for x in r['gains'])
+        k = r.get('source', 'pelvis')+' '+':'.join(f'{x:+.2f}' for x in r['gains'])
         s = summary.setdefault(k, {}).setdefault(r['condition'], dict(n=0, survivors=0, time=0.))
         s['n'] += 1; s['survivors'] += not r['outcome']['event']; s['time'] += r['outcome']['time']
     for k in summary:

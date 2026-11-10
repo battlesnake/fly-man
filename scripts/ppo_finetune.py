@@ -57,6 +57,16 @@ def episode_spec(rng, difficulty, horizon):
 
 
 # --------------------------------------------------------------------- reward
+HEAD_ACC, HEAD_RATE = 4., 2.  # m/s^2 (calm-walking teacher head RMS ~4.4), rad/s
+
+
+def head_cost(acc, rate):
+    """Head-in-space stabilisation (vestibulocollic / gaze stabilisation in
+    humans): horizontal head acceleration and pitch/roll rate, scaled, clipped.
+    Yaw is free (looking where to go is intentional)."""
+    return min((np.linalg.norm(acc[:2])/HEAD_ACC)**2+(np.linalg.norm(rate[:2])/HEAD_RATE)**2, 10.)
+
+
 def reward(mech, controls, fallen, goal=(1., 0.)):
     scaled = np.abs((mech['com_velocity'][:2]-goal)/.5)
     huber = np.where(scaled <= 1, .5*scaled**2, scaled-.5).sum()
@@ -105,7 +115,7 @@ class Critic(nn.Module):
 
 
 # --------------------------------------------------------------------- workers
-def worker(index, pipe, checkpoint, seed, horizon):
+def worker(index, pipe, checkpoint, seed, horizon, head_weight=0.):
     torch.set_num_threads(1)
     import sys
     sys.path.insert(0, os.getcwd())
@@ -119,6 +129,8 @@ def worker(index, pipe, checkpoint, seed, horizon):
     rng = np.random.default_rng(seed)
     gen = torch.Generator().manual_seed(seed)
     state = dict(difficulty=.3, ep=None)
+    import mujoco
+    head_id, head_res = world.model.body('head_neck').id, np.zeros(6)
 
     def new_episode():
         source = int(rng.choice(TRAIN_SOURCES))
@@ -128,6 +140,7 @@ def worker(index, pipe, checkpoint, seed, horizon):
         world.reset(source, index=index, disturbance=None)
         state['ep'] = dict(kind=kind, tick=0, ret=0., source=source, index=index)
         state['mech'] = Mechanics(world)
+        state['head_v'] = None
 
     new_episode()
     while True:
@@ -136,7 +149,8 @@ def worker(index, pipe, checkpoint, seed, horizon):
             break
         weights, steps, state['difficulty'] = message
         policy.load_state_dict(weights)
-        buf = {k: [] for k in ('raw', 'force', 'u', 'logp', 'reward', 'terminal', 'truncated', 'next_raw', 'next_force')}
+        buf = {k: [] for k in ('raw', 'force', 'u', 'logp', 'reward', 'terminal', 'truncated', 'next_raw', 'next_force',
+                               'head_acc', 'head_rate')}
         finished = []
         for _ in range(steps):
             raw = raw_input(world)
@@ -153,8 +167,18 @@ def worker(index, pipe, checkpoint, seed, horizon):
                 fallen = world.first_failure is not None
                 mech = state['mech'].sample(world)
                 r = reward(mech, info['control'], fallen)
+                # The sampler's private copy has fresh kinematics and cvel.
+                mujoco.mj_objectVelocity(world.model, state['mech'].balance.data, mujoco.mjtObj.mjOBJ_BODY, head_id, head_res, 0)
+                hv, rate = head_res[3:].copy(), head_res[:3].copy()
+                acc = np.zeros(3) if state['head_v'] is None else (hv-state['head_v'])/DT
+                state['head_v'] = hv
+                hc = head_cost(acc, rate)
+                if not fallen:
+                    r -= head_weight*hc
+                buf['head_acc'].append(float(np.linalg.norm(acc[:2]))); buf['head_rate'].append(float(np.linalg.norm(rate[:2])))
             except InvalidPhysics:
                 invalid, fallen, r = True, True, -10.
+                buf['head_acc'].append(np.nan); buf['head_rate'].append(np.nan)
             ep = state['ep']
             ep['tick'] += 1
             ep['ret'] += r
@@ -211,12 +235,13 @@ def main():
     p.add_argument('--threads', type=int, default=4)
     p.add_argument('--seconds', type=float, default=1e9)
     p.add_argument('--save-every', type=int, default=25)
+    p.add_argument('--head-weight', type=float, default=0., help='head-in-space stabilisation cost weight')
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     from scripts.eval_student import load_student
     a.out.mkdir(parents=True, exist_ok=True)
     student = load_student(a.init)
-    anchor = copy.deepcopy(student).eval()
+    anchor = load_student(a.init).eval()  # fresh load: the graph student's sparse CSR tensor cannot be deep-copied
     for q in anchor.parameters():
         q.requires_grad_(False)
     policy, critic = Policy(student, a.log_std), Critic(student)
@@ -237,7 +262,7 @@ def main():
     pipes, procs = [], []
     for w in range(a.workers):
         parent, child = ctx.Pipe()
-        proc = ctx.Process(target=worker, args=(w, child, a.init, a.seed+1000*w+it, a.horizon), daemon=True)
+        proc = ctx.Process(target=worker, args=(w, child, a.init, a.seed+1000*w+it, a.horizon, a.head_weight), daemon=True)
         proc.start(); pipes.append(parent); procs.append(proc)
     log = (a.out/'metrics.jsonl').open('a')
     started = time.monotonic()
@@ -320,6 +345,8 @@ def main():
             row = dict(iteration=it, steps=total_steps, difficulty=round(difficulty, 3),
                        reward_per_step=float(np.mean(np.concatenate([b['reward'] for b in batches]))),
                        episodes=by, invalid=sum(f['invalid'] for f in finished),
+                       head_acc_rms=round(float(np.sqrt(np.nanmean(np.concatenate([b['head_acc'] for b in batches])**2))), 3),
+                       head_rate_rms=round(float(np.sqrt(np.nanmean(np.concatenate([b['head_rate'] for b in batches])**2))), 3),
                        std=float(policy.log_std.exp().mean()), collect_s=round(collect, 1), update_s=round(update, 1),
                        **{key: round(v/k, 5) for key, v in stats.items()})
             log.write(json.dumps(row)+'\n'); log.flush()

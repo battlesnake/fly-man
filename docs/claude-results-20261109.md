@@ -280,4 +280,19 @@ rescued, shove 11/26; rescues survive jitter 50% (jab) and 55% (shove), against
 searched offset rescues only 1/16. Collection r1 (300 episodes): jab 26/42 and
 shove 46/163 falls rescued; with rescues 62/73 jab and 19/86 shove episodes reach
 15 s; 3,600 label rows (`/home/mark/tmp/human-fly/claude/offset/r1`).
-Fine-tune with and without these rows (control) is running on CPU.
+Fine-tunes on CPU from `graph-bal2x` (1,500 updates, batch 1024, lr 3e-5 to 1e-5,
+DAgger r3+r4 at 60% of each batch) with and without the rescue rows at 10%.
+Deterministic replay of the 300 collection episodes (falls):
+
+| Student | jab /73 | shove /86 | wind /82 | calm /59 |
+|---|---|---|---|---|
+| graph-bal2x (unchanged) | 32 | 82 | 0 | 0 |
+| control, DAgger only (`graph-off1-ctrl`) | 32 | 78 | 0 | 0 |
+| + offset rescue rows (`graph-off1`) | 31 | 79 | 2 | 0 |
+
+Negative: the rescue rows add nothing over the control. A searched offset
+programme is timed from the takeover start, which the student cannot observe, so
+it is not a function of the student's state even when it is robust to jitter.
+Implication: improve the labeller as a consistent state-feedback law (a few
+parameters optimised over many training episodes, like the gain sweeps), rather
+than searching per-episode programmes.

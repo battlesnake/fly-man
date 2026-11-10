@@ -215,3 +215,16 @@ shove 0/109; the balance teacher itself completes 0/49 difficulty-1.0 shoves, so
 it cannot yet label strong shoves. Mixed first pulses change lateral velocity by
 up to ~1 m/s in 0.5 s (vs ~0.2 m/s for the lateral condition) and defeat the
 teacher too; they need multi-step/crossover recovery.
+
+Round 3 (`graph-bal3x`, r1-r3 data, 80%): calm 20, wind 15 (28.5 s), lateral 13,
+back 7 — a plateau against r2-80% (`graph-bal2x`: calm 20, wind 15 (26.5 s),
+lateral 14, back 10). The student is now at roughly its labeller's level, so
+further rounds with the same teacher add little.
+
+Teacher sweep 3 (training mirrors, n=10, wind/lateral/back survivors):
+0.6:0.6 → 10/6/5; 0.45:0.3 → 10/7/4; 0.6:0.45 → 9/7/5. Gentle rhythm adaptation
+(leaky phase lead, rate k): +0.2 → 0/4/2, +0.5 → 0/0/0, −0.2 → 8/5/5. Steering
+this teacher's reference phase, even smoothly, hurts: a phase-shifted reference
+appears to it as a large tracking error. Rhythm still varies naturally because
+the hard phase estimator follows the body each tick, but rhythm as an active
+recovery strategy must come from training, not from this teacher's inputs.

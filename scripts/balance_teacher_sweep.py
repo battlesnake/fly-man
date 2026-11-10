@@ -36,15 +36,17 @@ def make_world():
 
     class BalanceTeacherWorld(ResyncTeacherWorld):
         gains = (0., 0., 0., 0.)
+        tau = 0.  # low-pass time constant (s) on the velocity error; 0 = raw pelvis velocity
         lead = 0.
+        filtered = None
         extra = np.zeros(2)  # additional (forward, lateral) offset in m, for searched rescues
 
         def set_case(self, case):
             super().set_case(case)
-            self.lead = 0.
+            self.lead, self.filtered = 0., None
 
         def reset(self, *args, **kwargs):
-            self.lead = 0.
+            self.lead, self.filtered = 0., None
             return super().reset(*args, **kwargs)
 
         def teacher_action(self):
@@ -78,6 +80,12 @@ def make_world():
             here, _, _ = base.trajectory.query_batch(np.array([virtual]), self.trajectory)
             ref_velocity = (poses[0, [0, 2]]-here[0, [0, 2]])/base.dt
             error = self.adapter.current.qvel[[0, 2]]-ref_velocity
+            if self.tau > 0:
+                # Smooth the within-step pelvis oscillation (humans act on whole-body
+                # motion, not the pelvis bob): exponential low-pass, time constant tau.
+                a = base.dt/(self.tau+base.dt)
+                self.filtered = error.copy() if self.filtered is None else (1-a)*self.filtered+a*error
+                error = self.filtered
             s = self.frame.slices['qpos']
             raw[s.start+0] = here[0, 0]+k_forward*error[0]+self.extra[0]
             raw[s.start+2] = here[0, 2]+k_lateral*error[1]+self.extra[1]
@@ -100,7 +108,8 @@ def run(job):
     gains, case, folder = job
     if 'world' not in _W:
         _W['world'] = make_world()
-    _W['world'].gains = tuple(gains)+(0.,)*(4-len(gains))
+    g = tuple(gains)+(0.,)*(5-len(gains))
+    _W['world'].gains, _W['world'].tau = g[:4], g[4]
     started = time.monotonic()
     result = record_teacher_case(_W['world'], case, folder)
     return dict(gains=list(gains), id=case['id'], condition=case['condition'], outcome=result['outcome'],
@@ -112,7 +121,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--gains', default='0:0,0.15:0.15,0.3:0.3,-0.15:-0.15,-0.3:-0.3,0:0:0.1,0:0:-0.1,0.15:0.15:0.1',
-                   help='k_forward:k_lateral[:k_time[:k_rate]] list')
+                   help='k_forward:k_lateral[:k_time[:k_rate[:tau]]] list')
     p.add_argument('--conditions', default='wind,lateral,back')
     p.add_argument('--pairs', type=int, default=10)
     p.add_argument('--workers', type=int, default=6)

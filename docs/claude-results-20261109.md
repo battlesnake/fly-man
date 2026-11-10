@@ -296,3 +296,13 @@ it is not a function of the student's state even when it is robust to jitter.
 Implication: improve the labeller as a consistent state-feedback law (a few
 parameters optimised over many training episodes, like the gain sweeps), rather
 than searching per-episode programmes.
+
+Teacher sweep 4 (training mirrors, n=10, wind/lateral/back survivors; low-pass
+filter time constant tau on the velocity error): 0.6 raw → 10/6/5 (21);
+0.6 tau .1 → 9/8/3 (20); 0.6 tau .25 → 7/6/6 (19); 0.9 tau .1 → 10/7/4 (21);
+0.9 tau .25 → 8/6/5 (19); 1.2 tau .25 → 9/5/6 (20). All within noise of the
+current setting: smoothing the pelvis velocity error does not raise the
+teacher's ceiling. The simple foot-placement rule is saturated at roughly
+wind 10/10, lateral 6-8/10, back 5-6/10, mixed 0; stronger shoves need a
+different mechanism (extra/crossover steps, trunk and arm momentum), not
+retuning this rule.

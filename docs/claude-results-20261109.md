@@ -264,3 +264,20 @@ rescued, including 2 whole shove episodes (fragile 28k student: 0/9), but
 rescues still survive only 28% of small jitters, so muscle-space search still
 finds luck rather than a rule. A search in the balance teacher's low-dimensional
 offset space is the next candidate for exceeding the teacher on shoves.
+
+## 10. Rescue search in the balance teacher's offset space (10 November, CPU)
+
+`scripts/offset_search.py`: when the `graph-bal2x` student is about to fall, the
+k=0.6 balance teacher takes over for 1 s from the student's own state with an
+extra time-varying foot-placement offset (forward, lateral; 5 knots, 10 numbers),
+searched by a small cross-entropy method starting from plain takeover; the
+student must then carry on past the nominal fall. Labels are the teacher's
+coordinated actions in the takeover window. Training sources, difficulty 0.8.
+
+Pilot (40 episodes, jitter probe sigma 0.05 m on the knots): jab 5/5 falls
+rescued, shove 11/26; rescues survive jitter 50% (jab) and 55% (shove), against
+21-28% for muscle-space rescues on the same student. Plain takeover without a
+searched offset rescues only 1/16. Collection r1 (300 episodes): jab 26/42 and
+shove 46/163 falls rescued; with rescues 62/73 jab and 19/86 shove episodes reach
+15 s; 3,600 label rows (`/home/mark/tmp/human-fly/claude/offset/r1`).
+Fine-tune with and without these rows (control) is running on CPU.

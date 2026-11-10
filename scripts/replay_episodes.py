@@ -39,10 +39,11 @@ def main():
     p.add_argument('--episodes', type=Path, required=True, help='recovery_search output folder')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--workers', type=int, default=6)
+    p.add_argument('--seed0', type=int, default=92109000, help='recovery_search 92109000, offset_search 93109000')
     a = p.parse_args()
     cfg = json.loads((a.episodes/'config.json').read_text())['options']
     idx = sorted(json.loads(l)['index'] for l in (a.episodes/'episodes.jsonl').open())
-    jobs = [(i, 92109000, cfg['difficulty'], cfg['horizon']) for i in idx]
+    jobs = [(i, a.seed0, cfg['difficulty'], cfg['horizon']) for i in idx]
     with mp.get_context('spawn').Pool(a.workers, initializer=init, initargs=(a.student,)) as pool:
         rows = list(pool.imap_unordered(replay, jobs))
     summary = collections.defaultdict(lambda: dict(n=0, falls=0, ticks=0))

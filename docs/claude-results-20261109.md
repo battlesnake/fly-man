@@ -342,3 +342,17 @@ seed: head weight 0.05 and a control without it
 (`/home/mark/tmp/human-fly/claude/ppo-bal2x-{head,ctrl}`). Head leading
 intentional movement needs episodes with changing speed or heading commands;
 deferred to the goal-pursuit work.
+
+**PPO result (6 h each, 4.4M steps, CPU, 6 workers; negative for robustness).**
+Training fall rates did not move in either run (late iterations: shove 455/455
+falls, jab ~82%, wind ~5%, calm 0): at difficulty 1.0 the shoves are
+unrecoverable and calm/wind almost never fall, so survival gives little
+gradient. n20 selection cases, paired against `graph-bal2x`
+(calm/wind/lateral/back/mixed survivors 20/15/14/10/0):
+head-cost run 20/12/18/8/0 (gained 7, lost 8); control 20/15/14/9/0 (gained 4,
+lost 5). Both within noise. The head cost did act specifically: calm-walking
+horizontal head acceleration 4.29 → 4.00 m/s^2 RMS (control 4.26), and head
+velocity gain 100 ms after a push 0.26 → 0.23 m/s; but the head still moves
+before the pelvis (0.14 vs 0.02 m/s at 40 ms), so no neck stabilisation reflex
+emerged. Next: an adaptive per-kind curriculum that keeps each disturbance
+kind near 50% survival, so the reward actually discriminates.

@@ -362,3 +362,7 @@ pitch/roll rate 1.11 → 1.02 rad/s, thorax 0.69 → 0.63; head/thorax ratio 1.6
 all three. After pushes the head still rotates about 1.5x the thorax, so no
 neck stabilisation reflex emerged. Next: an adaptive per-kind curriculum that keeps each disturbance
 kind near 50% survival, so the reward actually discriminates.
+The neck is actuated: 54 of the 700 muscles span the three `T1_head_neck`
+joints (sternocleidomastoid, scalenes, longus colli, splenius, trapezius ...;
+passive joint stiffness 10, damping 5), so head-in-space stabilisation is
+physically available to the controller; it has simply not been learned.

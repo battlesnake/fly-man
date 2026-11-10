@@ -349,9 +349,9 @@ def main():
                 g = by.setdefault(f['kind'], dict(n=0, fell=0, seconds=0.))
                 g['n'] += 1; g['fell'] += f['fell']; g['seconds'] += f['seconds']
             if a.adaptive:
-                for k, g in by.items():
-                    if k in kinds:
-                        kinds[k] = float(np.clip(kinds[k]*np.exp(a.adaptive_rate*(a.adaptive*g['n']-g['fell'])), .05, 3.))
+                for kind, g in by.items():
+                    if kind in kinds:
+                        kinds[kind] = float(np.clip(kinds[kind]*np.exp(a.adaptive_rate*(a.adaptive*g['n']-g['fell'])), .05, 3.))
             for g in by.values():
                 g['seconds'] = round(g['seconds']/g['n'], 2)
             row = dict(iteration=it, steps=total_steps,

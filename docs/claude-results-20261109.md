@@ -313,15 +313,20 @@ Prompted by the user: in humans the head leads intentional movement and lags
 unwanted movement (head-in-space stabilisation by inertia and neck reflexes),
 except when the head itself is hit.
 
-**Measured (`scripts/head_lag.py`, k=0.6 balance-teacher rollouts on training
-mirrors, 102 push onsets).** Velocity change along the push direction after
-onset, 40 / 100 / 200 ms: pelvis 0.01 / 0.08 / 0.15 m/s, centre of mass
-0.04 / 0.11 / 0.18, sternum 0.10 / 0.19 / 0.28, head 0.13 / 0.20 / 0.27. The
-simulated head moves first and fastest: it whips with the pushed upper trunk,
-the opposite of a human. In calm walking (pre-disturbance windows) horizontal
-head acceleration is 4.4 m/s^2 RMS against sternum 3.7 and pelvis 3.9, so the
-head is not attenuated relative to the trunk either. Nothing in the teacher or
-student stabilises the head.
+**Measured (k=0.6 balance-teacher rollouts on training mirrors, 42 push
+onsets; kinematics recomputed from saved qpos).** Correction: the
+`head_neck` marker used by `scripts/head_lag.py` is the body origin, i.e. the
+neck joint on top of thoracic1; the head's centre of mass is 17.5 cm above it.
+With the head centre of mass and segment angular velocities: velocity change
+along the push at 40 / 100 ms is pelvis 0.01 / 0.09 m/s, neck base 0.14 / 0.22,
+head centre of mass 0.20 / 0.26. The change in pitch/roll angular velocity is
+head 1.26 / 1.72 rad/s against thorax 0.78 / 0.83: the head rotates more than
+the pushed trunk (whiplash), where a human head rotates less. In calm walking
+head pitch/roll rate is 1.13 rad/s RMS against thorax 0.66 and head
+centre-of-mass horizontal acceleration 6.1 m/s^2 RMS. Nothing in the teacher or
+student stabilises the head. (Pelvis is body 1, so the sweep-5 'com' source is
+the whole-body centre of mass; the PPO head cost and the sweep-5 'head' source
+use `mjOBJ_BODY`, the head centre of mass.)
 
 **Teacher sweep 5: which motion drives the foot-placement offset** (training
 mirrors, n=10, wind/lateral/back survivors; pelvis 0.6 reference 10/6/5 = 21):
@@ -350,9 +355,10 @@ unrecoverable and calm/wind almost never fall, so survival gives little
 gradient. n20 selection cases, paired against `graph-bal2x`
 (calm/wind/lateral/back/mixed survivors 20/15/14/10/0):
 head-cost run 20/12/18/8/0 (gained 7, lost 8); control 20/15/14/9/0 (gained 4,
-lost 5). Both within noise. The head cost did act specifically: calm-walking
-horizontal head acceleration 4.29 → 4.00 m/s^2 RMS (control 4.26), and head
-velocity gain 100 ms after a push 0.26 → 0.23 m/s; but the head still moves
-before the pelvis (0.14 vs 0.02 m/s at 40 ms), so no neck stabilisation reflex
-emerged. Next: an adaptive per-kind curriculum that keeps each disturbance
+lost 5). Both within noise. The head cost calmed the whole upper body, not the
+head relative to the trunk (pre-disturbance windows of the n20 rollouts):
+head centre-of-mass acceleration 5.89 → 5.55 m/s^2 RMS (control 5.82), head
+pitch/roll rate 1.11 → 1.02 rad/s, thorax 0.69 → 0.63; head/thorax ratio 1.6 in
+all three. After pushes the head still rotates about 1.5x the thorax, so no
+neck stabilisation reflex emerged. Next: an adaptive per-kind curriculum that keeps each disturbance
 kind near 50% survival, so the reward actually discriminates.

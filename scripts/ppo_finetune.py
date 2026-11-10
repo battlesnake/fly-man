@@ -29,7 +29,8 @@ def episode_spec(rng, difficulty, horizon):
     kind = rng.choice(['calm', 'wind', 'jab', 'shove'], p=[.2, .3, .25, .25])
     force = np.zeros((horizon+200, 3))
     bodies = ['thoracic1']*len(force)
-    d = float(difficulty)
+    # A dict gives each disturbance kind its own difficulty (adaptive curriculum).
+    d = float(difficulty.get(kind, 1.) if isinstance(difficulty, dict) else difficulty)
     if kind == 'wind':
         sigma, cap = rng.uniform(.3, 1.)*5*d, 15*d
         eta = np.zeros(2)
@@ -235,6 +236,9 @@ def main():
     p.add_argument('--threads', type=int, default=4)
     p.add_argument('--seconds', type=float, default=1e9)
     p.add_argument('--save-every', type=int, default=25)
+    p.add_argument('--adaptive', type=float, default=0.,
+                   help='target fall fraction per disturbance kind (e.g. .5); 0 = fixed --difficulty ramp')
+    p.add_argument('--adaptive-rate', type=float, default=.05, help='log-difficulty step per unit fall-rate error')
     p.add_argument('--head-weight', type=float, default=0., help='head-in-space stabilisation cost weight')
     a = p.parse_args()
     torch.set_num_threads(a.threads)
@@ -258,6 +262,10 @@ def main():
     else:
         (a.out/'config.json').write_text(json.dumps({k: str(v) for k, v in vars(a).items()}, indent=1))
     d0, d1, dn = (float(x) for x in a.difficulty.split(','))
+    # Per-kind difficulty, kept near the target fall fraction so survival discriminates.
+    kinds = {k: d0 for k in ('wind', 'jab', 'shove')}
+    if ckpt.exists() and 'kinds' in s:
+        kinds = s['kinds']
     ctx = mp.get_context('spawn')
     pipes, procs = [], []
     for w in range(a.workers):
@@ -269,7 +277,7 @@ def main():
 
     def save(tag=None):
         s = dict(policy=policy.state_dict(), critic=critic.state_dict(), popt=popt.state_dict(), copt=copt.state_dict(),
-                 iteration=it, steps=total_steps)
+                 iteration=it, steps=total_steps, kinds=kinds)
         torch.save(s, ckpt.with_suffix('.tmp')); os.replace(ckpt.with_suffix('.tmp'), ckpt)
         if tag:
             student_state = {k: v.detach().cpu() for k, v in policy.student.state_dict().items()}
@@ -277,7 +285,7 @@ def main():
                        a.out/f'student-{tag}.pt')
     try:
         while it < a.iterations and time.monotonic()-started < a.seconds:
-            difficulty = d0+(d1-d0)*min(1., it/max(dn, 1))
+            difficulty = dict(kinds) if a.adaptive else d0+(d1-d0)*min(1., it/max(dn, 1))
             weights = {k: v.detach().clone() for k, v in policy.state_dict().items()}
             t0 = time.monotonic()
             for pipe in pipes:
@@ -340,9 +348,14 @@ def main():
             for f in finished:
                 g = by.setdefault(f['kind'], dict(n=0, fell=0, seconds=0.))
                 g['n'] += 1; g['fell'] += f['fell']; g['seconds'] += f['seconds']
+            if a.adaptive:
+                for k, g in by.items():
+                    if k in kinds:
+                        kinds[k] = float(np.clip(kinds[k]*np.exp(a.adaptive_rate*(a.adaptive*g['n']-g['fell'])), .05, 3.))
             for g in by.values():
                 g['seconds'] = round(g['seconds']/g['n'], 2)
-            row = dict(iteration=it, steps=total_steps, difficulty=round(difficulty, 3),
+            row = dict(iteration=it, steps=total_steps,
+                       difficulty={k: round(v, 3) for k, v in difficulty.items()} if isinstance(difficulty, dict) else round(difficulty, 3),
                        reward_per_step=float(np.mean(np.concatenate([b['reward'] for b in batches]))),
                        episodes=by, invalid=sum(f['invalid'] for f in finished),
                        head_acc_rms=round(float(np.sqrt(np.nanmean(np.concatenate([b['head_acc'] for b in batches])**2))), 3),

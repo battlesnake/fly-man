@@ -8,8 +8,10 @@ so it never sees drift. Here the anchored position is offset by
   delta = k * (v_body - v_reference)      (source-frame horizontal axes 0, 2)
 so a velocity error appears to the tracking teacher as a position error it
 corrects by stepping. Optionally the rhythm also adapts: the reference phase is
-led by k_time * forward velocity error (clipped to +-0.1 s), as humans quicken
-or delay a step while recovering. k has units of seconds (a capture-point time constant is
+led by k_time * forward velocity error (clipped to +-0.1 s), or, more gently,
+the step rate is modulated: a leaky phase lead with d(lead)/dt = k_rate * error
+- lead / 1 s (clipped to +-0.15 s), as humans quicken or delay steps while
+recovering. k has units of seconds (a capture-point time constant is
 sqrt(h/g) ~ 0.3 s). Labels-only expert: the student still learns all muscle
 commands through the fly graph.
 
@@ -33,10 +35,20 @@ def make_world():
     from human_fly.resync_teacher import ResyncTeacherWorld
 
     class BalanceTeacherWorld(ResyncTeacherWorld):
-        gains = (0., 0., 0.)
+        gains = (0., 0., 0., 0.)
+        lead = 0.
+
+        def set_case(self, case):
+            super().set_case(case)
+            self.lead = 0.
+
+        def reset(self, *args, **kwargs):
+            self.lead = 0.
+            return super().reset(*args, **kwargs)
 
         def teacher_action(self):
-            k_forward, k_lateral, k_time = self.gains
+            k_forward, k_lateral, k_time, k_rate = (tuple(self.gains)+(0., 0., 0., 0.))[:4]
+            base = self.base
             base = self.base
             self.adapter.coordinates(self.data.qpos, self.data.qvel, self.adapter.current)
             phase, cost = self.estimator.update(self.adapter.current.qpos.copy(), self.adapter.current.qvel.copy())
@@ -48,6 +60,16 @@ def make_world():
                 here0, _, _ = base.trajectory.query_batch(np.array([virtual, virtual+base.dt]), self.trajectory)
                 v_ref = (here0[1, 0]-here0[0, 0])/base.dt
                 virtual += float(np.clip(k_time*(self.adapter.current.qvel[0]-v_ref), -.1, .1))
+            if k_rate:
+                # Gentle rhythm adaptation: the step rate, not the phase, responds to
+                # forward velocity error. A leaky integrator (time constant 1 s) builds
+                # a phase lead while the body is pitched forward/fast and lets it decay
+                # once recovered; no phase jumps.
+                here0, _, _ = base.trajectory.query_batch(np.array([virtual, virtual+base.dt]), self.trajectory)
+                v_ref = (here0[1, 0]-here0[0, 0])/base.dt
+                rate = k_rate*(self.adapter.current.qvel[0]-v_ref)
+                self.lead = float(np.clip(self.lead+base.dt*(rate-self.lead/1.), -.15, .15))
+                virtual += self.lead
             times = virtual + base.dt + np.arange(6)*base.dt
             poses, positions, _ = base.trajectory.query_batch(times, self.trajectory)
             relative = positions[0, self.key_ids]-positions[0, base.pelvis_id]
@@ -77,7 +99,7 @@ def run(job):
     gains, case, folder = job
     if 'world' not in _W:
         _W['world'] = make_world()
-    _W['world'].gains = tuple(gains)+(0.,)*(3-len(gains))
+    _W['world'].gains = tuple(gains)+(0.,)*(4-len(gains))
     started = time.monotonic()
     result = record_teacher_case(_W['world'], case, folder)
     return dict(gains=list(gains), id=case['id'], condition=case['condition'], outcome=result['outcome'],
@@ -89,7 +111,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--gains', default='0:0,0.15:0.15,0.3:0.3,-0.15:-0.15,-0.3:-0.3,0:0:0.1,0:0:-0.1,0.15:0.15:0.1',
-                   help='k_forward:k_lateral[:k_time] list')
+                   help='k_forward:k_lateral[:k_time[:k_rate]] list')
     p.add_argument('--conditions', default='wind,lateral,back')
     p.add_argument('--pairs', type=int, default=10)
     p.add_argument('--workers', type=int, default=6)

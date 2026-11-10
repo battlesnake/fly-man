@@ -199,3 +199,19 @@ physics, zero teacher calls; `artifacts/claude/eval/graph-bal1-n20`):
 | mixed | 0/20 (3.8 s) | 0/20 (3.9 s) |
 
 Every muscle command still passes through the FlyWire graph.
+
+DAgger iterations (same 20 development cases per condition; survivors/20, mean s):
+
+| Student | calm | wind | lateral | back | mixed |
+|---|---|---|---|---|---|
+| graph 28k | 16 | 0 (9.0) | 2 | 0 | 0 |
+| r1, 50% DAgger rows (`graph-bal1`) | 20 | 4 (16.6) | 13 | 6 | 0 |
+| r1, 80% rows, 8k updates (`graph-bal1x`) | 20 | 9 (22.6) | 12 | 6 | 0 |
+| r2, r1+r2 data, 50% (`graph-bal2`) | 20 | 12 (25.9) | 14 | 9 (15.8) | 0 |
+
+Round-2 collection with `graph-bal1` acting under sigma .05 motor noise: calm
+90/90 episodes completed (round 1: 0/89), wind 109/127 (0/116), jab 16/102,
+shove 0/109; the balance teacher itself completes 0/49 difficulty-1.0 shoves, so
+it cannot yet label strong shoves. Mixed first pulses change lateral velocity by
+up to ~1 m/s in 0.5 s (vs ~0.2 m/s for the lateral condition) and defeat the
+teacher too; they need multi-step/crossover recovery.

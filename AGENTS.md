@@ -1,5 +1,13 @@
 # Human Fly working instructions
 
+## GPU re-authorised tonight — 10 November 2026, 01:37, until 08:00
+
+The user wrote: "You may use the local GPU RTX 5080 also until 0800." This lifts
+the hold below for tonight only; all GPU work must have finished and released
+the device by **08:00 Europe/Tallinn on 10 November**. Use the overnight
+`--gpu` supervisor path with in-process telemetry and the 8 GB overnight VRAM
+budget. After 08:00 the hold below applies again until the user says otherwise.
+
 ## GPU hold — 9 November 2026, ~17:30 (desktop lockup)
 
 Paced daytime GPU training (5 ms/10 ms duty cycle) froze the Windows desktop on

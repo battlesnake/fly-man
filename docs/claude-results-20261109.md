@@ -172,3 +172,30 @@ pulse a ~150 N arm jab) is unchanged. n=10: differences of 1-2 are noise.
 Next: DAgger with the k=0.6 balance teacher as labeller on fly-graph student
 states, with DART-style OU motor noise (sigma .05) on executed actions
 (`scripts/dagger_collect.py --gains --noise`).
+
+## 8. Fly-graph student learns the balance law (10 November, night GPU)
+
+DAgger round 1 (`/home/mark/tmp/human-fly/claude/dagger/bal-r1`, 600 training-source
+episodes, difficulty 1.0): the graph 28k student acts in 70% of episodes, the
+k=0.6 balance teacher in 30%, both with OU motor noise sigma .05 per group; the
+balance teacher labels every state (172,373 rows). Under that noise the student
+fell in every episode, calm included (mean 4.7 s); the balance teacher walked the
+full 15 s in 35/35 calm and 50/52 wind episodes.
+
+Fine-tune (`artifacts/claude/bc/graph-bal1`): init graph 28k, 50% DAgger rows,
+batch 4096, lr 5e-5 cosine to 1e-5, 4,000 updates on the RTX 5080 (user granted
+GPU until 08:00). Original-split validation loss 0.0047 -> 0.0097 (the original
+labels come from the teacher without the balance law).
+
+Development cases, paired on the same 20 cases per condition (unassisted native
+physics, zero teacher calls; `artifacts/claude/eval/graph-bal1-n20`):
+
+| Condition | graph 28k | graph + balance DAgger r1 |
+|---|---|---|
+| calm | 16/20 (27.0 s) | **20/20** (30.0 s) |
+| wind | 0/20 (9.0 s) | **4/20** (16.6 s) |
+| lateral | 2/20 (11.1 s) | **13/20** (21.0 s) |
+| back | 0/20 (3.9 s) | **6/20** (12.0 s) |
+| mixed | 0/20 (3.8 s) | 0/20 (3.9 s) |
+
+Every muscle command still passes through the FlyWire graph.

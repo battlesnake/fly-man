@@ -62,7 +62,8 @@ class Loader:
         self.rng = np.random.default_rng(seed)
 
     def add_extra(self, folders, fraction):
-        """Aggregated student-state episodes (scripts/dagger_collect.py npz files)."""
+        """Aggregated student-state episodes (scripts/dagger_collect.py npz files).
+        May be called more than once; each group keeps its own batch fraction."""
         xs, ys = [], []
         mean, scale = self.mean.numpy(), self.scale.numpy()
         for folder in folders:
@@ -72,18 +73,23 @@ class Loader:
                         x = d['raw']  # normalise per file straight to float16 (bounded memory)
                         x[:, :2289] = np.clip((x[:, :2289]-mean)/scale, -10, 10)
                         xs.append(x.astype(np.float16)); ys.append(d['label'].astype(np.float32))
-        self.extra_x, self.extra_y, self.fraction = np.concatenate(xs), np.concatenate(ys), fraction
+        groups = getattr(self, 'groups', [])
+        groups.append((np.concatenate(xs), np.concatenate(ys), fraction))
+        self.groups = groups
         del xs, ys
+        return len(groups[-1][0])
         return len(self.extra_x)
 
     def batch(self, n, device):
-        if getattr(self, 'fraction', 0) > 0:
-            k = int(round(n*self.fraction))
-            a, b = self.rng.integers(0, len(self.x), n-k), self.rng.integers(0, len(self.extra_x), k)
-            xs, ys = np.concatenate((self.x[a], self.extra_x[b])), np.concatenate((self.y[a], self.extra_y[b]))
-        else:
-            pick = self.rng.integers(0, len(self.x), n)
-            xs, ys = self.x[pick], self.y[pick]
+        groups = getattr(self, 'groups', [])
+        counts = [int(round(n*f)) for _, _, f in groups]
+        a = self.rng.integers(0, len(self.x), n-sum(counts))
+        xs, ys = [self.x[a]], [self.y[a]]
+        for (gx, gy, _), k in zip(groups, counts):
+            if k:
+                b = self.rng.integers(0, len(gx), k)
+                xs.append(gx[b]); ys.append(gy[b])
+        xs, ys = np.concatenate(xs), np.concatenate(ys)
         x = torch.from_numpy(xs).to(device, non_blocking=True).float()
         x[:, :2289] = x[:, :2289]*self.scale.to(device)+self.mean.to(device)
         y = torch.from_numpy(ys).to(device, non_blocking=True)
@@ -122,6 +128,8 @@ def main():
     p.add_argument('--threads', type=int, default=1)
     p.add_argument('--extra', nargs='*', default=[])
     p.add_argument('--extra-fraction', type=float, default=.5)
+    p.add_argument('--extra2', nargs='*', default=[], help='second extra group (e.g. searched rescues)')
+    p.add_argument('--extra2-fraction', type=float, default=.1)
     p.add_argument('--init', default=None, help='initialise weights from a CommonStudent checkpoint')
     p.add_argument('--cache', type=Path, default=Path('/home/mark/tmp/human-fly/claude/bc-cache'))
     p.add_argument('--seconds', type=float, default=1e9, help='stop and checkpoint after this wall time')
@@ -165,7 +173,9 @@ def main():
     t_load = time.monotonic()
     loader = Loader(a.cache, a.seed, actor.mean.cpu().numpy(), actor.scale.cpu().numpy())
     extra = loader.add_extra(a.extra, a.extra_fraction) if a.extra else 0
-    print(json.dumps(dict(cached_rows=len(loader.x), extra_rows=extra, cache_seconds=time.monotonic()-t_load)), flush=True)
+    extra2 = loader.add_extra(a.extra2, a.extra2_fraction) if a.extra2 else 0
+    print(json.dumps(dict(cached_rows=len(loader.x), extra_rows=extra, extra2_rows=extra2,
+                          cache_seconds=time.monotonic()-t_load)), flush=True)
     updates = 0
     if ckpt_path.exists():
         saved = torch.load(ckpt_path, map_location='cpu', weights_only=False)

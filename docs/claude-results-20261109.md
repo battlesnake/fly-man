@@ -234,3 +234,33 @@ Teacher ceiling check on the same 100 development cases (`teacher:balance`, gain
 balance teacher calm 20, wind 14, lateral 15, back 7, mixed 0, against the
 fly-graph `graph-bal2x` student calm 20, wind 15, lateral 14, back 10, mixed 0.
 The unprivileged fly-graph student now equals the privileged balance teacher.
+
+## 9. Full development matrix, held-out headline (10 November)
+
+`graph-bal2x` (DAgger r1+r2 data, 80% rows, from `graph-bal1x`) on all 500
+development cases (`artifacts/claude/eval/graph-bal2x-full/report.json`): calm
+100/100 (30.0 s), wind 69/100 (26.1 s), lateral 61/100 (19.8 s), back 42/100
+(15.0 s), mixed 0/100 (4.2 s).
+
+The n20 subset (pair % 10 < 2) was used to choose between variants, so the clean
+figure is the 400 cases with pair % 10 >= 2, paired case by case against graph
+28k (`scripts/paired_heldout.py`):
+
+| Condition (n=80) | graph 28k | graph-bal2x | gained | lost |
+|---|---|---|---|---|
+| calm | 70 (28.3 s) | **80** (30.0 s) | 10 | 0 |
+| wind | 0 (9.6 s) | **54** (26.0 s) | 54 | 0 |
+| lateral | 23 (12.7 s) | **47** (19.2 s) | 25 | 1 |
+| back | 1 (4.0 s) | **32** (14.5 s) | 31 | 0 |
+| mixed | 0 (4.0 s) | 0 (4.4 s) | 0 | 0 |
+
+Motor-noise robustness (training sources, sigma .05 OU noise, 15 s): the 28k
+student completed 0/89 calm and 0/116 wind episodes; by DAgger round 3 the
+student acting completed 84/84 calm and 108/120 wind. Only motor noise was
+tested, not sensor noise.
+
+Recovery-search probe repeated on `graph-bal2x` (40 episodes): 9/28 falls
+rescued, including 2 whole shove episodes (fragile 28k student: 0/9), but
+rescues still survive only 28% of small jitters, so muscle-space search still
+finds luck rather than a rule. A search in the balance teacher's low-dimensional
+offset space is the next candidate for exceeding the teacher on shoves.

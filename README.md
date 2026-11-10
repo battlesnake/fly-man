@@ -4,12 +4,15 @@ A simulated human controlled through a trainable fruit-fly connectome. The inten
 game character searches a room for an exit, mistakes glass for open space, flees a
 fly-swatter, and eventually responds to hits with gestures.
 
-**Current result (9 November, Claude):** a phase-free MLP student trained for
-262k updates walks unassisted for 30 s in **96/100** calm development cases
-(privileged teacher: 82/100) and survives 36/100 lateral jabs (teacher 17/100).
-The earlier zero-survivor results were undertrained. Wind and back shoves still
-defeat every controller. See [Claude results](docs/claude-results-20261109.md).
-The fly-graph student has not yet been trained with the same recipe.
+**Current result (10 November, Claude):** the **fly-graph student** (every muscle
+command through the FlyWire graph) walks unassisted and recovers from many
+disturbances. On the 400 development cases not used for model selection it
+survives 30 s in 80/80 calm, 54/80 wind, 47/80 lateral-jab and 32/80 back-shove
+cases (before balance training: 70, 0, 23, 1). It was taught by a teacher given a
+human balance rule (foot placement from the extrapolated centre of mass) via
+DAgger with motor noise, and now matches that privileged teacher. Mixed
+multi-pulse pushes still defeat every controller. See
+[Claude results](docs/claude-results-20261109.md), sections 7-9.
 
 - [Current status and what's actually running](docs/status.md)
 - [Design review, corrections and revised experiments](docs/design-review-20261106.md)

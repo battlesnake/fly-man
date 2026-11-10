@@ -1,11 +1,14 @@
-# Current status — 9 November 2026 (Claude)
+# Current status — 10 November 2026 (Claude)
 
-**Phase-free walking works when trained long enough:** the 262k-update MLP walks
-96/100 calm 30 s cases, 36/100 lateral, but 0/100 wind and 1/100 back shoves.
-Details and the phase-resynchronised teacher in
-[Claude results](claude-results-20261109.md). Next: graph student with the same
-large-batch imitation recipe, then disturbance fine-tuning. Earlier text below
-predates this result.
+**Fly-graph student, balance-trained (`artifacts/claude/bc/graph-bal2x/checkpoint.pt`):**
+all 500 development cases: calm 100/100, wind 69/100, lateral 61/100, back 42/100,
+mixed 0/100 (`artifacts/claude/eval/graph-bal2x-full/report.json`). Held-out 400
+(not used for selection), paired against graph 28k: calm 70→80, wind 0→54,
+lateral 23→47, back 1→32 of 80; one case lost overall. Method and negative
+results in [Claude results](claude-results-20261109.md). Next: a better labeller
+for strong shoves and mixed pushes (multi-step/crossover recovery); the student
+has caught up with the current balance teacher. GPU hold resumes 08:00 on 10
+November (see AGENTS.md). Earlier text below predates these results.
 
 # Current status — 9 November 2026, Claude handoff
 

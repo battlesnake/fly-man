@@ -2,9 +2,11 @@
 
 ## GPU update — 10 November 2026, 05:25
 
-The user wrote: "run on CPU now since GPU isn't available until 0100". No GPU
-work from now until **01:00 Europe/Tallinn** (night of 10/11 November) unless the
-user says otherwise. CPU work under aira continues.
+The user wrote: "run on CPU now since GPU isn't available until 0100" and then
+"(GPU hours: 0100-0800)". Standing GPU window: **01:00–08:00 Europe/Tallinn**,
+overnight `--gpu` path, jobs bounded to release the device before 08:00. No
+daytime GPU (the 9 November desktop-lockup hold still applies outside the
+window). The 05:25 request was CPU-only, so no GPU was used after it that night.
 
 ## GPU re-authorised tonight — 10 November 2026, 01:37, until 08:00 (superseded at 05:25)
 

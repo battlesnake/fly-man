@@ -202,3 +202,21 @@ A real GPU smoke test (one PPO iteration, 256 worlds) passed at 01:21:
 
 Working launch (started 01:22):
 `systemd-run --user --collect --unit hf-night-20261112 -p RuntimeMaxSec=25200 -p Environment=PATH=$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin -p Environment=LD_LIBRARY_PATH=/usr/lib/wsl/lib -p WorkingDirectory=$PWD -p StandardOutput=append:<night>/stdout.log -p StandardError=append:<night>/stdout.log .venv/bin/python -m scripts.night_orchestrator --tier T1 --out <night>`
+
+Gates and the main-run OOM (12 November, 01:22–01:56):
+- **Warm-up:** passed, 747 decisions/s.
+- **Gate A:**
+  - 256 worlds: 742 decisions/s, 2.30 GB of VRAM.
+  - 512 worlds: 1,099 decisions/s, 2.95 GB.
+  - 1024 worlds: failed (returncode 1).
+- **Gate B (Warp vs native, 10 pairs):** passed. Back 4 vs 5, calm 10 vs 10, lateral 7 vs 5, wind 5 vs 6.
+- **Main T1 at 512 worlds:** failed at iteration 8 on both attempts. In the first actor update after critic warm-up, `torch.sparse.mm` with 4,096-sample minibatches needed 600 MiB above the 2 GB PyTorch cap. Neither check could catch this:
+  - The gate stages only ran critic iterations.
+  - The CPU dry run has no cap.
+
+  Halving the learning rate on restart could not help.
+- **Fix:** the `--minibatch` default is now 1024 in `gpu_tracker` and `gpu_ppo`. A GPU smoke test at 512 worlds with critic warm-up 1 gave:
+  - KL 0.0067, then 0.0018, at lr 1e-6
+  - 3.72 GB of VRAM
+  - 3.4 GB host peak
+- **Relaunch at 01:56:** with `--skip-gates 256,512` (a new option), into a fresh folder. The gate report was copied to `gates-report.json`, and the failed attempts are kept in `night-20261112-gates-oom/`.

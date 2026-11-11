@@ -232,6 +232,13 @@ class Night:
                 start = now()
             self.say(waiting_until=start.isoformat())
             time.sleep(max(0., (start-now()).total_seconds()))
+        if a.skip_gates:  # gates already passed earlier tonight (report in a previous folder)
+            self.passing = sorted(a.skip_gates)
+            self.say(decision=f'gates skipped (passed earlier): main at {self.passing[-1]} worlds')
+            self.main_run(self.passing[-1])
+            self.report['finished'] = now().isoformat(); self.save()
+            self.say(finished=True)
+            return
         worlds = None if a.force_t3 else self.gate_a()
         gate = self.report.get('gate_a', {})
         if worlds is None and a.tier == 'T1' and any(r['passed'] for r in gate.values()):
@@ -263,6 +270,8 @@ def main():
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--eval-workers', type=int, default=4)
     p.add_argument('--dry-main-seconds', type=int, default=300)
+    p.add_argument('--skip-gates', type=lambda s: [int(x) for x in s.split(',')], default=None,
+                   help='world counts that passed Gate A/B earlier tonight; run main at the largest')
     p.add_argument('--force-t3', action='store_true', help='skip the gates and run the T3 fallback (testing)')
     p.add_argument('--tier', choices=('T1', 'T2'), default='T2', help='main run when Gate A passes')
     p.add_argument('--bank', default='/home/mark/tmp/human-fly/claude/clip-bank/bank.npz')

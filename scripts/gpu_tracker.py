@@ -46,7 +46,7 @@ def main():
     p.add_argument('--log-std', type=float, default=-3.)
     p.add_argument('--anchor', type=float, default=.1)
     p.add_argument('--epochs', type=int, default=4)
-    p.add_argument('--minibatch', type=int, default=4096)
+    p.add_argument('--minibatch', type=int, default=1024)  # 4096 OOMs the 2 GB torch cap in the actor update (night 12 Nov)
     p.add_argument('--target-kl', type=float, default=.02)
     p.add_argument('--clip', type=float, default=.2)
     p.add_argument('--gamma', type=float, default=.98)

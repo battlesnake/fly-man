@@ -390,3 +390,21 @@ tracker (MuscleMimic/KINESIS style: ~1e8 samples) on physics-consistent
 references. Native CPU runs ~400 decisions/s; the MuJoCo Warp backend measured
 ~2,000-9,000 decisions/s at 64-1,024 worlds (random-stub, 8 November) but is not
 qualified for sustained runs (telemetry hangs, float32 drift vs native).
+
+## 13. PPO with an adaptive per-kind curriculum (10-11 November, CPU, 6 h; negative)
+
+`ppo_finetune --adaptive .5`: each disturbance kind's difficulty is moved after
+every iteration towards 50% falls; lr 5e-6, head weight 0.05, from `graph-bal2x`,
+3,263 iterations / 5.0M steps. The curriculum held each kind near 50% falls
+throughout (jab 0.63-0.80, shove 0.29-0.35, wind 1.9-2.6) but difficulty never
+trended upward, i.e. no measurable robustness gain during training; calm 0
+falls in ~1,200 episodes; head acceleration 6.30 → 5.75 m/s^2, anchor drift
+0.0006 → 0.008. n20 selection, paired against `graph-bal2x`: calm 20 → 20,
+wind 15 → 8 (gained 2, lost 9), lateral 14 → 16 (2, 0), back 10 → 6 (0, 4),
+mixed 0 → 0. Net worse. Both runs with the head cost show the same pattern
+(lateral up, wind and back down); the control without it was neutral. A likely
+reason is that penalising fore-aft head acceleration suppresses the sagittal
+corrective motion that wind and back pushes need; untested.
+
+Conclusion for PPO on native CPU physics at ~250 steps/s: three 6-hour runs
+(13.8M steps in total) gave no robust gain over the DAgger-trained student.

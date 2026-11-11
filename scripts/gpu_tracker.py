@@ -54,6 +54,7 @@ def main():
     p.add_argument('--push-difficulty', type=float, default=.3)
     p.add_argument('--seed', type=int, default=81112101)
     p.add_argument('--seconds', type=float, default=600.)
+    p.add_argument('--deadline', type=float, default=float('inf'), help='absolute stop time, unix seconds (night window; unaffected by queueing)')
     p.add_argument('--iterations', type=int, default=10**9)
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--warp-limit', type=float, default=4.5e9)
@@ -196,6 +197,8 @@ def main():
         tracker.load_state_dict(s['tracker']); critic.load_state_dict(s['critic']); log_std.data.copy_(s['log_std'])
         popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
         it, total = s['iteration'], s['steps']
+        for g in popt.param_groups:  # --lr governs a resumed run (night restart at half rate)
+            g['lr'] = a.lr
     else:
         (a.out/'config.json').write_text(json.dumps(dict({k: str(v) for k, v in vars(a).items()}, versions=versions,
                                                          ranges=ranges, templates=len(starts)), indent=1))
@@ -264,7 +267,7 @@ def main():
 
     clip_names = {i: next(r['clip'] for r in ranges if r['start'] <= f < r['end']) for i, (f, _) in enumerate(starts)}
     try:
-        while it < a.iterations and time.monotonic()-started < a.seconds:
+        while it < a.iterations and time.monotonic()-started < a.seconds and time.time() < a.deadline:
             t0 = time.monotonic()
             stats_ep.clear()
             rollout = collect(frontier, steps=a.steps, action_size=138, max_retained_bytes=8_000_000_000,

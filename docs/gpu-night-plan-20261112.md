@@ -96,3 +96,57 @@ Constraints carried over: GPU only 01:00–08:00 (device released by 07:45),
 ≤ 8 GB VRAM across all project processes (aim < 7 GB), every job under `aira
 confine`, training sources 10–39 only, development cases only for evaluation,
 no final tests.
+
+## Decision and daytime results (11 November, 12:30)
+
+**Tier: T1 (tracker PPO).** Every stage of the CPU dry run of
+`scripts/night_orchestrator.py --dry-run --tier T1` (Warp CPU device, 4/8
+worlds) completed in sequence: Gate A passed at both world counts (8 and 30
+decisions/s on CPU), Gate B ran, the main tracker run wrote
+`tracker-00008/00014.pt`, and the evaluator thread evaluated each checkpoint
+natively on the training and development banks. The T3 path was exercised up
+to its launch: it OOM-killed at the 4 GB dry-run cap. BC on four DAgger sets
+has peaked at 16–19 GB before, so T3 now reserves 20 GB; it was not
+re-run.
+
+Gate B on one pair in the dry run is not comparable with the 10-pair native
+baseline (calm 10/10, wind 6/10, lateral 5/10, back 5/10); the night run uses 10
+pairs. Earlier single-case Warp/native comparisons flip in both directions
+(chaotic divergence), which is why Gate B compares counts with ±3 tolerance.
+
+Zero-tracker baseline (graph-bal2x with zero reference weights; native; starts
+at 0, 1/3, 2/3 of each clip; "completed" = reached the clip end without a fall
+or mean marker error > 0.4 m):
+
+| Bank | Clips completed | Mean completed fraction | Mean marker error |
+| --- | --- | --- | --- |
+| training (8 mocap clips × 3 starts + teacher walk) | stance 1/3, basketball 1/3, jab_right 1/3, teacher_walk 1/1, others 0/3 | walk 0.43, side_left 0.81, side_right 0.62, stance 0.64, basketball 0.53, dance_steps 0.45, jab_left 0.51, jab_right 0.70 | 0.22 m |
+| development (4 clips × 3 starts + teacher walk) | quick_side 1/3, teacher_walk 1/1, others 0/3 | quick_side 0.83, walking_other_subject 0.54, dance_other 0.48, tai_chi 0.37 | 0.20 m |
+
+No start falls: the balance walker stays up but walks its own gait, drifting
+off the reference until the 0.4 m loss limit. The night's success measure is
+completion and marker error rising above these numbers with teacher_walk held
+at 100%.
+
+Orchestrator changes from the dry run:
+- **Absolute deadline**: each trainer gets `--deadline` (unix time fixed
+  before aira admission). Previously every budget started after admission, so a
+  queued main run could hold the GPU past 07:30 (the runtime's own window
+  accepts until 08:15).
+- **Restart once** on failure, resuming `ppo.pt` at half the learning rate and
+  the next smaller passing world count. `--lr` now overrides the saved optimiser
+  rate on resume.
+- **T1 VRAM headroom**: the tracker carries ~0.3–0.5 GB more than the Gate A
+  probe (384 reset templates, clip bank), so T1 uses only world counts that
+  measured < 6.3 GB. If none qualify but some passed 7 GB, the night runs T2.
+- Reservations sized from the dry-run peaks: Warp stages peak 2.0–2.6 GB on
+  CPU, native tracker evaluation 1.6 GB (2,560 MB reserved); night GPU stages
+  8 GB, main 10 GB, T3 20 GB.
+
+Deviation from the tracker design above: episodes end at the clip's end
+(truncated, value-bootstrapped) rather than continuing into the walking
+cycle; teacher_walk is about a third of the reset frames, so walking is
+still trained. Clip-to-walk transitions are a later change.
+
+Launch (from the evening; the orchestrator itself waits for 01:00):
+`.venv/bin/python -m scripts.night_orchestrator --tier T1 --out /home/mark/tmp/human-fly/claude/night-20261112`

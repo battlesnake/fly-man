@@ -49,6 +49,7 @@ def main():
     p.add_argument('--difficulty', type=float, default=.5, help='initial per-kind difficulty')
     p.add_argument('--seed', type=int, default=81112001)
     p.add_argument('--seconds', type=float, default=600., help='wall budget for this process')
+    p.add_argument('--deadline', type=float, default=float('inf'), help='absolute stop time, unix seconds (night window; unaffected by queueing)')
     p.add_argument('--iterations', type=int, default=10**9)
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--warp-limit', type=float, default=4.5e9, help='Warp allocator cap, bytes (cuda)')
@@ -159,6 +160,8 @@ def main():
         policy.load_state_dict(s['policy']); critic.load_state_dict(s['critic'])
         popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
         it, total, kinds = s['iteration'], s['steps'], s['kinds']
+        for g in popt.param_groups:  # --lr governs a resumed run (night restart at half rate)
+            g['lr'] = a.lr
     else:
         (a.out/'config.json').write_text(json.dumps(dict({k: str(v) for k, v in vars(a).items()},
                                                          versions=versions, starts=starts), indent=1))
@@ -212,7 +215,7 @@ def main():
                    a.out/f'student-{tag}.pt')
 
     try:
-        while it < a.iterations and time.monotonic()-started < a.seconds:
+        while it < a.iterations and time.monotonic()-started < a.seconds and time.time() < a.deadline:
             t0 = time.monotonic()
             finished.clear()
             rollout = collect(frontier, steps=a.steps, action_size=138, max_retained_bytes=8_000_000_000,

@@ -133,6 +133,7 @@ def main():
     p.add_argument('--init', default=None, help='initialise weights from a CommonStudent checkpoint')
     p.add_argument('--cache', type=Path, default=Path('/home/mark/tmp/human-fly/claude/bc-cache'))
     p.add_argument('--seconds', type=float, default=1e9, help='stop and checkpoint after this wall time')
+    p.add_argument('--deadline', type=float, default=float('inf'), help='absolute stop time, unix seconds (night window; unaffected by queueing)')
     a = p.parse_args()
     device = os.environ.get('HUMAN_FLY_DEVICE', 'cpu')
     torch.set_num_threads(a.threads)
@@ -198,7 +199,7 @@ def main():
         os.replace(ckpt_path.with_suffix('.tmp'), ckpt_path)
 
     started, data_time, last = time.monotonic(), 0., time.monotonic()
-    while updates < a.updates and time.monotonic()-started < a.seconds:
+    while updates < a.updates and time.monotonic()-started < a.seconds and time.time() < a.deadline:
         t0 = time.monotonic()
         x, y = loader.batch(a.batch, device)
         data_time += time.monotonic()-t0

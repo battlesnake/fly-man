@@ -909,3 +909,16 @@ This avoids competing with Claude and does not revoke Claude's existing project
 work authorization. Timers were not disabled; stale messages must respect the
 ownership hold. No active job needed stopping. Both retained checkpoint hashes
 were checked while indexing evidence; pins/finals and original failures preserved.
+
+## 11 November 2026, 12:30 — GPU night pipeline ready (Claude)
+
+Daytime CPU preparation for the 12 November 01:00–08:00 GPU window is complete;
+details, tier decision and baselines in `docs/gpu-night-plan-20261112.md`
+("Decision and daytime results"). Tier T1: Warp tracker PPO from graph-bal2x with
+zero-initialised reference inputs. Every stage of the orchestrator's CPU dry run
+completed, gates through to native checkpoint evaluation. The zero-tracker native baseline completes 4 of 25 training-bank starts
+and 2 of 13 development starts (teacher walk 100%, no falls, mean marker error
+0.20–0.22 m). Added an absolute deadline fixed before aira admission, one
+restart at half rate, and T1 VRAM headroom. Results of experiments earlier in
+the day (head cost, adaptive curriculum, clip probe) are in
+`docs/claude-results-20261109.md` §11–13.

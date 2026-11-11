@@ -66,18 +66,21 @@ class Night:
         start, stop = t.replace(hour=1, minute=0, second=0), t.replace(hour=7, minute=45, second=0)
         return start <= t and t+timedelta(minutes=minutes) <= stop+timedelta(minutes=1)
 
-    def gpu(self, name, args, seconds, reserve='12G'):
+    def gpu(self, name, args, seconds, reserve='8G'):
         """Run one GPU (or, dry run, CPU) stage; returns (returncode, wall seconds)."""
         if not self.window_ok(seconds/60):
             self.say(stage=name, refused='outside 01:00-07:45 or would overrun 07:45')
             return None, 0
         if self.a.dry_run:
-            cmd = ['aira', 'confine', '--memory-reserve', '8G', '--name', f'hf-dry-{name}',
+            cmd = ['aira', 'confine', '--memory-reserve', '4G' if reserve != '20G' else reserve, '--name', f'hf-dry-{name}',
                    '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', *args]
         else:
             cmd = ['aira', 'confine', '--memory-reserve', reserve, '--name', f'hf-night-{name}',
                    '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', 'human_fly.runtime', '--gpu',
                    '--gpu-telemetry', 'inproc', '--seconds', str(int(seconds)+240), '--', CUDA_PY, '-m', *args]
+        if args[0] in ('scripts.gpu_ppo', 'scripts.gpu_tracker', 'scripts.train_bc'):
+            # Absolute stop time fixed before aira admission, so queueing cannot push GPU use later.
+            cmd += ['--deadline', str(round(time.time()+seconds))]
         started = time.monotonic()
         self.say(stage=name, start=' '.join(cmd))
         with (self.out/f'{name}.log').open('w') as f:
@@ -108,8 +111,10 @@ class Night:
             if not ok:
                 break
         self.report['gate_a'] = results; self.save()
-        passing = [w for w, r in results.items() if r['passed']]
-        return max(passing, key=lambda w: results[w]['decisions_per_s']) if passing else None
+        # T1 carries ~0.3-0.5 GB more than the Gate A probe (RSI templates, clip bank): keep 0.7 GB headroom.
+        limit = 6.3 if self.a.tier == 'T1' else 7.
+        self.passing = sorted(w for w, r in results.items() if r['passed'] and r['device_used_gb'] < limit)
+        return max(self.passing, key=lambda w: results[w]['decisions_per_s']) if self.passing else None
 
     def gate_b(self):
         folder = self.out/'gate-b'
@@ -139,7 +144,7 @@ class Night:
                 if self.a.tier == 'T1':
                     rc = 0
                     for bank, tag in ((self.a.bank, 'train'), (self.a.dev_bank, 'dev')):
-                        cmd = ['aira', 'confine', '--memory-reserve', '3G', '--name', f'hf-night-eval-{ck.stem}-{tag}',
+                        cmd = ['aira', 'confine', '--memory-reserve', '2560M', '--name', f'hf-night-eval-{ck.stem}-{tag}',
                                '--timeout', '2h', '--', CPU_PY, '-m', 'scripts.eval_tracker', '--tracker', str(ck),
                                '--bank', bank, '--out', str(target/tag)]
                         with (self.out/'native-eval.log').open('a') as f:
@@ -166,27 +171,42 @@ class Night:
         tier = self.a.tier
         folder = self.out/f'main-{tier.lower()}'
         end = now()+timedelta(seconds=self.a.dry_main_seconds) if self.a.dry_run else at(self.a.main_end)
-        seconds = max(60, (end-now()).total_seconds()-120)
         stop = threading.Event()
         evaluator = threading.Thread(target=self.evaluator, args=(folder, stop), daemon=True)
         evaluator.start()
-        common = ['--out', str(folder), '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
-                  '--templates', str(self.a.templates), '--seconds', str(int(seconds)), '--save-minutes', str(self.a.save_minutes)]
-        if tier == 'T1':
-            args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank, *common]
-        else:
-            args = ['scripts.gpu_ppo', '--init', STUDENT, *common]
-        rc, wall = self.gpu(f'main-{tier.lower()}', args, seconds+60, reserve='14G')
+        attempts = []
+        lr = 1e-5 if tier == 'T1' else 5e-6
+        for attempt in range(2):  # plan: on failure restart once from the last checkpoint (ppo.pt) at half rate
+            seconds = (end-now()).total_seconds()-120
+            if seconds < 600 and attempt:
+                break
+            seconds = max(60, seconds)
+            common = ['--out', str(folder), '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
+                      '--seconds', str(int(seconds)), '--save-minutes', str(self.a.save_minutes), '--lr', str(lr)]
+            if tier == 'T1':
+                args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank,
+                        '--templates', str(self.a.tracker_templates), *common]
+            else:
+                args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
+            rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='10G')
+            attempts.append(dict(lr=lr, worlds=worlds, returncode=rc, wall=round(wall)))
+            if rc in (0, None):
+                break
+            lr /= 2
+            smaller = [w for w in getattr(self, 'passing', []) if w < worlds]
+            worlds = max(smaller) if smaller else worlds  # a VRAM or memory failure should not repeat
+            self.say(stage='main', restart=f'returncode {rc}: resuming from ppo.pt at lr {lr}, {worlds} worlds')
         stop.set()
         evaluator.join(timeout=3*3600)
-        self.report['main'] = dict(tier=tier, worlds=worlds, returncode=rc, wall=round(wall)); self.save()
+        self.report['main'] = dict(tier=tier, worlds=worlds, attempts=attempts); self.save()
 
     def fallback_t3(self):
         seconds = (at(self.a.main_end)-now()).total_seconds()-300 if not self.a.dry_run else 120
         rc, wall = self.gpu('fallback-t3', ['scripts.train_bc', '--kind', 'graph', '--out', str(self.out/'t3-bc'),
-                            '--device', self.device(), '--init', STUDENT, '--updates', '20000',
+                            '--init', STUDENT, '--updates', '20000',  # device from HUMAN_FLY_DEVICE (runtime)
                             '--extra', *[f'/home/mark/tmp/human-fly/claude/dagger/bal-r{i}' for i in (1, 2, 3, 4)],
-                            '--extra-fraction', '0.8', '--seconds', str(int(seconds))], seconds)
+                            '--extra-fraction', '0.8', '--seconds', str(int(seconds))], seconds,
+                            reserve='20G')  # BC on four DAgger sets peaked 16-19 GB host memory
         self.report['main'] = dict(tier='T3', returncode=rc, wall=round(wall)); self.save()
 
     def run(self):
@@ -195,7 +215,13 @@ class Night:
             start = at('01:00')
             self.say(waiting_until=start.isoformat())
             time.sleep(max(0., (start-now()).total_seconds()))
-        worlds = self.gate_a()
+        worlds = None if a.force_t3 else self.gate_a()
+        gate = self.report.get('gate_a', {})
+        if worlds is None and a.tier == 'T1' and any(r['passed'] for r in gate.values()):
+            self.passing = sorted(w for w, r in gate.items() if r['passed'])
+            worlds = max(self.passing, key=lambda w: gate[w]['decisions_per_s'])
+            a.tier = 'T2'
+            self.say(decision=f'no world count leaves T1 VRAM headroom: T2 at {worlds} worlds')
         if worlds is None:
             self.say(decision='no world count passed Gate A: fallback T3')
             self.fallback_t3()
@@ -215,10 +241,12 @@ def main():
     p.add_argument('--gate-b-pairs', type=int, default=10)
     p.add_argument('--steps', type=int, default=32)
     p.add_argument('--templates', type=int, default=64)
+    p.add_argument('--tracker-templates', type=int, default=384, help='T1 reference-state starts (~0.75 MB each on the device)')
     p.add_argument('--main-end', default='07:30')
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--eval-workers', type=int, default=4)
     p.add_argument('--dry-main-seconds', type=int, default=300)
+    p.add_argument('--force-t3', action='store_true', help='skip the gates and run the T3 fallback (testing)')
     p.add_argument('--tier', choices=('T1', 'T2'), default='T2', help='main run when Gate A passes')
     p.add_argument('--bank', default='/home/mark/tmp/human-fly/claude/clip-bank/bank.npz')
     p.add_argument('--dev-bank', default='/home/mark/tmp/human-fly/claude/clip-bank/dev-bank.npz')

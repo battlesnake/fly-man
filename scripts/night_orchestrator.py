@@ -66,7 +66,7 @@ class Night:
         start, stop = t.replace(hour=1, minute=0, second=0), t.replace(hour=7, minute=45, second=0)
         return start <= t and t+timedelta(minutes=minutes) <= stop+timedelta(minutes=1)
 
-    def gpu(self, name, args, seconds, reserve='5G', deadline=None):
+    def gpu(self, name, args, seconds, reserve='7G', deadline=None):
         """Run one GPU (or, dry run, CPU) stage; returns (returncode, wall seconds).
         deadline: absolute stop time for trainers, fixed before aira admission; default the
         window end (07:40), so a queued gate keeps its full --seconds but never overruns."""
@@ -202,7 +202,7 @@ class Night:
                         '--templates', str(self.a.tracker_templates), *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
-            rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='6G',
+            rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='7G',
                                 deadline=time.time()+seconds+60)
             attempts.append(dict(lr=lr, worlds=worlds, returncode=rc, wall=round(wall)))
             if rc in (0, None):
@@ -228,6 +228,8 @@ class Night:
         a = self.a
         if not a.dry_run:
             start = at('01:00')
+            if self.window_ok(30):  # relaunched inside the window: start now, not tomorrow
+                start = now()
             self.say(waiting_until=start.isoformat())
             time.sleep(max(0., (start-now()).total_seconds()))
         worlds = None if a.force_t3 else self.gate_a()

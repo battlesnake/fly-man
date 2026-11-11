@@ -179,3 +179,26 @@ deadline-bounded):
 `systemd-run --user --collect --unit hf-night-20261112 -p RuntimeMaxSec=46800 -p WorkingDirectory=$PWD -p StandardOutput=append:<night>/stdout.log -p StandardError=append:<night>/stdout.log .venv/bin/python -m scripts.night_orchestrator --tier T1 --out <night>`
 Stop it with `systemctl --user stop hf-night-20261112` (this unit only) or the
 `HOLD` file. A reboot still ends it.
+
+Night start failures (12 November, 01:00–01:22). The unit started on time,
+then failed twice before any GPU work. (1) A systemd user unit's PATH lacks
+`~/.local/bin`, so `aira` was not found (the orchestrator crashed at 01:00).
+(2) After a relaunch, `load_warp` asserted that `LD_LIBRARY_PATH` starts
+with `/usr/lib/wsl/lib`. The variable is not set in the interactive shell
+either; the earlier CUDA-venv smoke test ran on CPU, which skips the check.
+Gate A then failed in one second and the orchestrator fell through to T3. I
+stopped the unit while T3 was still queued for memory admission, so no T3
+work ran. Fixes:
+- The orchestrator now starts at once when relaunched inside the window. It
+  used to wait for the next day's 01:00.
+- The unit environment sets `PATH=$HOME/.local/bin:...` and
+  `LD_LIBRARY_PATH=/usr/lib/wsl/lib`.
+- GPU stage reservations are raised from 5–6G to 7G.
+
+A real GPU smoke test (one PPO iteration, 256 worlds) passed at 01:21:
+- 548 decisions/s
+- 2.22 GB of VRAM in use
+- 4.8 GB host peak (91 % of the old 5G reservation)
+
+Working launch (started 01:22):
+`systemd-run --user --collect --unit hf-night-20261112 -p RuntimeMaxSec=25200 -p Environment=PATH=$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin -p Environment=LD_LIBRARY_PATH=/usr/lib/wsl/lib -p WorkingDirectory=$PWD -p StandardOutput=append:<night>/stdout.log -p StandardError=append:<night>/stdout.log .venv/bin/python -m scripts.night_orchestrator --tier T1 --out <night>`

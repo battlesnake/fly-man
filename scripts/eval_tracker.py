@@ -1,0 +1,111 @@
+"""Native evaluation of a motion tracker (GPU night plan P7, T1).
+
+For each clip in a bank (training bank, or the evaluation-only development bank
+from build_clip_bank --development), the native review world starts at clip
+frames 0, 1/3 and 2/3 of the way through (reference-state initialisation, the
+bank's free-root qpos/qvel and activation), and the tracker runs until the clip's
+end (teacher_walk: up to --walk-seconds). Reported per clip and start: fall,
+reference lost (mean marker error > --max-error), mean marker error, fraction of
+the clip completed. --tracker zero evaluates graph-bal2x with zero reference
+weights, the tracker's step-0 baseline.
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--tracker', required=True, help='tracker-*.pt or "zero"')
+    p.add_argument('--init', default='artifacts/claude/bc/graph-bal2x/checkpoint.pt')
+    p.add_argument('--bank', default='/home/mark/tmp/human-fly/claude/clip-bank/bank.npz')
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--max-error', type=float, default=.4)
+    p.add_argument('--walk-seconds', type=float, default=10.)
+    a = p.parse_args()
+    import mujoco
+    import torch
+    from human_fly.common_native_review import ReviewWorld, raw_input
+    from human_fly.free_teacher import Measurement
+    from human_fly.mocap_learning import InvalidPhysics
+    from human_fly.reference_features import FUTURE, ReferenceStudent, imitation_reward, policy_features, pose
+    from scripts.eval_student import load_student
+    torch.set_num_threads(4)
+    z = np.load(a.bank)
+    ranges = json.loads(str(z['ranges']))
+    table = {k: torch.tensor(z[k]) for k in ('pose', 'yaw', 'joints')}
+    student = load_student(a.init)
+    tracker = ReferenceStudent(student)
+    if a.tracker != 'zero':
+        saved = torch.load(a.tracker, map_location='cpu', weights_only=False)
+        tracker.load_state_dict(saved['tracker'])
+    tracker.eval()
+    gi = student.group_index.numpy()
+    world = ReviewWorld()
+    model = world.model
+    floor = float(z['floor'])
+    future = torch.tensor(FUTURE)
+    rows_out = []
+    for r in ranges:
+        length = r['end']-r['start']
+        if r['clip'] == 'teacher_walk':
+            length = min(length, int(a.walk_seconds/.02)+max(FUTURE)+5)
+        for frac in (0., 1/3, 2/3):
+            if r['clip'] == 'teacher_walk' and frac > 0:
+                continue
+            f0 = r['start']+int(frac*(length-max(FUTURE)-20))
+            end = r['start']+length
+            ticks = end-f0-max(FUTURE)-5
+            if ticks < 10:
+                continue
+            world.scheduled_force, world.scheduled_bodies = np.zeros((ticks+10, 3)), ['thoracic1']*(ticks+10)
+            mujoco.mj_resetData(model, world.data)
+            world.data.qpos[:], world.data.qvel[:], world.data.act[:] = z['qpos'][f0], z['qvel'][f0], z['act']
+            mujoco.mj_forward(model, world.data)
+            world.measurement = Measurement.capture(world.data, world.key_ids, world.pelvis_id)
+            world.origin_time = world.rollout_start = float(world.data.time)
+            world.restart_monitor()
+            errs, fell, lost, done = [], False, False, 0
+            for t in range(ticks):
+                markers = torch.tensor(world.view.xpos[world.marker_ids][None])
+                yaw, _ = pose(markers, torch.tensor(world.view.xmat[world.pelvis_id][None]),
+                              torch.tensor(world.data.qvel[None, :3]), floor)
+                rows = torch.minimum(f0+t+future, torch.tensor(end-1))[None]
+                ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, yaw.float())
+                raw = torch.from_numpy(raw_input(world))[None]
+                with torch.no_grad():
+                    u = tracker.pre_tanh(raw, ref)[0].numpy()
+                try:
+                    world.step(np.clip(np.tanh(u)[gi].astype(np.float64), -1, 1))
+                except InvalidPhysics:
+                    fell = True; break
+                if world.first_failure is not None:
+                    fell = True; break
+                markers = torch.tensor(world.view.xpos[world.marker_ids][None])
+                _, feats = pose(markers, torch.tensor(world.view.xmat[world.pelvis_id][None]),
+                                torch.tensor(world.data.qvel[None, :3]), floor)
+                row = min(f0+t+1, end-1)
+                _, _, err = imitation_reward(feats.float(), torch.tensor(world.data.qpos[None, 7:]).float(),
+                                             table['pose'][row][None], table['joints'][row][None], torch.tensor([False]))
+                errs.append(float(err[0]))
+                done = t+1
+                if err[0] > a.max_error:
+                    lost = True; break
+            rows_out.append(dict(clip=r['clip'], start_fraction=round(frac, 2), ticks=ticks, completed=round(done/ticks, 3),
+                                 fell=fell, lost=lost, mean_marker_error_m=round(float(np.mean(errs)), 4) if errs else None))
+            print(json.dumps(rows_out[-1]), flush=True)
+    a.out.mkdir(parents=True, exist_ok=True)
+    summary = {}
+    for r in rows_out:
+        s = summary.setdefault(r['clip'], dict(starts=0, completed=0, mean_fraction=0.))
+        s['starts'] += 1; s['completed'] += r['completed'] >= .999; s['mean_fraction'] += r['completed']
+    for s in summary.values():
+        s['mean_fraction'] = round(s['mean_fraction']/s['starts'], 3)
+    (a.out/'report.json').write_text(json.dumps(dict(tracker=a.tracker, bank=a.bank, rows=rows_out, summary=summary), indent=1))
+    print(json.dumps(summary))
+
+
+if __name__ == '__main__':
+    main()

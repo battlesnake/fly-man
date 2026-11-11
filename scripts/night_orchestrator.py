@@ -126,14 +126,29 @@ class Night:
         self.say(stage='gate-b', **result)
 
     def evaluator(self, folder, stop):
-        """Native CPU evaluation of each new checkpoint on the 40 training mirrors."""
+        """Native CPU evaluation of each new checkpoint: T2 students on the 40 training
+        mirrors; T1 trackers on the training and development clip banks."""
         done = set()
-        while not stop.is_set() or any(p.name not in done for p in folder.glob('student-*.pt')):
-            for ck in sorted(folder.glob('student-*.pt')):
+        pattern = 'tracker-*.pt' if self.a.tier == 'T1' else 'student-*.pt'
+        while not stop.is_set() or any(p.name not in done for p in folder.glob(pattern)):
+            for ck in sorted(folder.glob(pattern)):
                 if ck.name in done:
                     continue
                 done.add(ck.name)
                 target = self.out/'native-eval'/ck.stem
+                if self.a.tier == 'T1':
+                    rc = 0
+                    for bank, tag in ((self.a.bank, 'train'), (self.a.dev_bank, 'dev')):
+                        cmd = ['aira', 'confine', '--memory-reserve', '3G', '--name', f'hf-night-eval-{ck.stem}-{tag}',
+                               '--timeout', '2h', '--', CPU_PY, '-m', 'scripts.eval_tracker', '--tracker', str(ck),
+                               '--bank', bank, '--out', str(target/tag)]
+                        with (self.out/'native-eval.log').open('a') as f:
+                            rc |= subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+                    summary = {tag: json.loads((target/tag/'report.json').read_text())['summary']
+                               for tag in ('train', 'dev') if (target/tag/'report.json').exists()}
+                    self.say(stage='native-eval', checkpoint=ck.name, returncode=rc, summary=summary)
+                    self.report.setdefault('native_eval', {})[ck.name] = summary; self.save()
+                    continue
                 cmd = ['aira', 'confine', '--memory-reserve', '7G', '--name', f'hf-night-eval-{ck.stem}',
                        '--timeout', '2h', '--', CPU_PY, '-m', 'scripts.eval_student', '--checkpoint', str(ck),
                        '--out', str(target), '--conditions', 'calm,wind,lateral,back',
@@ -148,19 +163,23 @@ class Night:
                 pass
 
     def main_run(self, worlds):
-        folder = self.out/'main-t2'
+        tier = self.a.tier
+        folder = self.out/f'main-{tier.lower()}'
         end = now()+timedelta(seconds=self.a.dry_main_seconds) if self.a.dry_run else at(self.a.main_end)
         seconds = max(60, (end-now()).total_seconds()-120)
         stop = threading.Event()
         evaluator = threading.Thread(target=self.evaluator, args=(folder, stop), daemon=True)
         evaluator.start()
-        rc, wall = self.gpu('main-t2', ['scripts.gpu_ppo', '--init', STUDENT, '--out', str(folder),
-                            '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
-                            '--templates', str(self.a.templates), '--seconds', str(int(seconds)),
-                            '--save-minutes', str(self.a.save_minutes)], seconds+60, reserve='14G')
+        common = ['--out', str(folder), '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
+                  '--templates', str(self.a.templates), '--seconds', str(int(seconds)), '--save-minutes', str(self.a.save_minutes)]
+        if tier == 'T1':
+            args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank, *common]
+        else:
+            args = ['scripts.gpu_ppo', '--init', STUDENT, *common]
+        rc, wall = self.gpu(f'main-{tier.lower()}', args, seconds+60, reserve='14G')
         stop.set()
         evaluator.join(timeout=3*3600)
-        self.report['main'] = dict(tier='T2', worlds=worlds, returncode=rc, wall=round(wall)); self.save()
+        self.report['main'] = dict(tier=tier, worlds=worlds, returncode=rc, wall=round(wall)); self.save()
 
     def fallback_t3(self):
         seconds = (at(self.a.main_end)-now()).total_seconds()-300 if not self.a.dry_run else 120
@@ -200,6 +219,9 @@ def main():
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--eval-workers', type=int, default=4)
     p.add_argument('--dry-main-seconds', type=int, default=300)
+    p.add_argument('--tier', choices=('T1', 'T2'), default='T2', help='main run when Gate A passes')
+    p.add_argument('--bank', default='/home/mark/tmp/human-fly/claude/clip-bank/bank.npz')
+    p.add_argument('--dev-bank', default='/home/mark/tmp/human-fly/claude/clip-bank/dev-bank.npz')
     a = p.parse_args()
     Night(a).run()
 

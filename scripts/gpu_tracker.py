@@ -1,0 +1,335 @@
+"""Motion-tracker PPO in batched Warp physics (GPU night plan, tier T1).
+
+Policy: human_fly.reference_features.ReferenceStudent around graph-bal2x (the
+fly-graph student plus zero-initialised reference inputs, so step 0 is exactly
+the balance-trained walker). Episodes start at a random frame of a training
+clip (reference-state initialisation from the clip bank, scripts/build_clip_bank)
+and last until the clip's end, a fall, or a mean marker error above
+--max-error metres (early termination). Reward: imitation_reward (pelvis-relative
+heading-frame markers, joints, pelvis velocity and height, alive). Optional small
+random pushes (episode_spec at --push-difficulty). PPO in pre-tanh 138-group
+space as in ppo_finetune/gpu_ppo, with a weak anchor to the initial student.
+
+--device cpu for daytime smoke tests; cuda:0 only under human_fly.runtime --gpu.
+Checkpoints: ppo.pt (resumable) and tracker-<iteration>.pt.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import time
+
+import numpy as np
+
+
+def load_bank(path, dev):
+    import torch
+    z = np.load(path)
+    ranges = json.loads(str(z['ranges']))
+    t = {k: torch.tensor(z[k], device=dev) for k in ('pose', 'yaw', 'joints')}
+    return z, ranges, t
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--init', default='artifacts/claude/bc/graph-bal2x/checkpoint.pt')
+    p.add_argument('--bank', default='/home/mark/tmp/human-fly/claude/clip-bank/bank.npz')
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--device', default='cpu')
+    p.add_argument('--worlds', type=int, default=8)
+    p.add_argument('--steps', type=int, default=32)
+    p.add_argument('--templates', type=int, default=32)
+    p.add_argument('--lr', type=float, default=1e-5)
+    p.add_argument('--critic-lr', type=float, default=3e-4)
+    p.add_argument('--critic-warmup', type=int, default=8)
+    p.add_argument('--log-std', type=float, default=-3.)
+    p.add_argument('--anchor', type=float, default=.1)
+    p.add_argument('--epochs', type=int, default=4)
+    p.add_argument('--minibatch', type=int, default=4096)
+    p.add_argument('--target-kl', type=float, default=.02)
+    p.add_argument('--clip', type=float, default=.2)
+    p.add_argument('--gamma', type=float, default=.98)
+    p.add_argument('--lam', type=float, default=.95)
+    p.add_argument('--max-error', type=float, default=.4)
+    p.add_argument('--push-difficulty', type=float, default=.3)
+    p.add_argument('--seed', type=int, default=81112101)
+    p.add_argument('--seconds', type=float, default=600.)
+    p.add_argument('--iterations', type=int, default=10**9)
+    p.add_argument('--save-minutes', type=float, default=15.)
+    p.add_argument('--warp-limit', type=float, default=4.5e9)
+    p.add_argument('--threads', type=int, default=4)
+    a = p.parse_args()
+    started = time.monotonic()
+    a.out.mkdir(parents=True, exist_ok=True)
+    from scripts.mjwarp_tools import load_warp, put_pinned_model
+    wp, mjw, versions = load_warp(a.device)
+    import mujoco
+    import torch
+    from torch import nn
+    from human_fly.batched_collector import Frontier, PolicyOutput, collect
+    from human_fly.common_native_review import ReviewWorld
+    from human_fly.free_balance_features import BalanceFeatures
+    from human_fly.reference_features import (FUTURE, REF_DIM, ReferenceStudent, imitation_reward, policy_features,
+                                              pose)
+    from human_fly.warp_batch import world_arrays
+    from human_fly.warp_resident_reset import ResidentResetBank
+    from human_fly.warp_training_backend import WarpTrainingBackend
+    from scripts.eval_student import load_student
+    from scripts.ppo_finetune import episode_spec, pre_tanh
+    torch.set_num_threads(a.threads)
+    cuda = a.device.startswith('cuda')
+    dev = torch.device('cuda' if cuda else 'cpu')
+    heartbeat = guard = None
+    if cuda:
+        from human_fly.vram_heartbeat import Heartbeat
+        from scripts.benchmark_mjwarp import AllocationBudget
+        heartbeat = Heartbeat(torch)
+        torch.cuda.set_per_process_memory_fraction(2_000_000_000/torch.cuda.get_device_properties(0).total_memory, 0)
+        wdev = wp.get_device(a.device)
+        guard = AllocationBudget(wdev.get_allocator(), int(a.warp_limit))
+        wp.set_device_allocator(wdev, guard); wp.set_mempool_release_threshold(wdev, 0)
+    rng = np.random.default_rng(a.seed)
+
+    z, ranges, table = load_bank(a.bank, dev)
+    world = ReviewWorld()
+    model = world.model
+    helper = BalanceFeatures(model)
+    wm, _ = put_pinned_model(model, mjw, wp)
+    # Reference-state initialisation frames: every 2nd frame, leaving room for the future window.
+    tail = max(FUTURE)+5
+    candidates = [(f, r['end']) for r in ranges for f in range(r['start'], r['end']-tail-10, 2)]
+    pick = rng.choice(len(candidates), size=min(a.templates, len(candidates)), replace=False)
+    starts = [candidates[i] for i in sorted(pick)]
+    template_arrays, first = None, None
+    for f, _ in starts:
+        d = mujoco.MjData(model)
+        d.qpos[:], d.qvel[:], d.act[:] = z['qpos'][f], z['qvel'][f], z['act']
+        mujoco.mj_fwdPosition(model, d); mujoco.mj_fwdVelocity(model, d)
+        one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
+        wp.synchronize()
+        arrays = {k: wp.to_torch(v).clone() for k, v in world_arrays(one, wp)}
+        template_arrays = {k: [v] for k, v in arrays.items()} if template_arrays is None else \
+            {k: template_arrays[k]+[arrays[k]] for k in arrays}
+        first = first or d
+    templates = {k: torch.cat(v) for k, v in template_arrays.items()}
+    start_row = torch.tensor([f for f, _ in starts], device=dev)
+    end_row = torch.tensor([e for _, e in starts], device=dev)
+    n = a.worlds
+    wd = mjw.put_data(model, first, nworld=n, nconmax=128, njmax=512)
+    wp.synchronize()
+    bank = ResidentResetBank(wp, mjw, wm, wd, templates, max_temporary_bytes=512_000_000)
+    chosen = torch.arange(n, device=dev) % len(starts)
+    bank.reset(torch.arange(n, device=dev), chosen)
+    names = [model.body(i).name for i in range(model.nbody)]
+
+    def schedules(indices):
+        forces, bodies = [], []
+        for _ in indices.tolist():
+            _, force, body = episode_spec(rng, a.push_difficulty, 1500)
+            forces.append(force[:1510]); bodies.append([names.index(b) for b in body[:1510]])
+        return (torch.tensor(np.asarray(forces), dtype=torch.float32, device=dev),
+                torch.tensor(np.asarray(bodies), dtype=torch.int64, device=dev))
+
+    def choose(indices):
+        c = torch.randint(0, len(starts), indices.shape, device=dev)
+        chosen[indices] = c
+        backend.horizons[indices] = (end_row[c]-start_row[c]-tail).clamp(1, 1500)
+        return c
+
+    f0, b0 = schedules(torch.arange(n))
+    commands = torch.tensor(np.repeat(np.asarray(world.command, np.float32)[None], n, 0), device=dev)
+    horizons = (end_row[chosen]-start_row[chosen]-tail).clamp(1, 1500)
+    backend = WarpTrainingBackend(
+        wp, mjw, wm, wd, bank, key_ids=list(world.key_ids), pelvis=helper.root, upper=helper.upper,
+        floor=helper.floor, mass=helper.mass,
+        fall_geoms=[model.geom(k).id for k in ('r_pelvis', 'l_pelvis', 'sacrum', 'skull')],
+        mean=torch.zeros(2289, device=dev), variance=torch.ones(2289, device=dev), commands=commands,
+        horizons=horizons, choose_templates=choose, force=f0, force_body=b0, choose_schedules=schedules)
+    marker_ids = torch.tensor(world.marker_ids, device=dev)
+    xpos, xmat, qpos, qvel = (wp.to_torch(getattr(wd, k)) for k in ('xpos', 'xmat', 'qpos', 'qvel'))
+    floor = float(z['floor'])
+    future = torch.tensor(FUTURE, device=dev)
+
+    def sim_state():
+        yaw, feats = pose(xpos[:, marker_ids].float(), xmat[:, helper.root].reshape(n, 9).float(), qvel[:, :3].float(), floor)
+        return yaw, feats, qpos[:, 7:].float()
+
+    def reference_rows():
+        base = start_row[chosen]+backend.ticks
+        return torch.minimum(base[:, None]+future[None], end_row[chosen][:, None]-1)
+
+    def ref_input(yaw):
+        return policy_features(table['pose'], table['yaw'], table['joints'], reference_rows(), yaw)
+
+    # Reference-input normalisation from the bank itself (heading difference 0).
+    all_rows = torch.arange(len(table['yaw']), device=dev)
+    rows = torch.minimum(all_rows[:, None]+future[None], torch.tensor(len(all_rows)-1, device=dev))
+    bank_ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, table['yaw'][all_rows])
+    ref_mean, ref_scale = bank_ref.mean(0), bank_ref.std(0).clamp_min(1e-2)
+
+    student = load_student(a.init)
+    tracker = ReferenceStudent(student, ref_mean.cpu(), ref_scale.cpu()).to(dev)
+    anchor = load_student(a.init).to(dev).eval()
+    for q in anchor.parameters():
+        q.requires_grad_(False)
+    log_std = nn.Parameter(torch.full((138,), a.log_std, device=dev))
+    gi = student.group_index.to(dev)
+
+    class TrackerCritic(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.net = nn.Sequential(nn.Linear(2304+REF_DIM+3, 512), nn.Tanh(), nn.Linear(512, 256), nn.Tanh(), nn.Linear(256, 1))
+
+        def forward(self, raw, ref, force):
+            x = torch.cat((torch.clamp((raw[:, :2289]-student.mean)/student.scale, -10, 10), raw[:, 2289:],
+                           torch.clamp((ref-ref_mean)/ref_scale, -10, 10), force/100.), 1)
+            return 10.*self.net(x)[:, 0]
+
+    critic = TrackerCritic().to(dev)
+    params = list(tracker.parameters())+[log_std]
+    popt = torch.optim.Adam(params, lr=a.lr)
+    copt = torch.optim.Adam(critic.parameters(), lr=a.critic_lr)
+    it, total = 0, 0
+    ckpt = a.out/'ppo.pt'
+    if ckpt.exists():
+        s = torch.load(ckpt, map_location=dev, weights_only=False)
+        tracker.load_state_dict(s['tracker']); critic.load_state_dict(s['critic']); log_std.data.copy_(s['log_std'])
+        popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
+        it, total = s['iteration'], s['steps']
+    else:
+        (a.out/'config.json').write_text(json.dumps(dict({k: str(v) for k, v in vars(a).items()}, versions=versions,
+                                                         ranges=ranges, templates=len(starts)), indent=1))
+    R = REF_DIM
+
+    def split(obs):
+        return obs[:, :2304], obs[:, 2304:2304+R], obs[:, 2304+R:]
+
+    stats_ep = []
+
+    class Env:
+        def obs(self):
+            yaw, _, _ = sim_state()
+            force = backend.force[backend.rows, backend.ticks.clamp_max(backend.force.shape[1]-1)]
+            return torch.cat((backend.observation, ref_input(yaw), force), 1)
+
+        def step(self, u):
+            _, _, fell, trunc = backend.step(torch.tanh(u)[:, gi])
+            yaw, feats, joints = sim_state()
+            row = torch.minimum(start_row[chosen]+backend.ticks, end_row[chosen]-1)
+            r, terms, err = imitation_reward(feats, joints, table['pose'][row], table['joints'][row], fell)
+            lost = (err > a.max_error) & ~fell
+            term = fell | lost
+            trunc = trunc & ~term
+            r = torch.where(lost, torch.full_like(r, -1.), r)
+            backend.needs_reset = term | trunc
+            done = torch.nonzero(term | trunc).flatten().tolist()
+            for i in done:
+                stats_ep.append((int(chosen[i]), bool(fell[i]), bool(lost[i]), int(backend.ticks[i])))
+            self.last_err = err
+            return self.obs(), r.to(torch.float32), term, trunc
+
+        def reset(self, indices):
+            backend.reset(indices)
+            return self.obs()[indices]
+
+    env = Env()
+
+    def mean_of(raw, ref):
+        return tracker.pre_tanh(raw, ref)
+
+    def act(obs, memory):
+        with torch.no_grad():
+            raw, ref, force = split(obs)
+            m = mean_of(raw, ref)
+            std = log_std.exp()
+            u = m+std*torch.randn_like(m)
+            logp = torch.distributions.Normal(m, std).log_prob(u).sum(-1)
+            v = critic(raw, ref, force)
+        return PolicyOutput(u, logp, v)
+
+    def value_fn(obs):
+        with torch.no_grad():
+            return critic(*split(obs))
+
+    frontier = Frontier(env.obs(), backend.ticks.clone(), torch.zeros(n, device=dev, dtype=torch.int64))
+    log = (a.out/'metrics.jsonl').open('a')
+    last_save = time.monotonic()
+
+    def save(tag):
+        torch.save(dict(tracker=tracker.state_dict(), critic=critic.state_dict(), log_std=log_std.detach(),
+                        popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total), ckpt.with_suffix('.tmp'))
+        os.replace(ckpt.with_suffix('.tmp'), ckpt)
+        torch.save(dict(init=a.init, tracker={k: v.detach().cpu() for k, v in tracker.state_dict().items()},
+                        iteration=it, steps=total), a.out/f'tracker-{tag}.pt')
+
+    clip_names = {i: next(r['clip'] for r in ranges if r['start'] <= f < r['end']) for i, (f, _) in enumerate(starts)}
+    try:
+        while it < a.iterations and time.monotonic()-started < a.seconds:
+            t0 = time.monotonic()
+            stats_ep.clear()
+            rollout = collect(frontier, steps=a.steps, action_size=138, max_retained_bytes=8_000_000_000,
+                              policy=act, value_fn=value_fn, backend=env, gamma=a.gamma, lam=a.lam)
+            frontier = rollout.frontier
+            if cuda:
+                torch.cuda.synchronize()
+            collect_s = time.monotonic()-t0
+            d = rollout.data
+            obs = d['observation'].reshape(-1, d['observation'].shape[-1])
+            u, old = d['action'].reshape(-1, 138), d['log_prob'].reshape(-1)
+            adv, ret = d['advantage'].reshape(-1), d['return'].reshape(-1)
+            nadv = (adv-adv.mean())/(adv.std()+1e-8)
+            m_total = len(obs); total += m_total
+            stats = dict(pl=0., vl=0., anchor=0., kl=0., clipfrac=0., k=0)
+            stop = False
+            t1 = time.monotonic()
+            for _ in range(a.epochs):
+                order = torch.randperm(m_total, device=dev)
+                for s0 in range(0, m_total, a.minibatch):
+                    idx = order[s0:s0+a.minibatch]
+                    raw, ref, force = split(obs[idx])
+                    vloss = .5*((critic(raw, ref, force)-ret[idx])/10.).square().mean()
+                    copt.zero_grad(); vloss.backward(); nn.utils.clip_grad_norm_(critic.parameters(), 1.); copt.step()
+                    stats['vl'] += float(vloss.detach())
+                    if it >= a.critic_warmup and not stop:
+                        m = mean_of(raw, ref)
+                        dist = torch.distributions.Normal(m, log_std.exp())
+                        logp = dist.log_prob(u[idx]).sum(-1)
+                        ratio = (logp-old[idx]).exp()
+                        surrogate = torch.min(ratio*nadv[idx], ratio.clamp(1-a.clip, 1+a.clip)*nadv[idx]).mean()
+                        with torch.no_grad():
+                            m0 = pre_tanh(anchor, raw)
+                        anchor_loss = (m-m0).square().mean()
+                        loss = -surrogate+a.anchor*anchor_loss
+                        popt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(params, .5); popt.step()
+                        with torch.no_grad():
+                            kl = float(((ratio-1)-(logp-old[idx])).mean())
+                        stats['kl'] += kl; stats['clipfrac'] += float(((ratio-1).abs() > a.clip).float().mean())
+                        stats['pl'] += float(-surrogate.detach()); stats['anchor'] += float(anchor_loss.detach())
+                        stop = kl > a.target_kl
+                    stats['k'] += 1
+            it += 1
+            by = {}
+            for c, fell, lost, ticks in stats_ep:
+                g = by.setdefault(clip_names[c], dict(n=0, fell=0, lost=0, ticks=0))
+                g['n'] += 1; g['fell'] += fell; g['lost'] += lost; g['ticks'] += ticks
+            k = max(stats.pop('k'), 1)
+            row = dict(iteration=it, steps=total, decisions_per_s=round(m_total/collect_s, 1), collect_s=round(collect_s, 2),
+                       update_s=round(time.monotonic()-t1, 2), reward_per_step=float(d['reward'].mean()),
+                       marker_err=round(float(env.last_err.mean()), 4), episodes=by,
+                       std=float(log_std.exp().mean()), ref_weight=float(tracker.ref_encoder.weight.abs().mean()),
+                       **{kk: round(v/k, 5) for kk, v in stats.items()}, wall=round(time.monotonic()-started))
+            if cuda:
+                free, tot = torch.cuda.mem_get_info()
+                row.update(device_used_gb=round((tot-free)/1e9, 3), warp_peak_gb=round(guard.peak/1e9, 3))
+            log.write(json.dumps(row)+'\n'); log.flush()
+            print(json.dumps(row), flush=True)
+            if time.monotonic()-last_save > 60*a.save_minutes:
+                save(f'{it:05d}'); last_save = time.monotonic()
+    finally:
+        save(f'{it:05d}')
+        if heartbeat is not None:
+            heartbeat.close()
+
+
+if __name__ == '__main__':
+    main()

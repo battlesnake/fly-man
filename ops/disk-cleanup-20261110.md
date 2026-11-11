@@ -33,3 +33,14 @@ before the originals were replaced by symlinks).
 
 After the cleanup the dependency trace was re-run: all worlds, resets and the
 student load cleanly, and the running PPO job was unaffected.
+
+**Follow-up, 11 November.** The dependency trace covered the pipelines but not
+the tests: three parity tests read native states from
+`artifacts/verification/full-recurrent-mobility-20261107/native` and
+`native-task-recorder-20261107`, both deleted. They now read regenerated, git-tracked
+fixtures in `tests/fixtures/` (`scripts/make_native_state_fixture.py`: three
+native states and 60 recorded native task rewards from training source 10).
+The legacy `mjwarp-native-fixture-20261102/fixture.npz` was also deleted; it is
+only used by `scripts.mjwarp_tools.fixture()`, which the handoff says not to use
+for new diagnostics, and can be regenerated with the script beside it. The full
+suite (399 tests, TMPDIR set) passes.

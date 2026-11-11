@@ -86,10 +86,17 @@ def main():
         act = torch.tensor(np.repeat(actions[t][None], 2, 0), device=dev, dtype=torch.float32)
         obs, _, term, trunc = backend.step(act)
         obs = obs.cpu().numpy()
-        drift.append(float(np.median(np.abs(obs[0]-raws[t+1])/np.maximum(np.abs(raws[t+1]), 1.))))
+        if term.any() or trunc.any():
+            report['warp_fall'] = dict(step=t+1, worlds=torch.nonzero(term).flatten().tolist(),
+                                       native_fell=world.first_failure is not None)
+            break
+        rel = np.abs(obs[0]-raws[t+1])/np.maximum(np.abs(raws[t+1]), 1.)
+        drift.append((float(np.median(rel)), float(np.percentile(rel, 90)), float(rel.max()),
+                      float(abs(obs[0][0]-raws[t+1][0]))))
         if split is None and not np.array_equal(obs[0], obs[1]):
             split = t
-    report.update(median_rel_drift_by_step=[round(x, 5) for x in drift], push_world_diverges_at_step=split,
+    report.update(drift_median_p90_max_heighterr={k+1: ['%.1e' % x for x in drift[k]] for k in range(0, len(drift), max(1, len(drift)//10))},
+                  push_world_diverges_at_step=split,
                   expected_divergence_step=5,
                   pelvis_height_native=float(raws[-1][0]), pelvis_height_warp=float(obs[0][0]))
     print(json.dumps(report, indent=1))

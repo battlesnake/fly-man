@@ -1,0 +1,208 @@
+"""GPU night orchestrator (docs/gpu-night-plan-20261112.md, P8).
+
+Stages: Gate A (throughput and VRAM telemetry with graph-bal2x PPO at several
+world counts), Gate B (graph-bal2x on 40 training-mirror cases in Warp, compared
+with native), main run (T2: GPU PPO of graph-bal2x until --main-end), with a
+CPU native evaluator of each new checkpoint in parallel; fallback T3 (GPU
+behaviour cloning) when no Warp world count passes Gate A.
+
+Safety: every GPU stage checks local Europe/Tallinn time first and refuses to
+start outside 01:00-07:45 (unless --dry-run); each GPU stage runs under
+`human_fly.runtime --gpu --gpu-telemetry inproc` (night window, device-wide
+cudaMemGetInfo heartbeat, fail-closed) inside `aira confine --timeout`, with
+its own --seconds budget computed from the actual launch time.
+
+--dry-run: CPU Warp device, tiny sizes, no clock waits or window checks, so
+the whole sequence can be exercised in the daytime.
+"""
+import argparse
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import subprocess
+import threading
+import time
+from zoneinfo import ZoneInfo
+
+ZONE = ZoneInfo('Europe/Tallinn')
+REPO = Path('/home/mark/claude/human-fly')
+CUDA_PY = '/home/mark/tmp/human-fly/venv-cuda/bin/python'
+CPU_PY = str(REPO/'.venv/bin/python')
+STUDENT = 'artifacts/claude/bc/graph-bal2x/checkpoint.pt'
+NATIVE_MIRRORS = 'artifacts/claude/eval/graph-bal2x-mirrors/report.json'
+
+
+def now():
+    return datetime.now(ZONE)
+
+
+def at(hhmm, after=None):
+    """Next occurrence of local hh:mm (today, or tomorrow if already past)."""
+    base = after or now()
+    h, m = (int(x) for x in hhmm.split(':'))
+    t = base.replace(hour=h, minute=m, second=0, microsecond=0)
+    return t if t > base-timedelta(minutes=1) else t+timedelta(days=1)
+
+
+class Night:
+    def __init__(self, a):
+        self.a, self.out = a, Path(a.out)
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.report = dict(started=now().isoformat(), dry_run=a.dry_run, stages=[])
+        self.log = (self.out/'orchestrator.log').open('a')
+
+    def say(self, **kw):
+        row = dict(time=now().isoformat(timespec='seconds'), **kw)
+        self.log.write(json.dumps(row)+'\n'); self.log.flush()
+        print(json.dumps(row), flush=True)
+
+    def save(self):
+        (self.out/'report.json').write_text(json.dumps(self.report, indent=1))
+
+    def window_ok(self, minutes):
+        if self.a.dry_run:
+            return True
+        t = now()
+        start, stop = t.replace(hour=1, minute=0, second=0), t.replace(hour=7, minute=45, second=0)
+        return start <= t and t+timedelta(minutes=minutes) <= stop+timedelta(minutes=1)
+
+    def gpu(self, name, args, seconds, reserve='12G'):
+        """Run one GPU (or, dry run, CPU) stage; returns (returncode, wall seconds)."""
+        if not self.window_ok(seconds/60):
+            self.say(stage=name, refused='outside 01:00-07:45 or would overrun 07:45')
+            return None, 0
+        if self.a.dry_run:
+            cmd = ['aira', 'confine', '--memory-reserve', '8G', '--name', f'hf-dry-{name}',
+                   '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', *args]
+        else:
+            cmd = ['aira', 'confine', '--memory-reserve', reserve, '--name', f'hf-night-{name}',
+                   '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', 'human_fly.runtime', '--gpu',
+                   '--gpu-telemetry', 'inproc', '--seconds', str(int(seconds)+240), '--', CUDA_PY, '-m', *args]
+        started = time.monotonic()
+        self.say(stage=name, start=' '.join(cmd))
+        with (self.out/f'{name}.log').open('w') as f:
+            rc = subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+        wall = time.monotonic()-started
+        self.say(stage=name, returncode=rc, wall=round(wall))
+        return rc, wall
+
+    def device(self):
+        return 'cpu' if self.a.dry_run else 'cuda:0'
+
+    def gate_a(self):
+        results = {}
+        for worlds in self.a.gate_worlds:
+            folder = self.out/f'gate-a-{worlds}'
+            rc, wall = self.gpu(f'gate-a-{worlds}', ['scripts.gpu_ppo', '--init', STUDENT, '--out', str(folder),
+                                '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
+                                '--templates', str(self.a.templates), '--seconds', str(self.a.gate_seconds),
+                                '--critic-warmup', '1000000'], self.a.gate_seconds+120)
+            rows = [json.loads(x) for x in (folder/'metrics.jsonl').open()] if (folder/'metrics.jsonl').exists() else []
+            steady = rows[1:] or rows
+            rate = sum(r['decisions_per_s'] for r in steady)/len(steady) if steady else 0.
+            vram = max((r.get('device_used_gb', 0.) for r in rows), default=0.)
+            ok = rc == 0 and len(rows) >= 2 and vram < 7.
+            results[worlds] = dict(returncode=rc, iterations=len(rows), decisions_per_s=round(rate, 1),
+                                   device_used_gb=vram, passed=ok)
+            self.say(stage=f'gate-a-{worlds}', **results[worlds])
+            if not ok:
+                break
+        self.report['gate_a'] = results; self.save()
+        passing = [w for w, r in results.items() if r['passed']]
+        return max(passing, key=lambda w: results[w]['decisions_per_s']) if passing else None
+
+    def gate_b(self):
+        folder = self.out/'gate-b'
+        rc, _ = self.gpu('gate-b', ['scripts.warp_eval', '--student', STUDENT, '--out', str(folder),
+                         '--device', self.device(), '--pairs', str(self.a.gate_b_pairs)], 1500)
+        result = dict(returncode=rc)
+        native = REPO/NATIVE_MIRRORS
+        if rc == 0 and (folder/'summary.json').exists() and native.exists():
+            warp = json.loads((folder/'summary.json').read_text())
+            nat = json.loads(native.read_text())['summary']
+            diff = {c: (warp[c]['survivors'], nat[c]['survivors']) for c in nat if c in warp}
+            result.update(warp_vs_native=diff, passed=all(abs(x-y) <= 3 for x, y in diff.values()))
+        self.report['gate_b'] = result; self.save()
+        self.say(stage='gate-b', **result)
+
+    def evaluator(self, folder, stop):
+        """Native CPU evaluation of each new checkpoint on the 40 training mirrors."""
+        done = set()
+        while not stop.is_set() or any(p.name not in done for p in folder.glob('student-*.pt')):
+            for ck in sorted(folder.glob('student-*.pt')):
+                if ck.name in done:
+                    continue
+                done.add(ck.name)
+                target = self.out/'native-eval'/ck.stem
+                cmd = ['aira', 'confine', '--memory-reserve', '7G', '--name', f'hf-night-eval-{ck.stem}',
+                       '--timeout', '2h', '--', CPU_PY, '-m', 'scripts.eval_student', '--checkpoint', str(ck),
+                       '--out', str(target), '--conditions', 'calm,wind,lateral,back',
+                       '--train-mirrors', str(self.a.gate_b_pairs), '--workers', str(self.a.eval_workers)]
+                with (self.out/'native-eval.log').open('a') as f:
+                    rc = subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+                summary = json.loads((target/'report.json').read_text())['summary'] if rc == 0 else None
+                self.say(stage='native-eval', checkpoint=ck.name, returncode=rc,
+                         survivors={c: s['survivors'] for c, s in (summary or {}).items()})
+                self.report.setdefault('native_eval', {})[ck.name] = summary; self.save()
+            if stop.wait(60):
+                pass
+
+    def main_run(self, worlds):
+        folder = self.out/'main-t2'
+        end = now()+timedelta(seconds=self.a.dry_main_seconds) if self.a.dry_run else at(self.a.main_end)
+        seconds = max(60, (end-now()).total_seconds()-120)
+        stop = threading.Event()
+        evaluator = threading.Thread(target=self.evaluator, args=(folder, stop), daemon=True)
+        evaluator.start()
+        rc, wall = self.gpu('main-t2', ['scripts.gpu_ppo', '--init', STUDENT, '--out', str(folder),
+                            '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
+                            '--templates', str(self.a.templates), '--seconds', str(int(seconds)),
+                            '--save-minutes', str(self.a.save_minutes)], seconds+60, reserve='14G')
+        stop.set()
+        evaluator.join(timeout=3*3600)
+        self.report['main'] = dict(tier='T2', worlds=worlds, returncode=rc, wall=round(wall)); self.save()
+
+    def fallback_t3(self):
+        seconds = (at(self.a.main_end)-now()).total_seconds()-300 if not self.a.dry_run else 120
+        rc, wall = self.gpu('fallback-t3', ['scripts.train_bc', '--kind', 'graph', '--out', str(self.out/'t3-bc'),
+                            '--device', self.device(), '--init', STUDENT, '--updates', '20000',
+                            '--extra', *[f'/home/mark/tmp/human-fly/claude/dagger/bal-r{i}' for i in (1, 2, 3, 4)],
+                            '--extra-fraction', '0.8', '--seconds', str(int(seconds))], seconds)
+        self.report['main'] = dict(tier='T3', returncode=rc, wall=round(wall)); self.save()
+
+    def run(self):
+        a = self.a
+        if not a.dry_run:
+            start = at('01:00')
+            self.say(waiting_until=start.isoformat())
+            time.sleep(max(0., (start-now()).total_seconds()))
+        worlds = self.gate_a()
+        if worlds is None:
+            self.say(decision='no world count passed Gate A: fallback T3')
+            self.fallback_t3()
+        else:
+            self.gate_b()
+            self.main_run(worlds)
+        self.report['finished'] = now().isoformat(); self.save()
+        self.say(finished=True)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--out', required=True)
+    p.add_argument('--dry-run', action='store_true')
+    p.add_argument('--gate-worlds', type=lambda s: [int(x) for x in s.split(',')], default=[256, 512, 1024])
+    p.add_argument('--gate-seconds', type=int, default=300)
+    p.add_argument('--gate-b-pairs', type=int, default=10)
+    p.add_argument('--steps', type=int, default=32)
+    p.add_argument('--templates', type=int, default=64)
+    p.add_argument('--main-end', default='07:30')
+    p.add_argument('--save-minutes', type=float, default=15.)
+    p.add_argument('--eval-workers', type=int, default=4)
+    p.add_argument('--dry-main-seconds', type=int, default=300)
+    a = p.parse_args()
+    Night(a).run()
+
+
+if __name__ == '__main__':
+    main()

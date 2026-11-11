@@ -103,11 +103,18 @@ def main():
     p.add_argument('--conditions', default='calm,wind,lateral,back,mixed')
     p.add_argument('--per-condition', type=int, default=100)
     p.add_argument('--workers', type=int, default=4)
+    p.add_argument('--train-mirrors', type=int, default=0,
+                   help='instead: the first N pairs per condition moved to training sources (source_seed - 30), '
+                        'as in balance_teacher_sweep and warp_eval')
     a = p.parse_args()
     matrix = json.loads(CASES.read_text())['cases']
     wanted = a.conditions.split(',')
-    # Pairs are ordered by source family (10 per source): stratify across all 10 sources.
-    cases = [c for c in matrix if c['condition'] in wanted and c['pair'] % 10 < max(1, a.per_condition // 10)]
+    if a.train_mirrors:
+        from scripts.warp_eval import mirror_cases
+        cases = mirror_cases(wanted, a.train_mirrors)
+    else:
+        # Pairs are ordered by source family (10 per source): stratify across all 10 sources.
+        cases = [c for c in matrix if c['condition'] in wanted and c['pair'] % 10 < max(1, a.per_condition // 10)]
     a.out.mkdir(parents=True, exist_ok=True)
     jobs = [(c, a.out/'cases'/c['id']) for c in cases if not (a.out/'cases'/c['id']/'metrics.json').exists()]
     rows = []

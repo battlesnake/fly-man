@@ -1,0 +1,86 @@
+# GPU night plan: 12 November 2026, 01:00–08:00 Europe/Tallinn
+
+Goal: start a general motion tracker, a privileged teacher that can perform
+walking at other speeds, side-steps and stance changes from retargeted mocap,
+trained with batched MuJoCo Warp physics on the RTX 5080. It is the route to
+recovery footwork the current one-gait teacher cannot produce (results
+§12–13). The fly-graph student later learns from it by DAgger, as before. All
+engineering and testing happens on CPU during the day; the night runs whichever
+tier is ready, so the GPU is never idle.
+
+## Tiers (decided at 20:00 on 11 November from daytime test results)
+
+| Tier | Night job | Needs | Value |
+| --- | --- | --- | --- |
+| T1 | **Tracker PPO** in Warp, from the msgym teacher (preferred) or a BC tracker | P1–P4, P6–P8 (+P5 only if the teacher cannot be ported) | the long-term route: new footwork |
+| T2 | **GPU PPO of `graph-bal2x`**, adaptive curriculum, head weight 0, 20–30 M steps | P1, P2, P6, P8 | answers whether CPU sample rate was what blocked PPO (§13: 13.8 M CPU steps gave nothing) |
+| T3 | GPU behaviour cloning on the known-good `human_fly.runtime --gpu --gpu-telemetry inproc` path | nothing new | keeps the window useful if Warp cannot run |
+
+Cut-off: if the P6 smoke run (Warp on CPU) is not green by 20:00, T2 cannot run
+either and the night uses T3. If P6 is green but the tracker pieces are not, T2.
+
+## Night timeline
+
+| Time | Stage | Pass condition | If it fails |
+| --- | --- | --- | --- |
+| ~00:40 | Admission to the aira slice, then wait inside the scope; CPU pre-flight (tests green, inputs present, GPU idle) | all checks | no GPU launch; report |
+| 01:00–01:25 | **Gate A, throughput and telemetry**, with `graph-bal2x` through the existing `physical_batch` (no tracker needed): 256 / 512 / 1,024 worlds, 6 min each | the device-wide VRAM monitor reports throughout with no gap > 3 s; VRAM < 7 GB; invalid physics < 0.1% of decisions | largest passing world count; none passes → T3 |
+| 01:25–01:55 | **Gate B, GPU vs native physics**: `graph-bal2x` (and the teacher, if ported to batched observations) on 30 training-mirror disturbance cases + 10 calm | survivors within 3 of native per condition | the main run continues; its checkpoints are judged by native evaluation in any case |
+| 02:00–07:30 | **Main run** (T1 or T2), world count from Gate A; checkpoint every 15 min; native CPU evaluation of each checkpoint in parallel with capped workers | — | divergence (calm walking lost, NaNs): restart once from the last good checkpoint at half the learning rate |
+| 07:30–07:45 | Wind down: final checkpoint, release the device, verify it is idle | GPU idle by 07:45 | |
+| 07:45 | Report: Gates, throughput, native results per checkpoint | | |
+
+Orchestrator safety: before every GPU stage it checks local Tallinn time and
+refuses to start outside 01:00–07:45; the hard deadline is enforced by the
+supervisor and by `aira --timeout`, computed from the actual launch time, so it
+does not depend on this session staying alive.
+
+Budget: measured batched rates with host-side observations were 458–1,809
+decisions/s (random-stub 2,000–9,000). Plan on 10–30 M decisions for the main
+run; more is upside.
+
+## Tracker design (T1)
+
+- **Start from the msgym walking teacher if it can be ported.** It already
+  tracks a reference (current pose, reference pose and 5 future reference poses,
+  no phase input), and the retargeted clips are already in its 85-coordinate
+  scalar chart. Porting needs a batched torch version of its observation
+  (scalar-chart conversion: ZXY Euler angles, 6×6 root Jacobian solve,
+  CycleFrame) with exact parity to native `adapter.observe`, and its value
+  network for PPO. Its native clip results (falls after 0.7–1.5 s, §12) are the
+  baseline. If the port fails, fall back to a new MLP tracker initialised by
+  behaviour cloning from teacher walks (P5).
+- **Clips (training split only, `configs/mocap-curriculum-v1.json`)**: teacher
+  walking cycle, ACCAD walk (1.53 m/s), side_left, side_right, stance;
+  stretch: basketball, dance_steps, jab_left/right. Held out for development:
+  quick_side, walking_other_subject, dance_other, tai_chi. Speed
+  Uniform(0.9, 1.1).
+- **Episodes**: reference-state initialisation at a random frame; after a clip
+  ends, continue into the teacher walking cycle so transitions are learnt; small
+  random pushes (difficulty 0.3).
+- **Reward**: DeepMimic-style exp(−k·error) terms on pelvis-relative key-body
+  positions, joint angles and root velocity/heading, a small alive bonus and
+  control cost. Absolute root position is not tracked (the retargets need
+  ~250–550 N of missing root force, so the tracker must adapt them). Early
+  termination on a fall or mean key-body error > 0.4 m.
+- **Success measure**: native CPU physics only — per clip, completion without a
+  fall and pelvis-relative marker RMS; development clips separately; the walking
+  cycle must stay at 100%.
+
+## Daytime CPU preparation (11 November)
+
+| # | Work | Acceptance | Tiers |
+| --- | --- | --- | --- |
+| P1 | Audit the Warp backend, collector, resets, observations; run their CPU tests. **First: which device-wide VRAM measure `--gpu-telemetry inproc` uses while Warp is resident** (Warp allocates outside torch; telemetry stalled in all four 8 Nov runs; see `ops/warp-telemetry-trace-20261109.md`) | tests pass; monitor path identified and exercised in Gate A | all Warp tiers |
+| P2 | Disturbance schedules in the batched backend (per-world force on a named body) | matches native force application on a fixture | T1, T2 |
+| P3 | Clip bank: per frame free-root qpos/qvel (native transfer), key-body positions, joint angles, root velocity, per clip and speed | round-trip check against native kinematics | T1 |
+| P4 | Teacher port: batched torch scalar-chart observation + value network; else tracker observation and reward in torch | parity with native on saved states (Warp-on-CPU) | T1 |
+| P5 | Only if P4's port fails: native teacher walks with DART noise → BC tracker | walks 30 s natively, calm, 10/10 starts | T1 |
+| P6 | Batched PPO driver: GAE, clipped objective, KL guard, checkpoint and resume, hard deadline, reward on device | 8-world Warp-on-CPU smoke run: 20 iterations, exact resume | T1, T2 |
+| P7 | Native evaluator for checkpoints (tracker: per-clip completion and marker RMS; student: training mirrors) | runs on the starting policy | T1, T2 |
+| P8 | Night orchestrator with the safety rules above | dry run with stub stages on CPU | all |
+
+Constraints carried over: GPU only 01:00–08:00 (device released by 07:45),
+≤ 8 GB VRAM across all project processes (aim < 7 GB), every job under `aira
+confine`, training sources 10–39 only, development cases only for evaluation,
+no final tests.

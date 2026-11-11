@@ -170,3 +170,12 @@ still trained. Clip-to-walk transitions are a later change.
 
 Launch (from the evening; the orchestrator itself waits for 01:00):
 `.venv/bin/python -m scripts.night_orchestrator --tier T1 --out /home/mark/tmp/human-fly/claude/night-20261112`
+
+Relaunch (11 November, 22:19): the first launch, a background task of the
+Claude session, died when that session ended, and the machine then rebooted
+at ~20:34. The orchestrator now runs as a transient user unit, independent of
+the session (bounded by `RuntimeMaxSec`, 13 h; every GPU stage is still
+deadline-bounded):
+`systemd-run --user --collect --unit hf-night-20261112 -p RuntimeMaxSec=46800 -p WorkingDirectory=$PWD -p StandardOutput=append:<night>/stdout.log -p StandardError=append:<night>/stdout.log .venv/bin/python -m scripts.night_orchestrator --tier T1 --out <night>`
+Stop it with `systemctl --user stop hf-night-20261112` (this unit only) or the
+`HOLD` file. A reboot still ends it.

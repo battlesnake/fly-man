@@ -128,20 +128,40 @@ off the reference until the 0.4 m loss limit. The night's success measure is
 completion and marker error rising above these numbers with teacher_walk held
 at 100%.
 
-Orchestrator changes from the dry run:
-- **Absolute deadline**: each trainer gets `--deadline` (unix time fixed
-  before aira admission). Previously every budget started after admission, so a
-  queued main run could hold the GPU past 07:30 (the runtime's own window
-  accepts until 08:15).
+Orchestrator changes from the dry run (and an advisor review of the CUDA path):
+- **Deadlines fixed before aira admission.** Every budget used to start after
+  admission, so a queued main run could hold the GPU past 07:30 (the runtime's
+  own window accepts until 08:15). Trainers now take `--deadline` (unix time):
+  the main run and T3 get launch time + budget; gate stages get only the window
+  end (07:40), so an admission wait (~6 min seen today) cannot cut a gate short
+  and push the night to T3.
+- **Uncounted CUDA warm-up** (smallest world count, 2 iterations) before Gate A,
+  so first-time Warp kernel compilation does not fall inside a gate's budget.
+- **VRAM telemetry fails closed:** a gate with a missing or zero
+  `device_used_gb` fails (a device-wide `cudaMemGetInfo` reading is never 0).
+- **Hold file:** `<night folder>/HOLD` refuses every later GPU stage; a running
+  stage is stopped with `aira confine --kill hf-night-<stage>`.
 - **Restart once** on failure, resuming `ppo.pt` at half the learning rate and
   the next smaller passing world count. `--lr` now overrides the saved optimiser
   rate on resume.
 - **T1 VRAM headroom**: the tracker carries ~0.3–0.5 GB more than the Gate A
   probe (384 reset templates, clip bank), so T1 uses only world counts that
   measured < 6.3 GB. If none qualify but some passed 7 GB, the night runs T2.
-- Reservations sized from the dry-run peaks: Warp stages peak 2.0–2.6 GB on
-  CPU, native tracker evaluation 1.6 GB (2,560 MB reserved); night GPU stages
-  8 GB, main 10 GB, T3 20 GB.
+- **Learning rates.** At the earlier 1e-5, each Adam step overshot the 0.02
+  KL target 10–300× (KL 6–12 on the first update, then 0.15–0.9). With
+  exploration σ = 0.05 in pre-tanh space over 138 groups, a small action shift
+  is many σ, so the KL stop allowed one oversized step per iteration. On CPU (8
+  worlds, 24 iterations), a base rate of 1e-6 with the zero-initialised
+  reference layer at 30× (3e-5) gave KL 0.005–0.027 after the first update and
+  the fastest reference-weight growth (1.6e-4 mean |w|, against 1.1e-4 at
+  2e-6/10× and 2.8e-5 at 1e-5/1×). Night: base 1e-6, reference ×30 for T1, base
+  1e-6 for T2 too (same network and σ; T2's KL at this rate is untested).
+- Host-memory reservations from evidence. Earlier GPU Warp jobs peaked at
+  1.4–2.6 GB and CPU-device dry runs at 2.0–2.6 GB, so gates get 5 GB and the
+  main run 6 GB. Native tracker evaluation peaked at 1.6 GB (2,560 MB
+  reserved); T3 gets 20 GB.
+- The new modules ran under the CUDA interpreter (torch 2.10+cu128) with no
+  GPU visible, on the CPU device: gpu_ppo, gpu_tracker, warp_eval.
 
 Deviation from the tracker design above: episodes end at the clip's end
 (truncated, value-bootstrapped) rather than continuing into the walking

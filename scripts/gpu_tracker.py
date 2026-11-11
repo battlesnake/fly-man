@@ -39,7 +39,8 @@ def main():
     p.add_argument('--worlds', type=int, default=8)
     p.add_argument('--steps', type=int, default=32)
     p.add_argument('--templates', type=int, default=32)
-    p.add_argument('--lr', type=float, default=1e-5)
+    p.add_argument('--lr', type=float, default=1e-6)
+    p.add_argument('--ref-lr-scale', type=float, default=30., help='learning-rate multiplier for the reference layer')
     p.add_argument('--critic-lr', type=float, default=3e-4)
     p.add_argument('--critic-warmup', type=int, default=8)
     p.add_argument('--log-std', type=float, default=-3.)
@@ -187,8 +188,12 @@ def main():
             return 10.*self.net(x)[:, 0]
 
     critic = TrackerCritic().to(dev)
-    params = list(tracker.parameters())+[log_std]
-    popt = torch.optim.Adam(params, lr=a.lr)
+    # The zero-initialised reference layer learns at --ref-lr-scale times the base rate: at 1e-5
+    # rate its weights grew to only ~3e-5 mean |w| in 56 CPU steps (graph encoder: 0.03).
+    ref_params = list(tracker.ref_encoder.parameters())
+    rest = [q for q in tracker.parameters() if all(q is not r for r in ref_params)]+[log_std]
+    params = rest+ref_params
+    popt = torch.optim.Adam([dict(params=rest, lr=a.lr), dict(params=ref_params, lr=a.lr*a.ref_lr_scale)])
     copt = torch.optim.Adam(critic.parameters(), lr=a.critic_lr)
     it, total = 0, 0
     ckpt = a.out/'ppo.pt'
@@ -197,8 +202,8 @@ def main():
         tracker.load_state_dict(s['tracker']); critic.load_state_dict(s['critic']); log_std.data.copy_(s['log_std'])
         popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
         it, total = s['iteration'], s['steps']
-        for g in popt.param_groups:  # --lr governs a resumed run (night restart at half rate)
-            g['lr'] = a.lr
+        for g, lr in zip(popt.param_groups, (a.lr, a.lr*a.ref_lr_scale)):  # --lr governs a resumed run
+            g['lr'] = lr
     else:
         (a.out/'config.json').write_text(json.dumps(dict({k: str(v) for k, v in vars(a).items()}, versions=versions,
                                                          ranges=ranges, templates=len(starts)), indent=1))

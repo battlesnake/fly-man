@@ -66,8 +66,13 @@ class Night:
         start, stop = t.replace(hour=1, minute=0, second=0), t.replace(hour=7, minute=45, second=0)
         return start <= t and t+timedelta(minutes=minutes) <= stop+timedelta(minutes=1)
 
-    def gpu(self, name, args, seconds, reserve='8G'):
-        """Run one GPU (or, dry run, CPU) stage; returns (returncode, wall seconds)."""
+    def gpu(self, name, args, seconds, reserve='5G', deadline=None):
+        """Run one GPU (or, dry run, CPU) stage; returns (returncode, wall seconds).
+        deadline: absolute stop time for trainers, fixed before aira admission; default the
+        window end (07:40), so a queued gate keeps its full --seconds but never overruns."""
+        if (self.out/'HOLD').exists():
+            self.say(stage=name, refused=f'hold file {self.out/"HOLD"} present')
+            return None, 0
         if not self.window_ok(seconds/60):
             self.say(stage=name, refused='outside 01:00-07:45 or would overrun 07:45')
             return None, 0
@@ -78,9 +83,10 @@ class Night:
             cmd = ['aira', 'confine', '--memory-reserve', reserve, '--name', f'hf-night-{name}',
                    '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', 'human_fly.runtime', '--gpu',
                    '--gpu-telemetry', 'inproc', '--seconds', str(int(seconds)+240), '--', CUDA_PY, '-m', *args]
-        if args[0] in ('scripts.gpu_ppo', 'scripts.gpu_tracker', 'scripts.train_bc'):
-            # Absolute stop time fixed before aira admission, so queueing cannot push GPU use later.
-            cmd += ['--deadline', str(round(time.time()+seconds))]
+        if args[0] in ('scripts.gpu_ppo', 'scripts.gpu_tracker', 'scripts.train_bc') and not self.a.dry_run:
+            if deadline is None:
+                deadline = now().replace(hour=7, minute=40, second=0, microsecond=0).timestamp()
+            cmd += ['--deadline', str(round(deadline))]
         started = time.monotonic()
         self.say(stage=name, start=' '.join(cmd))
         with (self.out/f'{name}.log').open('w') as f:
@@ -93,6 +99,13 @@ class Night:
         return 'cpu' if self.a.dry_run else 'cuda:0'
 
     def gate_a(self):
+        # Uncounted warm-up: first CUDA compile of the Warp kernels and template upload happen here,
+        # not inside the first gate's --seconds.
+        w0 = min(self.a.gate_worlds)
+        rc, _ = self.gpu('gate-a-warmup', ['scripts.gpu_ppo', '--init', STUDENT, '--out', str(self.out/'gate-a-warmup'),
+                         '--device', self.device(), '--worlds', str(w0), '--steps', str(self.a.steps),
+                         '--templates', str(self.a.templates), '--iterations', '2', '--seconds', '900'], 1020)
+        self.say(stage='gate-a-warmup', returncode=rc)
         results = {}
         for worlds in self.a.gate_worlds:
             folder = self.out/f'gate-a-{worlds}'
@@ -104,7 +117,8 @@ class Night:
             steady = rows[1:] or rows
             rate = sum(r['decisions_per_s'] for r in steady)/len(steady) if steady else 0.
             vram = max((r.get('device_used_gb', 0.) for r in rows), default=0.)
-            ok = rc == 0 and len(rows) >= 2 and vram < 7.
+            # A device-wide cudaMemGetInfo reading is never 0: missing telemetry fails the gate (not in dry runs).
+            ok = rc == 0 and len(rows) >= 2 and vram < 7. and (vram > 0. or self.a.dry_run)
             results[worlds] = dict(returncode=rc, iterations=len(rows), decisions_per_s=round(rate, 1),
                                    device_used_gb=vram, passed=ok)
             self.say(stage=f'gate-a-{worlds}', **results[worlds])
@@ -175,7 +189,7 @@ class Night:
         evaluator = threading.Thread(target=self.evaluator, args=(folder, stop), daemon=True)
         evaluator.start()
         attempts = []
-        lr = 1e-5 if tier == 'T1' else 5e-6
+        lr = 1e-6  # 1e-5 overshot KL 10-30x per Adam step (sigma 0.05 pre-tanh, 138 dims); CPU check 11 Nov
         for attempt in range(2):  # plan: on failure restart once from the last checkpoint (ppo.pt) at half rate
             seconds = (end-now()).total_seconds()-120
             if seconds < 600 and attempt:
@@ -188,7 +202,8 @@ class Night:
                         '--templates', str(self.a.tracker_templates), *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
-            rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='10G')
+            rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='6G',
+                                deadline=time.time()+seconds+60)
             attempts.append(dict(lr=lr, worlds=worlds, returncode=rc, wall=round(wall)))
             if rc in (0, None):
                 break
@@ -206,7 +221,7 @@ class Night:
                             '--init', STUDENT, '--updates', '20000',  # device from HUMAN_FLY_DEVICE (runtime)
                             '--extra', *[f'/home/mark/tmp/human-fly/claude/dagger/bal-r{i}' for i in (1, 2, 3, 4)],
                             '--extra-fraction', '0.8', '--seconds', str(int(seconds))], seconds,
-                            reserve='20G')  # BC on four DAgger sets peaked 16-19 GB host memory
+                            reserve='20G', deadline=time.time()+seconds)  # BC on four DAgger sets peaked 16-19 GB host memory
         self.report['main'] = dict(tier='T3', returncode=rc, wall=round(wall)); self.save()
 
     def run(self):

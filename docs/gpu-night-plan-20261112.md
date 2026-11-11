@@ -41,15 +41,27 @@ run; more is upside.
 
 ## Tracker design (T1)
 
-- **Start from the msgym walking teacher if it can be ported.** It already
+- **Preferred start: `graph-bal2x` with zero-initialised reference inputs.**
+  Append reference-feature columns to the fly-graph student's input with zero
+  weights: at step 0 it is exactly the robust balance-trained walker (no new
+  behaviour cloning), and PPO learns to use the reference to follow clips. The
+  tracker is then the fly graph itself, the project's end goal. Reference
+  features (pelvis-relative key-body positions and root velocity/heading
+  targets at +1, +2, +5, +10 ticks, pelvis heading frame) come from the P3 clip
+  bank on the device.
+- **Alternative: the msgym walking teacher, if it can be ported.** It is a SAC
+  agent (twin Q critics, no value network: PPO would use its squashed-Gaussian
+  actor with a fresh critic warmed up first). Port cost: a second, 85-coordinate
+  kinematics model per world, finite-difference root acceleration and muscle
+  force readings. It already
   tracks a reference (current pose, reference pose and 5 future reference poses,
   no phase input), and the retargeted clips are already in its 85-coordinate
   scalar chart. Porting needs a batched torch version of its observation
   (scalar-chart conversion: ZXY Euler angles, 6×6 root Jacobian solve,
   CycleFrame) with exact parity to native `adapter.observe`, and its value
   network for PPO. Its native clip results (falls after 0.7–1.5 s, §12) are the
-  baseline. If the port fails, fall back to a new MLP tracker initialised by
-  behaviour cloning from teacher walks (P5).
+  baseline. Last resort: a new MLP tracker initialised by behaviour cloning
+  from teacher walks (P5).
 - **Clips (training split only, `configs/mocap-curriculum-v1.json`)**: teacher
   walking cycle, ACCAD walk (1.53 m/s), side_left, side_right, stance;
   stretch: basketball, dance_steps, jab_left/right. Held out for development:
@@ -71,10 +83,10 @@ run; more is upside.
 
 | # | Work | Acceptance | Tiers |
 | --- | --- | --- | --- |
-| P1 | Audit the Warp backend, collector, resets, observations; run their CPU tests. **First: which device-wide VRAM measure `--gpu-telemetry inproc` uses while Warp is resident** (Warp allocates outside torch; telemetry stalled in all four 8 Nov runs; see `ops/warp-telemetry-trace-20261109.md`) | tests pass; monitor path identified and exercised in Gate A | all Warp tiers |
+| P1 | Audit the Warp backend, collector, resets, observations; run their CPU tests. Monitor: `--gpu-telemetry inproc` reads the job's own `cudaMemGetInfo` heartbeat thread (`human_fly/vram_heartbeat.py`), which is device-wide and so includes Warp's allocations; the supervisor-side NVML queries that stalled on 8 Nov are not used. Open risk: the heartbeat thread stalling during long Warp kernels (20 s staleness fails closed) — Gate A tests exactly this | tests pass; heartbeat exercised under Warp in Gate A | all Warp tiers |
 | P2 | Disturbance schedules in the batched backend (per-world force on a named body) | matches native force application on a fixture | T1, T2 |
 | P3 | Clip bank: per frame free-root qpos/qvel (native transfer), key-body positions, joint angles, root velocity, per clip and speed | round-trip check against native kinematics | T1 |
-| P4 | Teacher port: batched torch scalar-chart observation + value network; else tracker observation and reward in torch | parity with native on saved states (Warp-on-CPU) | T1 |
+| P4 | Reference features and imitation reward in torch, shared by the Warp collector and a native wrapper; `graph-bal2x` input extended with zero-initialised reference columns (teacher port only if this fails) | parity with native on saved states (Warp-on-CPU); extended student's actions identical to `graph-bal2x` | T1 |
 | P5 | Only if P4's port fails: native teacher walks with DART noise → BC tracker | walks 30 s natively, calm, 10/10 starts | T1 |
 | P6 | Batched PPO driver: GAE, clipped objective, KL guard, checkpoint and resume, hard deadline, reward on device | 8-world Warp-on-CPU smoke run: 20 iterations, exact resume | T1, T2 |
 | P7 | Native evaluator for checkpoints (tracker: per-clip completion and marker RMS; student: training mirrors) | runs on the starting policy | T1, T2 |

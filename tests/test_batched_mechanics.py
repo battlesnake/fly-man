@@ -12,13 +12,13 @@ class MechanicsTests(unittest.TestCase):
     def setUpClass(cls):
         model=mujoco.MjModel.from_binary_path('artifacts/verification/free-root-20261104/model.mjb')
         helper=BalanceFeatures(model)
-        root=Path('artifacts/verification/full-recurrent-mobility-20261107/native')
+        # Three saved native states (scripts/make_native_state_fixture.py).
+        with np.load('tests/fixtures/native-states.npz') as saved:states=saved['integration_state'].copy()
         fields=('xpos','geom_xpos','subtree_com','subtree_linvel','subtree_angmom')
         arrays={k:[] for k in fields}; expected=[]
-        for name in ('continuous/initial','split-a/final','continuous/final'):
+        for integration in states:
             data=mujoco.MjData(model)
-            with np.load(root/(name+'.npz')) as saved:
-                mujoco.mj_setState(model,data,saved['integration_state'],mujoco.mjtState.mjSTATE_INTEGRATION)
+            mujoco.mj_setState(model,data,integration,mujoco.mjtState.mjSTATE_INTEGRATION)
             features=helper.sample(data)
             d=helper.data
             expected.append(dict(com=d.subtree_com[helper.root].copy(),com_velocity=d.subtree_linvel[helper.root].copy(),

@@ -10,20 +10,14 @@ from human_fly.task_objective import reward,boundaries
 
 class BatchedTaskTests(unittest.TestCase):
     def test_saved_native_rewards(self):
-        root=Path('artifacts/verification/native-task-recorder-20261107')
-        count=0
-        for name in ('case-26-271','restored-26'):
-            folder=root/name;data=folder/'transitions.npz'
-            meta=json.loads((folder/'result.json').read_text())
-            self.assertEqual(hashlib.sha256(data.read_bytes()).hexdigest(),meta['transitions_sha256'])
-            with np.load(data,allow_pickle=False) as a:
-                mechanics={k:torch.tensor(a['mechanics_after__'+k],dtype=torch.float64) for k in
-                    ('com_velocity','angular_momentum','upright','pelvis_height')}
-                total,terms=batched_task.reward(mechanics,torch.tensor(a['controls']),torch.tensor(a['command'][:,12:14]),torch.tensor(a['terminated']))
-                np.testing.assert_allclose(total.numpy(),a['reward'],rtol=1e-6,atol=1e-7)
-                for k,v in terms.items():np.testing.assert_allclose(v.numpy(),a['reward_terms__'+k],rtol=1e-6,atol=1e-7)
-                count+=len(total)
-        self.assertGreater(count,0)
+        # 60 recorded native transitions (scripts/make_native_state_fixture.py).
+        with np.load('tests/fixtures/native-rewards.npz',allow_pickle=False) as a:
+            mechanics={k:torch.tensor(a[k],dtype=torch.float64) for k in
+                ('com_velocity','angular_momentum','upright','pelvis_height')}
+            total,terms=batched_task.reward(mechanics,torch.tensor(a['controls']),torch.tensor(a['command'][:,12:14]),torch.tensor(a['terminated']))
+            np.testing.assert_allclose(total.numpy(),a['reward'],rtol=1e-6,atol=1e-7)
+            for k,v in terms.items():np.testing.assert_allclose(v.numpy(),a['term__'+k],rtol=1e-6,atol=1e-7)
+            self.assertEqual(len(total),60)
 
     def test_reward_edges_world_isolation_and_invalid_refusal(self):
         m=dict(com_velocity=torch.tensor([[0.,0.,0.],[30.,-20.,1.]],dtype=torch.float64),

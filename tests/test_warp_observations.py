@@ -18,15 +18,14 @@ class ObservationTests(unittest.TestCase):
         cls.keys=json.loads((prepared/'report.json').read_text())['key_body_ids']
         cls.pelvis=cls.model.body('pelvis').id
         with np.load(prepared/'normalization.npz') as a:cls.mean=a['mean'].copy();cls.var=a['var'].copy()
-        folder=Path('artifacts/verification/full-recurrent-mobility-20261107/native')
+        # Three saved native states (scripts/make_native_state_fixture.py).
+        with np.load('tests/fixtures/native-states.npz') as a:saved,cmds=a['integration_state'].copy(),a['command'].copy()
         fields=('qpos','qvel','act','xpos','xmat','actuator_length','actuator_velocity')
         values={k:[] for k in fields};expected=[];commands=[]
-        for name in ('continuous/initial','split-a/final','continuous/final'):
+        for integration,cmd in zip(saved,cmds):
             d=mujoco.MjData(cls.model)
-            with np.load(folder/(name+'.npz')) as a:
-                mujoco.mj_setState(cls.model,d,a['integration_state'],mujoco.mjtState.mjSTATE_INTEGRATION)
+            mujoco.mj_setState(cls.model,d,integration,mujoco.mjtState.mjSTATE_INTEGRATION)
             mujoco.mj_fwdPosition(cls.model,d);mujoco.mj_fwdVelocity(cls.model,d)
-            cmd=np.asarray(json.loads((folder/(name+'.json')).read_text())['command'],dtype=np.float32)
             commands.append(cmd)
             for k in fields:values[k].append(getattr(d,k).copy())
             expected.append(np.r_[normalize(physical_state(cls.model,d,cls.keys),cls.mean,cls.var),cmd])

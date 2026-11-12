@@ -246,3 +246,59 @@ reference layer at ×100 (3e-4). The orchestrator gained `--lr` and
 `--ref-lr-scale` options, and its evaluator now skips saves that already have
 a development-bank report. The pre-change optimiser state is kept as
 `main-t1/ppo-0431-lr1e-6.pt`, and the 01:56 report as `report-run0156.json`.
+
+## Night results (12 November, wrap-up 07:52)
+
+**GPU use:**
+- The GPU was used from 01:19 to 07:29 and has been idle since then (17 MiB
+  at 07:52, no `hf-night-*` scopes). The unit finished at 07:30.
+- Peak VRAM was 3.75 GB.
+- The main tracker run trained for about 5 h 33 min at 512 worlds and about
+  1,200 decisions/s on average, 18.7M decisions in all. The first run reached
+  iteration 569 and was resumed from its iteration-553 checkpoint, so about
+  0.25M of those decisions were repeated.
+- 21 saves were each evaluated on the CPU simulator, on both clip banks.
+
+**Restarts and failures (all of them):**
+- 01:00: the unit could not find `aira` on its PATH.
+- 01:19: `LD_LIBRARY_PATH` was not set.
+- 01:42 and 01:46: out of GPU memory in the first actor update (minibatch
+  4,096).
+- 04:38: a deliberate restart at lr 3e-6 with the reference layer at ×100.
+
+**Gate A at 1024 worlds:** failed in `ResidentResetBank`, because the reset
+needs 0.99 GB of temporary payload, more than its budget allows.
+
+**CPU-simulator evaluation** (training bank 25 starts, development bank 13
+starts, including one teacher-walk start each):
+
+| Save | Train completed | Train mean fraction | Train marker error (m) | Dev completed | Dev mean fraction | Dev marker error (m) | Teacher walk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| zero baseline | 4/25 | 0.585 | 0.221 | 2/13 | 0.554 | 0.200 | 100 % |
+| 00052–00553 (lr 1e-6, ×30) | 1–4/25 | 0.577–0.586 | 0.221–0.224 | 2–3/13 | 0.551–0.596 | 0.199–0.207 | 100 % |
+| best dev, 00088 | 2/25 | 0.577 | 0.223 | 3/13 | 0.596 | 0.207 | 100 % |
+| 00614–01143 (lr 3e-6, ×100) | 2–4/25 | 0.581–0.607 | 0.224–0.227 | 1–3/13 | 0.573–0.610 | 0.204–0.212 | **lost** (13–15 % train, 42–47 % dev) |
+
+Per-save rows are in `<night>/native-summary.txt`. Mean fraction is the clip
+average, excluding teacher walk. No save fell.
+
+**Verdict: no save is adopted.**
+- **The lr 1e-6 run never left the zero baseline.** Its best development save,
+  00088, has one more completed clip than the baseline but a worse marker
+  error, so the difference is within noise.
+- **The 04:38 learning-rate change was harmful.** After it, every save broke
+  the requirement that teacher walk stays at 100 %.
+  - Training rollouts lost teacher walk 87 % of the time, against 4 % before.
+  - Reward per step fell from 0.85 to 0.63, and marker error rose from 0.09 to
+    0.17 m.
+  - The clip fractions rose slightly (0.58 to 0.60 train, 0.55 to 0.60 dev),
+    but completions and marker error did not improve.
+  - KL sat at the 0.02 stop in every iteration. So the KL early stop does not
+    stop the policy drifting over many iterations: the stop is per update, but
+    the drift adds up across updates.
+- **What the run shows:** PPO from a zero-initialised reference input has
+  little gradient signal for clip tracking.
+  - In about 70 % of clip episodes the tracking error passes 0.4 m whatever
+    the learning rate.
+  - A rate high enough to move the reference layer destroys the walking skill.
+- **Pre-change state kept:** `main-t1/ppo-0431-lr1e-6.pt`.

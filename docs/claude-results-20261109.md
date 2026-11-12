@@ -408,3 +408,32 @@ corrective motion that wind and back pushes need; untested.
 
 Conclusion for PPO on native CPU physics at ~250 steps/s: three 6-hour runs
 (13.8M steps in total) gave no robust gain over the DAgger-trained student.
+
+## 14. Motion tracker (T1) on the GPU (12 November, night; negative)
+
+**Setup:**
+- PPO on the fly-graph student with a zero-initialised reference-motion input
+  (DeepMimic imitation reward). It trained on the training clip bank with 512
+  MuJoCo Warp worlds.
+- The run lasted about 5.5 h, 18.7M decisions at about 1,200/s, using 3.75 GB
+  of VRAM.
+- Gates passed:
+  - Gate A: 1,099 decisions/s at 512 worlds.
+  - Gate B: the Warp simulator agreed with the native one to within ±2
+    survivors per condition.
+
+**Results** (CPU-simulator evaluation; the zero baseline is the unchanged
+student with the reference input switched off):
+
+| | Train completed | Train mean fraction | Train marker error (m) | Dev completed | Dev mean fraction | Dev marker error (m) | Teacher walk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| zero baseline | 4/25 | 0.585 | 0.221 | 2/13 | 0.554 | 0.200 | 100 % |
+| best save at lr 1e-6 (00088) | 2/25 | 0.577 | 0.223 | 3/13 | 0.596 | 0.207 | 100 % |
+| saves at lr 3e-6, reference ×100 | 2–4/25 | 0.58–0.61 | 0.224–0.227 | 1–3/13 | 0.57–0.61 | 0.204–0.212 | lost |
+
+- At lr 1e-6, the policy hardly used the reference: reference-layer mean |w|
+  reached 1.2e-3 by the end.
+- At 3e-6 with the reference layer at ×100, the student lost the teacher
+  walk.
+- No save is adopted, and the retained controller is unchanged. Details are
+  in `docs/gpu-night-plan-20261112.md`, under "Night results".

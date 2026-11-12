@@ -938,3 +938,20 @@ the day (head cost, adaptive curriculum, clip probe) are in
 - **Outcome:** nothing is adopted. Details are in
   `docs/gpu-night-plan-20261112.md` under "Night results", and in
   `docs/claude-results-20261109.md` §14.
+
+## 12 November 2026, 14:30 — tracker diagnosis; second tracker night prepared (Claude)
+
+- **Diagnosis (results doc, end of §12):** the clip references are
+  ground-consistent to within 1–2 cm. dance_steps is the exception: it floats
+  up to 7 cm and sinks up to 9 cm into the floor. Floating does not predict
+  tracking loss, so the T1 failure is a learning problem. The earlier
+  "250–550 N missing root force" claim is withdrawn: that audit had no foot
+  contacts.
+- **Night 13 November (`docs/gpu-night-plan-20261113.md`):**
+  - The run resumes from the 12 November iteration-553 state.
+  - The base rate stays at 1e-6; only the reference layer is raised, to ×300.
+  - dance_steps is excluded.
+  - New guards: teacher-walk rollback (dry-run tested) and out-of-memory
+    restarts that halve the minibatch. An actor smoke stage runs first.
+- **Status:** the `hf-night-20261113` user unit is launched and waits for
+  01:00. Session check-ins are at 01:13, 02:47, 04:41 and 07:53.

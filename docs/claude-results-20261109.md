@@ -382,8 +382,10 @@ fall. The teacher was trained on a single 1.17 s walking cycle at 1.04 m/s; the
 retargeted ACCAD walk moves at 1.53 m/s with a different root orientation, and
 the side-steps barely progress forward. The teacher is a single-gait
 specialist, so splicing clips into it cannot supply new recovery moves. (The
-4 November audit also found the retargets need ~250-550 N of missing root
-force, i.e. they are not dynamically consistent as given.)
+4 November audit reported ~250-550 N of missing root force for the pilot
+retargets. **Correction, 12 November:** its samples had no foot contacts, so
+that force is mostly body weight held off the floor, not evidence of dynamic
+inconsistency; see §14.)
 
 Using the clips therefore means learning a general muscle-driven motion
 tracker (MuscleMimic/KINESIS style: ~1e8 samples) on physics-consistent
@@ -437,3 +439,34 @@ student with the reference input switched off):
   walk.
 - No save is adopted, and the retained controller is unchanged. Details are
   in `docs/gpu-night-plan-20261112.md`, under "Night results".
+
+**Diagnosis, 12 November afternoon (CPU).** Are the clips trackable at all?
+`scripts/probe_reference_contact.py` measures how each training-bank
+reference frame meets the floor (`artifacts/claude/eval/reference-contact/`):
+
+| Clip | Frames floating > 5 mm | Median float | Deepest penetration | Zero-tracker native mean fraction |
+| --- | --- | --- | --- | --- |
+| jab_left / jab_right | 0 % | — | 1–2 mm | 0.51 / 0.70 |
+| stance | 3 % | 9 mm | 2 mm | 0.64 |
+| walk / side_left / side_right | 42–53 % | 10–17 mm | 1–7 mm | 0.43 / 0.81 / 0.62 |
+| basketball | 47 % | 18 mm | 18 mm | 0.53 |
+| dance_steps | 66 % | 33 mm (max 70) | 88 mm | 0.45 |
+| teacher_walk (control) | 0 % | — | 25 mm | 1.00 |
+
+- **Floating does not predict tracking loss.** The perfectly grounded jabs
+  lose tracking about as often as clips that float 1–2 cm, and the 0.4 m
+  limit is a pelvis-relative limb error that a centimetre of float cannot
+  produce. The failure is that the policy does not make the limb movements:
+  a learning problem, not one of infeasible references.
+- **Exception:** dance_steps is inconsistent (up to 7 cm float and 9 cm
+  penetration) and should be fixed or dropped.
+- **Root help is not a usable test.**
+  `scripts/probe_reference_feasibility.py` tracks each clip under full-state
+  PD help, using the effective inertia `((M^-1)_ss)^-1` of the assisted
+  degrees of freedom for stability.
+  - Full help tracks every clip to 1–3 cm.
+  - Without root help, ideal joint torques have no balance feedback and lose
+    even the teacher walk.
+  - The root help measured under full help (~400–580 N) is a stiffness-sharing
+    artefact. The stiff root spring carries the weight whatever the clip, so
+    it does not separate feasible clips from infeasible ones.

@@ -220,3 +220,29 @@ Gates and the main-run OOM (12 November, 01:22–01:56):
   - 3.72 GB of VRAM
   - 3.4 GB host peak
 - **Relaunch at 01:56:** with `--skip-gates 256,512` (a new option), into a fresh folder. The gate report was copied to `gates-report.json`, and the failed attempts are kept in `night-20261112-gates-oom/`.
+
+Main run check (04:37). The 01:56 run at lr 1e-6 with the reference layer at
+×30 ran 569 iterations with no failures and no restarts:
+- 3.74 GB of VRAM throughout; 620–2,060 decisions/s.
+- No falls.
+
+**It was not learning:**
+- **Training rollouts:** reward per step rose from 0.70 to about 0.85 within
+  50 iterations, then stayed flat. Marker error held at 0.08–0.096 m, and about
+  45 % of clip episodes hit the tracking-loss limit throughout.
+- **KL:** stayed at 0.0003–0.001, 20–60 times below the 0.02 early stop.
+- **Reference layer:** mean |w| reached only 7.2e-4, so the policy barely uses
+  the reference.
+- **Native evaluations:** nine saves (iterations 52–507) all matched the zero
+  baseline to within noise:
+
+  | | Train completed | Train mean fraction | Dev completed | Dev mean fraction |
+  | --- | --- | --- | --- | --- |
+  | Zero baseline | 4/25 | 0.585 | 2/13 | 0.554 |
+  | Saves 52–507 | 1–4/25 | 0.577–0.586 | 2–3/13 | 0.551–0.596 |
+
+**Change:** the run was resumed from `ppo.pt` (04:31) at lr 3e-6 with the
+reference layer at ×100 (3e-4). The orchestrator gained `--lr` and
+`--ref-lr-scale` options, and its evaluator now skips saves that already have
+a development-bank report. The pre-change optimiser state is kept as
+`main-t1/ppo-0431-lr1e-6.pt`, and the 01:56 report as `report-run0156.json`.

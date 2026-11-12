@@ -153,6 +153,8 @@ class Night:
             for ck in sorted(folder.glob(pattern)):
                 if ck.name in done:
                     continue
+                if (self.out/'native-eval'/ck.stem/'dev'/'report.json').exists():  # evaluated before a relaunch
+                    done.add(ck.name); continue
                 done.add(ck.name)
                 target = self.out/'native-eval'/ck.stem
                 if self.a.tier == 'T1':
@@ -189,7 +191,7 @@ class Night:
         evaluator = threading.Thread(target=self.evaluator, args=(folder, stop), daemon=True)
         evaluator.start()
         attempts = []
-        lr = 1e-6  # 1e-5 overshot KL 10-30x per Adam step (sigma 0.05 pre-tanh, 138 dims); CPU check 11 Nov
+        lr = self.a.lr  # default 1e-6: 1e-5 overshot KL 10-30x per Adam step (sigma 0.05 pre-tanh, 138 dims); CPU check 11 Nov
         for attempt in range(2):  # plan: on failure restart once from the last checkpoint (ppo.pt) at half rate
             seconds = (end-now()).total_seconds()-120
             if seconds < 600 and attempt:
@@ -199,7 +201,7 @@ class Night:
                       '--seconds', str(int(seconds)), '--save-minutes', str(self.a.save_minutes), '--lr', str(lr)]
             if tier == 'T1':
                 args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank,
-                        '--templates', str(self.a.tracker_templates), *common]
+                        '--templates', str(self.a.tracker_templates), '--ref-lr-scale', str(self.a.ref_lr_scale), *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
             rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='7G',
@@ -270,6 +272,8 @@ def main():
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--eval-workers', type=int, default=4)
     p.add_argument('--dry-main-seconds', type=int, default=300)
+    p.add_argument('--lr', type=float, default=1e-6, help='main-run base learning rate (halved on restart)')
+    p.add_argument('--ref-lr-scale', type=float, default=30., help='T1 reference-layer learning-rate multiplier')
     p.add_argument('--skip-gates', type=lambda s: [int(x) for x in s.split(',')], default=None,
                    help='world counts that passed Gate A/B earlier tonight; run main at the largest')
     p.add_argument('--force-t3', action='store_true', help='skip the gates and run the T3 fallback (testing)')

@@ -18,7 +18,9 @@ the whole sequence can be exercised in the daytime.
 import argparse
 from datetime import datetime, timedelta
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import threading
 import time
@@ -50,6 +52,7 @@ class Night:
         self.out.mkdir(parents=True, exist_ok=True)
         self.report = dict(started=now().isoformat(), dry_run=a.dry_run, stages=[])
         self.log = (self.out/'orchestrator.log').open('a')
+        self.eval_done, self.last_good, self.generation, self.faked = set(), None, 0, False
 
     def say(self, **kw):
         row = dict(time=now().isoformat(timespec='seconds'), **kw)
@@ -77,7 +80,7 @@ class Night:
             self.say(stage=name, refused='outside 01:00-07:45 or would overrun 07:45')
             return None, 0
         if self.a.dry_run:
-            cmd = ['aira', 'confine', '--memory-reserve', '4G' if reserve != '20G' else reserve, '--name', f'hf-dry-{name}',
+            cmd = ['aira', 'confine', '--memory-reserve', '2560M' if reserve != '20G' else reserve, '--name', f'hf-dry-{name}',
                    '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', *args]
         else:
             cmd = ['aira', 'confine', '--memory-reserve', reserve, '--name', f'hf-night-{name}',
@@ -147,7 +150,7 @@ class Night:
     def evaluator(self, folder, stop):
         """Native CPU evaluation of each new checkpoint: T2 students on the 40 training
         mirrors; T1 trackers on the training and development clip banks."""
-        done = set()
+        done = self.eval_done
         pattern = 'tracker-*.pt' if self.a.tier == 'T1' else 'student-*.pt'
         while not stop.is_set() or any(p.name not in done for p in folder.glob(pattern)):
             for ck in sorted(folder.glob(pattern)):
@@ -157,6 +160,13 @@ class Night:
                     done.add(ck.name); continue
                 done.add(ck.name)
                 target = self.out/'native-eval'/ck.stem
+                if self.a.tier == 'T1' and os.environ.get('HF_FAKE_TEACHER_LOSS_FROM'):
+                    # Dry-run hook: no evaluation; the first save at or past the given iteration "loses"
+                    # the teacher walk once, to exercise the rollback path.
+                    lost = (not self.faked and int(ck.stem.split('-')[1]) >= int(os.environ['HF_FAKE_TEACHER_LOSS_FROM']))
+                    self.faked |= lost
+                    self.teacher_walk_check(folder, ck, held=not lost)
+                    continue
                 if self.a.tier == 'T1':
                     rc = 0
                     for bank, tag in ((self.a.bank, 'train'), (self.a.dev_bank, 'dev')):
@@ -165,6 +175,10 @@ class Night:
                                '--bank', bank, '--out', str(target/tag)]
                         with (self.out/'native-eval.log').open('a') as f:
                             rc |= subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+                        if tag == 'train' and (target/tag/'report.json').exists():
+                            rows = json.loads((target/tag/'report.json').read_text())['rows']
+                            walk = [r for r in rows if r['clip'] == 'teacher_walk']
+                            self.teacher_walk_check(folder, ck, held=all(r['completed'] >= .999 and not r['fell'] for r in walk))
                     summary = {tag: json.loads((target/tag/'report.json').read_text())['summary']
                                for tag in ('train', 'dev') if (target/tag/'report.json').exists()}
                     self.say(stage='native-eval', checkpoint=ck.name, returncode=rc, summary=summary)
@@ -183,36 +197,120 @@ class Night:
             if stop.wait(60):
                 pass
 
+    def smoke_actor(self, worlds):
+        """Three tracker iterations with the actor updating from iteration 1, at the main world
+        count: the first real-device test of the policy update (12 Nov: minibatch 4096 OOMed there,
+        unseen by critic-only gates and the uncapped CPU dry run). An OOM halves the minibatch."""
+        for _ in range(2):
+            name = f'smoke-actor-mb{self.a.minibatch}'
+            rc, _ = self.gpu(name, ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank, '--templates', '64',
+                                    '--out', str(self.out/name), '--device', self.device(), '--worlds', str(worlds),
+                                    '--steps', str(self.a.steps), '--critic-warmup', '1', '--iterations', '3',
+                                    '--seconds', '600', '--minibatch', str(self.a.minibatch), '--lr', str(self.a.lr),
+                                    '--ref-lr-scale', str(self.a.ref_lr_scale), '--exclude-clips', self.a.exclude_clips], 900)
+            self.report.setdefault('smoke_actor', []).append(dict(minibatch=self.a.minibatch, returncode=rc)); self.save()
+            log = (self.out/f'{name}.log').read_text(errors='replace') if (self.out/f'{name}.log').exists() else ''
+            if rc == 0 or not ('OutOfMemoryError' in log or 'out of memory' in log):
+                return
+            self.a.minibatch //= 2
+            self.say(stage='smoke-actor', decision=f'CUDA out of memory: minibatch {self.a.minibatch}')
+
+    def teacher_walk_check(self, folder, ck, held):
+        """T1 regression guard: the native teacher walk must stay complete. A save that loses it
+        stops the main run (STOP file); main_run then rolls back to the last save that held."""
+        if not ck.exists():  # rolled back while being evaluated: stale result
+            return
+        iteration = int(ck.stem.split('-')[1])
+        self.say(stage='teacher-walk', checkpoint=ck.name, held=held)
+        if (folder/'REGRESSED').exists():
+            return
+        if held:
+            self.last_good = max(self.last_good or 0, iteration)
+        else:
+            (folder/'REGRESSED').write_text(ck.name)
+            (folder/'STOP').touch()
+
+    def rollback(self, folder):
+        """Move saves after the last good one aside and resume from its ppo snapshot
+        (no good save yet: restart from the initial student)."""
+        good = self.last_good
+        self.generation += 1
+        aside = folder/f'rolled-back-{self.generation}'
+        aside.mkdir(exist_ok=True)
+        for ck in list(folder.glob('tracker-*.pt'))+list(folder.glob('ppo-*.pt')):
+            if good is None or int(ck.stem.split('-')[1]) > good:
+                ck.rename(aside/ck.name)
+                self.eval_done.discard(ck.name)
+                old = self.out/'native-eval'/ck.stem
+                if old.exists():
+                    old.rename(aside/f'native-eval-{ck.stem}')
+        if good is None:
+            (folder/'ppo.pt').unlink(missing_ok=True)
+        else:
+            shutil.copyfile(folder/f'ppo-{good:05d}.pt', folder/'ppo.pt')
+        for name in ('STOP', 'REGRESSED'):
+            (folder/name).unlink(missing_ok=True)
+        return good
+
     def main_run(self, worlds):
         tier = self.a.tier
         folder = self.out/f'main-{tier.lower()}'
         end = now()+timedelta(seconds=self.a.dry_main_seconds) if self.a.dry_run else at(self.a.main_end)
+        if self.a.seed_ppo and not (folder/'ppo.pt').exists():
+            # Resume a known-good state (its save kept the native teacher walk): first rollback point.
+            import torch
+            iteration = int(torch.load(self.a.seed_ppo, map_location='cpu', weights_only=False)['iteration'])
+            folder.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.a.seed_ppo, folder/'ppo.pt'); shutil.copyfile(self.a.seed_ppo, folder/f'ppo-{iteration:05d}.pt')
+            self.last_good = iteration
+            self.say(stage='main', seeded=f'{self.a.seed_ppo} (iteration {iteration}, teacher walk held)')
         stop = threading.Event()
         evaluator = threading.Thread(target=self.evaluator, args=(folder, stop), daemon=True)
         evaluator.start()
         attempts = []
         lr = self.a.lr  # default 1e-6: 1e-5 overshot KL 10-30x per Adam step (sigma 0.05 pre-tanh, 138 dims); CPU check 11 Nov
-        for attempt in range(2):  # plan: on failure restart once from the last checkpoint (ppo.pt) at half rate
-            seconds = (end-now()).total_seconds()-120
-            if seconds < 600 and attempt:
+        ref_scale, minibatch = self.a.ref_lr_scale, self.a.minibatch
+        failures = rollbacks = attempt = 0
+        while True:
+            seconds = (end-now()).total_seconds()-(20 if self.a.dry_run else 120)
+            if seconds < (60 if self.a.dry_run else 600) and attempt:
                 break
             seconds = max(60, seconds)
             common = ['--out', str(folder), '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
-                      '--seconds', str(int(seconds)), '--save-minutes', str(self.a.save_minutes), '--lr', str(lr)]
+                      '--seconds', str(int(seconds)), '--save-minutes', str(self.a.save_minutes), '--lr', str(lr),
+                      '--minibatch', str(minibatch)]
             if tier == 'T1':
                 args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank,
-                        '--templates', str(self.a.tracker_templates), '--ref-lr-scale', str(self.a.ref_lr_scale), *common]
+                        '--templates', str(self.a.tracker_templates), '--ref-lr-scale', str(ref_scale),
+                        '--exclude-clips', self.a.exclude_clips, *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
-            rc, wall = self.gpu(f'main-{tier.lower()}-{attempt}', args, seconds+60, reserve='7G',
-                                deadline=time.time()+seconds+60)
-            attempts.append(dict(lr=lr, worlds=worlds, returncode=rc, wall=round(wall)))
-            if rc in (0, None):
+            name = f'main-{tier.lower()}-{attempt}'
+            rc, wall = self.gpu(name, args, seconds+60, reserve='7G', deadline=time.time()+seconds+60)
+            attempts.append(dict(lr=lr, ref_lr_scale=ref_scale, minibatch=minibatch, worlds=worlds, returncode=rc, wall=round(wall)))
+            attempt += 1
+            if (folder/'REGRESSED').exists():
+                bad = (folder/'REGRESSED').read_text()
+                if rollbacks == 3:
+                    self.say(stage='main', stopped=f'teacher walk lost at {bad} after 3 rollbacks'); break
+                rollbacks += 1
+                good = self.rollback(folder)
+                ref_scale /= 3
+                self.say(stage='main', rollback=f'teacher walk lost at {bad}: resuming from save {good}, ref-lr-scale {ref_scale:g}')
+                continue
+            if rc in (0, None) or failures == 2:
                 break
-            lr /= 2
-            smaller = [w for w in getattr(self, 'passing', []) if w < worlds]
-            worlds = max(smaller) if smaller else worlds  # a VRAM or memory failure should not repeat
-            self.say(stage='main', restart=f'returncode {rc}: resuming from ppo.pt at lr {lr}, {worlds} worlds')
+            failures += 1
+            log = (self.out/f'{name}.log').read_text(errors='replace')
+            if 'OutOfMemoryError' in log or 'out of memory' in log:
+                minibatch //= 2  # a CUDA OOM is a memory problem, not a learning-rate one
+                why = f'CUDA out of memory: minibatch {minibatch}'
+            else:
+                lr /= 2
+                smaller = [w for w in getattr(self, 'passing', []) if w < worlds]
+                worlds = max(smaller) if smaller else worlds
+                why = f'lr {lr:g}, {worlds} worlds'
+            self.say(stage='main', restart=f'returncode {rc}: resuming from ppo.pt, {why}')
         stop.set()
         evaluator.join(timeout=3*3600)
         self.report['main'] = dict(tier=tier, worlds=worlds, attempts=attempts); self.save()
@@ -234,9 +332,11 @@ class Night:
                 start = now()
             self.say(waiting_until=start.isoformat())
             time.sleep(max(0., (start-now()).total_seconds()))
-        if a.skip_gates:  # gates already passed earlier tonight (report in a previous folder)
+        if a.skip_gates:  # gates already passed earlier (report in a previous folder)
             self.passing = sorted(a.skip_gates)
             self.say(decision=f'gates skipped (passed earlier): main at {self.passing[-1]} worlds')
+            if a.tier == 'T1':
+                self.smoke_actor(self.passing[-1])
             self.main_run(self.passing[-1])
             self.report['finished'] = now().isoformat(); self.save()
             self.say(finished=True)
@@ -274,6 +374,9 @@ def main():
     p.add_argument('--dry-main-seconds', type=int, default=300)
     p.add_argument('--lr', type=float, default=1e-6, help='main-run base learning rate (halved on restart)')
     p.add_argument('--ref-lr-scale', type=float, default=30., help='T1 reference-layer learning-rate multiplier')
+    p.add_argument('--minibatch', type=int, default=1024)
+    p.add_argument('--exclude-clips', default='dance_steps', help='T1: bank clips not used as training starts')
+    p.add_argument('--seed-ppo', default=None, help='T1: ppo.pt state to resume from, taken as the first known-good save')
     p.add_argument('--skip-gates', type=lambda s: [int(x) for x in s.split(',')], default=None,
                    help='world counts that passed Gate A/B earlier tonight; run main at the largest')
     p.add_argument('--force-t3', action='store_true', help='skip the gates and run the T3 fallback (testing)')

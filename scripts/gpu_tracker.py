@@ -11,12 +11,14 @@ random pushes (episode_spec at --push-difficulty). PPO in pre-tanh 138-group
 space as in ppo_finetune/gpu_ppo, with a weak anchor to the initial student.
 
 --device cpu for daytime smoke tests; cuda:0 only under human_fly.runtime --gpu.
-Checkpoints: ppo.pt (resumable) and tracker-<iteration>.pt.
+Checkpoints: ppo.pt (resumable), its snapshot ppo-<iteration>.pt and tracker-<iteration>.pt.
+A STOP file in --out ends the run after the current iteration (with a final save).
 """
 import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import time
 
 import numpy as np
@@ -60,6 +62,7 @@ def main():
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--warp-limit', type=float, default=4.5e9)
     p.add_argument('--threads', type=int, default=4)
+    p.add_argument('--exclude-clips', default='', help='comma list of bank clips never used as starts (e.g. dance_steps)')
     a = p.parse_args()
     started = time.monotonic()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -99,7 +102,10 @@ def main():
     wm, _ = put_pinned_model(model, mjw, wp)
     # Reference-state initialisation frames: every 2nd frame, leaving room for the future window.
     tail = max(FUTURE)+5
-    candidates = [(f, r['end']) for r in ranges for f in range(r['start'], r['end']-tail-10, 2)]
+    excluded = {c for c in a.exclude_clips.split(',') if c}
+    assert excluded <= {r['clip'] for r in ranges}, f'unknown clips in --exclude-clips: {excluded}'
+    candidates = [(f, r['end']) for r in ranges if r['clip'] not in excluded
+                  for f in range(r['start'], r['end']-tail-10, 2)]
     pick = rng.choice(len(candidates), size=min(a.templates, len(candidates)), replace=False)
     starts = [candidates[i] for i in sorted(pick)]
     template_arrays, first = None, None
@@ -267,12 +273,14 @@ def main():
         torch.save(dict(tracker=tracker.state_dict(), critic=critic.state_dict(), log_std=log_std.detach(),
                         popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total), ckpt.with_suffix('.tmp'))
         os.replace(ckpt.with_suffix('.tmp'), ckpt)
+        shutil.copyfile(ckpt, a.out/f'ppo-{tag}.pt')  # rollback point (orchestrator: teacher walk lost)
         torch.save(dict(init=a.init, tracker={k: v.detach().cpu() for k, v in tracker.state_dict().items()},
                         iteration=it, steps=total), a.out/f'tracker-{tag}.pt')
 
     clip_names = {i: next(r['clip'] for r in ranges if r['start'] <= f < r['end']) for i, (f, _) in enumerate(starts)}
     try:
-        while it < a.iterations and time.monotonic()-started < a.seconds and time.time() < a.deadline:
+        while (it < a.iterations and time.monotonic()-started < a.seconds and time.time() < a.deadline
+               and not (a.out/'STOP').exists()):  # STOP: the orchestrator found a regression
             t0 = time.monotonic()
             stats_ep.clear()
             rollout = collect(frontier, steps=a.steps, action_size=138, max_retained_bytes=8_000_000_000,

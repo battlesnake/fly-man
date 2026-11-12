@@ -922,3 +922,19 @@ and 2 of 13 development starts (teacher walk 100%, no falls, mean marker error
 restart at half rate, and T1 VRAM headroom. Results of experiments earlier in
 the day (head cost, adaptive curriculum, clip probe) are in
 `docs/claude-results-20261109.md` §11–13.
+
+## 12 November 2026, 07:52 — GPU night: T1 motion tracker negative (Claude)
+
+- **Start problems:** the GPU run started at 01:19, not 01:00. There were two
+  failures at start-up: no `aira` on the unit's PATH, and `LD_LIBRARY_PATH`
+  not set. After that, two out-of-memory failures in the first actor update
+  (minibatch 4,096 against the 2 GB PyTorch cap) moved the main start to
+  01:56. Fixes are in commits e3438d7 and d657465.
+- **The run:** the main T1 tracker ran 5.5 h at 512 worlds, 18.7M decisions,
+  peak VRAM 3.75 GB. The GPU was released at 07:29.
+- **Results:** no save beats the zero baseline on the development bank. At
+  04:38 I raised the rate to 3e-6 with the reference layer at ×100; after
+  that the student lost the teacher walk.
+- **Outcome:** nothing is adopted. Details are in
+  `docs/gpu-night-plan-20261112.md` under "Night results", and in
+  `docs/claude-results-20261109.md` §14.

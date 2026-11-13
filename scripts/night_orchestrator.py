@@ -46,6 +46,25 @@ def at(hhmm, after=None):
     return t if t > base-timedelta(minutes=1) else t+timedelta(days=1)
 
 
+def front_queued(proc, log, name, say):
+    """The GPU window is fixed and short, so a GPU stage queued for aira memory admission is
+    moved to the front of the queue (aira's own hint; 13 Nov: 10 + 6 min of the window
+    lost queued behind daytime-able CPU jobs). Checks for 3 minutes after launch."""
+    for _ in range(18):
+        time.sleep(10)
+        if proc.poll() is not None:
+            return
+        text = log.read_text(errors='replace') if log.exists() else ''
+        if 'waiting for memory admission' in text:
+            r = subprocess.run(['aira', 'confine', '--front', name], capture_output=True, text=True)
+            if r.returncode:  # --steal: take the head of the queue even when another job holds it
+                r = subprocess.run(['aira', 'confine', '--front', name, '--steal'], capture_output=True, text=True)
+            say(stage=name, front=r.returncode, detail=(r.stdout+r.stderr).strip()[-300:])
+            return
+        if 'admission=' in text or 'confine: slice=' in text or len(text) > 20000:
+            return
+
+
 class Night:
     def __init__(self, a):
         self.a, self.out = a, Path(a.out)
@@ -93,7 +112,9 @@ class Night:
         started = time.monotonic()
         self.say(stage=name, start=' '.join(cmd))
         with (self.out/f'{name}.log').open('w') as f:
-            rc = subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+            proc = subprocess.Popen(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT)
+            front_queued(proc, self.out/f'{name}.log', cmd[cmd.index('--name')+1], self.say)
+            rc = proc.wait()
         wall = time.monotonic()-started
         self.say(stage=name, returncode=rc, wall=round(wall))
         return rc, wall
@@ -153,7 +174,14 @@ class Night:
         done = self.eval_done
         pattern = 'tracker-*.pt' if self.a.tier == 'T1' else 'student-*.pt'
         while not stop.is_set() or any(p.name not in done for p in folder.glob(pattern)):
-            for ck in sorted(folder.glob(pattern)):
+            pending = sorted(p for p in folder.glob(pattern) if p.name not in done)
+            if self.a.tier == 'T1' and len(pending) > 1:
+                # Newest save only: saves come every few minutes, a native T1 evaluation takes ~30 min;
+                # the trainer's tripwire is the fast regression guard (13 Nov).
+                done.update(p.name for p in pending[:-1])
+                self.say(stage='native-eval', skipped=[p.name for p in pending[:-1]])
+                pending = pending[-1:]
+            for ck in pending:
                 if ck.name in done:
                     continue
                 if (self.out/'native-eval'/ck.stem/'dev'/'report.json').exists():  # evaluated before a relaunch
@@ -207,7 +235,8 @@ class Night:
                                     '--out', str(self.out/name), '--device', self.device(), '--worlds', str(worlds),
                                     '--steps', str(self.a.steps), '--critic-warmup', '1', '--iterations', '3',
                                     '--seconds', '600', '--minibatch', str(self.a.minibatch), '--lr', str(self.a.lr),
-                                    '--ref-lr-scale', str(self.a.ref_lr_scale), '--exclude-clips', self.a.exclude_clips], 900)
+                                    '--ref-lr-scale', str(self.a.ref_lr_scale), '--exclude-clips', self.a.exclude_clips,
+                                    '--ref-mode', self.a.ref_mode], 900)
             self.report.setdefault('smoke_actor', []).append(dict(minibatch=self.a.minibatch, returncode=rc)); self.save()
             log = (self.out/f'{name}.log').read_text(errors='replace') if (self.out/f'{name}.log').exists() else ''
             if rc == 0 or not ('OutOfMemoryError' in log or 'out of memory' in log):
@@ -227,13 +256,36 @@ class Night:
         if held:
             self.last_good = max(self.last_good or 0, iteration)
         else:
-            (folder/'REGRESSED').write_text(ck.name)
+            try:  # exclusive: the trainer's tripwire may report at the same moment; the first report stands
+                fd = os.open(folder/'REGRESSED', os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+                os.write(fd, ck.name.encode()); os.close(fd)
+            except FileExistsError:
+                pass
             (folder/'STOP').touch()
 
+    def rollback_target(self, folder):
+        """Native loss: the last save whose native teacher walk held. Training tripwire
+        ("guard:<iteration>:<rate>"): the latest save at least 5 iterations before the trip whose
+        rolling guard rate was at most half the trip threshold, or the last native-good save
+        (the seed included) if later."""
+        why = (folder/'REGRESSED').read_text() if (folder/'REGRESSED').exists() else ''
+        if not why.startswith('guard:'):
+            return self.last_good
+        trip = int(why.split(':')[1])
+        ok = []
+        if (folder/'saves.jsonl').exists():
+            for line in (folder/'saves.jsonl').read_text().splitlines():
+                r = json.loads(line)
+                if (r['guard_rate'] is not None and r['guard_rate'] <= self.a.guard_rate/2 and r['iteration'] <= trip-5
+                        and (folder/f'ppo-{r["iteration"]:05d}.pt').exists()):
+                    ok.append(r['iteration'])
+        native = [] if self.last_good is None else [self.last_good]  # natively confirmed: no margin needed
+        return max(ok+native) if ok+native else None
+
     def rollback(self, folder):
-        """Move saves after the last good one aside and resume from its ppo snapshot
+        """Move saves after the rollback target aside and resume from its ppo snapshot
         (no good save yet: restart from the initial student)."""
-        good = self.last_good
+        good = self.rollback_target(folder)
         self.generation += 1
         aside = folder/f'rolled-back-{self.generation}'
         aside.mkdir(exist_ok=True)
@@ -244,6 +296,12 @@ class Night:
                 old = self.out/'native-eval'/ck.stem
                 if old.exists():
                     old.rename(aside/f'native-eval-{ck.stem}')
+        ledger = folder/'saves.jsonl'
+        if ledger.exists():
+            # Iteration numbers are reused after a rollback: keep only the entries of saves that remain.
+            rows = ledger.read_text().splitlines()
+            ledger.rename(aside/'saves.jsonl')
+            ledger.write_text(''.join(r+'\n' for r in rows if good is not None and json.loads(r)['iteration'] <= good))
         if good is None:
             (folder/'ppo.pt').unlink(missing_ok=True)
         else:
@@ -282,7 +340,9 @@ class Night:
             if tier == 'T1':
                 args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank,
                         '--templates', str(self.a.tracker_templates), '--ref-lr-scale', str(ref_scale),
-                        '--exclude-clips', self.a.exclude_clips, *common]
+                        '--exclude-clips', self.a.exclude_clips, '--guard-rate', str(self.a.guard_rate),
+                        '--guard-episodes', str(self.a.guard_episodes),
+                        '--guard-clip', self.a.guard_clip, '--ref-mode', self.a.ref_mode, *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
             name = f'main-{tier.lower()}-{attempt}'
@@ -291,11 +351,11 @@ class Night:
             attempt += 1
             if (folder/'REGRESSED').exists():
                 bad = (folder/'REGRESSED').read_text()
-                if rollbacks == 3:
-                    self.say(stage='main', stopped=f'teacher walk lost at {bad} after 3 rollbacks'); break
+                if rollbacks == self.a.max_rollbacks:
+                    self.say(stage='main', stopped=f'teacher walk lost at {bad} after {rollbacks} rollbacks'); break
                 rollbacks += 1
                 good = self.rollback(folder)
-                ref_scale /= 3
+                ref_scale = max(ref_scale/3, self.a.ref_lr_floor)
                 self.say(stage='main', rollback=f'teacher walk lost at {bad}: resuming from save {good}, ref-lr-scale {ref_scale:g}')
                 continue
             if rc in (0, None) or failures == 2:
@@ -375,6 +435,12 @@ def main():
     p.add_argument('--lr', type=float, default=1e-6, help='main-run base learning rate (halved on restart)')
     p.add_argument('--ref-lr-scale', type=float, default=30., help='T1 reference-layer learning-rate multiplier')
     p.add_argument('--minibatch', type=int, default=1024)
+    p.add_argument('--guard-rate', type=float, default=.15, help='T1 tripwire: teacher-walk episodes lost in training')
+    p.add_argument('--guard-episodes', type=int, default=100, help='T1 tripwire: rolling window in teacher-walk episodes')
+    p.add_argument('--guard-clip', default='teacher_walk', help='T1 tripwire clip (dry runs: any clip that ends episodes quickly)')
+    p.add_argument('--max-rollbacks', type=int, default=8)
+    p.add_argument('--ref-mode', choices=('absolute', 'error'), default='absolute', help='T1 reference input (gpu_tracker)')
+    p.add_argument('--ref-lr-floor', type=float, default=30., help='T1: rollbacks divide the reference rate by 3 down to this')
     p.add_argument('--exclude-clips', default='dance_steps', help='T1: bank clips not used as training starts')
     p.add_argument('--seed-ppo', default=None, help='T1: ppo.pt state to resume from, taken as the first known-good save')
     p.add_argument('--skip-gates', type=lambda s: [int(x) for x in s.split(',')], default=None,

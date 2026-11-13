@@ -13,6 +13,12 @@ space as in ppo_finetune/gpu_ppo, with a weak anchor to the initial student.
 --device cpu for daytime smoke tests; cuda:0 only under human_fly.runtime --gpu.
 Checkpoints: ppo.pt (resumable), its snapshot ppo-<iteration>.pt and tracker-<iteration>.pt.
 A STOP file in --out ends the run after the current iteration (with a final save).
+Training tripwire (13 Nov: at reference x300 the teacher walk collapsed within ~15 min,
+before any native evaluation of a save finished): if the --guard-clip episodes lost or
+fallen over the latest iterations (at least --guard-episodes of them) exceed --guard-rate,
+the run writes REGRESSED ("guard:<iteration>:<rate>") and STOP and ends. Healthy runs lose
+about 3 % of teacher-walk episodes (12 Nov, x30). Each save appends its iteration and the
+rolling rate to saves.jsonl, which the orchestrator uses to pick the rollback point.
 """
 import argparse
 import json
@@ -62,6 +68,11 @@ def main():
     p.add_argument('--save-minutes', type=float, default=15.)
     p.add_argument('--warp-limit', type=float, default=4.5e9)
     p.add_argument('--threads', type=int, default=4)
+    p.add_argument('--ref-mode', choices=('absolute', 'error'), default='absolute',
+                   help='reference input: the reference frames, or reference minus current pose (zero on track)')
+    p.add_argument('--guard-clip', default='teacher_walk', help='tripwire clip ("" disables the tripwire)')
+    p.add_argument('--guard-rate', type=float, default=.15, help='tripwire: lost-or-fell fraction of guard-clip episodes')
+    p.add_argument('--guard-episodes', type=int, default=100, help='tripwire: episodes in the rolling window')
     p.add_argument('--exclude-clips', default='', help='comma list of bank clips never used as starts (e.g. dance_steps)')
     a = p.parse_args()
     started = time.monotonic()
@@ -74,8 +85,8 @@ def main():
     from human_fly.batched_collector import Frontier, PolicyOutput, collect
     from human_fly.common_native_review import ReviewWorld
     from human_fly.free_balance_features import BalanceFeatures
-    from human_fly.reference_features import (FUTURE, REF_DIM, ReferenceStudent, imitation_reward, policy_features,
-                                              pose)
+    from human_fly.reference_features import (FUTURE, HEADING, REF_DIM, ReferenceStudent, imitation_reward,
+                                              policy_features, pose)
     from human_fly.warp_batch import world_arrays
     from human_fly.warp_resident_reset import ResidentResetBank
     from human_fly.warp_training_backend import WarpTrainingBackend
@@ -104,6 +115,8 @@ def main():
     tail = max(FUTURE)+5
     excluded = {c for c in a.exclude_clips.split(',') if c}
     assert excluded <= {r['clip'] for r in ranges}, f'unknown clips in --exclude-clips: {excluded}'
+    assert not a.guard_clip or (a.guard_clip in {r['clip'] for r in ranges} and a.guard_clip not in excluded), \
+        f'--guard-clip {a.guard_clip!r} must be a training clip that is not excluded'
     candidates = [(f, r['end']) for r in ranges if r['clip'] not in excluded
                   for f in range(r['start'], r['end']-tail-10, 2)]
     pick = rng.choice(len(candidates), size=min(a.templates, len(candidates)), replace=False)
@@ -166,7 +179,9 @@ def main():
         base = start_row[chosen]+backend.ticks
         return torch.minimum(base[:, None]+future[None], end_row[chosen][:, None]-1)
 
-    def ref_input(yaw):
+    def ref_input(yaw, feats, joints):
+        if a.ref_mode == 'error':
+            return policy_features(table['pose'], table['yaw'], table['joints'], reference_rows(), yaw, feats, joints)
         return policy_features(table['pose'], table['yaw'], table['joints'], reference_rows(), yaw)
 
     # Reference-input normalisation from the bank itself (heading difference 0).
@@ -174,6 +189,15 @@ def main():
     rows = torch.minimum(all_rows[:, None]+future[None], torch.tensor(len(all_rows)-1, device=dev))
     bank_ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, table['yaw'][all_rows])
     ref_mean, ref_scale = bank_ref.mean(0), bank_ref.std(0).clamp_min(1e-2)
+    if a.ref_mode == 'error':
+        # Errors are centred on zero. Provisional scale: the reference's own spread, heading 0.1 rad
+        # (the bank has no heading spread: 1e-2 would amplify 100x). A fresh run replaces it with
+        # the errors' own spread in its first rollout (reference layer still zero, so that rollout
+        # is unaffected): the provisional scale left errors several times too large (CPU check:
+        # first actor update KL 8 against 0.4 with absolute inputs).
+        ref_mean = torch.zeros_like(ref_mean)
+        ref_scale[HEADING] = .1
+    rescale = a.ref_mode == 'error'
 
     student = load_student(a.init)
     tracker = ReferenceStudent(student, ref_mean.cpu(), ref_scale.cpu()).to(dev)
@@ -205,9 +229,12 @@ def main():
     ckpt = a.out/'ppo.pt'
     if ckpt.exists():
         s = torch.load(ckpt, map_location=dev, weights_only=False)
+        assert s.get('ref_mode', 'absolute') == a.ref_mode, f"ppo.pt was trained with --ref-mode {s.get('ref_mode', 'absolute')}"
         tracker.load_state_dict(s['tracker']); critic.load_state_dict(s['critic']); log_std.data.copy_(s['log_std'])
         popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
         it, total = s['iteration'], s['steps']
+        rescale = False  # the saved tracker carries its scale
+        ref_scale.copy_(tracker.ref_scale)  # the critic normalises with the same scale
         for g, lr in zip(popt.param_groups, (a.lr, a.lr*a.ref_lr_scale)):  # --lr governs a resumed run
             g['lr'] = lr
     else:
@@ -222,9 +249,9 @@ def main():
 
     class Env:
         def obs(self):
-            yaw, _, _ = sim_state()
+            yaw, feats, joints = sim_state()
             force = backend.force[backend.rows, backend.ticks.clamp_max(backend.force.shape[1]-1)]
-            return torch.cat((backend.observation, ref_input(yaw), force), 1)
+            return torch.cat((backend.observation, ref_input(yaw, feats, joints), force), 1)
 
         def step(self, u):
             _, _, fell, trunc = backend.step(torch.tanh(u)[:, gi])
@@ -268,14 +295,27 @@ def main():
     frontier = Frontier(env.obs(), backend.ticks.clone(), torch.zeros(n, device=dev, dtype=torch.int64))
     log = (a.out/'metrics.jsonl').open('a')
     last_save = time.monotonic()
+    guard_hist = []  # (episodes, lost or fell) of the guard clip per iteration
+
+    def guard_rate():
+        seen = bad = 0
+        for gn, gb in reversed(guard_hist):
+            seen += gn; bad += gb
+            if seen >= a.guard_episodes:
+                return bad/seen, seen
+        return None, seen
 
     def save(tag):
         torch.save(dict(tracker=tracker.state_dict(), critic=critic.state_dict(), log_std=log_std.detach(),
-                        popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total), ckpt.with_suffix('.tmp'))
+                        popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total, ref_mode=a.ref_mode),
+                   ckpt.with_suffix('.tmp'))
         os.replace(ckpt.with_suffix('.tmp'), ckpt)
         shutil.copyfile(ckpt, a.out/f'ppo-{tag}.pt')  # rollback point (orchestrator: teacher walk lost)
         torch.save(dict(init=a.init, tracker={k: v.detach().cpu() for k, v in tracker.state_dict().items()},
-                        iteration=it, steps=total), a.out/f'tracker-{tag}.pt')
+                        iteration=it, steps=total, ref_mode=a.ref_mode), a.out/f'tracker-{tag}.pt')
+        rate, gn = guard_rate()
+        with (a.out/'saves.jsonl').open('a') as f:
+            f.write(json.dumps(dict(iteration=it, guard_rate=rate, guard_episodes=gn))+'\n')
 
     clip_names = {i: next(r['clip'] for r in ranges if r['start'] <= f < r['end']) for i, (f, _) in enumerate(starts)}
     try:
@@ -290,6 +330,13 @@ def main():
                 torch.cuda.synchronize()
             collect_s = time.monotonic()-t0
             d = rollout.data
+            if rescale:
+                e = d['observation'][..., 2304:2304+REF_DIM].reshape(-1, REF_DIM)
+                measured = e.std(0).clamp_min(1e-3)
+                ref_scale.copy_(measured); tracker.ref_scale.copy_(measured)
+                rescale = False
+                print(json.dumps(dict(error_scale_median=float(measured.median()), error_scale_max=float(measured.max()))),
+                      flush=True)
             obs = d['observation'].reshape(-1, d['observation'].shape[-1])
             u, old = d['action'].reshape(-1, 138), d['log_prob'].reshape(-1)
             adv, ret = d['advantage'].reshape(-1), d['return'].reshape(-1)
@@ -337,8 +384,21 @@ def main():
             if cuda:
                 free, tot = torch.cuda.mem_get_info()
                 row.update(device_used_gb=round((tot-free)/1e9, 3), warp_peak_gb=round(guard.peak/1e9, 3))
+            g = by.get(a.guard_clip, dict(n=0, fell=0, lost=0))
+            guard_hist.append((g['n'], g['lost']+g['fell']))
+            rate, gn = guard_rate()  # not n: n is the world count used by the physics closures
+            row['guard_rate'] = None if rate is None else round(rate, 4)
             log.write(json.dumps(row)+'\n'); log.flush()
             print(json.dumps(row), flush=True)
+            if a.guard_clip and rate is not None and rate > a.guard_rate:
+                try:  # exclusive: a native-evaluation failure reported first keeps its (earlier) rollback point
+                    fd = os.open(a.out/'REGRESSED', os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+                    os.write(fd, f'guard:{it}:{rate:.3f}'.encode()); os.close(fd)
+                except FileExistsError:
+                    pass
+                (a.out/'STOP').touch()
+                print(json.dumps(dict(tripwire=a.guard_clip, iteration=it, rate=round(rate, 4), episodes=gn)), flush=True)
+                break
             if time.monotonic()-last_save > 60*a.save_minutes:
                 save(f'{it:05d}'); last_save = time.monotonic()
     finally:

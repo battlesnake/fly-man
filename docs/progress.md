@@ -955,3 +955,36 @@ the day (head cost, adaptive curriculum, clip probe) are in
     restarts that halve the minibatch. An actor smoke stage runs first.
 - **Status:** the `hf-night-20261113` user unit is launched and waits for
   01:00. Session check-ins are at 01:13, 02:47, 04:41 and 07:53.
+
+## 13 November 2026, 14:40 — power cut ended the night; third tracker night prepared (Claude)
+
+- **Night 13 November:**
+  - The main run started at 01:17 from iteration 553, after 16 minutes
+    queued for memory admission.
+  - A power cut at 01:43 ended it; the machine came back at 13:05.
+  - Before the cut, the reference layer at ×300, with the base rate held at
+    1e-6, made the training teacher walk collapse within 15 minutes
+    (lost episodes 3 % → 82 %).
+  - The one save (598) completed 4/25 on the training bank against 2/25 for
+    the seed. Development is within noise. Not adopted.
+- **Diagnosis (results §15):** the update's direction breaks the walk, not
+  the size of the weights.
+  - Random reference weights at two to four times the learned size are
+    harmless.
+  - The learned update degrades the walk, and its reverse makes the tracker
+    lose it.
+  - Two runs drift in nearly orthogonal directions.
+  - The heading inputs were amplified 100× by a normalisation clamp.
+- **Night 14 November (`docs/gpu-night-plan-20261114.md`):**
+  - A new tracking-error reference input (reference minus the current pose),
+    from scratch at ×300.
+  - A training tripwire with rollback to the latest healthy save, stepping
+    the reference rate down to a floor of ×30.
+  - Saves every 5 minutes; native evaluation of the newest save only.
+  - Queued GPU stages move themselves to the front of aira admission.
+  - Checks: unit tests, three CPU dry runs, error-mode CPU runs, and a Codex
+    (Sol) review. The review found two rollback bugs; both are fixed and
+    tested.
+- **Status:** the `hf-night-20261114` user unit is launched and waits for
+  01:00. Session check-ins are at 01:13, 02:47, 04:41 and 07:53.
+

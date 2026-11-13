@@ -41,16 +41,26 @@ def pose(markers, pelvis_xmat, pelvis_velocity, floor=0.):
     return yaw, torch.cat((rel.reshape(len(rel), -1), vel, height), 1)
 
 
-def policy_features(table_pose, table_yaw, table_joints, rows, sim_yaw):
+def policy_features(table_pose, table_yaw, table_joints, rows, sim_yaw, sim_pose=None, sim_joints=None):
     """Reference input for the policy. table_*: the clip bank on device; rows
-    (n, len(FUTURE)) indices of the future reference frames; sim_yaw (n,)."""
+    (n, len(FUTURE)) indices of the future reference frames; sim_yaw (n,).
+    Absolute mode (default): the reference frames themselves. Error mode (sim_pose (n, POSE)
+    and sim_joints (n, 79) given): each reference frame minus the current simulated pose,
+    heading as (cos d - 1, sin d), joints minus the current joints, so the input is zero
+    on track (13 Nov: with absolute inputs every reference weight perturbs the walk all
+    the time, and the walk collapsed once the layer's noise-driven weights grew)."""
+    error = sim_pose is not None
     parts = []
     for j in range(len(FUTURE)):
         r = rows[:, j]
         d = table_yaw[r]-sim_yaw
-        parts += [table_pose[r], torch.stack((torch.cos(d), torch.sin(d)), 1)]
-    parts.append(table_joints[rows[:, 0]])
+        parts += [table_pose[r]-sim_pose if error else table_pose[r],
+                  torch.stack((torch.cos(d)-1 if error else torch.cos(d), torch.sin(d)), 1)]
+    parts.append(table_joints[rows[:, 0]]-sim_joints if error else table_joints[rows[:, 0]])
     return torch.cat(parts, 1)
+
+
+HEADING = [j*(POSE+2)+k for j in range(len(FUTURE)) for k in (POSE, POSE+1)]  # (cos, sin) columns
 
 
 def imitation_reward(sim_pose, sim_joints, ref_pose, ref_joints, fallen):

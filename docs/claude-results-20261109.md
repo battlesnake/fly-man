@@ -470,3 +470,33 @@ reference frame meets the floor (`artifacts/claude/eval/reference-contact/`):
   - The root help measured under full help (~400–580 N) is a stiffness-sharing
     artefact. The stiff root spring carries the weight whatever the clip, so
     it does not separate feasible clips from infeasible ones.
+
+## 15. Why the tracker's reference layer breaks the walk (13 November, power-cut night + CPU)
+
+Details are in `docs/gpu-night-plan-20261113.md`, under "Night results".
+
+- **The run.** At base lr 1e-6 with only the reference layer at ×300, the
+  training teacher walk collapsed within 15 minutes:
+  - lost episodes rose from 3 % to 82 % between iterations 590 and 620;
+  - the power cut ended the run at 01:43.
+- **Save 598.** On the training bank it completed 4/25 against the seed's
+  2/25. Development is within noise (0.586 against 0.561, excluding the
+  teacher walk). Teacher-walk marker error tripled (0.040 → 0.130 m).
+- **Direction, not size.** Only the reference layer was swapped:
+  - Random weights at two to four times the learned mean |w| leave the
+    20 s native walk intact (0.039–0.046 m).
+  - The learned update degrades it (0.130 m), and its reverse makes the
+    tracker lose the walk.
+  - The update is low-rank: five singular values carry 90 %.
+  - The updates of two runs from the same start are nearly orthogonal
+    (cosine 0.035; column-shuffled null below 0.005).
+  - Reading: each run drifts in its own direction. Because the reference
+    input is absolute (never zero), that drift changes behaviour on every
+    clip, the teacher walk included.
+- **Input normalisation bug.** The heading inputs (cos, sin of the heading
+  difference) were z-scored against a bank with no heading spread. The
+  1e-2 clamp therefore amplified any heading error 100× (clamped at ±10).
+- **Next.** The 14 November night tests a tracking-error input: reference
+  minus the current pose, scaled by the errors' own spread measured in the
+  first rollout. It also adds a training tripwire with rollback to the
+  latest healthy save. See `docs/gpu-night-plan-20261114.md`.

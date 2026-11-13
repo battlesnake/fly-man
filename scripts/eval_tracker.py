@@ -24,6 +24,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--max-error', type=float, default=.4)
     p.add_argument('--walk-seconds', type=float, default=10.)
+    p.add_argument('--clips', default='', help='comma list of clips to evaluate; default all')
     a = p.parse_args()
     import mujoco
     import torch
@@ -38,9 +39,11 @@ def main():
     table = {k: torch.tensor(z[k]) for k in ('pose', 'yaw', 'joints')}
     student = load_student(a.init)
     tracker = ReferenceStudent(student)
+    error_mode = False
     if a.tracker != 'zero':
         saved = torch.load(a.tracker, map_location='cpu', weights_only=False)
         tracker.load_state_dict(saved['tracker'])
+        error_mode = saved.get('ref_mode', 'absolute') == 'error'
     tracker.eval()
     gi = student.group_index.numpy()
     world = ReviewWorld()
@@ -48,7 +51,11 @@ def main():
     floor = float(z['floor'])
     future = torch.tensor(FUTURE)
     rows_out = []
+    wanted = {c for c in a.clips.split(',') if c}
+    assert wanted <= {r['clip'] for r in ranges}, f'unknown clips {wanted}'
     for r in ranges:
+        if wanted and r['clip'] not in wanted:
+            continue
         length = r['end']-r['start']
         if r['clip'] == 'teacher_walk':
             length = min(length, int(a.walk_seconds/.02)+max(FUTURE)+5)
@@ -70,10 +77,14 @@ def main():
             errs, fell, lost, done = [], False, False, 0
             for t in range(ticks):
                 markers = torch.tensor(world.view.xpos[world.marker_ids][None])
-                yaw, _ = pose(markers, torch.tensor(world.view.xmat[world.pelvis_id][None]),
-                              torch.tensor(world.data.qvel[None, :3]), floor)
+                yaw, now_pose = pose(markers, torch.tensor(world.view.xmat[world.pelvis_id][None]),
+                                     torch.tensor(world.data.qvel[None, :3]), floor)
                 rows = torch.minimum(f0+t+future, torch.tensor(end-1))[None]
-                ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, yaw.float())
+                if error_mode:  # reference minus current pose (gpu_tracker --ref-mode error)
+                    ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, yaw.float(), now_pose.float(),
+                                          torch.tensor(world.data.qpos[None, 7:]).float())
+                else:
+                    ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, yaw.float())
                 raw = torch.from_numpy(raw_input(world))[None]
                 with torch.no_grad():
                     u = tracker.pre_tanh(raw, ref)[0].numpy()

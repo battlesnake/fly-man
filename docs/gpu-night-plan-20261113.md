@@ -79,3 +79,56 @@ systemd-run --user --collect --unit hf-night-20261113 -p RuntimeMaxSec=72000 \
 The unit waits until 01:00. To stop it, use `systemctl --user stop
 hf-night-20261113`, or create a `HOLD` file in the night folder; no further
 GPU stage then starts.
+
+## Night results (13 November; power cut at 01:43)
+
+- **Start.** The actor smoke stage passed (3 iterations, 3.6 GB VRAM). Memory
+  admission on the shared aira slice cost 16 minutes: 10 for the smoke stage
+  and 6 for the main run, even after moving it to the front of the queue by
+  hand. The main run started at 01:17 from iteration 553 at 885–970
+  decisions/s and 3.7 GB.
+- **Power cut at 01:43,** after 26 minutes (iterations 554–624). The machine
+  came back at 13:05, after the window. The only save is iteration 598.
+- **The reference layer alone breaks walking.** In training, teacher-walk
+  episodes lost:
+
+  | Iterations | Teacher walk lost | Mean reference \|w\| |
+  | --- | --- | --- |
+  | 555–590 | 0–7 % | 0.0007 → 0.0018 |
+  | 595 | 29 % | 0.0019 |
+  | 605 | 57 % | 0.0021 |
+  | 620 | 82 % | 0.0024 |
+
+  The healthy rate on 12 November (×30) was about 3 %. The base rate was 1e-6
+  throughout, so the faster reference layer is the cause; this answers the
+  night's one-variable question.
+- **Native evaluation of save 598 (CPU, afternoon):**
+  - Training bank: 4/25 completed, mean fraction 0.617. The iteration-553
+    seed: 2/25, 0.597.
+  - Development bank: 3/13, 0.618, 0.205 m. The seed: 2/13, 0.595, 0.202 m.
+  - Excluding the teacher walk (the earlier metric), development is 0.586
+    against the seed's 0.561 and the best 12 November save's 0.596: within
+    noise, below the 0.62 bar.
+  - The teacher walk still completes, but its marker error tripled
+    (0.040 m → 0.130 m on the training bank).
+  - Not adopted.
+- **The direction of the update, not its size, broke the walk.** I swapped
+  only the reference layer of the iteration-553 tracker and ran a 20 s native
+  teacher walk:
+
+  | Reference layer | Walk | Marker error |
+  | --- | --- | --- |
+  | 553 as trained | held | 0.040 m |
+  | random, mean \|w\| 0.002 / 0.004 | held / held | 0.046 / 0.039 m |
+  | 553 + the ×300 update, input columns shuffled | held | 0.038 m |
+  | 553 + the ×300 update (save 598) | held | 0.130 m |
+  | 553 − the ×300 update | lost at 25 % | — |
+
+  Random weights twice the size are harmless. The learned update is a
+  specific direction that degrades the walk, and its reverse breaks it.
+  - The two runs' updates from iteration 553 are nearly orthogonal:
+    cosine 0.035 (12 November ×100 at lr 3e-6, against 13 November ×300).
+    Shuffling the input columns gives cosines below 0.005.
+  - Each update is low-rank: five singular values carry 90 % of it.
+  - Conclusion: each run drifts in its own direction, and that direction
+    harms the walk.

@@ -512,7 +512,7 @@ Details are in `docs/gpu-night-plan-20261114.md`, under "Night results".
   - Two training runs used about 2 h 50 min of GPU time. A tripwire flaw
     (start-up bias right after resumes) left the GPU idle from 01:24 to
     05:03.
-- **Stability: fixed.** All seven natively evaluated saves kept the 20 s
+- **Stability: fixed.** All seven natively evaluated saves kept the 10 s
   teacher walk at 0.037–0.040 m. The absolute input's save 598 reached
   0.130 m.
 - **Tracking: no gain.**
@@ -523,11 +523,17 @@ Details are in `docs/gpu-night-plan-20261114.md`, under "Night results".
   - Completions: 2–3/13. Marker error: 0.200–0.206 m.
   - No save meets the bar (0.62 or 4/13, marker error ≤ 0.20 m); none is
     adopted.
-- **Why it plateaued.**
-  - The reference weights barely moved (mean |w| 0.0019 → 0.0021 over 280
-    iterations), and the per-update KL was about 3.5e-4.
-  - On training rollouts, lost episodes fell from 57 % to about 44 %, but
-    that did not carry over to the development clips.
+- **Why nothing was learned (review, same day; plan doc "Reading").**
+  - The dev "gain" is one start (tai_chi@0.67). The other 11 non-walk
+    starts are within ±3 ticks of the zero tracker.
+  - The training clip lost-or-fell rate stayed at 0.68–0.71 throughout.
+  - The KL early stop allowed only 2–3.5 actor steps per iteration. The
+    logged 3.5e-4 is diluted by a divisor that counts the critic's
+    minibatches; undiluted it is 0.04. The steps were noise-dominated.
+  - Off the walk, graph-bal2x latches into a saturated co-contraction
+    pattern (about 6 % of groups live), and "lost" episodes are falls in
+    progress. An additive pre-tanh reference input and pre-tanh noise
+    therefore have little authority.
 - **Tripwire.**
   - The training teacher walk's loss rate in error mode is 7–9 %, so a
     15 % threshold over about 100 episodes is only about 2.5σ above it.

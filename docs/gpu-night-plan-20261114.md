@@ -183,40 +183,74 @@ On the training bank, saves 58, 94, 199 and 325 completed 4, 4, 5 and 3 of
   is within noise.
 - Marker error: 0.203–0.206 m, slightly worse than the 0.20 m bound.
 
-### Reading
+### Reading (corrected the same day after a code-and-data review)
+
+The first version of this section said that learning stalled because the
+updates were too small (KL about 3.5e-4), and it proposed a higher base
+learning rate. That was wrong. The review's scripts are in
+`~/tmp/human-fly/claude/ideas-scratch/critic/`.
 
 - **The error input fixes the stability problem.** Every evaluated save
-  kept the 20 s native teacher walk at 0.037–0.040 m. On 13 November, the
-  absolute input's save 598 tripled that error to 0.130 m.
-- **It does not raise the tracking ceiling.**
-  - The development gain over the zero tracker (+0.04) was already there by
-    save 44. It did not grow over the next 280 iterations (save 325 fell to
-    0.567 when one tai_chi start dropped from 0.98 to 0.59). That is the
-    same level as the best absolute-input save.
-  - On training rollouts, lost episodes fell from 57 % to 43–46 %, against
-    about 47 % for the absolute input. That gain did not carry over to the
-    development clips.
-- **The learning had stalled.**
-  - The reference-layer mean |w| moved only from 0.0019 to 0.0021 over
-    iterations 45–325.
-  - The mean per-update KL was 3.5e-4.
-  - At base lr 1e-6 with the reference layer at ×30–×100, the updates are
-    too small to explore further.
-- **The tripwire's threshold sits too close to its noise.**
+  kept the native teacher walk at 0.036–0.040 m. On 13 November, the
+  absolute input's save 598 tripled that error to 0.130 m. The native check
+  is 10 s (`eval_tracker --walk-seconds` default), not 20 s as stated
+  earlier.
+- **There is no real tracking gain.**
+  - Per development start, ticks before loss agree within ±3 ticks between
+    the zero tracker and every save on 11 of the 12 non-walk starts.
+  - One start, tai_chi@0.67, goes 32 → 55–56 → 33 ticks. It carries +0.034
+    of the +0.041 gain in mean fraction.
+  - On training rollouts the pooled clip lost-or-fell rate stayed at
+    0.68–0.71 in every 25–50-iteration window. The apparent drop in "all
+    episodes lost" (57 % → 44 %) comes from the start-up reset transient
+    and the episode mix: the teacher walk takes 74–83 % of training ticks.
+- **The KL early stop was binding.** The logged KL was diluted.
+  - It is summed over the actor minibatches that ran but divided by all
+    128 minibatches, the critic's included (`gpu_tracker.py` stats `k`).
+  - The Adam step counters in the saves show only 2–3.5 actor steps per
+    iteration. Undiluted, the KL per iteration is 0.038–0.046, so one step
+    already spends the 0.02 budget at ×100.
+  - The steps that ran look like noise: Adam |m|/√v is 0.13–0.17, near the
+    pure-noise level of about 0.18, and consecutive reference-weight deltas
+    have cosine −0.02 to 0.05.
+  - A higher learning rate would not help.
+- **The controller latches off the walk.** On a clip start, graph-bal2x
+  falls into a fixed, saturated co-contraction pattern within about 10
+  ticks:
+  - only about 6 % of the 138 groups respond to their input, against 33 %
+    on the teacher walk;
+  - 13 of 20 starts settle into the same 71-on/67-off pattern.
+
+  "Lost" episodes are falls in progress: with the loss limit off, 17 of 21
+  zero-tracker training starts fall, 6–16 ticks after the recorded loss.
+  An additive input before the encoder tanh, and exploration noise in
+  pre-tanh space (σ 0.05), barely move the controls in these states.
+- **The tripwire's window is too short for its noise.**
   - In error mode the training teacher walk is lost in 7–9 % of episodes,
-    not the 3 % assumed. Over about 100 episodes the binomial spread is
-    about ±2.7 %, so 15 % is only about 2.5σ above that baseline.
-  - The two trips (iterations 149 and 157) came while every natively
-    evaluated save still held the walk, so they were probably noise.
-  - Together they cost about 100 iterations (roughly 40 minutes) and
-    pushed the reference rate to its floor.
+    not the 3 % assumed, so 15 % over 100 episodes is about 2.5σ.
+  - On replay of the logged metrics, a 300-episode window removes all
+    three false trips (14a iteration 69, 14b iterations 149 and 157). It
+    still catches the 13 November collapse, at iteration 604.
 
 ### Candidates for the next night (not yet planned)
 
-- **Tripwire:** set the threshold from the run's own measured baseline,
-  for example baseline plus 4σ, or confirm a trip with a native teacher-walk
-  evaluation before rolling back.
-- **Learning rate:** raise the base actor lr (1e-6 is tiny), now that the
-  error input and the tripwire protect the walk.
-- **Development bank:** 13 starts resolve only about ±1 completion. More
-  starts per clip would separate real gains from noise.
+Ranked by a review; the details are in `docs/progress.md`, 14 November
+13:30 entry.
+1. **Observation clamp ±3 instead of ±10** (`common_students.py`
+   `normalize`). With no training it measured 4 → 6 of 21 survivals with
+   the loss limit off, and the walk held at 0.047 m. It needs the
+   disturbance matrix first, because it changes the retained controller.
+2. **Give the reference authority after the saturations:**
+   - inject it after the encoder tanh;
+   - add a zero-initialised excitation-space head;
+   - freeze the base;
+   - explore in excitation space.
+3. **Accumulate gradients over the full rollout, one step per epoch,**
+   with a full-batch KL check, and fix the KL logging.
+4. **Rebalance starts:** the teacher walk takes about 20 % of ticks
+   instead of about 80 %.
+5. **Tripwire:** a 300-episode window, rollback eligibility tied to the
+   threshold, and no rate cut on a trip.
+6. **Paired evaluation:**
+   - time to fall per start on a denser start grid;
+   - re-score every save by day.

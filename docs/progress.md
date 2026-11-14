@@ -1006,8 +1006,54 @@ the day (head cost, adaptive curriculum, clip probe) are in
   - The relaunch then tripped twice more, at iterations 149 and 157. Its
     threshold of 15 % is too close to error mode's 7–9 % baseline.
 - **Machine load** from other sessions halved training speed after 05:00.
-- **Next candidates:**
-  - a tripwire threshold set from the run's own baseline, or confirmed by
-    a native teacher-walk evaluation;
-  - a higher base actor lr;
-  - more development starts per clip.
+- **Next candidates:** superseded by the 13:30 entry below. A higher base
+  lr is not one of them.
+
+## 14 November 2026, 19:35 — why the tracker learns nothing: review and ranked next steps (Claude)
+
+A review checked the code and the night data, with five lenses and a critic
+that re-measured the claims. Its scripts are in
+`~/tmp/human-fly/claude/ideas-scratch/critic/`. Corrected findings are in
+`docs/gpu-night-plan-20261114.md`, "Reading".
+
+- **No real gain.**
+  - The development gain is one bistable start; the training clip
+    lost-or-fell rate is flat at 0.68–0.71.
+  - The KL early stop binds after 2–3.5 actor steps per iteration. The
+    logged KL is diluted by a divisor bug, and the steps are
+    noise-dominated.
+  - Off the walk, graph-bal2x latches into a saturated co-contraction
+    pattern within about 10 ticks, and "lost" episodes are falls in
+    progress.
+- **Ranked candidates**, none built yet:
+  1. Observation clamp ±3 (measured zero-training gain 4 → 6 of 21
+     survivals; walk 0.047 m). It is gated on the disturbance matrix.
+  2. Reference pathway after the encoder tanh, plus a zero-initialised
+     excitation-space head; base frozen; noise in excitation space. It has
+     a daytime Jacobian gate.
+  3. Full-rollout gradient accumulation with a per-epoch KL check, and a
+     fix for the KL logging.
+  4. The teacher walk at about 20 % of training ticks (now 74–83 %).
+  5. Tripwire: a 300-episode window, which removes all three false trips
+     on replay and still catches 13 November at iteration 604; rollback
+     eligibility tied to the threshold; no rate cut.
+  6. Paired time-to-fall evaluation on a denser start grid; re-score every
+     save by day.
+  7. A split-half gradient-cosine probe.
+  8. Night arms run one after another (compute.lock is exclusive) through
+     a wrapper, with iteration caps.
+  9. A start-state and command probe: every start uses walk_forward (1, 0).
+  10. An on-manifold start curriculum.
+- **Rejected:**
+  - a higher base lr or σ: the KL already binds, and the controls are
+    saturated;
+  - inverse dynamics plus DAgger, and per-clip experts, for now: days of
+    work;
+  - goal-pursuit reformulation: the owner's call.
+- **Proposed night 15 November:** awaiting the owner's choice.
+  - By day: items 1, 3, 4, 5 and the item-2 gate.
+  - At night: arm B (item 2) until about 04:15, then arm A (the existing
+    pathway with the enablers only) until about 07:05. Both start fresh
+    from graph-bal2x.
+  - An arm passes if its equal-weight per-clip lost-or-fell rate falls by
+    at least 0.06 against its own early iterations.

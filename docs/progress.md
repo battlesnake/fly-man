@@ -994,8 +994,9 @@ the day (head cost, adaptive curriculum, clip probe) are in
 - **Night 14 November (results §16; `docs/gpu-night-plan-20261114.md`):**
   - The tracking-error reference input keeps the native teacher walk intact
     on every evaluated save (0.037–0.040 m).
-  - Development tracking plateaued at 0.592–0.596 mean fraction from save
-    44 onwards, the same as the best absolute-input save.
+  - Development tracking plateaued from save 44 onwards: 0.592–0.596 mean
+    fraction up to save 199, and 0.567 at save 325. That is no better than
+    the best absolute-input save (0.596).
   - No save meets the bar; none is adopted.
 - **Tripwire flaw:** the tripwire tripped on start-up bias after each
   resume and used up all 8 rollbacks by 01:24. The GPU was idle until the

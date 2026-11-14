@@ -170,14 +170,14 @@ starts). The marker error is the mean over all 13 starts.
 | 58 (relaunch, ×100) | 2/13 | 0.592 | 0.203 m | held, 0.038 m |
 | 94 (relaunch, ×100) | 3/13 | 0.592 | 0.203 m | held, 0.037 m |
 | 199 (relaunch, ×30) | 3/13 | 0.594 | 0.206 m | held, 0.037 m |
-| 325 (relaunch, ×30) | pending | | | held (training bank), 0.037 m |
+| 325 (relaunch, ×30) | 2/13 | 0.567 | 0.204 m | held, 0.036 m |
 
 On the training bank, saves 58, 94, 199 and 325 completed 4, 4, 5 and 3 of
 25, with mean fractions 0.591–0.596. The teacher walk held on every save, at
 0.037–0.040 m.
 
 **No save meets the bar, and none is adopted.**
-- Mean fraction: 0.592–0.596 against the required 0.62.
+- Mean fraction: at most 0.596 against the required 0.62.
 - Completions: at most 3/13 against 4/13. The third completion in saves 94
   and 199 is one tai_chi start that already reached 0.98 in save 58, so it
   is within noise.
@@ -190,8 +190,9 @@ On the training bank, saves 58, 94, 199 and 325 completed 4, 4, 5 and 3 of
   absolute input's save 598 tripled that error to 0.130 m.
 - **It does not raise the tracking ceiling.**
   - The development gain over the zero tracker (+0.04) was already there by
-    save 44. It stayed flat for the next 280 iterations, at the same level
-    as the best absolute-input save.
+    save 44. It did not grow over the next 280 iterations (save 325 fell to
+    0.567 when one tai_chi start dropped from 0.98 to 0.59). That is the
+    same level as the best absolute-input save.
   - On training rollouts, lost episodes fell from 57 % to 43–46 %, against
     about 47 % for the absolute input. That gain did not carry over to the
     development clips.

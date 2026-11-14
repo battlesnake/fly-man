@@ -517,7 +517,8 @@ Details are in `docs/gpu-night-plan-20261114.md`, under "Night results".
   0.130 m.
 - **Tracking: no gain.**
   - Development mean fraction (teacher walk excluded): 0.552 at save 8,
-    then 0.592–0.596 from save 44 to save 199. Zero tracker: 0.554; best
+    then 0.592–0.596 from save 44 to save 199 and 0.567 at save 325 (a
+    tai_chi start dropped from 0.98 to 0.59). Zero tracker: 0.554; best
     absolute-input save: 0.596.
   - Completions: 2–3/13. Marker error: 0.200–0.206 m.
   - No save meets the bar (0.62 or 4/13, marker error ≤ 0.20 m); none is

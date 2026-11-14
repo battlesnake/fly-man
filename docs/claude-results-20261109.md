@@ -500,3 +500,36 @@ Details are in `docs/gpu-night-plan-20261113.md`, under "Night results".
   minus the current pose, scaled by the errors' own spread measured in the
   first rollout. It also adds a training tripwire with rollback to the
   latest healthy save. See `docs/gpu-night-plan-20261114.md`.
+
+## 16. Tracking-error reference input (14 November, night; negative)
+
+Details are in `docs/gpu-night-plan-20261114.md`, under "Night results".
+
+- **The run.** The reference input became the tracking error (reference
+  minus the current pose), with the heading as (cos d − 1, sin d).
+  - It trained from graph-bal2x with a zero reference layer, at base lr
+    1e-6 and reference layer ×300, then ×100 and ×30.
+  - Two training runs used about 2 h 50 min of GPU time. A tripwire flaw
+    (start-up bias right after resumes) left the GPU idle from 01:24 to
+    05:03.
+- **Stability: fixed.** All seven natively evaluated saves kept the 20 s
+  teacher walk at 0.037–0.040 m. The absolute input's save 598 reached
+  0.130 m.
+- **Tracking: no gain.**
+  - Development mean fraction (teacher walk excluded): 0.552 at save 8,
+    then 0.592–0.596 from save 44 to save 199. Zero tracker: 0.554; best
+    absolute-input save: 0.596.
+  - Completions: 2–3/13. Marker error: 0.200–0.206 m.
+  - No save meets the bar (0.62 or 4/13, marker error ≤ 0.20 m); none is
+    adopted.
+- **Why it plateaued.**
+  - The reference weights barely moved (mean |w| 0.0019 → 0.0021 over 280
+    iterations), and the per-update KL was about 3.5e-4.
+  - On training rollouts, lost episodes fell from 57 % to about 44 %, but
+    that did not carry over to the development clips.
+- **Tripwire.**
+  - The training teacher walk's loss rate in error mode is 7–9 %, so a
+    15 % threshold over about 100 episodes is only about 2.5σ above it.
+  - Two trips, probably noise, cost about 40 minutes.
+  - Fixed during the night: the trainer ignores the first 50 iterations
+    after each start (`--guard-warmup`).

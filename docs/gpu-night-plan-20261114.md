@@ -136,3 +136,86 @@ file in the night folder.
   - Seeded from save 44, whose native teacher walk held and whose
     development mean fraction was 0.595.
   - Reference layer at ×100, minibatch 512.
+- **05:07–07:29, relaunched run.**
+  - The main run started from save 44 at ×100 and moved itself to the
+    front of admission at once.
+  - **Trip 1:** iteration 149 (rate 0.152). The run rolled back to save 94
+    and continued at ×33.
+  - **Trip 2:** iteration 157 (rate 0.194), 62 iterations after the
+    restart. The run rolled back to save 112 and continued at ×30, the
+    floor.
+  - From save 112 the run reached iteration 325 with no further trip and
+    stopped at the 07:29 deadline.
+  - Speed was 650–1,100 decisions/s, about half of the 01:00 rate,
+    because of other sessions' CPU load (load average about 88).
+  - GPU memory peaked at 3.6 GB.
+
+## Night results
+
+The GPU was in use for about 2 h 50 min of the 6 h 45 min window: 01:00–01:24
+and 05:03–07:29. It was idle from 01:24 to 05:03 (see above).
+
+### Native evaluation, development bank
+
+The mean fraction excludes the teacher walk. Completions include it (13
+starts). The marker error is the mean over all 13 starts.
+
+| Save (run, reference rate) | Completed | Mean fraction | Marker error | Teacher walk |
+|---|---|---|---|---|
+| Zero-tracker baseline | 2/13 | 0.554 | 0.200 m | held |
+| Best absolute-input save (12 Nov) | — | 0.596 | — | held |
+| 8 (first run, ×300) | 2/13 | 0.552 | 0.200 m | held, 0.038 m |
+| 44 (first run, ×300) | 2/13 | 0.595 | 0.203 m | held, 0.037 m |
+| 49 (first run, ×30 after rollbacks) | 2/13 | 0.596 | 0.204 m | held, 0.038 m |
+| 58 (relaunch, ×100) | 2/13 | 0.592 | 0.203 m | held, 0.038 m |
+| 94 (relaunch, ×100) | 3/13 | 0.592 | 0.203 m | held, 0.037 m |
+| 199 (relaunch, ×30) | 3/13 | 0.594 | 0.206 m | held, 0.037 m |
+| 325 (relaunch, ×30) | pending | | | held (training bank), 0.037 m |
+
+On the training bank, saves 58, 94, 199 and 325 completed 4, 4, 5 and 3 of
+25, with mean fractions 0.591–0.596. The teacher walk held on every save, at
+0.037–0.040 m.
+
+**No save meets the bar, and none is adopted.**
+- Mean fraction: 0.592–0.596 against the required 0.62.
+- Completions: at most 3/13 against 4/13. The third completion in saves 94
+  and 199 is one tai_chi start that already reached 0.98 in save 58, so it
+  is within noise.
+- Marker error: 0.203–0.206 m, slightly worse than the 0.20 m bound.
+
+### Reading
+
+- **The error input fixes the stability problem.** Every evaluated save
+  kept the 20 s native teacher walk at 0.037–0.040 m. On 13 November, the
+  absolute input's save 598 tripled that error to 0.130 m.
+- **It does not raise the tracking ceiling.**
+  - The development gain over the zero tracker (+0.04) was already there by
+    save 44. It stayed flat for the next 280 iterations, at the same level
+    as the best absolute-input save.
+  - On training rollouts, lost episodes fell from 57 % to 43–46 %, against
+    about 47 % for the absolute input. That gain did not carry over to the
+    development clips.
+- **The learning had stalled.**
+  - The reference-layer mean |w| moved only from 0.0019 to 0.0021 over
+    iterations 45–325.
+  - The mean per-update KL was 3.5e-4.
+  - At base lr 1e-6 with the reference layer at ×30–×100, the updates are
+    too small to explore further.
+- **The tripwire's threshold sits too close to its noise.**
+  - In error mode the training teacher walk is lost in 7–9 % of episodes,
+    not the 3 % assumed. Over about 100 episodes the binomial spread is
+    about ±2.7 %, so 15 % is only about 2.5σ above that baseline.
+  - The two trips (iterations 149 and 157) came while every natively
+    evaluated save still held the walk, so they were probably noise.
+  - Together they cost about 100 iterations (roughly 40 minutes) and
+    pushed the reference rate to its floor.
+
+### Candidates for the next night (not yet planned)
+
+- **Tripwire:** set the threshold from the run's own measured baseline,
+  for example baseline plus 4σ, or confirm a trip with a native teacher-walk
+  evaluation before rolling back.
+- **Learning rate:** raise the base actor lr (1e-6 is tiny), now that the
+  error input and the tripwire protect the walk.
+- **Development bank:** 13 starts resolve only about ±1 completion. More
+  starts per clip would separate real gains from noise.

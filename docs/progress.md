@@ -988,3 +988,25 @@ the day (head cost, adaptive curriculum, clip probe) are in
 - **Status:** the `hf-night-20261114` user unit is launched and waits for
   01:00. Session check-ins are at 01:13, 02:47, 04:41 and 07:53.
 
+
+## 14 November 2026, 08:30 — tracking-error input night closed (Claude)
+
+- **Night 14 November (results §16; `docs/gpu-night-plan-20261114.md`):**
+  - The tracking-error reference input keeps the native teacher walk intact
+    on every evaluated save (0.037–0.040 m).
+  - Development tracking plateaued at 0.592–0.596 mean fraction from save
+    44 onwards, the same as the best absolute-input save.
+  - No save meets the bar; none is adopted.
+- **Tripwire flaw:** the tripwire tripped on start-up bias after each
+  resume and used up all 8 rollbacks by 01:24. The GPU was idle until the
+  05:03 relaunch.
+  - Fix (b3d7e89): the trainer ignores the first 50 iterations after each
+    start.
+  - The relaunch then tripped twice more, at iterations 149 and 157. Its
+    threshold of 15 % is too close to error mode's 7–9 % baseline.
+- **Machine load** from other sessions halved training speed after 05:00.
+- **Next candidates:**
+  - a tripwire threshold set from the run's own baseline, or confirmed by
+    a native teacher-walk evaluation;
+  - a higher base actor lr;
+  - more development starts per clip.

@@ -342,7 +342,8 @@ class Night:
                         '--templates', str(self.a.tracker_templates), '--ref-lr-scale', str(ref_scale),
                         '--exclude-clips', self.a.exclude_clips, '--guard-rate', str(self.a.guard_rate),
                         '--guard-episodes', str(self.a.guard_episodes),
-                        '--guard-clip', self.a.guard_clip, '--ref-mode', self.a.ref_mode, *common]
+                        '--guard-clip', self.a.guard_clip, '--guard-warmup', str(self.a.guard_warmup),
+                        '--ref-mode', self.a.ref_mode, *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
             name = f'main-{tier.lower()}-{attempt}'
@@ -439,6 +440,7 @@ def main():
     p.add_argument('--guard-episodes', type=int, default=100, help='T1 tripwire: rolling window in teacher-walk episodes')
     p.add_argument('--guard-clip', default='teacher_walk', help='T1 tripwire clip (dry runs: any clip that ends episodes quickly)')
     p.add_argument('--max-rollbacks', type=int, default=8)
+    p.add_argument('--guard-warmup', type=int, default=50, help='T1 tripwire: iterations after each (re)start before it may fire')
     p.add_argument('--ref-mode', choices=('absolute', 'error'), default='absolute', help='T1 reference input (gpu_tracker)')
     p.add_argument('--ref-lr-floor', type=float, default=30., help='T1: rollbacks divide the reference rate by 3 down to this')
     p.add_argument('--exclude-clips', default='dance_steps', help='T1: bank clips not used as training starts')

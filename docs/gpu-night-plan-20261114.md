@@ -105,3 +105,34 @@ systemd-run --user --collect --unit hf-night-20261114 -p RuntimeMaxSec=72000 \
 
 To stop it, use `systemctl --user stop hf-night-20261114`, or create a `HOLD`
 file in the night folder.
+
+## Night log
+
+- **01:00–01:12, first main run.**
+  - The smoke stage passed in 70 s (3.8 GB).
+  - The main run OOMed the 1.86 GB PyTorch cap at about iteration 8 with
+    minibatch 1,024, and restarted at 512.
+  - Speed was about 1,750 decisions/s, with no admission queue.
+  - All clip episodes lost: 57 % at iterations 1–12, then 40–42 % at
+    iterations 37–54. The absolute input stayed at about 47 % over 1,100
+    iterations on 12 November.
+  - The teacher walk then eroded (5 % → 15 %), and the tripwire fired at
+    iteration 69. That trip was genuine.
+- **01:12–01:24, a flaw in the tripwire.**
+  - Each resume from save 44 tripped 5 iterations in (rates 0.19–0.22),
+    at ×100, ×33 and ×30 alike, until the 8 rollbacks were used up. The GPU
+    was then idle from 01:24 to 05:03.
+  - **The cause:** on a resume all 512 worlds reset together. The first
+    episodes to end are the quick failures, while successful walks last up
+    to 1,500 ticks (about 47 iterations). The rate is therefore biased high
+    for about 50 iterations after any start.
+  - My checks missed this. The CPU dry runs forced trips, and on the first
+    start (the plain walker) the bias does not show.
+  - The usage limit stopped the 02:47 and 04:41 check-ins, so the stop was
+    only found at 05:01.
+- **05:03, relaunch** (`night-20261114b`):
+  - The tripwire now ignores the first 50 iterations after each start
+    (`--guard-warmup 50`).
+  - Seeded from save 44, whose native teacher walk held and whose
+    development mean fraction was 0.595.
+  - Reference layer at ×100, minibatch 512.

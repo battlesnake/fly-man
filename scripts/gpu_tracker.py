@@ -73,6 +73,10 @@ def main():
     p.add_argument('--guard-clip', default='teacher_walk', help='tripwire clip ("" disables the tripwire)')
     p.add_argument('--guard-rate', type=float, default=.15, help='tripwire: lost-or-fell fraction of guard-clip episodes')
     p.add_argument('--guard-episodes', type=int, default=100, help='tripwire: episodes in the rolling window')
+    p.add_argument('--guard-warmup', type=int, default=50,
+                   help='tripwire: iterations after this process starts before it may fire (14 Nov: all worlds reset '
+                        'together on a start, so the first episodes to end are the quick failures; a successful walk '
+                        'lasts up to 1500 ticks, ~47 iterations; every resume tripped 5 iterations in)')
     p.add_argument('--exclude-clips', default='', help='comma list of bank clips never used as starts (e.g. dance_steps)')
     a = p.parse_args()
     started = time.monotonic()
@@ -296,6 +300,7 @@ def main():
     log = (a.out/'metrics.jsonl').open('a')
     last_save = time.monotonic()
     guard_hist = []  # (episodes, lost or fell) of the guard clip per iteration
+    first_it = it
 
     def guard_rate():
         seen = bad = 0
@@ -390,7 +395,7 @@ def main():
             row['guard_rate'] = None if rate is None else round(rate, 4)
             log.write(json.dumps(row)+'\n'); log.flush()
             print(json.dumps(row), flush=True)
-            if a.guard_clip and rate is not None and rate > a.guard_rate:
+            if a.guard_clip and rate is not None and rate > a.guard_rate and it-first_it >= a.guard_warmup:
                 try:  # exclusive: a native-evaluation failure reported first keeps its (earlier) rollback point
                     fd = os.open(a.out/'REGRESSED', os.O_WRONLY | os.O_CREAT | os.O_EXCL)
                     os.write(fd, f'guard:{it}:{rate:.3f}'.encode()); os.close(fd)

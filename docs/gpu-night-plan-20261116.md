@@ -89,3 +89,20 @@ systemd-run --user --collect --unit hf-night-20261116 -p RuntimeMaxSec=28800 \
 ```
 
 ## Night log
+- **03:11–04:41, arm A-all** (the plan above, σ 0.05): 147 iterations, no
+  trip, no rollback.
+  - Equal-weight lost-or-fell per clip: 0.684 over iterations 9–40, 0.678
+    over the last 50. Every clip unchanged (basketball 0.76, jab_left 0.78,
+    jab_right 0.59, side_left 0.52, side_right 0.66, stance 0.62, walk 0.82;
+    teacher walk 3–4 %). The bar was a fall of 0.06.
+  - Accepted actor steps: 2.6–2.9 per iteration out of 4; 36 steps were
+    undone for overshooting KL; the rate multiplier stayed between 0.27 and
+    0.76. The reference weights grew to 0.0008.
+  - Reading: at σ = 0.05 across 138 groups, a KL of 0.02 allows the mean
+    output to move only about 0.001 (rms) per update, so the trust region
+    caps learning whatever the optimiser does. The unit was stopped early.
+- **04:41, relaunch** (`hf-night-20261116b`, same folder): arms B-sigma
+  (until 06:10, σ 0.135 i.e. `--log-std -2`, everything else as A) and
+  C-sigma-easy (until 07:30, as B on walk, side steps and stance only). The
+  teacher walk's tripwire and the adaptive KL region protect the walk;
+  9 November's σ = 0.08 run lacked both.

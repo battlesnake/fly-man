@@ -14,7 +14,7 @@ CASES = Path('artifacts/verification/common-native-review-20261106/cases.json')
 _W = {}
 
 
-def load_student(path):
+def load_student(path, obs_clamp=10.):
     import torch
     from scipy import sparse
     from human_fly.common_students import CommonStudent
@@ -31,6 +31,7 @@ def load_student(path):
     variance = (sd['scale'].numpy()**2)  # clamp_min(1e-4) is idempotent on scale**2
     actor = CommonStudent(mean=mean, variance=variance, matrix=matrix, **config)
     actor.load_state_dict(sd)
+    actor.obs_clamp = float(obs_clamp)
     actor.eval()
     return actor
 
@@ -39,7 +40,7 @@ TEACHERS = {'clock': None, 'hard': dict(mode='hard'), 'pll': dict(mode='pll'),
             'hard-noanchor': dict(mode='hard')}
 
 
-def init(checkpoint):
+def init(checkpoint, obs_clamp=10.):
     import torch
     torch.set_num_threads(1)
     if checkpoint.startswith('teacher:'):
@@ -62,7 +63,7 @@ def init(checkpoint):
         _W['world'] = World()
         return
     from human_fly.common_native_review import ReviewWorld
-    _W['actor'] = load_student(checkpoint)
+    _W['actor'] = load_student(checkpoint, obs_clamp)
     _W['world'] = ReviewWorld()
 
 
@@ -103,6 +104,7 @@ def main():
     p.add_argument('--conditions', default='calm,wind,lateral,back,mixed')
     p.add_argument('--per-condition', type=int, default=100)
     p.add_argument('--workers', type=int, default=4)
+    p.add_argument('--obs-clamp', type=float, default=10., help='clip of the normalised physical inputs (trained at 10)')
     p.add_argument('--train-mirrors', type=int, default=0,
                    help='instead: the first N pairs per condition moved to training sources (source_seed - 30), '
                         'as in balance_teacher_sweep and warp_eval')
@@ -119,7 +121,7 @@ def main():
     jobs = [(c, a.out/'cases'/c['id']) for c in cases if not (a.out/'cases'/c['id']/'metrics.json').exists()]
     rows = []
     started = time.monotonic()
-    with mp.get_context('spawn').Pool(a.workers, initializer=init, initargs=(a.checkpoint,)) as pool:
+    with mp.get_context('spawn').Pool(a.workers, initializer=init, initargs=(a.checkpoint, a.obs_clamp)) as pool:
         for r in pool.imap_unordered(run, jobs):
             rows.append(r)
             print(json.dumps(dict(done=len(rows), of=len(jobs), id=r['id'], t=r['outcome']['time'],

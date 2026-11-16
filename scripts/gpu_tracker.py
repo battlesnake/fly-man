@@ -77,6 +77,14 @@ def main():
                    help='tripwire: iterations after this process starts before it may fire (14 Nov: all worlds reset '
                         'together on a start, so the first episodes to end are the quick failures; a successful walk '
                         'lasts up to 1500 ticks, ~47 iterations; every resume tripped 5 iterations in)')
+    p.add_argument('--obs-clamp', type=float, default=10.,
+                   help='clip of the student\'s normalised physical inputs (trained at 10; 3 keeps off-walk states from saturating it)')
+    p.add_argument('--walk-start-share', type=float, default=None,
+                   help='probability that an episode starts on the guard clip (default: uniform over templates, which gave '
+                        'the teacher walk 74-83 %% of the ticks on 14 Nov; 0.035 gives about 20 %%)')
+    p.add_argument('--full-batch-update', action='store_true',
+                   help='one actor step per epoch on the gradient accumulated over the whole rollout, then a KL check on a fixed '
+                        'subset (the per-minibatch KL stop allowed 2-3.5 noise-dominated actor steps per iteration on 14 Nov)')
     p.add_argument('--exclude-clips', default='', help='comma list of bank clips never used as starts (e.g. dance_steps)')
     a = p.parse_args()
     started = time.monotonic()
@@ -143,7 +151,20 @@ def main():
     wd = mjw.put_data(model, first, nworld=n, nconmax=128, njmax=512)
     wp.synchronize()
     bank = ResidentResetBank(wp, mjw, wm, wd, templates, max_temporary_bytes=512_000_000)
-    chosen = torch.arange(n, device=dev) % len(starts)
+    start_weights = None
+    if a.walk_start_share is not None:
+        assert a.guard_clip, '--walk-start-share needs --guard-clip'
+        is_guard = torch.tensor([any(r['clip'] == a.guard_clip and r['start'] <= f < r['end'] for r in ranges) for f, _ in starts],
+                                device=dev)
+        assert 0 < int(is_guard.sum()) < len(starts), 'the guard clip needs templates, and so does the rest'
+        start_weights = torch.where(is_guard, a.walk_start_share/is_guard.sum(), (1-a.walk_start_share)/(~is_guard).sum())
+
+    def draw(shape):
+        if start_weights is None:
+            return torch.randint(0, len(starts), shape, device=dev)
+        return torch.multinomial(start_weights, shape.numel(), replacement=True).reshape(shape)
+
+    chosen = draw(torch.Size([n])) if start_weights is not None else torch.arange(n, device=dev) % len(starts)
     bank.reset(torch.arange(n, device=dev), chosen)
     names = [model.body(i).name for i in range(model.nbody)]
 
@@ -156,7 +177,7 @@ def main():
                 torch.tensor(np.asarray(bodies), dtype=torch.int64, device=dev))
 
     def choose(indices):
-        c = torch.randint(0, len(starts), indices.shape, device=dev)
+        c = draw(indices.shape)
         chosen[indices] = c
         backend.horizons[indices] = (end_row[c]-start_row[c]-tail).clamp(1, 1500)
         return c
@@ -203,9 +224,9 @@ def main():
         ref_scale[HEADING] = .1
     rescale = a.ref_mode == 'error'
 
-    student = load_student(a.init)
+    student = load_student(a.init, a.obs_clamp)
     tracker = ReferenceStudent(student, ref_mean.cpu(), ref_scale.cpu()).to(dev)
-    anchor = load_student(a.init).to(dev).eval()
+    anchor = load_student(a.init, a.obs_clamp).to(dev).eval()  # same input clip: the anchor must not pull back to the saturating policy
     for q in anchor.parameters():
         q.requires_grad_(False)
     log_std = nn.Parameter(torch.full((138,), a.log_std, device=dev))
@@ -234,6 +255,7 @@ def main():
     if ckpt.exists():
         s = torch.load(ckpt, map_location=dev, weights_only=False)
         assert s.get('ref_mode', 'absolute') == a.ref_mode, f"ppo.pt was trained with --ref-mode {s.get('ref_mode', 'absolute')}"
+        assert s.get('obs_clamp', 10.) == a.obs_clamp, f"ppo.pt was trained with --obs-clamp {s.get('obs_clamp', 10.)}"
         tracker.load_state_dict(s['tracker']); critic.load_state_dict(s['critic']); log_std.data.copy_(s['log_std'])
         popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
         it, total = s['iteration'], s['steps']
@@ -300,6 +322,7 @@ def main():
     log = (a.out/'metrics.jsonl').open('a')
     last_save = time.monotonic()
     guard_hist = []  # (episodes, lost or fell) of the guard clip per iteration
+    lr_mult, reverted = 1., 0  # --full-batch-update: adaptive trust region on the actor rates
     first_it = it
 
     def guard_rate():
@@ -312,12 +335,12 @@ def main():
 
     def save(tag):
         torch.save(dict(tracker=tracker.state_dict(), critic=critic.state_dict(), log_std=log_std.detach(),
-                        popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total, ref_mode=a.ref_mode),
-                   ckpt.with_suffix('.tmp'))
+                        popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total, ref_mode=a.ref_mode,
+                        obs_clamp=a.obs_clamp), ckpt.with_suffix('.tmp'))
         os.replace(ckpt.with_suffix('.tmp'), ckpt)
         shutil.copyfile(ckpt, a.out/f'ppo-{tag}.pt')  # rollback point (orchestrator: teacher walk lost)
         torch.save(dict(init=a.init, tracker={k: v.detach().cpu() for k, v in tracker.state_dict().items()},
-                        iteration=it, steps=total, ref_mode=a.ref_mode), a.out/f'tracker-{tag}.pt')
+                        iteration=it, steps=total, ref_mode=a.ref_mode, obs_clamp=a.obs_clamp), a.out/f'tracker-{tag}.pt')
         rate, gn = guard_rate()
         with (a.out/'saves.jsonl').open('a') as f:
             f.write(json.dumps(dict(iteration=it, guard_rate=rate, guard_episodes=gn))+'\n')
@@ -347,45 +370,93 @@ def main():
             adv, ret = d['advantage'].reshape(-1), d['return'].reshape(-1)
             nadv = (adv-adv.mean())/(adv.std()+1e-8)
             m_total = len(obs); total += m_total
-            stats = dict(pl=0., vl=0., anchor=0., kl=0., clipfrac=0., k=0)
+            stats = dict(pl=0., vl=0., anchor=0., kl=0., clipfrac=0.)
+            counts = dict(critic=0, actor=0)  # the actor counts only the steps taken (the KL stop ends them early)
             stop = False
             t1 = time.monotonic()
+
+            def critic_step(idx):
+                raw, ref, force = split(obs[idx])
+                vloss = .5*((critic(raw, ref, force)-ret[idx])/10.).square().mean()
+                copt.zero_grad(); vloss.backward(); nn.utils.clip_grad_norm_(critic.parameters(), 1.); copt.step()
+                stats['vl'] += float(vloss.detach()); counts['critic'] += 1
+
+            def actor_terms(idx):
+                raw, ref, force = split(obs[idx])
+                m = mean_of(raw, ref)
+                logp = torch.distributions.Normal(m, log_std.exp()).log_prob(u[idx]).sum(-1)
+                ratio = (logp-old[idx]).exp()
+                surrogate = torch.min(ratio*nadv[idx], ratio.clamp(1-a.clip, 1+a.clip)*nadv[idx]).mean()
+                with torch.no_grad():
+                    m0 = pre_tanh(anchor, raw)
+                anchor_loss = (m-m0).square().mean()
+                with torch.no_grad():
+                    kl = ((ratio-1)-(logp-old[idx])).mean()
+                    clipfrac = ((ratio-1).abs() > a.clip).float().mean()
+                return -surrogate+a.anchor*anchor_loss, surrogate, anchor_loss, kl, clipfrac
+
+            def subset_kl(idx):
+                with torch.no_grad():
+                    total_kl = 0.
+                    for s0 in range(0, len(idx), a.minibatch):
+                        chunk = idx[s0:s0+a.minibatch]
+                        raw, ref, force = split(obs[chunk])
+                        logp = torch.distributions.Normal(mean_of(raw, ref), log_std.exp()).log_prob(u[chunk]).sum(-1)
+                        total_kl += float(((logp-old[chunk]).exp()-1-(logp-old[chunk])).sum())
+                return total_kl/len(idx)
+
+            kl_idx = torch.randperm(m_total, device=dev)[:4096]  # fixed for the iteration (full-batch update)
             for _ in range(a.epochs):
                 order = torch.randperm(m_total, device=dev)
+                if a.full_batch_update:
+                    for s0 in range(0, m_total, a.minibatch):
+                        critic_step(order[s0:s0+a.minibatch])
+                    if it >= a.critic_warmup and not stop:
+                        backup = [q.detach().clone() for q in params]
+                        popt.zero_grad()
+                        for s0 in range(0, m_total, a.minibatch):
+                            idx = order[s0:s0+a.minibatch]
+                            loss, surrogate, anchor_loss, kl, clipfrac = actor_terms(idx)
+                            (loss*len(idx)/m_total).backward()
+                            w = len(idx)/m_total
+                            stats['clipfrac'] += w*float(clipfrac); stats['pl'] += w*float(-surrogate.detach())
+                            stats['anchor'] += w*float(anchor_loss.detach())
+                        nn.utils.clip_grad_norm_(params, .5); popt.step(); counts['actor'] += 1
+                        kl = subset_kl(kl_idx)  # after the step: the policy that would be kept
+                        stats['kl'] += kl
+                        if kl > 1.5*a.target_kl:  # overshoot: undo the step and trust a smaller one next time
+                            for q, b in zip(params, backup):
+                                q.data.copy_(b)
+                            lr_mult = max(lr_mult/2, 1/32); reverted += 1
+                        elif kl < .5*a.target_kl:
+                            lr_mult = min(1., lr_mult*1.25)
+                        for g_, base_lr in zip(popt.param_groups, (a.lr, a.lr*a.ref_lr_scale)):
+                            g_['lr'] = base_lr*lr_mult
+                        stop = kl > a.target_kl
+                    continue
                 for s0 in range(0, m_total, a.minibatch):
                     idx = order[s0:s0+a.minibatch]
-                    raw, ref, force = split(obs[idx])
-                    vloss = .5*((critic(raw, ref, force)-ret[idx])/10.).square().mean()
-                    copt.zero_grad(); vloss.backward(); nn.utils.clip_grad_norm_(critic.parameters(), 1.); copt.step()
-                    stats['vl'] += float(vloss.detach())
+                    critic_step(idx)
                     if it >= a.critic_warmup and not stop:
-                        m = mean_of(raw, ref)
-                        dist = torch.distributions.Normal(m, log_std.exp())
-                        logp = dist.log_prob(u[idx]).sum(-1)
-                        ratio = (logp-old[idx]).exp()
-                        surrogate = torch.min(ratio*nadv[idx], ratio.clamp(1-a.clip, 1+a.clip)*nadv[idx]).mean()
-                        with torch.no_grad():
-                            m0 = pre_tanh(anchor, raw)
-                        anchor_loss = (m-m0).square().mean()
-                        loss = -surrogate+a.anchor*anchor_loss
+                        loss, surrogate, anchor_loss, kl, clipfrac = actor_terms(idx)
                         popt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(params, .5); popt.step()
-                        with torch.no_grad():
-                            kl = float(((ratio-1)-(logp-old[idx])).mean())
-                        stats['kl'] += kl; stats['clipfrac'] += float(((ratio-1).abs() > a.clip).float().mean())
+                        counts['actor'] += 1
+                        stats['kl'] += float(kl); stats['clipfrac'] += float(clipfrac)
                         stats['pl'] += float(-surrogate.detach()); stats['anchor'] += float(anchor_loss.detach())
-                        stop = kl > a.target_kl
-                    stats['k'] += 1
+                        stop = float(kl) > a.target_kl
             it += 1
             by = {}
             for c, fell, lost, ticks in stats_ep:
                 g = by.setdefault(clip_names[c], dict(n=0, fell=0, lost=0, ticks=0))
                 g['n'] += 1; g['fell'] += fell; g['lost'] += lost; g['ticks'] += ticks
-            k = max(stats.pop('k'), 1)
+            kc, ka = max(counts['critic'], 1), max(counts['actor'], 1)
             row = dict(iteration=it, steps=total, decisions_per_s=round(m_total/collect_s, 1), collect_s=round(collect_s, 2),
                        update_s=round(time.monotonic()-t1, 2), reward_per_step=float(d['reward'].mean()),
                        marker_err=round(float(env.last_err.mean()), 4), episodes=by,
                        std=float(log_std.exp().mean()), ref_weight=float(tracker.ref_encoder.weight.abs().mean()),
-                       **{kk: round(v/k, 5) for kk, v in stats.items()}, wall=round(time.monotonic()-started))
+                       actor_steps=counts['actor'], lr_mult=lr_mult, reverted=reverted,
+                       **{kk: round(v/(kc if kk == 'vl' else ka), 5) for kk, v in stats.items()},
+                       wall=round(time.monotonic()-started))
             if cuda:
                 free, tot = torch.cuda.mem_get_info()
                 row.update(device_used_gb=round((tot-free)/1e9, 3), warp_peak_gb=round(guard.peak/1e9, 3))

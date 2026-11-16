@@ -24,6 +24,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--max-error', type=float, default=.4)
     p.add_argument('--walk-seconds', type=float, default=10.)
+    p.add_argument('--obs-clamp', type=float, default=10., help='zero tracker only: clip of the student\'s normalised inputs')
     p.add_argument('--clips', default='', help='comma list of clips to evaluate; default all')
     a = p.parse_args()
     import mujoco
@@ -37,11 +38,12 @@ def main():
     z = np.load(a.bank)
     ranges = json.loads(str(z['ranges']))
     table = {k: torch.tensor(z[k]) for k in ('pose', 'yaw', 'joints')}
-    student = load_student(a.init)
+    saved = None if a.tracker == 'zero' else torch.load(a.tracker, map_location='cpu', weights_only=False)
+    # a save carries the input clip it was trained with; --obs-clamp applies to the zero tracker
+    student = load_student(a.init, a.obs_clamp if saved is None else saved.get('obs_clamp', 10.))
     tracker = ReferenceStudent(student)
     error_mode = False
-    if a.tracker != 'zero':
-        saved = torch.load(a.tracker, map_location='cpu', weights_only=False)
+    if saved is not None:
         tracker.load_state_dict(saved['tracker'])
         error_mode = saved.get('ref_mode', 'absolute') == 'error'
     tracker.eval()

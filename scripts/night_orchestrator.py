@@ -20,6 +20,7 @@ from datetime import datetime, timedelta
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import threading
@@ -236,7 +237,7 @@ class Night:
                                     '--steps', str(self.a.steps), '--critic-warmup', '1', '--iterations', '3',
                                     '--seconds', '600', '--minibatch', str(self.a.minibatch), '--lr', str(self.a.lr),
                                     '--ref-lr-scale', str(self.a.ref_lr_scale), '--exclude-clips', self.a.exclude_clips,
-                                    '--ref-mode', self.a.ref_mode], 900)
+                                    '--ref-mode', self.a.ref_mode, *shlex.split(self.a.tracker_extra)], 900)
             self.report.setdefault('smoke_actor', []).append(dict(minibatch=self.a.minibatch, returncode=rc)); self.save()
             log = (self.out/f'{name}.log').read_text(errors='replace') if (self.out/f'{name}.log').exists() else ''
             if rc == 0 or not ('OutOfMemoryError' in log or 'out of memory' in log):
@@ -266,7 +267,7 @@ class Night:
     def rollback_target(self, folder):
         """Native loss: the last save whose native teacher walk held. Training tripwire
         ("guard:<iteration>:<rate>"): the latest save at least 5 iterations before the trip whose
-        rolling guard rate was at most half the trip threshold, or the last native-good save
+        rolling guard rate was at most --rollback-rate (default: half the trip threshold), or the last native-good save
         (the seed included) if later."""
         why = (folder/'REGRESSED').read_text() if (folder/'REGRESSED').exists() else ''
         if not why.startswith('guard:'):
@@ -276,7 +277,7 @@ class Night:
         if (folder/'saves.jsonl').exists():
             for line in (folder/'saves.jsonl').read_text().splitlines():
                 r = json.loads(line)
-                if (r['guard_rate'] is not None and r['guard_rate'] <= self.a.guard_rate/2 and r['iteration'] <= trip-5
+                if (r['guard_rate'] is not None and r['guard_rate'] <= (self.a.rollback_rate if self.a.rollback_rate is not None else self.a.guard_rate/2) and r['iteration'] <= trip-5
                         and (folder/f'ppo-{r["iteration"]:05d}.pt').exists()):
                     ok.append(r['iteration'])
         native = [] if self.last_good is None else [self.last_good]  # natively confirmed: no margin needed
@@ -343,7 +344,7 @@ class Night:
                         '--exclude-clips', self.a.exclude_clips, '--guard-rate', str(self.a.guard_rate),
                         '--guard-episodes', str(self.a.guard_episodes),
                         '--guard-clip', self.a.guard_clip, '--guard-warmup', str(self.a.guard_warmup),
-                        '--ref-mode', self.a.ref_mode, *common]
+                        '--ref-mode', self.a.ref_mode, *shlex.split(self.a.tracker_extra), *common]
             else:
                 args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
             name = f'main-{tier.lower()}-{attempt}'
@@ -356,7 +357,7 @@ class Night:
                     self.say(stage='main', stopped=f'teacher walk lost at {bad} after {rollbacks} rollbacks'); break
                 rollbacks += 1
                 good = self.rollback(folder)
-                ref_scale = max(ref_scale/3, self.a.ref_lr_floor)
+                ref_scale = max(ref_scale/self.a.rollback_ref_divisor, self.a.ref_lr_floor)
                 self.say(stage='main', rollback=f'teacher walk lost at {bad}: resuming from save {good}, ref-lr-scale {ref_scale:g}')
                 continue
             if rc in (0, None) or failures == 2:
@@ -373,7 +374,7 @@ class Night:
                 why = f'lr {lr:g}, {worlds} worlds'
             self.say(stage='main', restart=f'returncode {rc}: resuming from ppo.pt, {why}')
         stop.set()
-        evaluator.join(timeout=3*3600)
+        evaluator.join(timeout=self.a.eval_join_seconds)
         self.report['main'] = dict(tier=tier, worlds=worlds, attempts=attempts); self.save()
 
     def fallback_t3(self):
@@ -442,6 +443,13 @@ def main():
     p.add_argument('--max-rollbacks', type=int, default=8)
     p.add_argument('--guard-warmup', type=int, default=50, help='T1 tripwire: iterations after each (re)start before it may fire')
     p.add_argument('--ref-mode', choices=('absolute', 'error'), default='absolute', help='T1 reference input (gpu_tracker)')
+    p.add_argument('--rollback-rate', type=float, default=None,
+                   help='T1: a save is a rollback target if its tripwire rate was at most this (default: half of --guard-rate; '
+                        '14 Nov: the 7-9 %% baseline sat above 0.075, which left only the seed)')
+    p.add_argument('--rollback-ref-divisor', type=float, default=3., help='T1: a rollback divides the reference rate by this (1: no cut)')
+    p.add_argument('--eval-join-seconds', type=int, default=3*3600,
+                   help='how long to wait for the evaluator after the main run (0: do not delay the next arm of a night)')
+    p.add_argument('--tracker-extra', default='', help='T1: extra gpu_tracker flags, e.g. "--obs-clamp 3 --full-batch-update --iterations 450" (write --tracker-extra="...": argparse refuses a value that starts with --)')
     p.add_argument('--ref-lr-floor', type=float, default=30., help='T1: rollbacks divide the reference rate by 3 down to this')
     p.add_argument('--exclude-clips', default='dance_steps', help='T1: bank clips not used as training starts')
     p.add_argument('--seed-ppo', default=None, help='T1: ppo.pt state to resume from, taken as the first known-good save')

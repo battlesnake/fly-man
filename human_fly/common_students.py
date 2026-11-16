@@ -72,6 +72,7 @@ class CommonStudent(nn.Module):
         self.register_buffer('scale',torch.sqrt(variance.clamp_min(1e-4)))
         self.register_buffer('group_index',torch.from_numpy(mapping).long())
         self.kind=kind
+        self.obs_clamp=10.  # not saved: a loader may narrow it (scripts.eval_student.load_student); 10 is the trained value
         self.config=dict(version=VERSION,kind=kind,seed=seed,groups=groups,
             graph_arithmetic=graph_arithmetic,graph_inputs=graph_inputs,graph_outputs=graph_outputs,
             graph_interface_seed=graph_interface_seed,mlp_widths=list(mlp_widths),hidden=hidden,
@@ -97,7 +98,7 @@ class CommonStudent(nn.Module):
 
     def normalize(self, raw):
         if raw.shape[-1]!=2304:raise ValueError('No extra actor fields are allowed')
-        return torch.cat((torch.clamp((raw[...,:2289]-self.mean)/self.scale,-10.,10.),raw[...,2289:]),dim=-1)
+        return torch.cat((torch.clamp((raw[...,:2289]-self.mean)/self.scale,-self.obs_clamp,self.obs_clamp),raw[...,2289:]),dim=-1)
 
     def sequence(self, raw, state=None, *, silence_graph=False):
         if raw.ndim!=3:raise ValueError('Expected batch/time/physical feature axes')

@@ -1057,3 +1057,28 @@ that re-measured the claims. Its scripts are in
     from graph-bal2x.
   - An arm passes if its equal-weight per-clip lost-or-fell rate falls by
     at least 0.06 against its own early iterations.
+
+## 16 November 2026, 08:05 — night closed: exploration noise was the limit (Claude)
+
+- **Timeline:** the 15 November night did not run (my 14 November review
+  ended at 19:35 and the go arrived at 02:33). 16 November: code built and
+  launched at 03:11; arm A (σ 0.05) stopped at 04:41; arms B-sigma and
+  C-sigma-easy (σ 0.135) ran 04:47–07:29. Results §17;
+  `docs/gpu-night-plan-20261116.md`.
+- **Built (18e2c40):** full-rollout actor update with an adaptive KL region
+  and the KL logging fix; walk start share; tripwire window 300; rollback
+  options; `scripts/night_arms.sh`; `--obs-clamp`.
+- **Rejected by the disturbance gate:** the ±3 and ±5 input clamps (back
+  pushes 10 → 4 and 7 of 20 survivors).
+- **Result:**
+  - σ 0.05 learned nothing (loss 0.684 → 0.679).
+  - σ 0.135 learned slowly and steadily (loss 0.677 → 0.663, reward 0.592 →
+    0.605); save B 193 reaches dev mean fraction 0.614, 3/13 completions,
+    error 0.1985 m and teacher walk 0.039 m. It misses the bar (0.62, 4/13)
+    narrowly, and one of its gains is the bistable start; not adopted.
+  - No trips or rollbacks in 478 iterations.
+- **Not done:** B's last save was not evaluated until 07:57 (wrapper skips
+  the evaluation wait before a following arm).
+- **Next night candidates:** continue B from save 193 for the whole window;
+  a larger σ arm (after a CPU check that calm and the walk hold); evaluate
+  every arm's last save; a denser development start grid.

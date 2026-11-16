@@ -540,3 +540,33 @@ Details are in `docs/gpu-night-plan-20261114.md`, under "Night results".
   - Two trips, probably noise, cost about 40 minutes.
   - Fixed during the night: the trainer ignores the first 50 iterations
     after each start (`--guard-warmup`).
+
+## 17. Exploration noise, not the optimiser, limited the tracker (16 November, night)
+
+Details are in `docs/gpu-night-plan-20261116.md`, under "Night results".
+
+- **The ±3 input clamp fails the disturbance gate.** Clamping the retained
+  controller's normalised inputs at ±3 (±5) cut survivors under pushes from
+  behind from 10 to 4 (7) of 20; calm unchanged, lateral and wind slightly
+  better. Rejected for now (`--obs-clamp`, default 10, stays in the code).
+- **Updates.** A full-rollout actor update with an adaptive KL region
+  (`--full-batch-update`), the teacher walk at about 20 % of ticks, and a
+  300-episode tripwire window gave no trips in 478 iterations.
+- **σ = 0.05 (arm A, 148 iterations): nothing learned.**
+  - Lost-or-fell per clip 0.684 → 0.679; reward unchanged; 36 steps undone
+    for exceeding the KL region.
+  - A KL of 0.02 across 138 groups at σ 0.05 lets the mean output move only
+    about 0.001 per update.
+- **σ = 0.135 (arm B, 193 iterations): slow, steady progress.**
+  - Every actor step accepted; reference weights grew 3× faster than at
+    σ 0.05; loss 0.677 → 0.663; reward 0.592 → 0.605.
+  - Native: B 193 dev mean fraction 0.614 (zero tracker 0.554; bar 0.62),
+    3/13 completions (bar 4/13), error 0.1985 m, teacher walk 0.039 m.
+    Four starts improved, none got worse by more than 0.02. One of the
+    gains is the bistable tai_chi@0.67 start (+0.43 of the +0.72 summed).
+  - **Not adopted** (misses the bar by 0.006 and one completion), but it is
+    the first run whose development score rose steadily with training.
+- **Easy clips only (arm C, 137 iterations, σ 0.135):** smaller
+  development gain (0.567); not better than training on all clips.
+- **Next:** continue B for a whole window; try a larger σ; evaluate every
+  arm's last save; a denser development start grid.

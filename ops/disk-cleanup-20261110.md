@@ -44,3 +44,11 @@ The legacy `mjwarp-native-fixture-20261102/fixture.npz` was also deleted; it is
 only used by `scripts.mjwarp_tools.fixture()`, which the handoff says not to use
 for new diagnostics, and can be regenerated with the script beside it. The full
 suite (399 tests, TMPDIR set) passes.
+
+**Archive deleted, 20 November 2026.** The owner deleted
+`/home/mark/tmp/human-fly/archive-20261110/` (33 GB: the common-sequences teaching data and the
+common-students data) on low disk space. The two symlinks into it were removed:
+`artifacts/teaching/common-sequences-20261106` and `artifacts/repertoire/common-students-20261106/data`.
+The older campaign scripts that name those paths (`run_common_student_batch.py`, `qualify_common_students.py`,
+`prepare_imitation_split.py`, `start_common_gpu_batch.py` and others) will fail until the data is regenerated.
+The tracker trainer, night orchestrator and tracker evaluator do not use it.

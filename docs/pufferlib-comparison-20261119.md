@@ -35,8 +35,8 @@ compute lock rules out overlap anyway. **Do not spend effort on update speed.**
 `std` in `metrics.jsonl` stays at 0.1353 (to four digits) over all 193 iterations of B and 137 of C. `log_std` is in
 the Adam group at lr 1e-6 with 4 actor steps per iteration, so it can move by at most about 1e-3 in log σ over the
 whole run. So tonight's D/E/F ladder (σ 0.135/0.25/0.35) compares fixed noise levels, and a run cannot lower its
-own noise as it learns. (That also means the wide-σ arms keep that noise at evaluation-time training distribution
-only; evaluation is noise-free.)
+own noise as it learns. Training noise therefore stays at its starting level until the run ends, while the native
+evaluations are noise-free.
 
 ## Ideas worth borrowing, ranked
 

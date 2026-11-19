@@ -1082,3 +1082,13 @@ that re-measured the claims. Its scripts are in
 - **Next night candidates:** continue B from save 193 for the whole window;
   a larger σ arm (after a CPU check that calm and the walk hold); evaluate
   every arm's last save; a denser development start grid.
+
+## 19 November 2026, 12:00 — PufferLib reviewed: not adopted, three ideas kept (Claude)
+
+Read PufferLib 5.0's trainer, loss and sweep code against `scripts/gpu_tracker.py`
+(`docs/pufferlib-comparison-20261119.md`). Not a dependency (C/CUDA environments; our simulator, graph policy and
+tripwire would have to be rebuilt). Measured on arm B of 16 Nov: the rollout is 92% of an iteration (19.4 s of
+21.1 s), so faster updates or async pipelining cannot help. Found that our `log_std` does not learn in practice
+(std 0.1353 over all 193 iterations; Adam lr 1e-6), so σ is a fixed hyperparameter. Kept: a scheduled σ after
+tonight's D/E/F result, one CPU test of Muon on the reference layer, and a Protein-style sweep only if a short
+run predicts the dense-grid gain. No trainer change; the 20 Nov night is unaffected.

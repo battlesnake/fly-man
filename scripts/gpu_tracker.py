@@ -79,6 +79,8 @@ def main():
                         'lasts up to 1500 ticks, ~47 iterations; every resume tripped 5 iterations in)')
     p.add_argument('--obs-clamp', type=float, default=10.,
                    help='clip of the student\'s normalised physical inputs (trained at 10; 3 keeps off-walk states from saturating it)')
+    p.add_argument('--resume-log-std', type=float, default=None,
+                   help='set the exploration log-std after loading ppo.pt (a seeded arm can explore wider than its parent)')
     p.add_argument('--walk-start-share', type=float, default=None,
                    help='probability that an episode starts on the guard clip (default: uniform over templates, which gave '
                         'the teacher walk 74-83 %% of the ticks on 14 Nov; 0.035 gives about 20 %%)')
@@ -259,6 +261,8 @@ def main():
         tracker.load_state_dict(s['tracker']); critic.load_state_dict(s['critic']); log_std.data.copy_(s['log_std'])
         popt.load_state_dict(s['popt']); copt.load_state_dict(s['copt'])
         it, total = s['iteration'], s['steps']
+        if a.resume_log_std is not None:
+            log_std.data.fill_(a.resume_log_std)
         rescale = False  # the saved tracker carries its scale
         ref_scale.copy_(tracker.ref_scale)  # the critic normalises with the same scale
         for g, lr in zip(popt.param_groups, (a.lr, a.lr*a.ref_lr_scale)):  # --lr governs a resumed run

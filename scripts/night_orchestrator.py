@@ -201,7 +201,7 @@ class Night:
                     for bank, tag in ((self.a.bank, 'train'), (self.a.dev_bank, 'dev')):
                         cmd = ['aira', 'confine', '--memory-reserve', '2560M', '--name', f'hf-night-eval-{ck.stem}-{tag}',
                                '--timeout', '2h', '--', CPU_PY, '-m', 'scripts.eval_tracker', '--tracker', str(ck),
-                               '--bank', bank, '--out', str(target/tag)]
+                               '--bank', bank, '--out', str(target/tag), '--starts', str(self.a.eval_starts)]
                         with (self.out/'native-eval.log').open('a') as f:
                             rc |= subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
                         if tag == 'train' and (target/tag/'report.json').exists():
@@ -447,6 +447,7 @@ def main():
                    help='T1: a save is a rollback target if its tripwire rate was at most this (default: half of --guard-rate; '
                         '14 Nov: the 7-9 %% baseline sat above 0.075, which left only the seed)')
     p.add_argument('--rollback-ref-divisor', type=float, default=3., help='T1: a rollback divides the reference rate by this (1: no cut)')
+    p.add_argument('--eval-starts', type=int, default=3, help='T1 native evaluation: start fractions per clip (eval_tracker --starts)')
     p.add_argument('--eval-join-seconds', type=int, default=3*3600,
                    help='how long to wait for the evaluator after the main run (0: do not delay the next arm of a night)')
     p.add_argument('--tracker-extra', default='', help='T1: extra gpu_tracker flags, e.g. "--obs-clamp 3 --full-batch-update --iterations 450" (write --tracker-extra="...": argparse refuses a value that starts with --)')

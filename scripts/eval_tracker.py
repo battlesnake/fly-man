@@ -25,6 +25,10 @@ def main():
     p.add_argument('--max-error', type=float, default=.4)
     p.add_argument('--walk-seconds', type=float, default=10.)
     p.add_argument('--obs-clamp', type=float, default=10., help='zero tracker only: clip of the student\'s normalised inputs')
+    p.add_argument('--starts', type=int, default=3,
+                   help='evenly spaced start fractions per clip, k/starts (3: 0, 1/3, 2/3 as before; one start decides the bar at 13)')
+    p.add_argument('--noise-std', type=float, default=0., help='pre-tanh Gaussian exploration noise (training-noise robustness check)')
+    p.add_argument('--noise-seed', type=int, default=0)
     p.add_argument('--clips', default='', help='comma list of clips to evaluate; default all')
     a = p.parse_args()
     import mujoco
@@ -53,6 +57,7 @@ def main():
     floor = float(z['floor'])
     future = torch.tensor(FUTURE)
     rows_out = []
+    noise = np.random.default_rng(a.noise_seed)
     wanted = {c for c in a.clips.split(',') if c}
     assert wanted <= {r['clip'] for r in ranges}, f'unknown clips {wanted}'
     for r in ranges:
@@ -61,7 +66,7 @@ def main():
         length = r['end']-r['start']
         if r['clip'] == 'teacher_walk':
             length = min(length, int(a.walk_seconds/.02)+max(FUTURE)+5)
-        for frac in (0., 1/3, 2/3):
+        for frac in (k/a.starts for k in range(a.starts)):
             if r['clip'] == 'teacher_walk' and frac > 0:
                 continue
             f0 = r['start']+int(frac*(length-max(FUTURE)-20))
@@ -90,6 +95,8 @@ def main():
                 raw = torch.from_numpy(raw_input(world))[None]
                 with torch.no_grad():
                     u = tracker.pre_tanh(raw, ref)[0].numpy()
+                if a.noise_std:
+                    u = u+a.noise_std*noise.standard_normal(u.shape)
                 try:
                     world.step(np.clip(np.tanh(u)[gi].astype(np.float64), -1, 1))
                 except InvalidPhysics:

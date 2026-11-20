@@ -14,10 +14,12 @@ questions for tonight, both from the same start (F save 527: policy, critic and 
 | Arm | Until | Flags | Notes |
 |---|---|---|---|
 | G | 04:20 | `--full-batch-update --walk-start-share 0.035` | σ stays 0.35 (stored in the save) |
-| H | 07:30 | `--full-batch-update --walk-start-share 0.07 --resume-log-std -0.693` | σ 0.5; the walk start share is doubled because F tripped the teacher-walk tripwire twice at σ 0.35 (guard rate 0.160 against 0.15) |
+| H | 07:30 | `--full-batch-update --walk-start-share 0.07` | σ 0.35; the walk start share is doubled because F tripped the teacher-walk tripwire twice (guard rate 0.160 against 0.15). σ 0.5 was planned for H but failed the noise check (below) |
 
-Seed for both: `night-20261120b/F/main-t1/ppo-00527.pt`. Everything else as on 20 November (lr 1e-6, reference layer
-×100, tripwire 300 episodes at 0.15, rollback target 0.115, dense grid `--eval-starts 6`).
+Seed for both: `night-20261120b/F/main-t1/ppo-00527.pt` (policy, critic and Adam state). Everything else as on 20 November
+(lr 1e-6, reference layer ×100, tripwire 300 episodes at 0.15, rollback target 0.115, `--eval-starts 6`). Launched
+20 November 09:47 as unit `hf-night-20261121` (waits until 01:00). H therefore tests the walk start share, not σ:
+the σ ladder stops at 0.35.
 
 ## Checks before the night (CPU, 20 November)
 
@@ -42,3 +44,16 @@ November an `nvidia-smi` timeout cost arm D half its learning rate.
 ## Night log
 
 ## Results of the CPU checks
+
+### Noise check of F 527 on the 10 s teacher walk (4 seeds each; pass = 4/4 completed, error at most 0.06 m)
+
+| σ | completed (per seed) | mean marker error (m) | pass |
+|---|---|---|---|
+| 0.35 | 1, 1, 1, 1 | 0.035–0.041 | yes |
+| 0.40 | 1, 0.91, 1, 1 | 0.038–0.079 | no |
+| 0.45 | 0.40, 0.77, 1, 0.18 | 0.040–0.102 | no |
+| 0.50 | 0.37, 0.48, 1, 0.16 | 0.048–0.113 | no |
+| 0.70 | 0.18, 0.12, 0.13, 0.18 | 0.149–0.192 | no |
+
+σ 0.35 is the largest tested value that keeps the walk; the F tripwire trips at 0.35 are consistent with that edge.
+

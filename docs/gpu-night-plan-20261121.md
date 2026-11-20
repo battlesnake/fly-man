@@ -7,7 +7,7 @@ old-grid bar met at 0.708, 6/13, 0.186 m, teacher walk 0.035 m; `docs/gpu-night-
 questions for tonight, both from the same start (F save 527: policy, critic and Adam state):
 
 1. Does σ 0.35 keep improving for another 3.5 hours, or does it plateau?
-2. Does σ 0.5 improve faster than 0.35, and does the teacher walk survive it?
+2. Does doubling the walk start share (0.035 to 0.07) reduce teacher-walk tripwire trips without slowing the gain? (σ 0.5 was the planned question; it failed the walk noise check.)
 
 ## Arms (sequential; the compute lock forbids overlap)
 
@@ -23,7 +23,7 @@ the σ ladder stops at 0.35.
 
 ## Checks before the night (CPU, 20 November)
 
-- `eval_tracker --noise-std` of F 527 on the 10 s teacher walk at σ 0.35, 0.5, 0.7, four seeds each
+- `eval_tracker --noise-std` of F 527 on the 10 s teacher walk at σ 0.35, 0.4, 0.45, 0.5, 0.7, four seeds each
   (results below).
 - A disturbance matrix for the tracker: `eval_tracker --disturb-cases` (the 500-case review matrix's force pulses
   applied to the teacher walk from clip frame 0; calm, lateral, back and mixed, 20 cases each; the tracker and

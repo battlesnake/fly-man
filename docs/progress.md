@@ -1092,3 +1092,11 @@ tripwire would have to be rebuilt). Measured on arm B of 16 Nov: the rollout is 
 (std 0.1353 over all 193 iterations; Adam lr 1e-6), so σ is a fixed hyperparameter. Kept: a scheduled σ after
 tonight's D/E/F result, one CPU test of Muon on the reference layer, and a Protein-style sweep only if a short
 run predicts the dense-grid gain. No trainer change; the 20 Nov night is unaffected.
+
+## 20 November 2026, 07:45 — night: wide exploration noise let the tracker keep improving (Claude)
+
+Arms D/E/F (σ 0.135/0.25/0.35) from B 193, relaunched at 01:30 after a cleanup deleted `venv-cuda` (rebuilt;
+`ops/keep-list.md`). σ 0.35 rose steadily to dense 0.723 (seed 0.683, zero tracker 0.633); its last save clears the
+old-grid bar (0.708, 6/13, 0.186 m, teacher walk 0.035 m). σ 0.25 flat; D ran at half lr after a restart rule
+halved it. Candidate, not adopted: the disturbance matrix needs a tracker adapter in `eval_student`.
+Details: `docs/gpu-night-plan-20261120.md`, `docs/claude-results-20261109.md` §18.

@@ -570,3 +570,18 @@ Details are in `docs/gpu-night-plan-20261116.md`, under "Night results".
   development gain (0.567); not better than training on all clips.
 - **Next:** continue B for a whole window; try a larger σ; evaluate every
   arm's last save; a denser development start grid.
+
+## 18. A wide exploration noise lets the tracker keep improving (20 November, night)
+
+Three arms seeded from the 16 November B save (iteration 193) at σ 0.135, 0.25 and 0.35; details in
+`docs/gpu-night-plan-20261120.md`. The night started late (01:30): a disk cleanup had deleted the CUDA
+environment, which was rebuilt (`ops/keep-list.md`).
+
+- **σ 0.35 kept improving:** dense development mean fraction 0.679 → 0.723 over 300 iterations (zero tracker
+  0.633, seed 0.683). Old 13-start grid at the last save: 0.708, 6/13 completions, error 0.186 m, teacher walk
+  0.035 m, so it clears the success bar. σ 0.25 stayed flat (0.68–0.70). σ 0.135 ran at half the learning rate
+  after a restart and drifted back to 0.668.
+- Two tripwire trips at σ 0.35 (guard rate 0.160 against 0.15) were handled by the rollback; no more after 291.
+- Training was healthy in all arms: no rejected actor steps, std fixed, teacher walk 0.033–0.039 m on every save.
+- **Not adopted yet:** the calm/wind/lateral/back matrix against graph-bal2x has not been run for the tracker
+  (needs a reference-feeding adapter in `eval_student`).

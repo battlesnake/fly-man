@@ -88,3 +88,63 @@ machine differs between arms.
   final-save evaluation for every arm but the last.
 
 ## Night log
+
+- 01:00 The unit `hf-night-20261120` started, but the smoke stage failed: `/home/mark/tmp/human-fly/venv-cuda/bin/python`
+  was missing. A disk cleanup earlier that night had deleted `venv-cuda` and its uv cache. The unit was stopped, the
+  environment rebuilt with `scripts/install_cuda` (8 minutes plus a queue wait; `requirements-cuda.lock`
+  unchanged) and the night relaunched at 01:30 as `hf-night-20261120b` (folder `night-20261120b`; arms D until
+  03:35, E until 05:30, F until 07:30; the same seed and flags). The smoke passed on the real CUDA path.
+  The keep-list `ops/keep-list.md` records the inputs a night depends on.
+- D's first stage was killed after 158 s (exit 124; the cause is not established, see below). The orchestrator's
+  restart rule halves the learning rate after a non-zero exit, so **D trained at lr 5e-7, not 1e-6**, from iteration
+  194 to 539. E and F ran at 1e-6.
+- F's tripwire fired twice (teacher walk lost at guard rate 0.160 against 0.15, iterations 243 and 291); each time the
+  orchestrator resumed from the last save (224, then 286). The final F iteration number includes these replays.
+- All three arms completed and evaluated every save (train and dev, 6 starts per clip). WSL rebooted at about 07:30,
+  after the last stage; nothing was in flight.
+
+## Night results
+
+Dense development grid (24 non-walk starts; mean fraction completed). Reference points: zero tracker 0.633,
+B 193 (the seed) 0.683. Evaluation noise between neighbouring saves is about ±0.01–0.015.
+
+| Iteration | D (σ 0.135, lr 5e-7) | E (σ 0.25) | F (σ 0.35) |
+|---|---|---|---|
+| ~224 | 0.693 | 0.689 | 0.679 |
+| ~285 | 0.690 | 0.695 | 0.679 |
+| ~348 | 0.673 | 0.695 | 0.699 |
+| ~410 | 0.667 | 0.687 | 0.702 |
+| ~442 | 0.667 | 0.696 | 0.719 |
+| ~475 | 0.671 | 0.702 | 0.713 |
+| last (539 / 542 / 527) | 0.668 | 0.680 | 0.723 |
+
+- **F (σ 0.35) is the run that kept improving:** dense 0.679 → 0.723 over 300 iterations, with the last four saves
+  all at 0.713–0.726. On the old 13-start grid its last save (527) has dev mean fraction **0.708**, **6/13**
+  completions, error **0.186 m**, teacher walk **0.035 m**: it clears the success bar (0.62 or 4/13; 0.20 m; 0.06 m).
+  The seed was 0.614, 3/13, 0.212 m.
+- **E (σ 0.25)** is flat to slightly up (0.68–0.70; error improving 0.212 → 0.199 m). **D** peaked at 242 (0.704)
+  then drifted back to 0.668. D ran at half the learning rate, so it is not a clean test of "does σ 0.135 keep
+  growing"; the one clean statement is that halving the rate did not help.
+- Training side (all three): every actor step accepted (`reverted` 0, median 4 steps, `lr_mult` 1.0 at the end),
+  std stayed at its starting value to four digits (log-std does not learn at lr 1e-6, so σ is a fixed
+  hyperparameter), median KL 0.005–0.007, marker error 0.24 → 0.15–0.17 m, teacher walk 0.033–0.039 m on every save.
+- Train split at the last save: mean fraction D 0.692, E 0.729, F 0.725 (8 non-walk clips); teacher walk 1.0 for all.
+
+### Reading
+
+- Larger exploration noise helps only at the largest value tried: σ 0.35 beats 0.25 beats 0.135, and the gap opens
+  after about 150 iterations, not at the start. This agrees with the 16 November finding that the KL region, not
+  the optimiser, limits learning: a wider σ gives each KL-limited step more mean movement.
+- σ 0.35 is near the tripwire's limit on the teacher walk (two trips at 0.160 against 0.15, none after iteration
+  291); σ above 0.35 is likely to need a looser tripwire or a larger walk start share.
+- **F 527 is a candidate, not adopted:** the disturbance matrix (calm, wind, lateral, back against graph-bal2x) has
+  not been run, and `scripts/eval_student.py` takes a CommonStudent checkpoint, not a ReferenceStudent with its
+  reference input, so that gate needs a small adapter first.
+
+### Next
+
+1. Disturbance matrix for F 527 (adapter for the tracker in `eval_student`; CPU, a day task).
+2. Continue F for another full window; try σ 0.5 with the tripwire at 0.20 and a walk start share of 0.07.
+3. Repeat D at lr 1e-6 only if the σ 0.135 question matters; it does not change the ranking of E and F.
+4. The scheduled-σ idea from `docs/pufferlib-comparison-20261119.md` now has an input: σ high helps, so the
+   question is whether to anneal late.

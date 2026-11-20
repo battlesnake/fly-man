@@ -1100,3 +1100,11 @@ Arms D/E/F (σ 0.135/0.25/0.35) from B 193, relaunched at 01:30 after a cleanup 
 old-grid bar (0.708, 6/13, 0.186 m, teacher walk 0.035 m). σ 0.25 flat; D ran at half lr after a restart rule
 halved it. Candidate, not adopted: the disturbance matrix needs a tracker adapter in `eval_student`.
 Details: `docs/gpu-night-plan-20261120.md`, `docs/claude-results-20261109.md` §18.
+
+## 20 November 2026, 15:00 — F 527 fails the back-push gate (Claude)
+
+Tracker disturbance matrix (teacher walk, 20 cases per condition, same pulses): back-push survivors zero tracker
+8/20, B 193 8/20, **F 527 1/20** (mean fraction 0.625, 0.607, 0.464); calm and lateral level, mixed 0/20 for all.
+The σ 0.35 night's gain on motion clips therefore costs back-push robustness; not adoptable. The walk noise check
+caps σ at 0.35 (0.4 and above lose the walk). Tonight's G/H arms continue; each candidate save needs the matrix.
+`docs/gpu-night-plan-20261121.md`.

@@ -57,3 +57,22 @@ November an `nvidia-smi` timeout cost arm D half its learning rate.
 
 σ 0.35 is the largest tested value that keeps the walk; the F tripwire trips at 0.35 are consistent with that edge.
 
+
+### Disturbance matrix on the teacher walk (20 cases per condition, identical force pulses; 11 s walk from clip frame 0)
+
+Survivors (completed the walk) / lost (reference error above 0.4 m, i.e. a fall in progress) / mean fraction completed. No physical falls were flagged in any run.
+
+| Condition | zero tracker (graph-bal2x) | B 193 (seed) | F 527 |
+|---|---|---|---|
+| calm | 20 / 0 / 1.000 | 20 / 0 / 1.000 | 20 / 0 / 1.000 |
+| lateral | 12 / 8 / 0.737 | 13 / 7 / 0.767 | 12 / 8 / 0.732 |
+| back | 8 / 12 / 0.625 | 8 / 12 / 0.607 | **1 / 19 / 0.464** |
+| mixed | 0 / 20 / 0.353 | 0 / 20 / 0.376 | 0 / 20 / 0.383 |
+
+**F 527 fails the gate in the back condition**: 1 of 20 survive against 8 of 20 for graph-bal2x and for the seed (the
+noise allowance was 2 cases). Calm, lateral and mixed are level. B 193 matches graph-bal2x everywhere. So the σ 0.35
+gain on motion clips came with a weaker response to a push from behind; F 527 is **not adoptable** as it stands.
+Caveat: this proxy starts from the clip's first frame, not the review matrix's source states.
+Consequence for tonight: the arms keep their σ and walk share, but the disturbance matrix becomes a per-save check
+(it takes about 4 hours per save at the current machine load), and the candidate to adopt is the best save that holds
+the back condition, not the best dense score.

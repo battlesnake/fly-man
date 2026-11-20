@@ -30,6 +30,10 @@ def main():
     p.add_argument('--noise-std', type=float, default=0., help='pre-tanh Gaussian exploration noise (training-noise robustness check)')
     p.add_argument('--noise-seed', type=int, default=0)
     p.add_argument('--clips', default='', help='comma list of clips to evaluate; default all')
+    p.add_argument('--disturb-cases', default='', help='cases.json of the common native review matrix: evaluate only teacher_walk, '
+                   'one episode per case (start 0), with the case\'s force pulses; compare against --tracker zero on the same cases')
+    p.add_argument('--conditions', default='calm,lateral,back,mixed', help='with --disturb-cases: conditions to run (wind has no pulses)')
+    p.add_argument('--per-condition', type=int, default=20, help='with --disturb-cases: first N cases of each condition')
     a = p.parse_args()
     import mujoco
     import torch
@@ -59,14 +63,20 @@ def main():
     rows_out = []
     noise = np.random.default_rng(a.noise_seed)
     wanted = {c for c in a.clips.split(',') if c}
+    picked = []
+    if a.disturb_cases:
+        from human_fly.common_evaluation import schedule
+        every = json.loads(Path(a.disturb_cases).read_text())['cases']
+        picked = [c for k in a.conditions.split(',') for c in [c for c in every if c['condition'] == k][:a.per_condition]]
+        assert picked, f'no cases for {a.conditions}'
     assert wanted <= {r['clip'] for r in ranges}, f'unknown clips {wanted}'
     for r in ranges:
-        if wanted and r['clip'] not in wanted:
+        if wanted and r['clip'] not in wanted or picked and r['clip'] != 'teacher_walk':
             continue
         length = r['end']-r['start']
         if r['clip'] == 'teacher_walk':
             length = min(length, int(a.walk_seconds/.02)+max(FUTURE)+5)
-        for frac in (k/a.starts for k in range(a.starts)):
+        for frac, case in ([(0., c) for c in picked] if picked else [(k/a.starts, None) for k in range(a.starts)]):
             if r['clip'] == 'teacher_walk' and frac > 0:
                 continue
             f0 = r['start']+int(frac*(length-max(FUTURE)-20))
@@ -75,6 +85,8 @@ def main():
             if ticks < 10:
                 continue
             world.scheduled_force, world.scheduled_bodies = np.zeros((ticks+10, 3)), ['thoracic1']*(ticks+10)
+            if case:  # the case's pulses, from the walk's first tick (the clip start stands in for the review source state)
+                world.scheduled_force, world.scheduled_bodies = schedule(case)
             mujoco.mj_resetData(model, world.data)
             world.data.qpos[:], world.data.qvel[:], world.data.act[:] = z['qpos'][f0], z['qvel'][f0], z['act']
             mujoco.mj_forward(model, world.data)
@@ -115,12 +127,16 @@ def main():
                     lost = True; break
             rows_out.append(dict(clip=r['clip'], start_fraction=round(frac, 2), ticks=ticks, completed=round(done/ticks, 3),
                                  fell=fell, lost=lost, mean_marker_error_m=round(float(np.mean(errs)), 4) if errs else None))
+            if case:
+                rows_out[-1].update(condition=case['condition'], case=case['id'])
             print(json.dumps(rows_out[-1]), flush=True)
     a.out.mkdir(parents=True, exist_ok=True)
     summary = {}
     for r in rows_out:
-        s = summary.setdefault(r['clip'], dict(starts=0, completed=0, mean_fraction=0.))
+        s = summary.setdefault(r.get('condition', r['clip']), dict(starts=0, completed=0, mean_fraction=0.))
         s['starts'] += 1; s['completed'] += r['completed'] >= .999; s['mean_fraction'] += r['completed']
+        if 'condition' in r:  # disturbance mode: falls and lost references, the gate's counts
+            s['fell'] = s.get('fell', 0)+r['fell']; s['lost'] = s.get('lost', 0)+r['lost']
     for s in summary.values():
         s['mean_fraction'] = round(s['mean_fraction']/s['starts'], 3)
     (a.out/'report.json').write_text(json.dumps(dict(tracker=a.tracker, bank=a.bank, rows=rows_out, summary=summary), indent=1))

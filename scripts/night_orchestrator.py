@@ -367,6 +367,8 @@ class Night:
             if 'OutOfMemoryError' in log or 'out of memory' in log:
                 minibatch //= 2  # a CUDA OOM is a memory problem, not a learning-rate one
                 why = f'CUDA out of memory: minibatch {minibatch}'
+            elif rc == 124:  # the runtime's supervision error (20 Nov: an nvidia-smi query timed out), not a learning failure: keep the settings
+                why = 'runtime supervision error: same settings'
             else:
                 lr /= 2
                 smaller = [w for w in getattr(self, 'passing', []) if w < worlds]

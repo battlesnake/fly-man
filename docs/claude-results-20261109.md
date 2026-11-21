@@ -596,5 +596,7 @@ Arm G continued F 527 (σ 0.35, walk share 0.035) for iterations 528–1037; det
 - Training was clean: no rejected actor steps, no tripwire trips (peak guard rate 0.10 of 0.15).
 - Arm H (walk share 0.07) was cut short at iteration ~684 when systemd killed the unit at 05:47 (an operator error
   in `RuntimeMaxSec`); through iteration 609 it matches G.
-- **Not adopted yet:** F 527 lost the push-from-behind case (1/20 against 8/20 for graph-bal2x). G 1037's matrix is
-  running; it decides adoption.
+- H at iteration 681 equals G at 683 (dense 0.744 / 0.743): walk share 0.07 had no effect.
+- **Not adopted:** the push-from-behind survivors fall with training: graph-bal2x 8/20, B 193 8/20, F 527 1/20,
+  G 1037 0/20 (lateral improves, 12 → 14; calm 20/20). The tracker gains on motion clips are paid for in recovery.
+  Next: train with force pulses (the review matrix's back and lateral pushes) in the tracker's episodes.

@@ -1116,3 +1116,10 @@ clean (no trips, no rejected steps). Arm H (walk share 0.07) stopped at ~684: my
 from the 09:47 launch and killed the unit at 05:47 (1 h 43 min of GPU window lost). Pending on CPU: G 1037
 disturbance matrix (F 527 had failed the back push, 1/20 against 8/20), H 681 evaluation. See
 `docs/gpu-night-plan-20261121.md`, `docs/claude-results-20261109.md` §19.
+
+## 21 November 2026, 13:15 — G 1037 fails the back-push gate (Claude)
+
+Tracker disturbance matrix: back-push survivors graph-bal2x 8/20, B 193 8/20, F 527 1/20, **G 1037 0/20**; lateral
+12/13/12/14, calm 20/20 for all. Back-push robustness falls as the motion score rises, so G 1037 is not adoptable.
+H 681 equals G 683 (dense 0.744/0.743): walk share 0.07 had no effect. Next: force pulses in the tracker's training
+episodes. `docs/gpu-night-plan-20261121.md`.

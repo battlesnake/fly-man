@@ -63,7 +63,7 @@ neighbouring saves about ±0.015) and the old 13-start grid.
 | ~556 | 0.723 / 0.677 | 0.726 / 0.710 |
 | ~582 | 0.699 / 0.670 | 0.741 / 0.714 |
 | ~609 | 0.733 / 0.705 | 0.737 / 0.715 |
-| ~683 | 0.743 / 0.718 | 681: pending |
+| ~683 | 0.743 / 0.718 | 0.744 / 0.716 (save 681) |
 | ~786 | 0.755 / 0.721 | – |
 | ~918 | 0.784 / 0.774 | – |
 | 1037 (last) | **0.798 / 0.772** | – |
@@ -77,9 +77,22 @@ neighbouring saves about ±0.015) and the old 13-start grid.
 - **Walk share 0.07 (H):** too short to judge. Through iteration 609 H is level with G at the same iteration (dense
   0.737 against 0.733 at ~609; old 0.715 against 0.705); it had no trips, but G had none either (peak guard rate 0.10
   for G, 0.104 for H). The question stays open.
-- **Disturbance matrix:** F 527 failed the back condition (1/20 survive against 8/20 for the zero tracker). G 1037's
-  matrix is running on the CPU (job `hf-dist-G1037`, several hours at the current load of about 80); adoption of G
-  1037 waits on it.
+- **H 681 against G 683 (matched):** dense 0.744 against 0.743, old 0.716 against 0.718, error 0.185 against 0.184 m,
+  teacher walk 0.035 against 0.037 m. Identical within noise: a walk start share of 0.07 neither helped nor hurt, and
+  neither arm tripped, so the share question is closed as "no effect seen".
+- **Disturbance matrix, G 1037 (20 cases per condition, same pulses as before):**
+
+| Condition | zero tracker | B 193 | F 527 | G 1037 |
+|---|---|---|---|---|
+| calm | 20 | 20 | 20 | 20 |
+| lateral | 12 | 13 | 12 | 14 |
+| back | 8 | 8 | 1 | **0** |
+| mixed | 0 | 0 | 0 | 0 |
+
+  (survivors of 20; no physical falls, the rest are lost references). **G 1037 fails the gate in the back condition**
+  (0/20 against 8/20, noise allowance 2) while improving lateral (14). Back-push robustness falls monotonically
+  with training on motion clips (B 8, F 1, G 0): the tracker is not trained against pushes, and the imitation
+  reward does not reward holding the walk under one. G 1037 is **not adoptable** despite meeting the old-grid bar.
 
 ## Results of the CPU checks
 

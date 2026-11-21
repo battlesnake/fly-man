@@ -43,6 +43,44 @@ November an `nvidia-smi` timeout cost arm D half its learning rate.
 
 ## Night log
 
+- 01:00 unit `hf-night-20261121` started: arm G (σ 0.35, walk share 0.035, from F 527) ran 01:00–04:18, iterations
+  528 → 1037, no restart, no tripwire trip, no rejected actor step; all saves evaluated (train and dev, 6 starts).
+- 04:20 arm H (σ 0.35, walk share 0.07) started; saves 555–609 were evaluated, no trips.
+- **05:47 the unit was killed by systemd (`RuntimeMaxSec=72000`, counted from the launch at 09:47 the previous
+  morning, not from 01:00)**. H stopped at iteration ~684 (last save 681); the GPU sat idle for 1 h 43 min of the
+  window. My error: the unit was started 15 h before the window. Rule for next time: launch with
+  `RuntimeMaxSec` = hours until the planned end + 1 h, or launch at 00:45.
+- H saves 635–681 were not evaluated by the night's evaluator (it died with the unit); H 681 (dev and train) and the
+  disturbance matrix of G 1037 were launched on the CPU at 07:55.
+
+## Night results
+
+Dense development mean fraction (24 non-walk starts; zero tracker 0.633, B 193 0.683, F 527 0.723; noise between
+neighbouring saves about ±0.015) and the old 13-start grid.
+
+| Iteration | G dense / old | H dense / old |
+|---|---|---|
+| ~556 | 0.723 / 0.677 | 0.726 / 0.710 |
+| ~582 | 0.699 / 0.670 | 0.741 / 0.714 |
+| ~609 | 0.733 / 0.705 | 0.737 / 0.715 |
+| ~683 | 0.743 / 0.718 | 681: pending |
+| ~786 | 0.755 / 0.721 | – |
+| ~918 | 0.784 / 0.774 | – |
+| 1037 (last) | **0.798 / 0.772** | – |
+
+- **Plateau question answered: no plateau.** G rose from 0.723 to 0.798 over 510 iterations (F: 0.679 → 0.723 over
+  330), with the old-grid mean 0.772, **7/13 completions**, error **0.175 m**, teacher walk **0.041 m**. That clears
+  the old-grid bar by a wide margin. Train split at 1037: walk 0.652 (from 0.512), basketball 1.0, stance 0.835,
+  side_left 0.982; dance_steps still 0.459. Training: no rejected steps, median 4 actor steps, `lr_mult` 1.0, marker
+  error 0.24 → 0.143, tripwire guard rate peaked at 0.10 (limit 0.15). The teacher-walk error on the walk clip drifts
+  up slowly (0.033 → 0.044 m, still under the 0.06 bar).
+- **Walk share 0.07 (H):** too short to judge. Through iteration 609 H is level with G at the same iteration (dense
+  0.737 against 0.733 at ~609; old 0.715 against 0.705); it had no trips, but G had none either (peak guard rate 0.10
+  for G, 0.104 for H). The question stays open.
+- **Disturbance matrix:** F 527 failed the back condition (1/20 survive against 8/20 for the zero tracker). G 1037's
+  matrix is running on the CPU (job `hf-dist-G1037`, several hours at the current load of about 80); adoption of G
+  1037 waits on it.
+
 ## Results of the CPU checks
 
 ### Noise check of F 527 on the 10 s teacher walk (4 seeds each; pass = 4/4 completed, error at most 0.06 m)

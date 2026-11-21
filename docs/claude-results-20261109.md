@@ -585,3 +585,16 @@ environment, which was rebuilt (`ops/keep-list.md`).
 - Training was healthy in all arms: no rejected actor steps, std fixed, teacher walk 0.033–0.039 m on every save.
 - **Not adopted yet:** the calm/wind/lateral/back matrix against graph-bal2x has not been run for the tracker
   (needs a reference-feeding adapter in `eval_student`).
+
+## 19. The tracker kept improving for another 510 iterations at sigma 0.35 (21 November, night)
+
+Arm G continued F 527 (σ 0.35, walk share 0.035) for iterations 528–1037; details in
+`docs/gpu-night-plan-20261121.md`.
+
+- Dense development mean fraction 0.723 → **0.798** (zero tracker 0.633), steadily, no plateau. Old 13-start grid
+  at the last save: 0.772, 7/13 completions, error 0.175 m, teacher walk 0.041 m: the success bar is cleared well.
+- Training was clean: no rejected actor steps, no tripwire trips (peak guard rate 0.10 of 0.15).
+- Arm H (walk share 0.07) was cut short at iteration ~684 when systemd killed the unit at 05:47 (an operator error
+  in `RuntimeMaxSec`); through iteration 609 it matches G.
+- **Not adopted yet:** F 527 lost the push-from-behind case (1/20 against 8/20 for graph-bal2x). G 1037's matrix is
+  running; it decides adoption.

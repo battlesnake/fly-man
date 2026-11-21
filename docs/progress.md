@@ -1108,3 +1108,11 @@ Tracker disturbance matrix (teacher walk, 20 cases per condition, same pulses): 
 The σ 0.35 night's gain on motion clips therefore costs back-push robustness; not adoptable. The walk noise check
 caps σ at 0.35 (0.4 and above lose the walk). Tonight's G/H arms continue; each candidate save needs the matrix.
 `docs/gpu-night-plan-20261121.md`.
+
+## 21 November 2026, 08:00 — night: no plateau at sigma 0.35 (Claude)
+
+Arm G, iterations 528–1037 from F 527: dense dev 0.723 → 0.798, old grid 0.772, 7/13, 0.175 m, teacher walk 0.041 m;
+clean (no trips, no rejected steps). Arm H (walk share 0.07) stopped at ~684: my `RuntimeMaxSec=72000` was counted
+from the 09:47 launch and killed the unit at 05:47 (1 h 43 min of GPU window lost). Pending on CPU: G 1037
+disturbance matrix (F 527 had failed the back push, 1/20 against 8/20), H 681 evaluation. See
+`docs/gpu-night-plan-20261121.md`, `docs/claude-results-20261109.md` §19.

@@ -54,7 +54,7 @@ Dense development mean fraction / old 13-start grid (G 1037: 0.798 / 0.772, 7/13
 | I 1233 (last) | 0.807 | 0.780 | 7 | 0.176 | 0.036 |
 | J 1054 | 0.798 | 0.764 | 7 | 0.172 | 0.044 |
 | J 1140 | 0.817 | 0.781 | 8 | 0.166 | 0.042 |
-| J 1232 (last) | dev job running | | | | |
+| J 1232 (last) | 0.796 | 0.766 | 7 | 0.163 | 0.043 |
 
 (Completions counted on the 12 non-walk old-grid starts plus the teacher walk.)
 
@@ -62,7 +62,15 @@ Dense development mean fraction / old 13-start grid (G 1037: 0.798 / 0.772, 7/13
   0.817. Train-split means at I 1233 / J 1140: walk 0.604 / 0.636, stance 0.858 / 0.853, basketball 0.99.
 - **Back-push survivors (20 cases; graph-bal2x 8, B 193 8, F 527 1, G 1037 0):** **I 1233: 3/20** (17 lost references,
   no falls; mean fraction 0.495, G 1037 0.375, zero tracker 0.625). The 25% share moved it from 0 to 3, still 5 below
-  graph-bal2x and outside the 2-case allowance. J 1232: pending (`hf-back-J`).
-- Reading: the hypothesis (the tracker was never trained at the gate's push strength) is supported in direction
-  (0 → 3 with the share at 0.25) but not yet sufficient; 195 iterations is a short exposure and J has twice the share.
+  graph-bal2x and outside the 2-case allowance. **J 1232: 0/20** (20 lost references, no falls; mean fraction 0.381, G 1037 0.375):
+  the 50% share did no better than G 1037, and worse than the 25% share (I 0.495).
+- Reading (revised after J 1232): the hypothesis is **not supported**. 25% gave 3/20 (mean fraction 0.495), 50% gave
+  0/20 (0.381, level with G 1037), so more push exposure did not help, and I's three survivors may be noise (the
+  case-by-case fractions of I are 0.28–0.61 with three at 1.0). J 1232's dense score also fell from J 1140's 0.817
+  to 0.796 (old grid 0.766, 7/13, 0.163 m, teacher walk 0.043 m). Neither arm is adoptable: the back gate fails.
+- **No physical fall in any run, any controller** (zero tracker, B, F, G, I, J). The "lost" count is the mean marker
+  error against the clip passing 0.4 m, i.e. the fly is displaced from the reference and the clip keeps moving on.
+  The proxy therefore measures loss of reference after a push, not loss of balance, and graph-bal2x (which ignores the
+  reference) is not measured on the same footing. Open question for the next step (see §20): whether the gate should
+  count falls, or recovery to the reference, and what the review matrix's original "survivor" meant.
 

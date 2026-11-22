@@ -1127,6 +1127,7 @@ episodes. `docs/gpu-night-plan-20261121.md`.
 ## 22 November 2026, 08:00 — back-push training: motion kept, back push partly recovered (Claude)
 
 Arms I/J (25%/50% review-strength back pushes, from G 1037, ~195 iterations each): clean, dense dev 0.807/0.817
-(G 0.798), old grid 0.780/0.781. Back-push survivors: I 1233 3/20 (G 1037 0/20, graph-bal2x 8/20); J 1232 pending.
+(G 0.798), old grid 0.780/0.781. Back-push survivors: I 1233 3/20, J 1232 0/20 (G 1037 0/20, graph-bal2x 8/20): more push exposure did not help; J 1232 dense 0.796.
+No controller fell in any back-push run: the proxy counts loss of the reference (error above 0.4 m), not balance.
 Also corrected my 21 Nov claim that the training episodes had no pushes (they had weak ones, 9–42 N).
 `docs/gpu-night-plan-20261122.md`, `docs/claude-results-20261109.md` §20.

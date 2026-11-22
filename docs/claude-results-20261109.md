@@ -610,4 +610,9 @@ contain pushes, but only 9–42 N from random directions.)
 - Clean training in both (no rejected steps, no rollbacks; guard rate peak 0.21 and 0.35 of the loosened 0.35).
 - Motion score kept or improved: dense dev I 1233 0.807, J 1140 0.817 (G 1037 0.798); old grid 0.780 / 0.781;
   teacher walk 0.036 / 0.042 m.
-- Back-push survivors of 20: graph-bal2x 8, G 1037 0, **I 1233 3**; J 1232 pending. Direction right, size not yet.
+- Back-push survivors of 20: graph-bal2x 8, G 1037 0, **I 1233 3, J 1232 0** (mean fraction 0.495 / 0.381; G 0.375).
+  J 1232 dense dev 0.796, old grid 0.766 (7/13, 0.163 m, teacher walk 0.043 m). More push exposure (50% against 25%)
+  did not help, so the back-push hypothesis is not supported by this night; both arms fail the gate.
+- No controller fell in any back-push run; "lost" means marker error above 0.4 m against the clip. The proxy measures
+  loss of reference, not balance. Next step: re-run the back condition without stopping at reference loss, and record
+  falls and upright recovery at the end of the walk, before spending another night.

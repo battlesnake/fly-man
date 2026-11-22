@@ -61,6 +61,9 @@ def main():
     p.add_argument('--lam', type=float, default=.95)
     p.add_argument('--max-error', type=float, default=.4)
     p.add_argument('--push-difficulty', type=float, default=.3)
+    p.add_argument('--back-push-share', type=float, default=0.,
+                   help='fraction of episodes whose pushes are replaced by one review-matrix back push (thoracic1, +x, 30-90 N, 30-60 ticks, '
+                        'starting at tick 100-150); the default pushes are 9-27 N, so the tracker never trained against the strength the gate uses')
     p.add_argument('--seed', type=int, default=81112101)
     p.add_argument('--seconds', type=float, default=600.)
     p.add_argument('--deadline', type=float, default=float('inf'), help='absolute stop time, unix seconds (night window; unaffected by queueing)')
@@ -174,6 +177,9 @@ def main():
         forces, bodies = [], []
         for _ in indices.tolist():
             _, force, body = episode_spec(rng, a.push_difficulty, 1500)
+            if a.back_push_share and rng.random() < a.back_push_share:
+                force[:], body = 0., ['thoracic1']*len(body)
+                t0 = int(rng.integers(100, 151)); force[t0:t0+int(rng.integers(30, 61)), 0] = rng.uniform(30, 90)
             forces.append(force[:1510]); bodies.append([names.index(b) for b in body[:1510]])
         return (torch.tensor(np.asarray(forces), dtype=torch.float32, device=dev),
                 torch.tensor(np.asarray(bodies), dtype=torch.int64, device=dev))

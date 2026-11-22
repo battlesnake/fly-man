@@ -36,3 +36,33 @@ the back-push survivors out of 20 (`eval_tracker --disturb-cases --conditions ba
 8/20; allow 2) plus the full matrix. Success = back survivors within 2 of graph-bal2x with the old-grid bar kept.
 
 ## Night log
+
+- 02:11 unit started at once; arm I (25% back pushes) ran 02:11–04:54, iterations 1038 → 1233; arm J (50%) 04:54–07:28,
+  1038 → 1232. No restart, no rejected actor step, no rollback in either arm (guard rate peak I 0.213, J 0.350
+  against the 0.35 limit; last 0.19 and 0.26). Teacher-walk check held on every evaluated save.
+- The night evaluator skipped saves under the machine load (about 80); J's last save (1232) was evaluated on the CPU
+  after the night (dev job `hf-eval-J1232-dev`, back-push job `hf-back-J`).
+
+## Night results
+
+Dense development mean fraction / old 13-start grid (G 1037: 0.798 / 0.772, 7/13, 0.175 m, teacher walk 0.041 m).
+
+| Save | Dense dev | Old grid | Completions (of 13) | Error (m) | Teacher walk (m) |
+|---|---|---|---|---|---|
+| I 1052 | 0.801 | 0.764 | 6 | 0.179 | 0.038 |
+| I 1127 | 0.791 | 0.760 | 7 | 0.172 | 0.041 |
+| I 1233 (last) | 0.807 | 0.780 | 7 | 0.176 | 0.036 |
+| J 1054 | 0.798 | 0.764 | 7 | 0.172 | 0.044 |
+| J 1140 | 0.817 | 0.781 | 8 | 0.166 | 0.042 |
+| J 1232 (last) | dev job running | | | | |
+
+(Completions counted on the 12 non-walk old-grid starts plus the teacher walk.)
+
+- **Motion tracking is not hurt by back-push training:** both arms stay at or above G 1037 (0.798), J 1140 best at
+  0.817. Train-split means at I 1233 / J 1140: walk 0.604 / 0.636, stance 0.858 / 0.853, basketball 0.99.
+- **Back-push survivors (20 cases; graph-bal2x 8, B 193 8, F 527 1, G 1037 0):** **I 1233: 3/20** (17 lost references,
+  no falls; mean fraction 0.495, G 1037 0.375, zero tracker 0.625). The 25% share moved it from 0 to 3, still 5 below
+  graph-bal2x and outside the 2-case allowance. J 1232: pending (`hf-back-J`).
+- Reading: the hypothesis (the tracker was never trained at the gate's push strength) is supported in direction
+  (0 → 3 with the share at 0.25) but not yet sufficient; 195 iterations is a short exposure and J has twice the share.
+

@@ -1123,3 +1123,10 @@ Tracker disturbance matrix: back-push survivors graph-bal2x 8/20, B 193 8/20, F 
 12/13/12/14, calm 20/20 for all. Back-push robustness falls as the motion score rises, so G 1037 is not adoptable.
 H 681 equals G 683 (dense 0.744/0.743): walk share 0.07 had no effect. Next: force pulses in the tracker's training
 episodes. `docs/gpu-night-plan-20261121.md`.
+
+## 22 November 2026, 08:00 — back-push training: motion kept, back push partly recovered (Claude)
+
+Arms I/J (25%/50% review-strength back pushes, from G 1037, ~195 iterations each): clean, dense dev 0.807/0.817
+(G 0.798), old grid 0.780/0.781. Back-push survivors: I 1233 3/20 (G 1037 0/20, graph-bal2x 8/20); J 1232 pending.
+Also corrected my 21 Nov claim that the training episodes had no pushes (they had weak ones, 9–42 N).
+`docs/gpu-night-plan-20261122.md`, `docs/claude-results-20261109.md` §20.

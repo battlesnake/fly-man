@@ -600,3 +600,14 @@ Arm G continued F 527 (σ 0.35, walk share 0.035) for iterations 528–1037; det
 - **Not adopted:** the push-from-behind survivors fall with training: graph-bal2x 8/20, B 193 8/20, F 527 1/20,
   G 1037 0/20 (lateral improves, 12 → 14; calm 20/20). The tracker gains on motion clips are paid for in recovery.
   Next: train with force pulses (the review matrix's back and lateral pushes) in the tracker's episodes.
+
+## 20. Training with review-strength back pushes (22 November, night)
+
+Arms I and J continued G 1037 (σ 0.35) with 25% and 50% of episodes replaced by one back push at the review matrix's
+strength (30–90 N, 30–60 ticks); `docs/gpu-night-plan-20261122.md`. (Correction to §19: the tracker's episodes did
+contain pushes, but only 9–42 N from random directions.)
+
+- Clean training in both (no rejected steps, no rollbacks; guard rate peak 0.21 and 0.35 of the loosened 0.35).
+- Motion score kept or improved: dense dev I 1233 0.807, J 1140 0.817 (G 1037 0.798); old grid 0.780 / 0.781;
+  teacher walk 0.036 / 0.042 m.
+- Back-push survivors of 20: graph-bal2x 8, G 1037 0, **I 1233 3**; J 1232 pending. Direction right, size not yet.

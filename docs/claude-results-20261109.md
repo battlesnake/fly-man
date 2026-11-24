@@ -635,10 +635,10 @@ physical fall (fell = lost in every row), so the 0.4 m proxy was a fall detector
 | I 1233 (25% back pushes) | 17 | 3 | 7 |
 | J 1232 (50% back pushes) | 20 | 0 | 6 |
 
-- Back push: the tracker falls where graph-bal2x stays up. Falls begin 50–100 ticks after the push starts and 10–60 ticks
-  later than graph-bal2x's on cases both lose. I's three survivors are three of the four weakest pushes (impulse 1700–1900
-  N·ticks); graph-bal2x also survives some strong ones (case 011, 3383 N·ticks), the tracker none. So the tracker's push
-  tolerance is lower, not merely noisier.
+- Back push: the tracker falls where graph-bal2x stays up. Falls come roughly 55–190 ticks after the push starts, at the
+  same tick as graph-bal2x's or up to about 50 ticks earlier on the cases both lose. I's three survivors are three of the
+  five weakest pushes (impulse 1700–1900 N·ticks); graph-bal2x also survives some strong ones (case 011, 3383 N·ticks), the
+  tracker none. So the tracker's push tolerance is lower, not merely noisier.
 - Lateral: the trackers fall slightly *less* than graph-bal2x (6–7 against 8).
 - Mixed: pending (slow: five pulses, runs the whole walk).
 - Reading: back-push training at these shares and lengths (§20) does not repair it; more exposure (J) was no better than

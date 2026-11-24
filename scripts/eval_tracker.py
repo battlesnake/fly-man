@@ -34,6 +34,10 @@ def main():
                    'one episode per case (start 0), with the case\'s force pulses; compare against --tracker zero on the same cases')
     p.add_argument('--conditions', default='calm,lateral,back,mixed', help='with --disturb-cases: conditions to run (wind has no pulses)')
     p.add_argument('--per-condition', type=int, default=20, help='with --disturb-cases: first N cases of each condition')
+    p.add_argument('--keep-going', action='store_true', help='do not stop at reference loss: run to the clip end or a physical fall; adds '
+                   'fell_tick, final_error_m (mean marker error over the last 50 ticks) and recovered (no fall, final error under --max-error)')
+    p.add_argument('--ref-gain', type=float, default=1., help='diagnostic: multiply the normalised reference features by this (0 = ignore the reference)')
+    p.add_argument('--ref-clamp', type=float, default=0., help='diagnostic: clamp the normalised reference features to +-this (0 = the model\'s own +-10)')
     a = p.parse_args()
     import mujoco
     import torch
@@ -93,7 +97,7 @@ def main():
             world.measurement = Measurement.capture(world.data, world.key_ids, world.pelvis_id)
             world.origin_time = world.rollout_start = float(world.data.time)
             world.restart_monitor()
-            errs, fell, lost, done = [], False, False, 0
+            errs, fell, lost, done, lost_at, fell_tick = [], False, False, 0, None, None
             for t in range(ticks):
                 markers = torch.tensor(world.view.xpos[world.marker_ids][None])
                 yaw, now_pose = pose(markers, torch.tensor(world.view.xmat[world.pelvis_id][None]),
@@ -104,6 +108,11 @@ def main():
                                           torch.tensor(world.data.qpos[None, 7:]).float())
                 else:
                     ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, yaw.float())
+                if saved is not None and (a.ref_gain != 1. or a.ref_clamp):  # diagnostic knobs on the normalised reference
+                    n = (ref-tracker.ref_mean)/tracker.ref_scale*a.ref_gain
+                    if a.ref_clamp:
+                        n = torch.clamp(n, -a.ref_clamp, a.ref_clamp)
+                    ref = n*tracker.ref_scale+tracker.ref_mean
                 raw = torch.from_numpy(raw_input(world))[None]
                 with torch.no_grad():
                     u = tracker.pre_tanh(raw, ref)[0].numpy()
@@ -112,9 +121,9 @@ def main():
                 try:
                     world.step(np.clip(np.tanh(u)[gi].astype(np.float64), -1, 1))
                 except InvalidPhysics:
-                    fell = True; break
+                    fell, fell_tick = True, t; break
                 if world.first_failure is not None:
-                    fell = True; break
+                    fell, fell_tick = True, t; break
                 markers = torch.tensor(world.view.xpos[world.marker_ids][None])
                 _, feats = pose(markers, torch.tensor(world.view.xmat[world.pelvis_id][None]),
                                 torch.tensor(world.data.qvel[None, :3]), floor)
@@ -124,9 +133,20 @@ def main():
                 errs.append(float(err[0]))
                 done = t+1
                 if err[0] > a.max_error:
-                    lost = True; break
-            rows_out.append(dict(clip=r['clip'], start_fraction=round(frac, 2), ticks=ticks, completed=round(done/ticks, 3),
+                    lost = True
+                    lost_at = t+1 if lost_at is None else lost_at
+                    if not a.keep_going:
+                        break
+            # completed: fraction of the clip reached before the first loss (or the fall), as without --keep-going
+            rows_out.append(dict(clip=r['clip'], start_fraction=round(frac, 2), ticks=ticks,
+                                 completed=round((lost_at or done)/ticks, 3),
                                  fell=fell, lost=lost, mean_marker_error_m=round(float(np.mean(errs)), 4) if errs else None))
+            if a.keep_going:
+                final = float(np.mean(errs[-50:])) if errs else None
+                rows_out[-1].update(fell_tick=fell_tick, lost_tick=lost_at, ran_ticks=done,
+                                    final_error_m=None if final is None else round(final, 4),
+                                    max_error_m=round(float(np.max(errs)), 4) if errs else None,
+                                    recovered=bool(not fell and final is not None and final < a.max_error))
             if case:
                 rows_out[-1].update(condition=case['condition'], case=case['id'])
             print(json.dumps(rows_out[-1]), flush=True)
@@ -137,6 +157,8 @@ def main():
         s['starts'] += 1; s['completed'] += r['completed'] >= .999; s['mean_fraction'] += r['completed']
         if 'condition' in r:  # disturbance mode: falls and lost references, the gate's counts
             s['fell'] = s.get('fell', 0)+r['fell']; s['lost'] = s.get('lost', 0)+r['lost']
+            if 'recovered' in r:
+                s['recovered'] = s.get('recovered', 0)+r['recovered']
     for s in summary.values():
         s['mean_fraction'] = round(s['mean_fraction']/s['starts'], 3)
     (a.out/'report.json').write_text(json.dumps(dict(tracker=a.tracker, bank=a.bank, rows=rows_out, summary=summary), indent=1))

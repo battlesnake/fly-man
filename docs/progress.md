@@ -1131,3 +1131,11 @@ Arms I/J (25%/50% review-strength back pushes, from G 1037, ~195 iterations each
 No controller fell in any back-push run: the proxy counts loss of the reference (error above 0.4 m), not balance.
 Also corrected my 21 Nov claim that the training episodes had no pushes (they had weak ones, 9–42 N).
 `docs/gpu-night-plan-20261122.md`, `docs/claude-results-20261109.md` §20.
+
+## 24 November 2026, 13:30 — back-push gate re-checked to the end of the walk (Claude)
+
+`eval_tracker --keep-going` (no stop at reference loss). Correction: the tracker does fall under a back push (G 1037 20/20,
+I 1233 17/20, J 1232 20/20 against graph-bal2x 12/20); my "no physical falls" reading came from stopping at the first loss.
+Lateral is slightly better than graph-bal2x (6–7 against 8 falls). Diagnostic runs with the reference features scaled or
+clamped are queued. `docs/claude-results-20261109.md` §21.
+

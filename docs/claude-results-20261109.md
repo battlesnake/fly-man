@@ -621,8 +621,7 @@ contain pushes, but only 9–42 N from random directions.)
 
 `eval_tracker --keep-going` runs each disturbance case to the walk's end (11 s) or a physical fall, instead of stopping at
 the first marker error above 0.4 m. Same cases as §18–§20 (teacher walk from clip frame 0, the review matrix's pulses,
-20 cases per condition). Results in `~/tmp/human-fly/claude/night-20261124/analysis/keep-*` (the job logs hold the rows;
-the report.json of each job is written when its mixed condition ends).
+20 cases per condition). Results in `~/tmp/human-fly/claude/night-20261124/analysis/keep-*` (report.json per controller).
 
 **Correction to §18–§20: the tracker does fall.** Those runs stopped at the first reference loss, a few ticks into the
 push, before any fall could register, so "no physical falls" was an artefact. Run to the end, every lost case is a
@@ -640,7 +639,7 @@ physical fall (fell = lost in every row), so the 0.4 m proxy was a fall detector
   five weakest pushes (impulse 1700–1900 N·ticks); graph-bal2x also survives some strong ones (case 011, 3383 N·ticks), the
   tracker none. So the tracker's push tolerance is lower, not merely noisier.
 - Lateral: the trackers fall slightly *less* than graph-bal2x (6–7 against 8).
-- Mixed: pending (slow: five pulses, runs the whole walk).
+- Mixed: every controller falls in all 20 cases (graph-bal2x included), so mixed does not discriminate.
 - Reading: back-push training at these shares and lengths (§20) does not repair it; more exposure (J) was no better than
   less (I). Candidate cause under test: the reference-error input leaves its training range in a push and drives the
   legs (diagnostic runs of G 1037 with the reference features scaled or clamped, `hf-ref-*`).

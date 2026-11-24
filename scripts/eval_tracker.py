@@ -38,13 +38,17 @@ def main():
                    'fell_tick, final_error_m (mean marker error over the last 50 ticks) and recovered (no fall, final error under --max-error)')
     p.add_argument('--ref-gain', type=float, default=1., help='diagnostic: multiply the normalised reference features by this (0 = ignore the reference)')
     p.add_argument('--ref-clamp', type=float, default=0., help='diagnostic: clamp the normalised reference features to +-this (0 = the model\'s own +-10)')
+    p.add_argument('--ref-zero', default='', help='diagnostic: comma list of reference feature groups to zero (after normalisation): '
+                   'markers, velocity, height, heading, joints')
+    p.add_argument('--gate-lo', type=float, default=0., help='diagnostic: fade the reference to zero as the previous tick\'s marker error rises from --gate-lo to --gate-hi (0 = off)')
+    p.add_argument('--gate-hi', type=float, default=0.)
     a = p.parse_args()
     import mujoco
     import torch
     from human_fly.common_native_review import ReviewWorld, raw_input
     from human_fly.free_teacher import Measurement
     from human_fly.mocap_learning import InvalidPhysics
-    from human_fly.reference_features import FUTURE, ReferenceStudent, imitation_reward, policy_features, pose
+    from human_fly.reference_features import FUTURE, POSE, REF_DIM, ReferenceStudent, imitation_reward, policy_features, pose
     from scripts.eval_student import load_student
     torch.set_num_threads(4)
     z = np.load(a.bank)
@@ -59,6 +63,19 @@ def main():
         tracker.load_state_dict(saved['tracker'])
         error_mode = saved.get('ref_mode', 'absolute') == 'error'
     tracker.eval()
+    keep = torch.ones(REF_DIM)
+    for g in [g for g in a.ref_zero.split(',') if g]:  # layout of reference_features.policy_features: per future frame POSE+2, then 79 joints
+        if g == 'joints':
+            keep[len(FUTURE)*(POSE+2):] = 0.
+            continue
+        for j in range(len(FUTURE)):
+            o = j*(POSE+2)
+            keep[{'markers': slice(o, o+51), 'velocity': slice(o+51, o+54), 'height': slice(o+54, o+55),
+                  'heading': slice(o+POSE, o+POSE+2)}[g]] = 0.
+    def gate(errs):
+        if not a.gate_hi or not errs:
+            return 1.
+        return float(np.clip((a.gate_hi-errs[-1])/(a.gate_hi-a.gate_lo), 0., 1.))
     gi = student.group_index.numpy()
     world = ReviewWorld()
     model = world.model
@@ -108,8 +125,8 @@ def main():
                                           torch.tensor(world.data.qpos[None, 7:]).float())
                 else:
                     ref = policy_features(table['pose'], table['yaw'], table['joints'], rows, yaw.float())
-                if saved is not None and (a.ref_gain != 1. or a.ref_clamp):  # diagnostic knobs on the normalised reference
-                    n = (ref-tracker.ref_mean)/tracker.ref_scale*a.ref_gain
+                if saved is not None and (a.ref_gain != 1. or a.ref_clamp or a.ref_zero or a.gate_hi):  # diagnostic knobs on the normalised reference
+                    n = (ref-tracker.ref_mean)/tracker.ref_scale*a.ref_gain*keep*gate(errs)
                     if a.ref_clamp:
                         n = torch.clamp(n, -a.ref_clamp, a.ref_clamp)
                     ref = n*tracker.ref_scale+tracker.ref_mean

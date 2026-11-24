@@ -644,3 +644,27 @@ physical fall (fell = lost in every row), so the 0.4 m proxy was a fall detector
   less (I). Candidate cause under test: the reference-error input leaves its training range in a push and drives the
   legs (diagnostic runs of G 1037 with the reference features scaled or clamped, `hf-ref-*`).
 
+### Which part of the tracker causes the back-push falls (G 1037, back condition, 20 cases, falls out of 20)
+
+Evaluation-only knobs on the reference input (`eval_tracker --ref-gain / --ref-clamp / --ref-zero`), no retraining:
+
+| Variant | Falls |
+|---|---|
+| graph-bal2x (zero tracker) | 12 |
+| G 1037, reference ignored (gain 0) | **12** |
+| gain 0.5 | 18 |
+| reference clamped to ±1 (normalised) | 18 |
+| clamped to ±3 | 20 |
+| full reference (as trained) | 20 |
+| zero one feature group only: markers / velocity / height / heading / joints | 17 / 19 / 20 / 20 / 18 |
+
+- With the reference ignored G 1037 falls exactly as often as graph-bal2x (12), so the back-push weakness comes entirely
+  from the reference input; the base network kept its push response through 1037 iterations.
+- The harm grows with the reference's weight (12 → 18 → 20) and no single feature group carries it (every group zeroed
+  alone leaves 17–20 falls), so it is the whole reference pull toward the clip after the pose is displaced, not for example
+  the velocity error alone. My guess that velocity-error braking was the cause is rejected.
+- Training with back pushes (§20) could not fix this at 195 iterations; the reference layer is trained at lr ×100 on
+  episodes that mostly never see a push.
+- Next test (CPU, running): fade the reference with the marker error, `--gate-lo/--gate-hi` (0.15–0.25, 0.2–0.3, 0.25–0.35 m),
+  on the back condition and the dense development grid (does tracking survive the gate?).
+

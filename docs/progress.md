@@ -1139,3 +1139,10 @@ I 1233 17/20, J 1232 20/20 against graph-bal2x 12/20); my "no physical falls" re
 Lateral is slightly better than graph-bal2x (6–7 against 8 falls). Diagnostic runs with the reference features scaled or
 clamped are queued. `docs/claude-results-20261109.md` §21.
 
+## 24 November 2026, 17:30 — the back-push falls come from the reference input; a velocity gate removes them (Claude)
+
+With the reference ignored G 1037 falls as often as graph-bal2x (12/20); any weight on it adds falls (18, 20), and no single feature
+group carries it. A gate that fades the reference when the reference-error velocity norm rises (0.6–1.0, latched 100 ticks)
+gives held-out back falls 25/40 (graph-bal2x 27, ungated 36) at dense dev 0.785 (ungated 0.798). Paired 340-episode matrix running.
+`docs/claude-results-20261109.md` §21.
+

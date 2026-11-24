@@ -665,6 +665,31 @@ Evaluation-only knobs on the reference input (`eval_tracker --ref-gain / --ref-c
   the velocity error alone. My guess that velocity-error braking was the cause is rejected.
 - Training with back pushes (§20) could not fix this at 195 iterations; the reference layer is trained at lr ×100 on
   episodes that mostly never see a push.
-- Next test (CPU, running): fade the reference with the marker error, `--gate-lo/--gate-hi` (0.15–0.25, 0.2–0.3, 0.25–0.35 m),
-  on the back condition and the dense development grid (does tracking survive the gate?).
+
+### An inference-time gate on the reference (G 1037; no retraining)
+
+Per-tick trace (`--trace`): after a back push the reference-error **velocity** norm climbs from about 0.15 to above 0.8
+within ~25 ticks, while the mean marker error is still 0.06–0.10 (it reaches 0.4 only ~10–20 ticks before the fall); in
+calm walking the velocity norm never exceeds 0.38. So the gate has to act on velocity error and hold, not on marker error.
+`eval_tracker --gate-on vel --gate-lo L --gate-hi H --gate-hold N` multiplies the normalised reference by
+clip((H − v)/(H − L), 0, 1), kept at its lowest value of the last N ticks.
+
+Back condition, first 20 cases (falls; graph-bal2x 12, ungated 20) and the dense development grid (ungated 0.798):
+
+| Gate | back falls | dense dev | old grid | teacher walk |
+|---|---|---|---|---|
+| marker error 0.15–0.25 / 0.2–0.3 / 0.25–0.35 | 20 / 20 / 20 | 0.798 | 0.773–0.775 | 0.041 |
+| velocity 0.5–0.9, no latch | 19 | 0.783 | 0.766 | 0.041 |
+| velocity 0.6–1.2, no latch | 19 | 0.793 | 0.777 | 0.041 |
+| joint error 0.8–1.2, no latch | 14 | 0.686 | 0.659 | 0.041 |
+| velocity 0.4–0.6, latch 100 | 14 | 0.691 | 0.655 | 0.038 |
+| velocity 0.3–0.5, latch 50 | 12 | 0.694 | 0.657 | 0.039 |
+| **velocity 0.5–0.9, latch 100 (A)** | **12** | 0.748 | 0.727 (7/13, 0.179 m) | 0.041 |
+| velocity 0.6–1.0, latch 100 (B) | – | **0.785** | **0.774 (8/13, 0.175 m)** | 0.041 |
+
+Held-out back cases 20–59 (40 cases; the thresholds were chosen on cases 0–19): graph-bal2x falls 27, ungated G 1037 **36**,
+gate A **24**, gate B **25**, gate A with latch 150 **24**. Gate A on the first 20 calm / lateral / mixed cases: 0 / 7 / 20
+falls (graph-bal2x 0 / 8 / 20 on the same cases; ungated G 6 on lateral). So a gated G 1037 is at the graph-bal2x level on back
+pushes (slightly better on the held-out set) while keeping most of the motion score (B: dense 0.785 against 0.798).
+A paired matrix of B against graph-bal2x (100 back, 100 lateral, 40 wind, 40 calm) is running (`night-20261124/analysis/m-*`).
 

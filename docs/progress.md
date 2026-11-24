@@ -1146,3 +1146,9 @@ group carries it. A gate that fades the reference when the reference-error veloc
 gives held-out back falls 25/40 (graph-bal2x 27, ungated 36) at dense dev 0.785 (ungated 0.798). Paired 340-episode matrix running.
 `docs/claude-results-20261109.md` §21.
 
+## 24 November 2026, 19:30 — gated G 1037 passes the paired disturbance matrix (Claude)
+
+G 1037 with the velocity gate B against graph-bal2x, 280 paired episodes: falls calm 0/0, wind 4 vs 5, lateral 38 vs 44, back 64 vs 62
+(allowance 10). Meets the old-grid bar too (dense 0.785). Next: build the gate into the policy, then the 500-case review matrix.
+Night 25 Nov arm K (continue G 1037) launched, waiting for 01:00. `docs/claude-results-20261109.md` §21.
+

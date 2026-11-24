@@ -691,5 +691,20 @@ Held-out back cases 20–59 (40 cases; the thresholds were chosen on cases 0–1
 gate A **24**, gate B **25**, gate A with latch 150 **24**. Gate A on the first 20 calm / lateral / mixed cases: 0 / 7 / 20
 falls (graph-bal2x 0 / 8 / 20 on the same cases; ungated G 6 on lateral). So a gated G 1037 is at the graph-bal2x level on back
 pushes (slightly better on the held-out set) while keeping most of the motion score (B: dense 0.785 against 0.798).
-A paired matrix of B against graph-bal2x (100 back, 100 lateral, 40 wind, 40 calm) is running (`night-20261124/analysis/m-*`).
 
+**Paired matrix, G 1037 with gate B against graph-bal2x** (identical pulses, 11 s walk, run to the end, falls out of n;
+`night-20261124/analysis/m-*`):
+
+| Condition | n | graph-bal2x falls | G 1037 + gate B falls | B-only / zero-only falls |
+|---|---|---|---|---|
+| calm | 40 | 0 | 0 | 0 / 0 |
+| wind | 40 | 5 | 4 | 1 / 2 |
+| lateral | 100 | 44 | **38** | 7 / 13 |
+| back | 100 | 62 | 64 | 10 / 8 |
+
+Back survivors 36 against 38 (the gate's allowance is 2 cases per 20, i.e. 10 per 100): **the gated tracker passes the
+back-push gate and is level or better elsewhere** (mixed: all controllers fall 20/20, no information). With the old-grid
+bar (dense 0.785, old 0.774, 8/13, 0.175 m, teacher walk 0.041 m) G 1037 + gate B meets every adoption criterion on this
+proxy. Remaining before adoption: the gate has to be part of the policy (it is an `eval_tracker` flag), a check on the
+original 500-case review matrix's own source states (the proxy starts from clip frame 0), and the final save of tonight's
+arm K gated the same way.

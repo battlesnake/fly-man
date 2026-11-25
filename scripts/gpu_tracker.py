@@ -271,6 +271,10 @@ def main():
         it, total = s['iteration'], s['steps']
         if a.resume_log_std is not None:
             log_std.data.fill_(a.resume_log_std)
+        if 'vel_gate' in s:
+            want = dict(zip(('lo', 'hi', 'hold'), (float(a.vel_gate.split(',')[0]), float(a.vel_gate.split(',')[1]), int(a.vel_gate.split(',')[2])))) if a.vel_gate else None
+            if s['vel_gate'] != want:
+                print(f"warning: ppo.pt was trained with vel_gate {s['vel_gate']}, now {want}", flush=True)
         rescale = False  # the saved tracker carries its scale
         ref_scale.copy_(tracker.ref_scale)  # the critic normalises with the same scale
         for g, lr in zip(popt.param_groups, (a.lr, a.lr*a.ref_lr_scale)):  # --lr governs a resumed run
@@ -328,7 +332,10 @@ def main():
             backend.reset(indices)
             if gate_cfg:
                 gate_hist[indices] = 1.
-            return self.obs()[indices]
+            out = self.obs()
+            if gate_cfg and gate_cfg['hold'] > 1:  # the first tick's gate value belongs to the history too (eval_tracker appends it at t=0)
+                gate_hist[indices, -1] = self.gate_now[indices]
+            return out[indices]
 
     env = Env()
 
@@ -349,7 +356,10 @@ def main():
         with torch.no_grad():
             return critic(*split(obs))
 
-    frontier = Frontier(env.obs(), backend.ticks.clone(), torch.zeros(n, device=dev, dtype=torch.int64))
+    first_obs = env.obs()
+    if gate_cfg and gate_cfg['hold'] > 1:
+        gate_hist[:, -1] = env.gate_now
+    frontier = Frontier(first_obs, backend.ticks.clone(), torch.zeros(n, device=dev, dtype=torch.int64))
     log = (a.out/'metrics.jsonl').open('a')
     last_save = time.monotonic()
     guard_hist = []  # (episodes, lost or fell) of the guard clip per iteration
@@ -367,7 +377,7 @@ def main():
     def save(tag):
         torch.save(dict(tracker=tracker.state_dict(), critic=critic.state_dict(), log_std=log_std.detach(),
                         popt=popt.state_dict(), copt=copt.state_dict(), iteration=it, steps=total, ref_mode=a.ref_mode,
-                        obs_clamp=a.obs_clamp), ckpt.with_suffix('.tmp'))
+                        obs_clamp=a.obs_clamp, vel_gate=gate_cfg), ckpt.with_suffix('.tmp'))
         os.replace(ckpt.with_suffix('.tmp'), ckpt)
         shutil.copyfile(ckpt, a.out/f'ppo-{tag}.pt')  # rollback point (orchestrator: teacher walk lost)
         torch.save(dict(init=a.init, tracker={k: v.detach().cpu() for k, v in tracker.state_dict().items()},

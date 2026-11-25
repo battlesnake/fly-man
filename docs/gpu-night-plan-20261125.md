@@ -31,3 +31,31 @@ At matched iteration: dense development score (G 1037 0.798; the 22 Nov arms at 
 teacher walk, tripwire trips. After the night, on CPU: the last save with gate B on the dense grid and on the back
 condition (20 cases, keep-going). Adoption needs the old-grid bar, back falls within 2 of graph-bal2x with the gate
 (survivors ≥ 6/20), calm and lateral level, and the paired matrix (`night-20261124/analysis/m-*`).
+
+## Night log
+
+- Unit `hf-night-20261125` waited from 17:03, smoke stage 01:00–01:03 (passed), arm K ran 01:02–07:30, iterations 1038 → 1581
+  (544), orchestrator returned 0. No restart, rollback or rejected actor step; guard rate peak 0.077 (limit 0.15), last
+  0.040; `lr_mult` 1.0; 4 actor steps per iteration; marker error 0.169 → 0.120. All saves evaluated (train and dev, 6 starts).
+
+## Night results
+
+Dense development mean fraction / old 13-start grid (G 1037: 0.798 / 0.772, 7/13, 0.175 m, teacher walk 0.041 m).
+
+| Save | Dense dev | Old grid | Completions (of 13) | Error (m) | Teacher walk (m) |
+|---|---|---|---|---|---|
+| K 1067 | 0.793 | 0.780 | 8 | 0.169 | 0.043 |
+| K 1182 | 0.823 | 0.820 | 9 | 0.156 | 0.042 |
+| K 1267 | 0.828 | 0.817 | 9 | 0.159 | 0.040 |
+| K 1485 (best) | **0.856** | 0.817 | 9 | 0.155 | 0.038 |
+| K 1581 (last) | 0.842 | 0.801 | 6 | 0.162 | 0.038 |
+
+- Rising to about iteration 1485, then flat at 0.84–0.85 (1470–1581: 0.847, 0.856, 0.852, 0.838, 0.846, 0.836, 0.847, 0.842):
+  the first sign of a plateau at σ 0.35. Train split at 1581: walk 0.86 (G 1037: 0.652), stance 0.93, jab_left 0.83,
+  jab_right 0.90, basketball 1.0, side_left 0.98, dance_steps 0.50.
+- **K 1581 with gate B (CPU):** dense dev **0.814** (ungated 0.842), old grid 0.819, 8/13, 0.158 m, teacher walk 0.038 m.
+  The gate costs 0.03 dense here (0.013 on G 1037).
+- **Back pushes with gate B, K 1581:** first 20 cases **11 falls** (ungated 16; graph-bal2x 12; G 1037 gated 12);
+  held-out cases 20–59 **24 falls of 40** (graph-bal2x 27, G 1037 gated B 25). Level with or slightly better than
+  graph-bal2x. The paired matrix (calm, wind, lateral, back 100) of K 1581 + gate B is running (`analysis/m-K-*`).
+

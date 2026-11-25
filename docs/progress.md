@@ -1152,3 +1152,9 @@ G 1037 with the velocity gate B against graph-bal2x, 280 paired episodes: falls 
 (allowance 10). Meets the old-grid bar too (dense 0.785). Next: build the gate into the policy, then the 500-case review matrix.
 Night 25 Nov arm K (continue G 1037) launched, waiting for 01:00. `docs/claude-results-20261109.md` §21.
 
+## 25 November 2026, 08:00 — arm K: dense dev 0.856 (K 1485), gate keeps back pushes at graph-bal2x level (Claude)
+
+Arm K (G 1037 continued, 544 iterations) ran clean: dense dev 0.798 → 0.856 at 1485, 0.842 at the last save 1581, then flat.
+K 1581 with the velocity gate: dense 0.814, old grid 0.819 (8/13), back falls 11/20 and 24/40 held-out (graph-bal2x 12/20, 27/40).
+Paired matrix of K 1581 running. `docs/gpu-night-plan-20261125.md`, `docs/claude-results-20261109.md` §22.
+

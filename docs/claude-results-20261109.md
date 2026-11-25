@@ -708,3 +708,12 @@ bar (dense 0.785, old 0.774, 8/13, 0.175 m, teacher walk 0.041 m) G 1037 + gate 
 proxy. Remaining before adoption: the gate has to be part of the policy (it is an `eval_tracker` flag), a check on the
 original 500-case review matrix's own source states (the proxy starts from clip frame 0), and the final save of tonight's
 arm K gated the same way.
+
+## 22. Night 25 Nov: continuing G 1037 (arm K) with the velocity gate
+
+Arm K continued G 1037 (σ 0.35, no back pushes) for 544 iterations (`docs/gpu-night-plan-20261125.md`): clean, no
+rollbacks. Dense development score 0.798 → 0.856 at iteration 1485 (last save 1581: 0.842), then flat. Old grid 0.801–0.820,
+teacher walk 0.038 m. Gated like G 1037 in §21 (velocity 0.6–1.0, latch 100), K 1581: dense 0.814, old 0.819 (8/13),
+back falls 11/20 first cases and 24/40 held-out against graph-bal2x 12/20 and 27/40. Ungated K 1581 falls in 16/20 back cases.
+The dense dev score has gained 0.18 over the tracker's start (0.683, B 193) and 0.21 over the zero tracker (0.633).
+

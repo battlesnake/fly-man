@@ -35,3 +35,11 @@ still decides "held").
 Dense dev of the gated policy at matched iteration (K 1581 gated: 0.814; ungated 0.842), the old-grid bar, teacher walk;
 afterwards on CPU the back condition (first 20 and held-out 40 cases) and the paired matrix, against graph-bal2x
 (back 12/20 and 27/40 falls).
+
+## Launch
+
+Unit `hf-night-20261126`, 26 Nov 01:47 (inside the window, starts at once), `RuntimeMaxSec` 23400 (ends 08:17 at the
+latest). Review of the trainer change by two independent reviewers found one blocker (the first tick's gate value was
+missing from the training history, so ticks 1–99 of an episode differed slightly from the evaluation), fixed before launch;
+`vel_gate` is also stored in `ppo.pt` now. Checks 02:13, 04:57, wrap-up 07:52.
+

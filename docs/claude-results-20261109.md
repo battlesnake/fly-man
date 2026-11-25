@@ -717,3 +717,16 @@ teacher walk 0.038 m. Gated like G 1037 in §21 (velocity 0.6–1.0, latch 100),
 back falls 11/20 first cases and 24/40 held-out against graph-bal2x 12/20 and 27/40. Ungated K 1581 falls in 16/20 back cases.
 Against B 193 (0.683) the best save gains 0.17 and the last 0.16; against the zero tracker (0.633), 0.22 and 0.21.
 
+Paired matrix, K 1581 + gate B against graph-bal2x (same pulses as §21; falls out of n; `night-20261125/analysis/m-K-*`):
+
+| Condition | n | graph-bal2x | K 1581 + gate | gate-only / zero-only falls |
+|---|---|---|---|---|
+| calm | 40 | 0 | 0 | 0 / 0 |
+| wind | 40 | 5 | 6 | 3 / 2 |
+| lateral | 100 | 44 | **27** | 0 / 17 |
+| back | 100 | 62 | **59** | 9 / 12 |
+
+K 1581 with the gate is level with graph-bal2x on back pushes (59 against 62 falls), clearly better on lateral pushes
+(27 against 44, no case lost that graph-bal2x kept), level on wind and calm: it meets every criterion of the walk proxy,
+with a better motion score than G 1037 (dense 0.814 gated, 0.842 ungated; old grid 0.819, 8/13, 0.158 m).
+

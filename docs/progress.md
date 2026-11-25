@@ -1158,3 +1158,9 @@ Arm K (G 1037 continued, 544 iterations) ran clean: dense dev 0.798 → 0.856 at
 K 1581 with the velocity gate: dense 0.814, old grid 0.819 (8/13), back falls 11/20 and 24/40 held-out (graph-bal2x 12/20, 27/40).
 Paired matrix of K 1581 running. `docs/gpu-night-plan-20261125.md`, `docs/claude-results-20261109.md` §22.
 
+## 26 November 2026, 01:50 — K 1581 + gate passes the paired matrix; night 26 Nov trains with the gate in the loop (Claude)
+
+K 1581 with the velocity gate, 280 paired episodes against graph-bal2x: falls calm 0/0, wind 6/5, lateral 27/44, back 59/62.
+Trainer gained `--vel-gate` (reviewed, one blocker fixed). Unit `hf-night-20261126`: arm L (gate, until 04:50), arm M (gate +
+25% back pushes, until 07:30), both from K 1581. `docs/gpu-night-plan-20261126.md`.
+

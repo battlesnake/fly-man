@@ -715,5 +715,5 @@ Arm K continued G 1037 (σ 0.35, no back pushes) for 544 iterations (`docs/gpu-n
 rollbacks. Dense development score 0.798 → 0.856 at iteration 1485 (last save 1581: 0.842), then flat. Old grid 0.801–0.820,
 teacher walk 0.038 m. Gated like G 1037 in §21 (velocity 0.6–1.0, latch 100), K 1581: dense 0.814, old 0.819 (8/13),
 back falls 11/20 first cases and 24/40 held-out against graph-bal2x 12/20 and 27/40. Ungated K 1581 falls in 16/20 back cases.
-The dense dev score has gained 0.18 over the tracker's start (0.683, B 193) and 0.21 over the zero tracker (0.633).
+Against B 193 (0.683) the best save gains 0.17 and the last 0.16; against the zero tracker (0.633), 0.22 and 0.21.
 

@@ -43,6 +43,7 @@ def main():
                    'markers, velocity, height, heading, joints')
     p.add_argument('--gate-lo', type=float, default=0., help='diagnostic: fade the reference to zero as the previous tick\'s marker error rises from --gate-lo to --gate-hi (0 = off)')
     p.add_argument('--gate-hi', type=float, default=0.)
+    p.add_argument('--no-saved-gate', action='store_true', help='ignore the vel_gate stored in the save (gpu_tracker --vel-gate)')
     p.add_argument('--gate-hold', type=int, default=0, help='keep the gate at its lowest value of the last N ticks (a latch)')
     p.add_argument('--gate-on', default='err', choices=('err', 'vel', 'joints'), help='signal the gate fades on: previous tick marker error, or the current reference-error velocity / joint norm')
     p.add_argument('--trace', action='store_true', help='diagnostic: per-tick marker error and reference-error velocity/height/joint norms in each row')
@@ -67,6 +68,10 @@ def main():
         tracker.load_state_dict(saved['tracker'])
         error_mode = saved.get('ref_mode', 'absolute') == 'error'
     tracker.eval()
+    if saved is not None and saved.get('vel_gate') and not a.gate_hi and not a.no_saved_gate:  # a gated training run's own gate
+        g = saved['vel_gate']
+        a.gate_on, a.gate_lo, a.gate_hi, a.gate_hold = 'vel', g['lo'], g['hi'], g['hold']
+        print(f'applying the save\'s velocity gate {g}', flush=True)
     keep = torch.ones(REF_DIM)
     for g in [g for g in a.ref_zero.split(',') if g]:  # layout of reference_features.policy_features: per future frame POSE+2, then 79 joints
         if g == 'joints':

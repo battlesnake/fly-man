@@ -61,6 +61,8 @@ def main():
     p.add_argument('--lam', type=float, default=.95)
     p.add_argument('--max-error', type=float, default=.4)
     p.add_argument('--push-difficulty', type=float, default=.3)
+    p.add_argument('--vel-gate', default='', help='LO,HI,HOLD: fade the reference input to zero as the reference-error velocity norm rises from LO to HI, '
+                   'kept at its lowest value of the last HOLD ticks (eval_tracker --gate-on vel); stored in the saves, so evaluations apply it')
     p.add_argument('--back-push-share', type=float, default=0.,
                    help='fraction of episodes whose pushes are replaced by one review-matrix back push (thoracic1, +x, 30-90 N, 30-60 ticks, '
                         'starting at tick 100-150); the default pushes are 9-27 N, so the tracker never trained against the strength the gate uses')
@@ -283,11 +285,25 @@ def main():
 
     stats_ep = []
 
+    gate_cfg = None
+    if a.vel_gate:
+        glo, ghi, ghold = a.vel_gate.split(',')
+        gate_cfg = dict(lo=float(glo), hi=float(ghi), hold=int(ghold))
+        assert ghold.isdigit() and gate_cfg['hold'] >= 1 and gate_cfg['hi'] > gate_cfg['lo'], a.vel_gate
+        assert a.ref_mode == 'error', '--vel-gate acts on error-mode reference features'
+        gate_hist = torch.ones(n, max(gate_cfg['hold']-1, 1), device=dev)  # last HOLD-1 gate values per world
+
     class Env:
         def obs(self):
             yaw, feats, joints = sim_state()
             force = backend.force[backend.rows, backend.ticks.clamp_max(backend.force.shape[1]-1)]
-            return torch.cat((backend.observation, ref_input(yaw, feats, joints), force), 1)
+            ref = ref_input(yaw, feats, joints)
+            if gate_cfg:  # velocity block of the first future frame is columns 51:54 (eval_tracker --gate-on vel)
+                now = ((gate_cfg['hi']-ref[:, 51:54].norm(dim=1))/(gate_cfg['hi']-gate_cfg['lo'])).clamp(0., 1.)
+                self.gate_now = now
+                g = now if gate_cfg['hold'] == 1 else torch.minimum(now, gate_hist.min(1).values)
+                ref = ref*g[:, None]
+            return torch.cat((backend.observation, ref, force), 1)
 
         def step(self, u):
             _, _, fell, trunc = backend.step(torch.tanh(u)[:, gi])
@@ -303,10 +319,15 @@ def main():
             for i in done:
                 stats_ep.append((int(chosen[i]), bool(fell[i]), bool(lost[i]), int(backend.ticks[i])))
             self.last_err = err
-            return self.obs(), r.to(torch.float32), term, trunc
+            out = self.obs()
+            if gate_cfg and gate_cfg['hold'] > 1:  # push this tick's gate value, once per tick
+                gate_hist.copy_(torch.cat((gate_hist[:, 1:], self.gate_now[:, None]), 1))
+            return out, r.to(torch.float32), term, trunc
 
         def reset(self, indices):
             backend.reset(indices)
+            if gate_cfg:
+                gate_hist[indices] = 1.
             return self.obs()[indices]
 
     env = Env()
@@ -350,7 +371,7 @@ def main():
         os.replace(ckpt.with_suffix('.tmp'), ckpt)
         shutil.copyfile(ckpt, a.out/f'ppo-{tag}.pt')  # rollback point (orchestrator: teacher walk lost)
         torch.save(dict(init=a.init, tracker={k: v.detach().cpu() for k, v in tracker.state_dict().items()},
-                        iteration=it, steps=total, ref_mode=a.ref_mode, obs_clamp=a.obs_clamp), a.out/f'tracker-{tag}.pt')
+                        iteration=it, steps=total, ref_mode=a.ref_mode, obs_clamp=a.obs_clamp, vel_gate=gate_cfg), a.out/f'tracker-{tag}.pt')
         rate, gn = guard_rate()
         with (a.out/'saves.jsonl').open('a') as f:
             f.write(json.dumps(dict(iteration=it, guard_rate=rate, guard_episodes=gn))+'\n')

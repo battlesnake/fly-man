@@ -1164,3 +1164,11 @@ K 1581 with the velocity gate, 280 paired episodes against graph-bal2x: falls ca
 Trainer gained `--vel-gate` (reviewed, one blocker fixed). Unit `hf-night-20261126`: arm L (gate, until 04:50), arm M (gate +
 25% back pushes, until 07:30), both from K 1581. `docs/gpu-night-plan-20261126.md`.
 
+
+## 26 November 2026, 12:00 — night 26 Nov: the gate in the loop changes nothing measurable; three candidates pass the walk-proxy gate (Claude)
+
+L (gate in the loop, 193 iterations) dense dev 0.822, M (gate + 25% back pushes, 178 iterations) 0.799, against gated K 1581 0.814
+(noise ±0.015). Paired matrix against graph-bal2x (falls): calm 0/0/0, wind 5/5/7 of 40, lateral 44/27/28 of 100, back 62/62/57
+of 100 (L, M). Old-grid bar met by both. Training under the gate did not win back the 0.03; back pushes did not help beyond noise.
+Remaining before adoption: the review matrix's own source states, and the gate in any deployment path outside the two scripts.
+`docs/gpu-night-plan-20261126.md`, `docs/claude-results-20261109.md` §23.

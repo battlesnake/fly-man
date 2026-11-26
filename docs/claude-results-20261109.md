@@ -730,3 +730,30 @@ K 1581 with the gate is level with graph-bal2x on back pushes (59 against 62 fal
 (27 against 44, no case lost that graph-bal2x kept), level on wind and calm: it meets every criterion of the walk proxy,
 with a better motion score than G 1037 (dense 0.814 gated, 0.842 ungated; old grid 0.819, 8/13, 0.158 m).
 
+
+## 23. Night 26 Nov: training with the gate in the loop (arms L and M)
+
+Both arms start from K 1581 with `--vel-gate 0.6,1.0,100` (the gate is stored in each tracker save and applied by
+`eval_tracker` by default). L: gate only, 193 iterations to 1774. M: gate plus 25% review-strength back pushes, 178
+iterations to 1759. No rollbacks, rejected steps or restarts; guard rate peaks 0.07 (L) and 0.18 (M).
+
+| Save | Dense dev | Old grid | Completions /13 | Error | Teacher walk |
+|---|---|---|---|---|---|
+| K 1581 gated (seed) | 0.814 | 0.819 | 8 | 0.158 | 0.038 |
+| L 1774 | 0.822 | 0.792 | 6 | 0.166 | 0.035 |
+| M 1759 | 0.799 | 0.808 | 6 | 0.165 | 0.036 |
+| (best M, 1635) | 0.835 | 0.822 | 9 | 0.159 | 0.038 |
+
+Paired matrix, physical falls against graph-bal2x (same pulses): calm 0/0/0 (graph-bal2x, L, M), wind 5/5/7 of 40, lateral
+44/27/28 of 100, back 62/62/57 of 100; back first 20 12/14/11, held-out 40 27/25/25. K 1581 gated: 0/6/27/59.
+
+Findings. (1) Training under the gate did not recover the 0.03 the gate costs: the gated dense score is flat at about 0.80–0.82
+(the ungated K plateau was 0.84). (2) Back pushes in the episodes did not measurably change the back-push level (57 against
+59–62 falls, binomial noise about ±5): the gate, not training, holds the back condition. (3) Every candidate (K 1581 + gate,
+L 1774, M 1759) is level with graph-bal2x on calm, wind and back, and far better on lateral (27–28 against 44). (4) M's dense dev
+is noisy between saves (0.791–0.835), so a last-save choice carries about ±0.02.
+
+Adoption criteria on the walk proxy are met by all three: old-grid bar (dev ≥ 0.62 or ≥ 4/13, error ≤ 0.20 m, teacher walk ≤ 0.06 m),
+back falls within the allowance, calm and lateral level or better. Not yet done: the 500-case review matrix's own source states
+(not aligned with the clips, so the proxy stays a proxy), and the gate in whatever code deploys a tracker other than
+`eval_tracker`/`gpu_tracker`. Raw results: `night-20261126/analysis/{backgate,heldgate}-L1774`, `m-L-*`, `m-M-*`.

@@ -1179,3 +1179,11 @@ New `scripts/eval_review_tracker.py` runs a tracker save on the 500-case review 
 gate (zero tracker reproduces graph-bal2x-full bit for bit). 100 cases per condition, physical falls against graph-bal2x: calm 0/0/0,
 wind 31/27/33, lateral 39/27/26, back 58/62/61 (K 1581 gated, L 1774), mixed 100/100/100. Back within the allowance of 10.
 Arm P (σ 0.25, 212 iterations) dense dev 0.797–0.819, no gain over L. Details `docs/gpu-night-plan-20261127.md`.
+
+## 27 November 2026, 09:40 — lower sigma wins nothing; the review matrix rejects M 1759 on wind; L 1774 is the candidate (Claude)
+
+Arms P (σ 0.25) and Q (σ 0.15) from L 1774: gated dense dev flat at 0.797–0.820 (L 0.802–0.823); at σ 0.15 the KL region binds (55 rejected
+steps). Real review matrix, falls of 100 against graph-bal2x (wind/lateral/back): K 1581 + gate 27/27/62, L 1774 33/26/61, M 1759 56/24/58
+(wind out: the 11 s proxy missed it), Q 2000 42/25/52 (wind at the edge). Candidate: L 1774, which meets every criterion on the real matrix.
+Remaining: a control-loop consumer for tracker saves; wind check at the full horizon for any future candidate. `docs/gpu-night-plan-20261127.md`,
+`docs/claude-results-20261109.md` §24.

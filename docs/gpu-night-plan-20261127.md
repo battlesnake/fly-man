@@ -63,3 +63,58 @@ Reading: on the real review matrix, both K 1581 + gate and L 1774 are level with
 falls of 100, allowance 10; noise floor a few cases), level on wind (−4, +2), and far better on lateral (26–27 against 39).
 This agrees with the walk-proxy matrix (calm 0, wind 5–7 of 40, lateral 27–28 of 100, back 57–62 of 100), so the proxy was
 a fair stand-in. Mixed is not discriminating (100/100 for all).
+
+## Night log
+
+- 00:45 unit `hf-night-20261127` started; smoke passed 01:07 (465 s, queued behind other sessions); arm P ran 01:07–04:14
+  (iterations 1775 → 1986, 212): no rollback, no rejected step, no restart, guard rate peak 0.053, σ 0.2501, KL 0.007–0.009,
+  marker error 0.130. Arm Q started 04:22 (7 min queue wait), ran to 07:34 (1775 → 2000, 226): no rollback or restart, guard
+  rate peak 0.033, σ 0.150, KL up to 0.012 and **55 rejected actor steps, `lr_mult` down to 0.5** (the KL region binds at σ 0.15).
+  Unit ended 07:34, GPU idle (65 MiB, 0%) at the 07:52 wrap-up. All saves of both arms were evaluated by the night evaluator.
+
+## Night results
+
+Gated dense dev (24 non-walk starts; zero tracker 0.633, K 1581 gated 0.814, L 1774 0.822, M 1635 0.835; neighbour noise ±0.015),
+old grid, teacher walk (m):
+
+| Arm (σ) | Dense range over the run | Last save: dense / old / completions /13 / error / teacher walk |
+|---|---|---|
+| L (0.35, control) | 0.802–0.823 | 1774: 0.822 / 0.792 / 6 / 0.166 / 0.035 |
+| P (0.25) | 0.797–0.819 (mean 0.806) | 1986: 0.803 / 0.782 / 7 / 0.164 / 0.036 |
+| Q (0.15) | 0.797–0.820 (mean 0.809) | 2000: 0.810 / 0.786 / 7 / 0.165 / 0.037 |
+
+Train split of the last saves (6 starts per clip): P 1986 walk 0.829, stance 0.993, basketball 1.0; Q 2000 walk 0.832, stance
+0.972, basketball 1.0 (L 1774: walk 0.789, stance 0.948). The training clips fit a little better at a lower σ; the dev clips do not.
+
+**Answer: lower σ did not raise the gated dense dev score.** Both σ arms are flat inside L's band; the teacher walk held at
+every save; the old-grid bar is met throughout.
+
+Walk-proxy matrix, physical falls (graph-bal2x / K 1581 gated / L 1774 / M 1759 / Q 2000): calm 0/0/0/0/0 of 40; wind 5/6/5/7/6 of 40;
+lateral 44/27/27/28/27 of 100; back 62/59/62/57/61 of 100; back first 20: 12/11/14/11/11, held-out 40: 27/24/25/25/27.
+P 1986 back: 10/20 and 22/40 falls.
+
+**Review matrix with real source states** (100 cases per condition, 30 s; physical falls; paired with `graph-bal2x-full`):
+
+| Condition | graph-bal2x | K 1581 + gate | L 1774 | M 1759 | Q 2000 |
+|---|---|---|---|---|---|
+| calm | 0 | 0 | 0 | 0 | 0 |
+| wind | 31 | 27 | 33 | **56** | **42** |
+| lateral | 39 | 27 | 26 | 24 | 25 |
+| back | 58 | 62 | 61 | 58 | 52 |
+| mixed | 100 | 100 | 100 | 100 | 100 |
+
+- **The walk proxy missed a wind regression.** M 1759 falls in 56 of 100 wind cases against 31 (proxy: 7 against 5 of 40);
+  the proxy's 11 s horizon sees only the first 10 s of the wind. Q 2000 is +11 (42), at the edge of the allowance (10)
+  with a survival-flip balance against it (+14 / −25); M is clearly out. K 1581 + gate (−4) and L 1774 (+2) pass.
+- Back is level or better for all (L +3, K +4, M 0, Q −6 against an allowance of 10). Lateral is far better for all (24–27 against 39).
+- The wind falls of M and Q rise with more training steps from K (K 1581: 27, L 1774: 33, Q 2000: 42, M 1759: 56): the gated
+  policies lose wind robustness slowly, and the wind check has to be part of every adoption test at the full 30 s horizon.
+- Mixed (100/100 for every policy) does not discriminate.
+
+**Adoption.** Candidates that meet every criterion on the real review matrix with real source states: **K 1581 + gate B**
+(dense gated 0.814; wind 27, lateral 27, back 62) and **L 1774** (gate stored in the save; dense 0.822; wind 33, lateral 26,
+back 61). L 1774 is the preferred one: highest gated dense score, gate in its save. M 1759 fails (wind). Q 2000 is borderline on wind.
+Not yet done: nothing else consumes a tracker save besides `eval_tracker` / `gpu_tracker` / `eval_review_tracker` (all apply the
+save's gate; scouting of 27 Nov), so deployment needs a consumer first; the gate-selection cases overlap the review's held-out
+pulse schedules for lateral, back and mixed pairs 0–59 of `eval_tracker` runs (the review-matrix runs above use all 500 cases
+and are not affected by that).

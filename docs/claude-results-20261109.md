@@ -757,3 +757,38 @@ Adoption criteria on the walk proxy are met by all three: old-grid bar (dev ≥ 
 back falls within the allowance, calm and lateral level or better. Not yet done: the 500-case review matrix's own source states
 (not aligned with the clips, so the proxy stays a proxy), and the gate in whatever code deploys a tracker other than
 `eval_tracker`/`gpu_tracker`. Raw results: `night-20261126/analysis/{backgate,heldgate}-L1774`, `m-L-*`, `m-M-*`.
+
+## 24. Night 27 Nov: lower exploration noise from L 1774, and the review matrix with real source states
+
+**Question.** From L 1774 (σ 0.35, gated, dense dev 0.822), does a lower training σ (arm P 0.25, 212 iterations; arm Q 0.15,
+226 iterations; `--resume-log-std`) raise the gated dense dev score?
+
+**Result: no.** Dense dev stays in L's band (P 0.797–0.819, last 0.803; Q 0.797–0.820, last 0.810; L 0.802–0.823). Old grid 0.78–0.80,
+7/13 completions, teacher walk 0.034–0.038 m. The train split rises slightly (walk 0.829/0.832 against 0.789) while dev does not.
+At σ 0.15 the KL region binds (55 rejected actor steps, `lr_mult` 0.5, none at σ 0.25 or 0.35). No rollbacks; guard rate peaks 0.053 (P),
+0.033 (Q). σ is not the limit on the gated score.
+
+**New evaluator.** `scripts/eval_review_tracker.py` evaluates a tracker save on the 500-case common native review matrix with its real
+source states (clip frame `source_index + round(initial_reference/0.02)`, 30 s plus 75-tick tail, the review's fall criterion, the
+save's gate), paired with `artifacts/claude/eval/graph-bal2x-full`. The zero tracker reproduces graph-bal2x-full bit for bit.
+Noise floor: thread count alone changes survival in 4 of 50 cases.
+
+| Physical falls of 100 | graph-bal2x | K 1581 + gate | L 1774 | M 1759 | Q 2000 |
+|---|---|---|---|---|---|
+| calm | 0 | 0 | 0 | 0 | 0 |
+| wind | 31 | 27 | 33 | 56 | 42 |
+| lateral | 39 | 27 | 26 | 24 | 25 |
+| back | 58 | 62 | 61 | 58 | 52 |
+| mixed | 100 | 100 | 100 | 100 | 100 |
+
+**Findings.** (1) K 1581 + gate and L 1774 pass every condition on the real matrix (back +4/+3 of allowance 10; wind −4/+2; lateral far
+better). (2) The 11 s walk proxy was a fair stand-in for lateral and back but **missed the wind regression of M 1759 (56 against 31)**
+and understates Q 2000 (42): wind needs the full 30 s horizon. (3) Wind robustness falls as the gated policy trains longer from K
+(27 → 33 → 42 → 56 for K 1581, L 1774, Q 2000, M 1759); M's back-push training did not help the back condition either (58 on the real matrix,
+level). (4) Mixed does not discriminate (all 100/100; the trackers last 0.26–0.46 s longer than graph-bal2x).
+
+**Adoption status.** L 1774 (or K 1581 with gate B) meets the old-grid bar, the back allowance, calm and lateral level, and wind, on both the
+walk proxy and the real review matrix. M 1759 and, marginally, Q 2000 fail the wind check. Remaining: a consumer that runs a tracker save in the
+control loop outside the evaluation scripts (none exists); a replicate of the L 1774 matrix at another thread count to size the
+rounding noise on wind; deciding the final save between L 1774 (0.822 dense) and K 1581 + gate. Raw results: `night-20261127/review/full/*`,
+`night-20261127/analysis/m-Q-*`.

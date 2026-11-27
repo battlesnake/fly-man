@@ -76,3 +76,10 @@ Control (0.6:0.6:0:0) against k_time 0.05 (0.6:0.6:0.05:0), pairs 30–69 (sourc
 **Gate L passes**: back gain ≥ 15 points at n ≥ 30 (here 32.5, no case lost) with wind inside the 10-point allowance (−7.5, not significant; the control survives 39 of 40 here, so this wind sample is easy and the wind cost needs watching on the real matrix).
 Caveat: pairs 30–99 reuse the disturbance schedules of v1 held-out cases, so these are training mirrors for the labeller decision only; judge any student built from them on v2.
 The reference-velocity seam dips and `dagger_collect.py`'s three-gain padding are the next things to check before DAgger r5 with k_time 0.05.
+
+### DAgger r5 collected (27 Nov, 22:07)
+
+`dagger/bal-r5`: 600 episodes (first seed 2400), graph-bal2x student acting in 70%, labeller 0.6:0.6:0.05 (k_time 0.05 on forward velocity, offset gains on the corrected axes), difficulty 1.0, OU noise 0.05, horizon 750;
+320,080 kept rows, 45 min wall (5 workers, peak 8 GB against an 8 GB pin: pin 10G next time). Ends: student 203 falls / 227 horizon, teacher 67 falls / 103 horizon (r4: student 169 / 236, teacher 84 / 111; different seeds, so only indicative).
+**Refit recipe (GPU, about 23 min as for graph-bal2x; not yet run):** `scripts.train_bc --kind graph --init artifacts/claude/bc/graph-bal2x/checkpoint.pt --extra dagger/bal-r5 --extra-fraction 0.8 --updates 4000 --batch 4096 --lr 5e-5 --lr-final 1e-5 --out artifacts/claude/bc/graph-bal3`
+(same settings as graph-bal2x, which used r1 + r2 at 80%). Then the zero-tracker evaluation on the v2 selection split against graph-bal2x (Gate S). The GPU is taken tonight by the base-PPO unit and daytime GPU is held, so the refit waits for a free slot.

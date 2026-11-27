@@ -17,3 +17,14 @@ list only after checking that no night job and no scheduled check needs it.
 
 Removed on 20 Nov (owner's decision): `archive-20261110` (common-sequences and common-students data); the older
 campaign scripts that read it will fail (see `ops/disk-cleanup-20261110.md`).
+
+## Prune of 27 Nov 2026 (owner asked to free disk)
+
+Deleted from `claude/` scratch: every intermediate `ppo-NNNNN.pt` and `tracker-NNNNN.pt` of the night folders (20261112–20261127) except
+the saves kept below; the per-case `traces.npz` and `initial.npz` of the review-matrix runs (`night-20261127/review/full/*`; the
+`metrics.json` and `report.json` stay); the review-adapter scratch runs; the smoke folders and the 10–16 Nov campaign folders
+(`ppo-bal2x-head`, `ppo-bal2x-ctrl`, `ppo-adapt-6h`, `ppo-adapt-gate`, `teacher-sweep5`, `clamp-gate`, `refw-controls`). About 22 GB.
+Kept: `ppo.pt` in every arm; K `ppo-01485/01581`, `tracker-01485/01581`; L `ppo-01774`, `tracker-01745/01774`; M `tracker-01635/01759`;
+P `tracker-01986`; Q `tracker-02000`; G `ppo-01037`, `tracker-01037`; F `ppo-00527`; B-sigma `ppo-00193`; I `tracker-01233`; J `tracker-01232`.
+Not touched (inputs listed above or referenced by docs): `dagger/` (12 GB), `bc-cache/` (6.8 GB), `balance/`, `offset/`, `rs/`,
+`venv-cuda`, `cache/uv`, `sources`, `clip-bank`, the repo's `artifacts/` (18 GB).

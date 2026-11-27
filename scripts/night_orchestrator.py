@@ -14,10 +14,22 @@ its own --seconds budget computed from the actual launch time.
 
 --dry-run: CPU Warp device, tiny sizes, no clock waits or window checks, so
 the whole sequence can be exercised in the daytime.
+
+T2 (scripts.gpu_ppo, the base policy on review-rule disturbances): a 3-iteration
+actor smoke at the main world count (also the throughput check, --t2-min-rate:
+an unmeasured rate blocks the main run too), the main run with the trainer's
+calm/wind tripwire and rollback to the last good save (saves.jsonl +
+ppo-NNNNN.pt), and a native check of the newest save: the zero-tracker review
+evaluation (scripts.eval_review_tracker --tracker zero --init student-NNNNN.pt)
+on a fixed guard case set (default: calm and wind of the spent v1 matrix, so the
+v2 selection screen is not looked at during the night), paired with graph-bal2x
+on the same cases; a save holds if it has no calm event and its wind events
+exceed the baseline's by at most --t2-wind-allowance of the wind cases.
 """
 import argparse
 from datetime import datetime, timedelta
 import json
+import math
 import os
 from pathlib import Path
 import shlex
@@ -33,6 +45,9 @@ CUDA_PY = '/home/mark/tmp/human-fly/venv-cuda/bin/python'
 CPU_PY = str(REPO/'.venv/bin/python')
 STUDENT = 'artifacts/claude/bc/graph-bal2x/checkpoint.pt'
 NATIVE_MIRRORS = 'artifacts/claude/eval/graph-bal2x-mirrors/report.json'
+REVIEW_V1 = 'artifacts/verification/common-native-review-20261106/cases.json'  # spent: the T2 night guard
+REVIEW_V2 = 'artifacts/verification/common-native-review-v2-20261127/cases.json'  # the screen (plan 27 Nov §C)
+T2_ROLLBACK_RATIO = .8  # T2 saves.jsonl guard_rate is rate/limit (1 trips): a rollback target is at most this
 
 
 def now():
@@ -73,6 +88,8 @@ class Night:
         self.report = dict(started=now().isoformat(), dry_run=a.dry_run, stages=[])
         self.log = (self.out/'orchestrator.log').open('a')
         self.eval_done, self.last_good, self.generation, self.faked = set(), None, 0, False
+        self.too_slow = False  # T2: the actor smoke ran below --t2-min-rate, or measured no rate
+        self.t2_base, self.t2_base_failures = None, 0  # T2: graph-bal2x baseline folder, failed attempts
 
     def say(self, **kw):
         row = dict(time=now().isoformat(timespec='seconds'), **kw)
@@ -100,7 +117,8 @@ class Night:
             self.say(stage=name, refused='outside 01:00-07:45 or would overrun 07:45')
             return None, 0
         if self.a.dry_run:
-            cmd = ['aira', 'confine', '--memory-reserve', '2560M' if reserve != '20G' else reserve, '--name', f'hf-dry-{name}',
+            # 3072M: an 8-world CPU gpu_ppo peaked at 2.81 GB (27 Nov; a resumed one hit the old 2560M pin)
+            cmd = ['aira', 'confine', '--memory-reserve', '3072M' if reserve != '20G' else reserve, '--name', f'hf-dry-{name}',
                    '--timeout', f'{int(seconds)+600}s', '--', CPU_PY, '-m', *args]
         else:
             cmd = ['aira', 'confine', '--memory-reserve', reserve, '--name', f'hf-night-{name}',
@@ -137,7 +155,8 @@ class Night:
             rc, wall = self.gpu(f'gate-a-{worlds}', ['scripts.gpu_ppo', '--init', STUDENT, '--out', str(folder),
                                 '--device', self.device(), '--worlds', str(worlds), '--steps', str(self.a.steps),
                                 '--templates', str(self.a.templates), '--seconds', str(self.a.gate_seconds),
-                                '--critic-warmup', '1000000'], self.a.gate_seconds+120)
+                                # minibatch of the old trainer's probe, which calibrated the T1 VRAM headroom below
+                                '--critic-warmup', '1000000', '--minibatch', '1024'], self.a.gate_seconds+120)
             rows = [json.loads(x) for x in (folder/'metrics.jsonl').open()] if (folder/'metrics.jsonl').exists() else []
             steady = rows[1:] or rows
             rate = sum(r['decisions_per_s'] for r in steady)/len(steady) if steady else 0.
@@ -170,20 +189,26 @@ class Night:
         self.say(stage='gate-b', **result)
 
     def evaluator(self, folder, stop):
-        """Native CPU evaluation of each new checkpoint: T2 students on the 40 training
-        mirrors; T1 trackers on the training and development clip banks."""
+        """Native CPU evaluation of the newest checkpoint: T2 students on the fixed review case set
+        (t2_evaluate); T1 trackers on the training and development clip banks."""
         done = self.eval_done
         pattern = 'tracker-*.pt' if self.a.tier == 'T1' else 'student-*.pt'
+        if self.a.tier == 'T2':
+            self.t2_baseline()  # before the first save: the first check then takes the newest save
         while not stop.is_set() or any(p.name not in done for p in folder.glob(pattern)):
             pending = sorted(p for p in folder.glob(pattern) if p.name not in done)
-            if self.a.tier == 'T1' and len(pending) > 1:
+            if len(pending) > 1:
                 # Newest save only: saves come every few minutes, a native T1 evaluation takes ~30 min;
-                # the trainer's tripwire is the fast regression guard (13 Nov).
+                # the trainer's tripwire is the fast regression guard (13 Nov). T2 likewise (~10 min).
                 done.update(p.name for p in pending[:-1])
                 self.say(stage='native-eval', skipped=[p.name for p in pending[:-1]])
                 pending = pending[-1:]
             for ck in pending:
                 if ck.name in done:
+                    continue
+                if self.a.tier == 'T2':
+                    done.add(ck.name)
+                    self.t2_evaluate(folder, ck)
                     continue
                 if (self.out/'native-eval'/ck.stem/'dev'/'report.json').exists():  # evaluated before a relaunch
                     done.add(ck.name); continue
@@ -213,45 +238,155 @@ class Night:
                     self.say(stage='native-eval', checkpoint=ck.name, returncode=rc, summary=summary)
                     self.report.setdefault('native_eval', {})[ck.name] = summary; self.save()
                     continue
-                cmd = ['aira', 'confine', '--memory-reserve', '7G', '--name', f'hf-night-eval-{ck.stem}',
-                       '--timeout', '2h', '--', CPU_PY, '-m', 'scripts.eval_student', '--checkpoint', str(ck),
-                       '--out', str(target), '--conditions', 'calm,wind,lateral,back',
-                       '--train-mirrors', str(self.a.gate_b_pairs), '--workers', str(self.a.eval_workers)]
-                with (self.out/'native-eval.log').open('a') as f:
-                    rc = subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
-                summary = json.loads((target/'report.json').read_text())['summary'] if rc == 0 else None
-                self.say(stage='native-eval', checkpoint=ck.name, returncode=rc,
-                         survivors={c: s['survivors'] for c, s in (summary or {}).items()})
-                self.report.setdefault('native_eval', {})[ck.name] = summary; self.save()
             if stop.wait(60):
                 pass
+
+    def review_eval(self, init, out, name):
+        """T2: zero-tracker native review evaluation of a student checkpoint on the fixed case set
+        (resumable: eval_review_tracker skips cases already recorded in out). Returns the return code."""
+        a = self.a
+        workers = max(a.eval_workers, 1)
+        cmd = ['aira', 'confine', '--memory-reserve', f'{2400*workers+512}M', '--name', name, '--timeout', '2h', '--',
+               CPU_PY, '-m', 'scripts.eval_review_tracker', '--tracker', 'zero', '--init', str(init),
+               '--cases', a.t2_cases, '--split', a.t2_split, '--conditions', a.t2_conditions,
+               '--workers', str(workers), '--out', str(out)]
+        if a.t2_limit:
+            cmd += ['--limit', str(a.t2_limit)]
+        if a.t2_max_ticks:
+            cmd += ['--max-ticks', str(a.t2_max_ticks)]
+        with (self.out/'native-eval.log').open('a') as f:
+            return subprocess.run(cmd, cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+
+    def t2_events(self, report):
+        """({condition: (cases, events)}, case ids) of an eval_review_tracker report; an event is a fall or an
+        invalid trial."""
+        out, ids = {}, set()
+        for r in json.loads(Path(report).read_text())['rows']:
+            n, e = out.get(r['condition'], (0, 0))
+            out[r['condition']] = (n+1, e+bool(r['outcome']['event']))
+            ids.add(r['id'])
+        return out, ids
+
+    def eval_prefix(self):
+        return 'hf-dry-eval' if self.a.dry_run else 'hf-night-eval'
+
+    def t2_baseline(self):
+        """graph-bal2x on the T2 case set, once per process (completes the folder's missing cases; a resumed folder
+        costs nothing). A supplied --t2-baseline that fails (another configuration, a held lock) falls back to the
+        orchestrator's own folder. Returns the folder, or None. Two failed attempts (the evaluator's start and the
+        first save) turn the native check off for the night, recorded as a decision line and in report.json
+        (t2_native_check), instead of a silent "refused" at every save."""
+        a = self.a
+        if self.t2_base is not None or self.t2_base_failures >= 2:
+            return self.t2_base
+        if not (REPO/a.t2_cases).exists():
+            self.t2_base_failures, reason = 2, f'case file {a.t2_cases} missing'
+        else:
+            own = self.out/'native-eval'/'baseline-graph-bal2x'
+            for base in dict.fromkeys([Path(a.t2_baseline) if a.t2_baseline else own, own]):
+                rc = self.review_eval(STUDENT, base, f'{self.eval_prefix()}-{self.out.name}-baseline')
+                self.say(stage='native-eval', baseline=str(base), returncode=rc)
+                if rc == 0 and (base/'report.json').exists():
+                    self.t2_base = base
+                    return base
+            self.t2_base_failures += 1
+            reason = 'graph-bal2x baseline evaluation failed (native-eval.log)'
+        if self.t2_base_failures >= 2:
+            self.report['t2_native_check'] = dict(disabled=reason); self.save()
+            self.say(decision=f'T2 native check off for the night: {reason}; the trainer\'s tripwire is the only guard')
+        return None
+
+    def t2_evaluate(self, folder, ck):
+        """Native check of one T2 save, replacing teacher_walk_check's evidence: no calm event, and wind events
+        at most the graph-bal2x baseline's plus --t2-wind-allowance of the wind cases (gate S: 10 per 100)."""
+        a = self.a
+        base = self.t2_baseline()
+        if base is None:
+            self.say(stage='native-eval', checkpoint=ck.name, refused='no baseline: not evaluated')
+            return
+        # One folder per rollback generation: iteration numbers are reused after a rollback, and an evaluation still
+        # running when its save is rolled back recreates its folder (record_case: mkdir parents), which a later
+        # same-named save must not resume into.
+        gen = self.generation
+        target = self.out/'native-eval'/f'{ck.stem}-g{gen}'
+        rc = self.review_eval(ck, target, f'{self.eval_prefix()}-{self.out.name}-{ck.stem}-g{gen}')
+        if gen != self.generation:  # rolled back during the evaluation: a same-named save now is another checkpoint
+            self.say(stage='native-eval', checkpoint=ck.name, refused=f'stale: rolled back while evaluating (generation {gen})')
+            return
+        if rc or not (target/'report.json').exists():
+            self.say(stage='native-eval', checkpoint=ck.name, returncode=rc)
+            return
+        (mine, ids), (ref, base_ids) = self.t2_events(target/'report.json'), self.t2_events(base/'report.json')
+        held = None
+        if ids <= base_ids and all(ref[c][0] == mine[c][0] for c in mine) and {'calm', 'wind'} <= set(mine):
+            allowance = math.ceil(a.t2_wind_allowance*mine['wind'][0]-1e-9)
+            held = mine['calm'][1] == 0 and mine['wind'][1] <= ref['wind'][1]+allowance
+        if os.environ.get('HF_FAKE_NATIVE_LOSS_FROM') and held is not None:
+            # Dry-run hook: the first evaluated save at or past the given iteration fails once (rollback path).
+            lost = not self.faked and int(ck.stem.split('-')[1]) >= int(os.environ['HF_FAKE_NATIVE_LOSS_FROM'])
+            self.faked |= lost
+            held = held and not lost
+        summary = dict(events=mine, baseline_events={c: ref.get(c) for c in mine}, held=held)
+        self.say(stage='native-eval', checkpoint=ck.name, generation=gen, returncode=rc, **summary)
+        self.report.setdefault('native_eval', {})[target.name] = summary; self.save()
+        if held is None:
+            self.say(stage='native-eval', checkpoint=ck.name, refused='case sets differ from the baseline or lack calm/wind')
+            return
+        self.teacher_walk_check(folder, ck, held=held, stage='calm-wind')
 
     def smoke_actor(self, worlds):
         """Three tracker iterations with the actor updating from iteration 1, at the main world
         count: the first real-device test of the policy update (12 Nov: minibatch 4096 OOMed there,
-        unseen by critic-only gates and the uncapped CPU dry run). An OOM halves the minibatch."""
+        unseen by critic-only gates and the uncapped CPU dry run). An OOM halves the minibatch.
+        T2: the same with scripts.gpu_ppo, whose steady collection rate is also the throughput check."""
         for _ in range(2):
             name = f'smoke-actor-mb{self.a.minibatch}'
-            rc, _ = self.gpu(name, ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank, '--templates', '64',
-                                    '--out', str(self.out/name), '--device', self.device(), '--worlds', str(worlds),
-                                    '--steps', str(self.a.steps), '--critic-warmup', '1', '--iterations', '3',
-                                    '--seconds', '600', '--minibatch', str(self.a.minibatch), '--lr', str(self.a.lr),
-                                    '--ref-lr-scale', str(self.a.ref_lr_scale), '--exclude-clips', self.a.exclude_clips,
-                                    '--ref-mode', self.a.ref_mode, *shlex.split(self.a.tracker_extra)], 900)
+            if self.a.tier == 'T2':  # --ppo-extra first: the smoke's own flags win
+                args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *shlex.split(self.a.ppo_extra),
+                        '--out', str(self.out/name), '--device', self.device(), '--worlds', str(worlds),
+                        '--steps', str(self.a.steps), '--critic-warmup', '1', '--iterations', '3', '--seconds', '600',
+                        '--minibatch', str(self.a.minibatch), '--lr', str(self.a.lr)]
+            else:
+                args = ['scripts.gpu_tracker', '--init', STUDENT, '--bank', self.a.bank, '--templates', '64',
+                        '--out', str(self.out/name), '--device', self.device(), '--worlds', str(worlds),
+                        '--steps', str(self.a.steps), '--critic-warmup', '1', '--iterations', '3',
+                        '--seconds', '600', '--minibatch', str(self.a.minibatch), '--lr', str(self.a.lr),
+                        '--ref-lr-scale', str(self.a.ref_lr_scale), '--exclude-clips', self.a.exclude_clips,
+                        '--ref-mode', self.a.ref_mode, *shlex.split(self.a.tracker_extra)]
+            rc, _ = self.gpu(name, args, 900)
             self.report.setdefault('smoke_actor', []).append(dict(minibatch=self.a.minibatch, returncode=rc)); self.save()
             log = (self.out/f'{name}.log').read_text(errors='replace') if (self.out/f'{name}.log').exists() else ''
             if rc == 0 or not ('OutOfMemoryError' in log or 'out of memory' in log):
+                if self.a.tier == 'T2':
+                    self.t2_throughput(name, rc)
                 return
             self.a.minibatch //= 2
             self.say(stage='smoke-actor', decision=f'CUDA out of memory: minibatch {self.a.minibatch}')
+        if self.a.tier == 'T2':  # both smokes ran out of memory
+            self.t2_throughput(name, rc)
 
-    def teacher_walk_check(self, folder, ck, held):
+    def t2_throughput(self, name, rc):
+        """Plan 27 Nov: a T2 night only at >= --t2-min-rate decisions/s (steady collection rate of the smoke,
+        its first iteration excluded: kernel compilation). A smoke that logged no iteration measured nothing,
+        which blocks the main run as well (the gate fails closed). Not applied in dry runs (CPU)."""
+        path = self.out/name/'metrics.jsonl'
+        rows = [json.loads(x) for x in path.open()] if path.exists() else []
+        steady = rows[1:] or rows
+        rate = sum(r['decisions_per_s'] for r in steady)/len(steady) if steady else 0.
+        wall = sum(r['wall_decisions_per_s'] for r in steady)/len(steady) if steady else 0.
+        self.too_slow = rate < self.a.t2_min_rate and not self.a.dry_run
+        self.report['t2_throughput'] = dict(returncode=rc, decisions_per_s=round(rate, 1), wall_decisions_per_s=round(wall, 1),
+                                            minimum=self.a.t2_min_rate, main_run=not self.too_slow); self.save()
+        self.say(stage='smoke-actor', **self.report['t2_throughput'])
+
+    def teacher_walk_check(self, folder, ck, held, stage='teacher-walk'):
         """T1 regression guard: the native teacher walk must stay complete. A save that loses it
-        stops the main run (STOP file); main_run then rolls back to the last save that held."""
+        stops the main run (STOP file); main_run then rolls back to the last save that held.
+        T2 (stage 'calm-wind'): the same with t2_evaluate's calm and wind check."""
         if not ck.exists():  # rolled back while being evaluated: stale result
             return
         iteration = int(ck.stem.split('-')[1])
-        self.say(stage='teacher-walk', checkpoint=ck.name, held=held)
+        self.say(stage=stage, checkpoint=ck.name, held=held)
         if (folder/'REGRESSED').exists():
             return
         if held:
@@ -274,10 +409,12 @@ class Night:
             return self.last_good
         trip = int(why.split(':')[1])
         ok = []
+        limit = (self.a.rollback_rate if self.a.rollback_rate is not None
+                 else self.a.guard_rate/2 if self.a.tier == 'T1' else T2_ROLLBACK_RATIO)
         if (folder/'saves.jsonl').exists():
             for line in (folder/'saves.jsonl').read_text().splitlines():
                 r = json.loads(line)
-                if (r['guard_rate'] is not None and r['guard_rate'] <= (self.a.rollback_rate if self.a.rollback_rate is not None else self.a.guard_rate/2) and r['iteration'] <= trip-5
+                if (r['guard_rate'] is not None and r['guard_rate'] <= limit and r['iteration'] <= trip-5
                         and (folder/f'ppo-{r["iteration"]:05d}.pt').exists()):
                     ok.append(r['iteration'])
         native = [] if self.last_good is None else [self.last_good]  # natively confirmed: no margin needed
@@ -290,7 +427,8 @@ class Night:
         self.generation += 1
         aside = folder/f'rolled-back-{self.generation}'
         aside.mkdir(exist_ok=True)
-        for ck in list(folder.glob('tracker-*.pt'))+list(folder.glob('ppo-*.pt')):
+        saves = 'tracker-*.pt' if self.a.tier == 'T1' else 'student-*.pt'
+        for ck in list(folder.glob(saves))+list(folder.glob('ppo-*.pt')):
             if good is None or int(ck.stem.split('-')[1]) > good:
                 ck.rename(aside/ck.name)
                 self.eval_done.discard(ck.name)
@@ -346,19 +484,21 @@ class Night:
                         '--guard-clip', self.a.guard_clip, '--guard-warmup', str(self.a.guard_warmup),
                         '--ref-mode', self.a.ref_mode, *shlex.split(self.a.tracker_extra), *common]
             else:
-                args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates), *common]
+                args = ['scripts.gpu_ppo', '--init', STUDENT, '--templates', str(self.a.templates),
+                        *shlex.split(self.a.ppo_extra), *common, '--restart', str(attempt)]
             name = f'main-{tier.lower()}-{attempt}'
             rc, wall = self.gpu(name, args, seconds+60, reserve='7G', deadline=time.time()+seconds+60)
             attempts.append(dict(lr=lr, ref_lr_scale=ref_scale, minibatch=minibatch, worlds=worlds, returncode=rc, wall=round(wall)))
             attempt += 1
             if (folder/'REGRESSED').exists():
                 bad = (folder/'REGRESSED').read_text()
+                lost = 'teacher walk lost' if tier == 'T1' else 'regressed (calm/wind)'
                 if rollbacks == self.a.max_rollbacks:
-                    self.say(stage='main', stopped=f'teacher walk lost at {bad} after {rollbacks} rollbacks'); break
+                    self.say(stage='main', stopped=f'{lost} at {bad} after {rollbacks} rollbacks'); break
                 rollbacks += 1
                 good = self.rollback(folder)
                 ref_scale = max(ref_scale/self.a.rollback_ref_divisor, self.a.ref_lr_floor)
-                self.say(stage='main', rollback=f'teacher walk lost at {bad}: resuming from save {good}, ref-lr-scale {ref_scale:g}')
+                self.say(stage='main', rollback=f'{lost} at {bad}: resuming from save {good}, ref-lr-scale {ref_scale:g}')
                 continue
             if rc in (0, None) or failures == 2:
                 break
@@ -399,9 +539,11 @@ class Night:
         if a.skip_gates:  # gates already passed earlier (report in a previous folder)
             self.passing = sorted(a.skip_gates)
             self.say(decision=f'gates skipped (passed earlier): main at {self.passing[-1]} worlds')
-            if a.tier == 'T1':
-                self.smoke_actor(self.passing[-1])
-            self.main_run(self.passing[-1])
+            self.smoke_actor(self.passing[-1])  # T1: gpu_tracker; T2: gpu_ppo and the throughput check
+            if self.too_slow:
+                self.say(decision=f'T2 smoke below {a.t2_min_rate} decisions/s or unmeasured: no main run (plan 27 Nov)')
+            else:
+                self.main_run(self.passing[-1])
             self.report['finished'] = now().isoformat(); self.save()
             self.say(finished=True)
             return
@@ -411,18 +553,25 @@ class Night:
             self.passing = sorted(w for w, r in gate.items() if r['passed'])
             worlds = max(self.passing, key=lambda w: gate[w]['decisions_per_s'])
             a.tier = 'T2'
+            if not a.minibatch_explicit:
+                a.minibatch = 512
             self.say(decision=f'no world count leaves T1 VRAM headroom: T2 at {worlds} worlds')
         if worlds is None:
             self.say(decision='no world count passed Gate A: fallback T3')
             self.fallback_t3()
         else:
             self.gate_b()
-            self.main_run(worlds)
+            if a.tier == 'T2':
+                self.smoke_actor(worlds)
+            if self.too_slow:
+                self.say(decision=f'T2 smoke below {a.t2_min_rate} decisions/s or unmeasured: no main run (plan 27 Nov)')
+            else:
+                self.main_run(worlds)
         self.report['finished'] = now().isoformat(); self.save()
         self.say(finished=True)
 
 
-def main():
+def parse(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', required=True)
     p.add_argument('--dry-run', action='store_true')
@@ -438,7 +587,7 @@ def main():
     p.add_argument('--dry-main-seconds', type=int, default=300)
     p.add_argument('--lr', type=float, default=1e-6, help='main-run base learning rate (halved on restart)')
     p.add_argument('--ref-lr-scale', type=float, default=30., help='T1 reference-layer learning-rate multiplier')
-    p.add_argument('--minibatch', type=int, default=1024)
+    p.add_argument('--minibatch', type=int, default=None, help='default 1024 (T1), 512 (T2: 1024 OOMs the 2 GB torch cap)')
     p.add_argument('--guard-rate', type=float, default=.15, help='T1 tripwire: teacher-walk episodes lost in training')
     p.add_argument('--guard-episodes', type=int, default=100, help='T1 tripwire: rolling window in teacher-walk episodes')
     p.add_argument('--guard-clip', default='teacher_walk', help='T1 tripwire clip (dry runs: any clip that ends episodes quickly)')
@@ -446,8 +595,9 @@ def main():
     p.add_argument('--guard-warmup', type=int, default=50, help='T1 tripwire: iterations after each (re)start before it may fire')
     p.add_argument('--ref-mode', choices=('absolute', 'error'), default='absolute', help='T1 reference input (gpu_tracker)')
     p.add_argument('--rollback-rate', type=float, default=None,
-                   help='T1: a save is a rollback target if its tripwire rate was at most this (default: half of --guard-rate; '
-                        '14 Nov: the 7-9 %% baseline sat above 0.075, which left only the seed)')
+                   help='a save is a rollback target if its saves.jsonl guard_rate was at most this. T1: a fall rate (default '
+                        'half of --guard-rate; 14 Nov: the 7-9 %% baseline sat above 0.075, which left only the seed). '
+                        f'T2: the ratio rate/limit (default {T2_ROLLBACK_RATIO})')
     p.add_argument('--rollback-ref-divisor', type=float, default=3., help='T1: a rollback divides the reference rate by this (1: no cut)')
     p.add_argument('--eval-starts', type=int, default=3, help='T1 native evaluation: start fractions per clip (eval_tracker --starts)')
     p.add_argument('--eval-join-seconds', type=int, default=3*3600,
@@ -455,15 +605,38 @@ def main():
     p.add_argument('--tracker-extra', default='', help='T1: extra gpu_tracker flags, e.g. "--obs-clamp 3 --full-batch-update --iterations 450" (write --tracker-extra="...": argparse refuses a value that starts with --)')
     p.add_argument('--ref-lr-floor', type=float, default=30., help='T1: rollbacks divide the reference rate by 3 down to this')
     p.add_argument('--exclude-clips', default='dance_steps', help='T1: bank clips not used as training starts')
-    p.add_argument('--seed-ppo', default=None, help='T1: ppo.pt state to resume from, taken as the first known-good save')
+    p.add_argument('--seed-ppo', default=None, help='ppo.pt state to resume from (T1 gpu_tracker or T2 gpu_ppo), taken as the first known-good save')
     p.add_argument('--skip-gates', type=lambda s: [int(x) for x in s.split(',')], default=None,
                    help='world counts that passed Gate A/B earlier tonight; run main at the largest')
     p.add_argument('--force-t3', action='store_true', help='skip the gates and run the T3 fallback (testing)')
     p.add_argument('--tier', choices=('T1', 'T2'), default='T2', help='main run when Gate A passes')
     p.add_argument('--bank', default='/home/mark/tmp/human-fly/claude/clip-bank/bank.npz')
     p.add_argument('--dev-bank', default='/home/mark/tmp/human-fly/claude/clip-bank/dev-bank.npz')
-    a = p.parse_args()
-    Night(a).run()
+    p.add_argument('--ppo-extra', default='', help='T2: extra gpu_ppo flags, e.g. "--gamma 0.995 --mix calm:0.2,wind:0.3,lateral:0.25,back:0.2,mixed:0.05" '
+                   '(write --ppo-extra="..."); the orchestrator\'s own --lr, --minibatch, --seconds and --out come after and win')
+    p.add_argument('--t2-cases', default=REVIEW_V1,
+                   help='T2 native check: review case file (default the spent v1 matrix; not v2, whose selection split is '
+                        'the morning screen and must not pick saves during the night)')
+    p.add_argument('--t2-split', default='all', choices=('selection', 'heldout', 'all'), help='T2 native check: review split')
+    p.add_argument('--t2-conditions', default='calm,wind',
+                   help='T2 native check: conditions (calm and wind decide the check; v1 all: 100 each, ~25 min at 4 workers)')
+    p.add_argument('--t2-limit', type=int, default=0, help='T2 native check: first N cases per condition (0: all of the split)')
+    p.add_argument('--t2-max-ticks', type=int, default=None, help='T2 native check, dry runs only: engineering horizon in ticks')
+    p.add_argument('--t2-baseline', default=None, help='T2: graph-bal2x eval_review_tracker folder for the same cases '
+                   '(default <out>/native-eval/baseline-graph-bal2x, evaluated by the orchestrator; missing cases are completed)')
+    p.add_argument('--t2-wind-allowance', type=float, default=.1, help='T2: extra wind events allowed, as a fraction of the wind cases')
+    p.add_argument('--t2-min-rate', type=float, default=600.,
+                   help='T2: minimum steady smoke collection rate, decisions/s, for a main run (a smoke that measured '
+                        'no rate blocks it too)')
+    a = p.parse_args(argv)
+    a.minibatch_explicit = a.minibatch is not None
+    if a.minibatch is None:
+        a.minibatch = 1024 if a.tier == 'T1' else 512
+    return a
+
+
+def main():
+    Night(parse()).run()
 
 
 if __name__ == '__main__':

@@ -7,13 +7,23 @@ direction. The resync teacher anchors its horizontal position to the reference,
 so it never sees drift. Here the anchored position is offset by
   delta = k * (v_body - v_reference)      (source-frame horizontal axes 0, 2)
 so a velocity error appears to the tracking teacher as a position error it
-corrects by stepping. Optionally the rhythm also adapts: the reference phase is
+corrects by stepping. In the scalar chart axis 0 is LATERAL and axis 2 is
+FORWARD (human_fly/free_teacher.py maps translation[[2,1,0]]; resync_teacher.py
+documents it; the 27 Nov axis probe measured mean chart qvel (-0.07, -0.01,
+1.00) m/s in calm walking). Optionally the rhythm also adapts: the reference phase is
 led by k_time * forward velocity error (clipped to +-0.1 s), or, more gently,
 the step rate is modulated: a leaky phase lead with d(lead)/dt = k_rate * error
 - lead / 1 s (clipped to +-0.15 s), as humans quicken or delay steps while
 recovering. k has units of seconds (a capture-point time constant is
 sqrt(h/g) ~ 0.3 s). Labels-only expert: the student still learns all muscle
 commands through the fly graph.
+
+Axis labelling (fixed 27 Nov 2026). Before the fix k_forward acted on chart axis
+0 (lateral) and k_lateral on axis 2 (forward), and k_time and k_rate used the
+LATERAL velocity error. Symmetric offset gains (k_forward == k_lateral, e.g. the
+0.6:0.6 DAgger labeller) are unaffected; asymmetric cells of sweeps 2-3 had
+their two gains swapped, and every k_time / k_rate cell of sweeps 1 and 3 ran on
+lateral velocity. --legacy-axes reproduces the old behaviour.
 
 Cases: development cases (pairs < --pairs) with source_seed - 30, i.e. the same
 disturbance schedules on training sources 10-19. No development source is used.
@@ -39,7 +49,13 @@ def make_world():
         tau = 0.  # low-pass time constant (s) on the velocity error; 0 = raw pelvis velocity
         lead = 0.
         filtered = None
-        extra = np.zeros(2)  # additional (forward, lateral) offset in m, for searched rescues
+        # Additional offset in m in CHART order (axis 0 lateral, axis 2 forward), for
+        # searched rescues (scripts/offset_search.py, which calls it forward, lateral).
+        # Kept in chart order in both modes so that script's behaviour is unchanged.
+        extra = np.zeros(2)
+        # True: the pre-27-Nov axis use (k_forward on lateral axis 0, k_time/k_rate
+        # on lateral velocity). False: k_forward on forward axis 2, timing on forward velocity.
+        legacy_axes = False
         # Which body motion drives the offset: 'pelvis' (root, default), 'com'
         # (whole-body centre of mass, Hof's XcoM), 'head' (the vestibular
         # platform), or 'sway:a' = com + a*(head - pelvis), i.e. the centre of
@@ -66,8 +82,8 @@ def make_world():
             return out
 
         def source_shift(self):
-            """(forward, lateral) velocity of the chosen source minus the pelvis,
-            in the scalar chart's horizontal axes (0, 2)."""
+            """Velocity of the chosen source minus the pelvis in the scalar chart's
+            horizontal axes (0 lateral, 2 forward), in that order."""
             if self.velocity_source == 'pelvis':
                 return np.zeros(2)
             v = self.body_velocities()
@@ -89,7 +105,9 @@ def make_world():
         def teacher_action(self):
             k_forward, k_lateral, k_time, k_rate = (tuple(self.gains)+(0., 0., 0., 0.))[:4]
             base = self.base
-            base = self.base
+            # Chart axes: 0 lateral, 2 forward. fwd/lat index the chart; efwd/elat the
+            # (axis 0, axis 2) error vector. Legacy treated axis 0 as forward.
+            fwd, lat, efwd, elat = (0, 2, 0, 1) if self.legacy_axes else (2, 0, 1, 0)
             self.adapter.coordinates(self.data.qpos, self.data.qvel, self.adapter.current)
             phase, cost = self.estimator.update(self.adapter.current.qpos.copy(), self.adapter.current.qvel.copy())
             virtual = self.estimator.period + phase
@@ -98,16 +116,16 @@ def make_world():
                 # proportion to forward velocity error, so excess forward momentum
                 # brings the next step sooner. The estimator still tracks the body.
                 here0, _, _ = base.trajectory.query_batch(np.array([virtual, virtual+base.dt]), self.trajectory)
-                v_ref = (here0[1, 0]-here0[0, 0])/base.dt
-                virtual += float(np.clip(k_time*(self.adapter.current.qvel[0]-v_ref), -.1, .1))
+                v_ref = (here0[1, fwd]-here0[0, fwd])/base.dt
+                virtual += float(np.clip(k_time*(self.adapter.current.qvel[fwd]-v_ref), -.1, .1))
             if k_rate:
                 # Gentle rhythm adaptation: the step rate, not the phase, responds to
                 # forward velocity error. A leaky integrator (time constant 1 s) builds
                 # a phase lead while the body is pitched forward/fast and lets it decay
                 # once recovered; no phase jumps.
                 here0, _, _ = base.trajectory.query_batch(np.array([virtual, virtual+base.dt]), self.trajectory)
-                v_ref = (here0[1, 0]-here0[0, 0])/base.dt
-                rate = k_rate*(self.adapter.current.qvel[0]-v_ref)
+                v_ref = (here0[1, fwd]-here0[0, fwd])/base.dt
+                rate = k_rate*(self.adapter.current.qvel[fwd]-v_ref)
                 self.lead = float(np.clip(self.lead+base.dt*(rate-self.lead/1.), -.15, .15))
                 virtual += self.lead
             times = virtual + base.dt + np.arange(6)*base.dt
@@ -124,8 +142,11 @@ def make_world():
                 self.filtered = error.copy() if self.filtered is None else (1-a)*self.filtered+a*error
                 error = self.filtered
             s = self.frame.slices['qpos']
-            raw[s.start+0] = here[0, 0]+k_forward*error[0]+self.extra[0]
-            raw[s.start+2] = here[0, 2]+k_lateral*error[1]+self.extra[1]
+            # One expression per axis (raw is float32: a separate += would round twice
+            # and break bit-identity with pre-fix offset_search rollouts). extra and
+            # error share the (axis 0, axis 2) order, so efwd/elat index both.
+            raw[s.start+fwd] = here[0, fwd]+k_forward*error[efwd]+self.extra[efwd]
+            raw[s.start+lat] = here[0, lat]+k_lateral*error[elat]+self.extra[elat]
             framed, _, _ = self.frame.transform(raw, base, reference_time=virtual+base.dt)
             with torch.inference_mode():
                 action, _ = self.teacher.predict(self.normalization.normalize_obs(framed), deterministic=True)
@@ -135,6 +156,13 @@ def make_world():
     return BalanceTeacherWorld()
 
 
+def gain_tag(x):
+    """Folder / summary label of one gain: two decimals when that is exact (all
+    earlier tags unchanged), otherwise the full value, so 0.025 and 0.03 differ."""
+    t = f'{x:+.2f}'
+    return t if float(t) == x else f'{x:+}'
+
+
 def init():
     import torch
     torch.set_num_threads(1)
@@ -142,14 +170,15 @@ def init():
 
 def run(job):
     from human_fly.common_teacher_review import record_teacher_case
-    gains, source, case, folder = job
+    gains, source, case, folder, legacy = job
     if 'world' not in _W:
         _W['world'] = make_world()
     g = tuple(gains)+(0.,)*(5-len(gains))
     _W['world'].gains, _W['world'].tau, _W['world'].velocity_source = g[:4], g[4], source
+    _W['world'].legacy_axes = legacy
     started = time.monotonic()
     result = record_teacher_case(_W['world'], case, folder)
-    return dict(gains=list(gains), source=source, id=case['id'], condition=case['condition'], outcome=result['outcome'],
+    return dict(gains=list(gains), source=source, axes='legacy' if legacy else 'fixed', id=case['id'], condition=case['condition'], outcome=result['outcome'],
                 progress=result['forward_progress_m'], lateral=result['lateral_displacement_m'],
                 seconds=time.monotonic()-started)
 
@@ -163,6 +192,9 @@ def main():
     p.add_argument('--conditions', default='wind,lateral,back')
     p.add_argument('--pairs', type=int, default=10)
     p.add_argument('--workers', type=int, default=6)
+    p.add_argument('--legacy-axes', action='store_true',
+                   help='pre-27-Nov axis use (k_forward on the lateral chart axis, k_time/k_rate on lateral '
+                        'velocity), to rerun earlier sweeps; output tags get a legacy- prefix')
     a = p.parse_args()
     cases = json.loads(CASES.read_text())['cases']
     chosen = []
@@ -172,16 +204,21 @@ def main():
             assert 10 <= c['source_seed'] < 40
             chosen.append(c)
     gains = [tuple(float(x) for x in g.split(':')) for g in a.gains.split(',')]
+    log = (a.out/'rows.jsonl')
+    if log.exists() and any('axes' not in json.loads(l) for l in log.open() if l.strip()):
+        # Pre-fix rows carry no axes field and their case folders no legacy- prefix:
+        # a resume here would skip those cases and summarise old-axis results as fixed.
+        raise SystemExit(f'{log} holds pre-27-Nov rows without an axes field; use a fresh --out')
     jobs = []
     for source in a.sources.split(','):
         for g in gains:
             for c in chosen:
-                tag = ('' if source == 'pelvis' else source.replace(':', '')+'-')+'k'+'_'.join(f'{x:+.2f}' for x in g)
+                tag = (('legacy-' if a.legacy_axes else '')+('' if source == 'pelvis' else source.replace(':', '')+'-')
+                       +'k'+'_'.join(gain_tag(x) for x in g))
                 folder = a.out/tag/c['id']
                 if not folder.exists():
-                    jobs.append((g, source, c, str(folder)))
+                    jobs.append((g, source, c, str(folder), a.legacy_axes))
     # Group by gain so each worker rebuilds its world rarely.
-    log = (a.out/'rows.jsonl')
     a.out.mkdir(parents=True, exist_ok=True)
     with mp.get_context('spawn').Pool(a.workers, initializer=init) as pool, log.open('a') as f:
         for r in pool.imap_unordered(run, jobs, chunksize=4):
@@ -189,7 +226,8 @@ def main():
     rows = [json.loads(l) for l in log.open()]
     summary = {}
     for r in rows:
-        k = r.get('source', 'pelvis')+' '+':'.join(f'{x:+.2f}' for x in r['gains'])
+        k = (('legacy ' if r.get('axes') == 'legacy' else '')+r.get('source', 'pelvis')+' '
+             +':'.join(gain_tag(x) for x in r['gains']))
         s = summary.setdefault(k, {}).setdefault(r['condition'], dict(n=0, survivors=0, time=0.))
         s['n'] += 1; s['survivors'] += not r['outcome']['event']; s['time'] += r['outcome']['time']
     for k in summary:

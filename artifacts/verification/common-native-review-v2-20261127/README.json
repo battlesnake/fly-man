@@ -1,0 +1,29 @@
+{
+  "what": "common native review matrix v2 (base-recovery plan 27 Nov, track C)",
+  "cases_json_sha256": "c9d91ef77832c2832fdc4357663ce42567ec51de398378309f7b1131d5ab316e",
+  "generator": "scripts/make_review_v2.py",
+  "generator_sha256": "331d0de52ba7a6502af72987c85f16b64fc6ae599e8076574b3707b7dd5226c1",
+  "v1_cases_json_sha256": "7130b5a2c733b2150ab774b78c907efd9be898dc6b5fe798ed3647d70cf07e5b",
+  "declared": {
+    "date": "2026-11-27",
+    "note": "declared before any trained policy was run on it; held-out (pair % 10 >= 2) stays unopened until finalists, one look each, counted in docs/progress.md",
+    "recipe": "human_fly/common_evaluation.py cases() v1 recipe, scripts/make_review_v2.py",
+    "start_seed": 61127200,
+    "case_seed": "61127300 + 1000*condition_index + case_id",
+    "start_pool": "50..300 per source minus that source's v1 indices",
+    "selection_rule": "pair % 10 < 2",
+    "heldout_rule": "pair % 10 >= 2"
+  },
+  "checks": {
+    "v1_reproduced_bytes": true,
+    "v2_cases": 500,
+    "v2_selection": 100,
+    "v2_heldout": 400,
+    "v2_unique_starts": 100,
+    "overlap_with_v1": 0
+  },
+  "splits": {
+    "selection": "pair % 10 < 2: 20 cases per condition, 100 in all",
+    "heldout": "pair % 10 >= 2: 80 per condition, 400 in all; unopened"
+  }
+}

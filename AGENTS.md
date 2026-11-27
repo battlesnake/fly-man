@@ -1,5 +1,15 @@
 # Human Fly working instructions
 
+## Daytime GPU trial authorised — 27 November 2026, ~10:30
+
+The user wrote: "Try running GPU during the day too, I changed some bios settings so it might not be problematic any more".
+This lifts the 9 November hold **as a staged trial, not an open permission**: launch only through
+`human_fly.runtime --gpu-day-trial` (unpaced, night VRAM budget 7/8 GB, at most 30 minutes per job, needs
+`HF_DAY_GPU_TRIAL=<today's date>` in the environment, so each day's use is re-stamped by the agent only while this trial stands).
+Stage 1: one 10-minute job with a stall probe (`nvidia-smi` latency every 10 s). Stage 2 (longer or back-to-back jobs) only after the user
+reports no desktop stutter. If the user reports any freeze or lag, stop all GPU work at once (`aira confine --kill <name>`), set the
+trial back to "held" in this file and tell the user. The night window (01:00–08:00) is unchanged.
+
 ## GPU update — 10 November 2026, 05:25
 
 The user wrote: "run on CPU now since GPU isn't available until 0100" and then

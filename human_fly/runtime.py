@@ -202,7 +202,17 @@ def run(args: argparse.Namespace) -> int:
         require_paced_entrypoint(args.command)
         if args.seconds > 1800:
             raise ValueError('Daytime GPU jobs are limited to 30 minutes per supervised job')
-    gpu = args.gpu or paced
+    day_trial = getattr(args, 'gpu_day_trial', False)
+    if day_trial:
+        # Owner-authorised daytime trial (27 Nov 2026, after BIOS changes): unpaced, night VRAM budget, outside the window.
+        # Needs today's date stamp in the environment so a stale launcher cannot reuse it, and stays at 30 minutes per job.
+        if args.gpu or paced:
+            raise ValueError('--gpu-day-trial replaces --gpu and --gpu-daytime')
+        if os.environ.get('HF_DAY_GPU_TRIAL') != datetime.now(ZONE).strftime('%Y-%m-%d'):
+            raise ValueError('--gpu-day-trial needs HF_DAY_GPU_TRIAL=<today, YYYY-MM-DD> in the environment (owner authorisation)')
+        if args.seconds > 1800:
+            raise ValueError('Daytime GPU trial jobs are limited to 30 minutes per supervised job')
+    gpu = args.gpu or paced or day_trial
     telemetry = getattr(args, 'gpu_telemetry', 'cli')
     if telemetry not in ('cli','nvml','inproc') or (telemetry == 'nvml' and not args.gpu):
         raise ValueError('NVML telemetry is currently an explicit night-only GPU path')
@@ -335,6 +345,7 @@ def main() -> int:
     parser.add_argument("--gpu-telemetry", choices=['cli','nvml','inproc'], default='cli',
                         help="Whole-device reader; opt-in NVML is night-only and keeps the three-second deadline; "
                              "inproc reads the job's own cudaMemGetInfo heartbeat (human_fly.vram_heartbeat), failing closed after 20 s staleness")
+    parser.add_argument("--gpu-day-trial", action="store_true", help="Owner-authorised unpaced daytime GPU trial, at most 30 minutes, night VRAM budget; needs HF_DAY_GPU_TRIAL=<today>")
     parser.add_argument("--gpu-daytime", action="store_true", help="Paced GPU work, at most 30 minutes; synchronized yields and daytime VRAM budget")
     parser.add_argument("--gpu-work-ms", type=float, default=5., help="With --gpu-daytime: accumulated work target, positive and at most 20 ms; default 5")
     parser.add_argument("--gpu-pause-ms", type=float, default=10., help="With --gpu-daytime: synchronized pause after the work target; 1–1000 ms, default 10")

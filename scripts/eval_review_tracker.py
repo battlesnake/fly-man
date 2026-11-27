@@ -296,7 +296,11 @@ def main():
     p.add_argument('--debug-bank-frame', type=int, default=None,
                    help='test only: start every case at this teacher_walk frame of the bank (eval_tracker parity), not its source state')
     p.add_argument('--trace', action='store_true', help='test only: per-tick reference norms, gate and marker error to tracker_trace.json')
+    p.add_argument('--open-heldout', action='store_true',
+                   help='v2 matrix only: allow the held-out 80 cases (a finalist look; record it in the docs)')
     a = p.parse_args()
+    if 'review-v2' in str(a.cases) and a.split != 'selection' and not a.open_heldout:
+        p.error('the v2 review matrix keeps its held-out cases unopened: use --split selection, or --open-heldout for a finalist look')
     from human_fly.common_evaluation import HORIZON
     init_path, obs_clamp, error_mode, gate, gate_source = resolve(a.tracker, a.init, a.vel_gate, a.no_saved_gate, a.obs_clamp)
     assert a.threads >= 1, a.threads

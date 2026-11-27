@@ -40,3 +40,25 @@ Two nights of a mechanism without a screen gain: drop it. Three candidates faili
 
 Nights 01:00–07:45 as before. Daytime: staged trial (`AGENTS.md`); stage 1 done 10:22–10:33 on 27 Nov (no driver stall above 1.6 s in the probe; user feedback on the desktop pending). Daytime jobs are short BC fits
 and smoke runs; no daytime GPU just to use it. Any reported stutter ends the trial.
+
+## Results of the three tracks (27 November 2026, evening)
+
+Built by three builders in parallel, each reviewed by two independent reviewers and fixed (commit b1e8ed4; 45 unit tests). Run folders in `~/tmp/human-fly/claude/day-20261127/{trackA,trackB,trackC}`.
+
+**Track A (labeller).** The axis bug is confirmed (chart axis 0 lateral, axis 2 forward; the old sweep put the forward gain and the timing and rhythm terms on the lateral axis). `balance_teacher_sweep.py` now uses the right axes;
+`--legacy-axes` reproduces the old behaviour bit for bit (the old rhythm "+0.5 → 0/0/0" cell: 30 of 30 cases identical), and the fixed code is bit-identical to the old code where the axes agree (negative control detects the old double-rounding bug).
+DAgger labels (gains 0.6:0.6, k_time 0) are unaffected. Earlier asymmetric-gain, timing and rhythm cells (§7, §8, sweep 3) were run on the wrong axis. The `extra` offset in `offset_search.py` is in chart order (lateral, forward), not (forward, lateral).
+Sweep on forward velocity, offset 0.6:0.6 as base, n = 30 per condition (training mirrors of sources 10–12), survivors of 30, wind / lateral / back (mixed 0 everywhere):
+control 26/20/16; k_time 0.025 26/22/19; **0.05 24/21/21**; 0.08 19/24/22; 0.15 0/3/1. Rhythm (k_rate) hurts wind in every cell (0.1: 17/21/19; 0.25: 6/9/11). Best cell 0.05:0 gains +16.7 points on back only
+(6 gained, 1 lost, exact p ≈ 0.125), nothing on wind or lateral; it is the best of 11 cells on three source clusters, so it is not a gate-L pass until confirmed. Confirmation on fresh mirror pairs 30–69 (control against 0.05:0) was launched 27 Nov 19:25
+(`hf-trackA-confirm`, `--pair-start 30`). The reference forward velocity is a one-tick difference with dips at two phases of the cycle; it may depress the k_time cells, and fixing it would change the labeller (undecided).
+
+**Track C (matrix v2).** `artifacts/verification/common-native-review-v2-20261127/{cases.json,README.json}` (sha256 of cases `c9d91ef77832c2832fdc4357663ce42567ec51de398378309f7b1131d5ab316e`, force-added to git). New rng seeds (61127200 starts, 61127300 + 1000·condition + case for pulses);
+v2 shares no start index with v1, but some starts are near neighbours (9 within one frame, 40 within five frames, about chance level); pulse and wind seeds are all fresh. Describe v2 as "no shared start index", not independent starts.
+graph-bal2x on the v2 selection split (falls of 20): calm 0, wind 8, lateral 5, back 8, mixed 20. Noise floor: threads 4 against threads 1 flips 4 of 40 back and lateral outcomes (95% interval 4–23 per 100; one replicate); a 2-in-20 difference is inside the noise.
+Impulse bins (v1 full run): back falls 0/11, 4/21, 18/29, 17/20, 19/19; lateral 0/11, 0/28, 14/31, 13/18, 12/12; in mixed 85 of 100 cases fall before the second pulse. `scripts/review_extra_metrics.py` reports these (bins on the nominal impulse).
+`eval_review_tracker` now refuses the v2 held-out cases unless `--open-heldout` is given; compare a v2 run only against the v2 baseline (`trackC/graph-bal2x-v2-selection/report.json`). Held-out looks so far: 0.
+
+**Track B (base PPO trainer).** `scripts/gpu_ppo.py` now carries the T1 update machinery, a review-rule push sampler (`scripts/review_sampler.py`, training sources 10–39), a calm/wind tripwire, rollback, STOP and `--restart`; the orchestrator has T2 branches (`--ppo-extra`) with a per-save native check.
+Reviewers found a start-up bias in the tripwire (old rule tripped 5–6 of 8 simulated runs at true rates below the limit), a throughput gate that failed open, and a per-save check that spent the v2 selection split: all fixed (z-score trip rule, arming warm-up, v1 calm and wind as the guard set). CPU smoke only; T1 is unchanged (9 of 9 equivalence cases).
+Untested on GPU: throughput (needs ≥ 600 decisions/s collection), memory under the 2 GB torch cap, real stochastic calm and wind rates at σ 0.35 (the limits could trip at every start). First night: `docs/gpu-night-plan-20261128.md`.

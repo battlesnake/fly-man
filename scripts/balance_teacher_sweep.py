@@ -190,7 +190,8 @@ def main():
                    help='k_forward:k_lateral[:k_time[:k_rate[:tau]]] list')
     p.add_argument('--sources', default='pelvis', help="comma list: pelvis, com, head, sway:<a>")
     p.add_argument('--conditions', default='wind,lateral,back')
-    p.add_argument('--pairs', type=int, default=10)
+    p.add_argument('--pairs', type=int, default=10, help='use pairs below this number')
+    p.add_argument('--pair-start', type=int, default=0, help='first pair to use (30 and up: fresh pairs for a confirmation)')
     p.add_argument('--workers', type=int, default=6)
     p.add_argument('--legacy-axes', action='store_true',
                    help='pre-27-Nov axis use (k_forward on the lateral chart axis, k_time/k_rate on lateral '
@@ -199,7 +200,7 @@ def main():
     cases = json.loads(CASES.read_text())['cases']
     chosen = []
     for c in cases:
-        if c['condition'] in a.conditions.split(',') and c['pair'] < a.pairs:
+        if c['condition'] in a.conditions.split(',') and a.pair_start <= c['pair'] < a.pairs:
             c = dict(c, source_seed=c['source_seed']-30, id='train-'+c['id'])
             assert 10 <= c['source_seed'] < 40
             chosen.append(c)

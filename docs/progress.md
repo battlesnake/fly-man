@@ -1187,3 +1187,9 @@ steps). Real review matrix, falls of 100 against graph-bal2x (wind/lateral/back)
 (wind out: the 11 s proxy missed it), Q 2000 42/25/52 (wind at the edge). Candidate: L 1774, which meets every criterion on the real matrix.
 Remaining: a control-loop consumer for tracker saves; wind check at the full horizon for any future candidate. `docs/gpu-night-plan-20261127.md`,
 `docs/claude-results-20261109.md` §24.
+
+## 27 November 2026, 19:30 — base-recovery tools built; confirmation sweep and the first base-PPO night queued (Claude)
+
+Three tracks built and reviewed (b1e8ed4): the teacher sweep's axis bug is confirmed and fixed (legacy flag reproduces the old rows bit for bit); on forward velocity only k_time 0.05 helps, on back alone (21 against 16 of 30, p ≈ 0.13), so gate L is
+undecided pending a fresh-pair confirmation (running); review matrix v2 declared (graph-bal2x selection falls of 20: calm 0, wind 8, lateral 5, back 8; noise floor 4 of 40 flips); the base PPO trainer has the T1 machinery and is queued for tonight
+(`hf-night-20261128`, first GPU run, smoke gates it at 600 decisions/s). Daytime GPU held at stage 1 after the user reported mild lag. `docs/base-recovery-plan-20261127.md`, `docs/gpu-night-plan-20261128.md`.

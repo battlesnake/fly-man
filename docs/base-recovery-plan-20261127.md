@@ -62,3 +62,17 @@ Impulse bins (v1 full run): back falls 0/11, 4/21, 18/29, 17/20, 19/19; lateral 
 **Track B (base PPO trainer).** `scripts/gpu_ppo.py` now carries the T1 update machinery, a review-rule push sampler (`scripts/review_sampler.py`, training sources 10–39), a calm/wind tripwire, rollback, STOP and `--restart`; the orchestrator has T2 branches (`--ppo-extra`) with a per-save native check.
 Reviewers found a start-up bias in the tripwire (old rule tripped 5–6 of 8 simulated runs at true rates below the limit), a throughput gate that failed open, and a per-save check that spent the v2 selection split: all fixed (z-score trip rule, arming warm-up, v1 calm and wind as the guard set). CPU smoke only; T1 is unchanged (9 of 9 equivalence cases).
 Untested on GPU: throughput (needs ≥ 600 decisions/s collection), memory under the 2 GB torch cap, real stochastic calm and wind rates at σ 0.35 (the limits could trip at every start). First night: `docs/gpu-night-plan-20261128.md`.
+
+### Gate L: confirmation on fresh pairs (27 Nov, 21:17)
+
+Control (0.6:0.6:0:0) against k_time 0.05 (0.6:0.6:0.05:0), pairs 30–69 (sources 43–49 mirrored to 13–19, 40 per condition, 30 s, same simulator as the screen sweep; run `trackA/confirm`, 240 rows). Survivors of 40, paired:
+
+| Condition | control | k_time 0.05 | points | gained / lost | exact two-sided p |
+|---|---|---|---|---|---|
+| back | 15 | 28 | **+32.5** | 13 / 0 | 0.0002 |
+| wind | 39 | 36 | −7.5 | 1 / 4 | 0.38 |
+| lateral | 25 | 27 | +5.0 | 4 / 2 | 0.69 |
+
+**Gate L passes**: back gain ≥ 15 points at n ≥ 30 (here 32.5, no case lost) with wind inside the 10-point allowance (−7.5, not significant; the control survives 39 of 40 here, so this wind sample is easy and the wind cost needs watching on the real matrix).
+Caveat: pairs 30–99 reuse the disturbance schedules of v1 held-out cases, so these are training mirrors for the labeller decision only; judge any student built from them on v2.
+The reference-velocity seam dips and `dagger_collect.py`'s three-gain padding are the next things to check before DAgger r5 with k_time 0.05.

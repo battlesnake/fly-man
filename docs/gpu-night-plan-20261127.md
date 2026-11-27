@@ -33,3 +33,33 @@ back-push checks (first 20, held-out 40) for each last save, and the paired matr
 Unit `hf-night-20261127`, 27 Nov 00:45 (waits until 01:00), `RuntimeMaxSec` 25200 (ends 07:45 at the latest).
 Checks 01:23, 04:27, wrap-up 07:52. CPU work in parallel: the review matrix's own source states and the deployment path of
 the gate (see `claude-results` §24 when done).
+
+## Review matrix with the real source states (CPU, 27 Nov 02:50–04:15)
+
+`scripts/eval_review_tracker.py` (new; committed ffdd83f) evaluates a tracker save on the 500-case common native review
+matrix exactly as `scripts/eval_student.py` evaluates graph-bal2x: the case's own source state (seed, index, full MuJoCo
+integration state), the teacher-walk clip frame `source_index + round(initial_reference/0.02)` as reference start, the
+save's own velocity gate, 30 s horizon plus the 75-tick fall tail, the review's fall criterion. A longer evaluation-only
+bank (`clip-bank/walk35.npz`, 2048 teacher-walk frames) covers the horizon. Parity: the zero tracker reproduces
+`artifacts/claude/eval/graph-bal2x-full` bit for bit (actions, qpos, outcomes; 50 cases across all conditions). Two
+independent reviews found no correctness defect; the fixes were bookkeeping (output-folder lock, per-case engineering flag,
+warning for an ungated run, obs_clamp refusal). Measured noise floor: 1 against 4 torch threads on gated K 1581 changes
+survival in 4 of 50 cases (and fall time in 17), so differences of a few cases are rounding noise.
+
+Physical falls of 100 cases per condition (30 s), same cases and pulses as graph-bal2x-full:
+
+| Condition | graph-bal2x | K 1581 + gate B | L 1774 (own gate) |
+|---|---|---|---|
+| calm | 0 | 0 | 0 |
+| wind | 31 | 27 | 33 |
+| lateral | 39 | 27 | 26 |
+| back | 58 | 62 | 61 |
+| mixed | 100 | 100 | 100 |
+
+Back, first 20 (selection pairs 0–1): 10 / 14 / 12; held-out 80 (pair%10 ≥ 2): 48 / 48 / 49. Mixed: every policy falls in
+all 100 cases; the trackers last 0.26 s (L) and 0.46 s (K) longer on average. Wall about 80 min per run (2 workers, loaded box).
+
+Reading: on the real review matrix, both K 1581 + gate and L 1774 are level with graph-bal2x on calm and back (back +3 and +4
+falls of 100, allowance 10; noise floor a few cases), level on wind (−4, +2), and far better on lateral (26–27 against 39).
+This agrees with the walk-proxy matrix (calm 0, wind 5–7 of 40, lateral 27–28 of 100, back 57–62 of 100), so the proxy was
+a fair stand-in. Mixed is not discriminating (100/100 for all).

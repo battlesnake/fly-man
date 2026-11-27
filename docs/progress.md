@@ -1172,3 +1172,10 @@ L (gate in the loop, 193 iterations) dense dev 0.822, M (gate + 25% back pushes,
 of 100 (L, M). Old-grid bar met by both. Training under the gate did not win back the 0.03; back pushes did not help beyond noise.
 Remaining before adoption: the review matrix's own source states, and the gate in any deployment path outside the two scripts.
 `docs/gpu-night-plan-20261126.md`, `docs/claude-results-20261109.md` §23.
+
+## 27 November 2026, 04:30 — the real review matrix agrees with the walk proxy; K 1581 + gate and L 1774 pass it (Claude)
+
+New `scripts/eval_review_tracker.py` runs a tracker save on the 500-case review matrix with its real source states and the save's
+gate (zero tracker reproduces graph-bal2x-full bit for bit). 100 cases per condition, physical falls against graph-bal2x: calm 0/0/0,
+wind 31/27/33, lateral 39/27/26, back 58/62/61 (K 1581 gated, L 1774), mixed 100/100/100. Back within the allowance of 10.
+Arm P (σ 0.25, 212 iterations) dense dev 0.797–0.819, no gain over L. Details `docs/gpu-night-plan-20261127.md`.

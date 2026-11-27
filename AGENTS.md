@@ -10,7 +10,7 @@ Stage 1: one 10-minute job with a stall probe (`nvidia-smi` latency every 10 s).
 reports no desktop stutter. If the user reports any freeze or lag, stop all GPU work at once (`aira confine --kill <name>`), set the
 trial back to "held" in this file and tell the user. The night window (01:00–08:00) is unchanged.
 
-**Status: HELD at stage 1 (27 November 2026, ~11:50).** The user reported on the 10:22–10:33 job: "daytime gpu seemed fine. machine a
+**Status: HELD at stage 1 (27 November 2026, ~12:15).** The user reported on the 10:22–10:33 job: "daytime gpu seemed fine. machine a
 little laggy but not locking up like previously". No freeze, but lag was reported, so by the rule above no stage 2 and no further daytime
 GPU job until the user says to go on (for example "mild lag is acceptable, continue"). Stage 1 measurements: median 372 decisions/s, VRAM
 2.2–2.8 GB, `nvidia-smi` latency usually 0.1 s but 13 of 62 samples over 0.5 s (maximum 1.58 s). The machine was also heavily loaded by

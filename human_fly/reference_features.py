@@ -101,10 +101,10 @@ class ReferenceStudent(nn.Module):
             return output
         return output+self.ref_encoder(self._ref)
 
-    def pre_tanh(self, raw, ref):
+    def pre_tanh(self, raw, ref, memory=None, temporal=None):
         from scripts.ppo_finetune import pre_tanh
         self._ref = torch.clamp((ref-self.ref_mean)/self.ref_scale, -10., 10.)
         try:
-            return pre_tanh(self.student, raw)
+            return pre_tanh(self.student, raw, memory=memory, temporal=temporal)
         finally:
             self._ref = None

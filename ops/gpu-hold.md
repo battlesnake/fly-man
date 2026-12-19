@@ -1,3 +1,24 @@
+# Daytime Gentle GPU authorised — 28 November 2026, 13:13 Europe/Tallinn
+
+At 13:13 Europe/Tallinn, the user wrote: "If you can run desktop-safe now, then continue :) Good job :) Also consider if there are better approaches we could take too."
+Daytime and overnight GPU work are authorised strictly under `GentleGpuPacer` (`human_fly/gentle_gpu.py`): `use_cuda_graph=False` always, synchronized micro-bursts (`5` substeps max per burst, `>= 3.5 ms` mid-step sleep, `>= 8–9 ms` post-step/minibatch sleep, `<= 25–35%` `/dev/dxg` sync duty), `worlds <= 256`, `minibatch <= 256`, `train_bc batch <= 1024`, VRAM `< 4.5 GB`, bounded timeouts, and active `WddmStallError` circuit-breaker.
+
+---
+
+# Gentle GPU re-authorised — 28 November 2026, 03:20 Europe/Tallinn
+
+The user authorised continuing GPU work provided it will not lock up the desktop. All GPU jobs must use `GentleGpuPacer` (`human_fly/gentle_gpu.py`): zero CUDA graph capture, `< 2 ms` synchronized micro-bursts (5-substep splits, `worlds <= 256`, `minibatch <= 256`, `train_bc batch <= 1024`), explicit `/dev/dxg` queue drain + `3–8 ms` host sleep (`<= 35%` GPU duty), and the `WddmStallError` stall circuit-breaker.
+
+---
+
+# Archived GPU HOLD — 28 November 2026, 02:14–03:20 Europe/Tallinn
+
+At 02:13 Europe/Tallinn, the user reported via SSH: "nice progrss. halt jt now, desktop became unresponsive. im sending this via ssh."
+All project jobs (`hf-dapg-run1b` GPU and `hf-sweep-biomech-v2` CPU) were killed immediately.
+**No project GPU or heavy work until the user explicitly gives an all-clear.** Do not use `wp.ScopedCapture` / CUDA graph capture on this WSL2/WDDM machine.
+
+---
+
 # GPU hold RELEASED — 6 November 2026, 19:09 Europe/Tallinn
 
 The user explicitly said: “you may resume work including using GPU with duty

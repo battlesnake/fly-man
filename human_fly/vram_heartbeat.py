@@ -19,6 +19,7 @@ class Heartbeat:
         self.path = os.environ.get('HUMAN_FLY_VRAM_HEARTBEAT')
         self.torch, self.device, self.period = torch, device, period
         self.stopped = threading.Event()
+        self.lock = threading.Lock()
         self.thread = None
         if self.path:
             self.beat()
@@ -26,11 +27,14 @@ class Heartbeat:
             self.thread.start()
 
     def beat(self):
-        free, total = self.torch.cuda.mem_get_info(self.device)
-        temporary = self.path+'.tmp'
-        with open(temporary, 'w') as stream:
-            json.dump(dict(time=time.time(), used_bytes=int(total-free), total_bytes=int(total), pid=os.getpid()), stream)
-        os.replace(temporary, self.path)
+        if not self.path:
+            return
+        with self.lock:
+            free, total = self.torch.cuda.mem_get_info(self.device)
+            temporary = f'{self.path}.{threading.get_ident()}.tmp'
+            with open(temporary, 'w') as stream:
+                json.dump(dict(time=time.time(), used_bytes=int(total-free), total_bytes=int(total), pid=os.getpid()), stream)
+            os.replace(temporary, self.path)
 
     def run(self):
         while not self.stopped.wait(self.period):

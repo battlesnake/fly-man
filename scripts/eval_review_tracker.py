@@ -119,11 +119,16 @@ class TrackerActor:
     def step(self, raw, hidden):
         from human_fly.reference_features import POSE, imitation_reward, policy_features, pose
         w, T = self.world, self.tables
+        use_temporal = getattr(self.tracker.student, 'temporal_mode', None) == 'causal_delta_v1'
         if hidden is None:
-            hidden = (self.first_frame(), 0, ())
+            hidden = (self.first_frame(), 0, (), None) if use_temporal else (self.first_frame(), 0, ())
             if self.trace is not None:
                 self.trace.clear()
-        f0, t, history = hidden
+        if use_temporal:
+            f0, t, history, actor_mem = hidden
+        else:
+            f0, t, history = hidden
+            actor_mem = None
         tick = round((w.data.time-w.rollout_start)/DT)
         if tick != t:
             raise AssertionError(f'actor tick {t} differs from the world\'s {tick}')
@@ -142,7 +147,13 @@ class TrackerActor:
             g, history = gate_step(signal, history, self.gate)
             tr = self.tracker
             ref = (ref-tr.ref_mean)/tr.ref_scale*g*tr.ref_scale+tr.ref_mean
-        u = self.tracker.pre_tanh(raw, ref)
+        if use_temporal:
+            from human_fly.common_students import causal_delta_step
+            d_feat, next_mem = causal_delta_step(self.tracker.student.normalize(raw), actor_mem)
+            u = self.tracker.pre_tanh(raw, ref, temporal=d_feat)
+        else:
+            u = self.tracker.pre_tanh(raw, ref)
+            next_mem = None
         if self.trace is not None:
             err = None
             if t:  # = eval_tracker's errs[t-1]: the state after the previous step against frame f0+t
@@ -150,7 +161,8 @@ class TrackerActor:
                 err = float(e[0])
             self.trace.append(dict(t=t, signal=signal, gate=g, vel=float(ref[0, 51:54].norm()), height=float(ref[0, 54].abs()),
                                    joints=float(ref[0, 4*(POSE+2):].norm()), markers=float(ref[0, :51].norm()), err=err))
-        return torch.tanh(u)[:, self.gi], (f0, t+1, history)
+        next_hidden = (f0, t+1, history, next_mem) if use_temporal else (f0, t+1, history)
+        return torch.tanh(u)[:, self.gi], next_hidden
 
 
 def bank_start_world(bank):

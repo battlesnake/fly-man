@@ -29,7 +29,9 @@ PACED_MODULES = {'human_fly.ppo', 'human_fly.imitation', 'scripts.train_bc', 'sc
                  'scripts.probe_warp_batch', 'scripts.check_vector_gpu', 'scripts.check_impact_gpu', 'human_fly.vector_ppo',
                  'scripts.check_vector_terminals', 'scripts.smoke_vector_terminals', 'scripts.run_vector_terminal_pilot',
                  'scripts.qualify_correlated_ppo', 'scripts.qualify_readout_ppo',
-                 'scripts.check_training_collapse', 'scripts.smoke_collapse_ppo', 'scripts.qualify_collapse_ppo'}
+                 'scripts.check_training_collapse', 'scripts.smoke_collapse_ppo', 'scripts.qualify_collapse_ppo',
+                 'scripts.gpu_dapg', 'scripts.gpu_synergy_dapg', 'scripts.gpu_warp_cem',
+                 'scripts.pretrain_mocap_skill_basis', 'scripts.gpu_latent_skill_ppo'}
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = Path("/home/mark/tmp/human-fly/tmp")
 

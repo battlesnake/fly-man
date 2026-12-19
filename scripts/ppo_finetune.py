@@ -95,12 +95,16 @@ class Policy(nn.Module):
         return pre_tanh(self.student, raw)
 
 
-def pre_tanh(student, raw):
+def pre_tanh(student, raw, memory=None, temporal=None):
     """Pre-tanh 138-group command; tanh of this equals the deterministic student."""
     x = student.normalize(raw)
     if student.kind == 'mlp':
         return student.core[:5](x)
-    return student.core.decoder(student.core.graph_features(x))
+    if getattr(student, 'temporal_mode', None) == 'causal_delta_v1' and temporal is None and memory is not None:
+        from human_fly.common_students import causal_delta_from_memory
+        temporal = causal_delta_from_memory(x, memory)
+    readout = student.core.graph_features(x, temporal=temporal)
+    return student.core.base_commands_pre_tanh(x, readout)
 
 
 class Critic(nn.Module):

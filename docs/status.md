@@ -1,3 +1,21 @@
+# Current status — 28 November 2026 (Antigravity)
+
+**Fly-graph student, BiomechTeacher-v2 trained (`artifacts/claude/bc/graph-bal4/checkpoint.pt`, retained champion via Gate S + Gate A):**
+- **Review Matrix v2 held-out 400** (finalist look #1, paired against `graph-bal2x` via `--tracker zero`, `artifacts/claude/eval/graph-bal4-v2-heldout/report.json`; look #2 kept sealed):
+  - `calm`: **80/80** vs 80/80 (`0` falls)
+  - `wind`: **64/80** vs 58/80 (`16` vs `22` falls, `+10/-4`, `+1.41 s`)
+  - `lateral`: **57/80** vs 43/80 (`23` vs `37` falls, **`+15/-1`**, $p = 5.2 \times 10^{-4}$, `+4.56 s`)
+  - `back`: **51/80** vs 30/80 (`29` vs `50` falls, **`+21/-0`**, $p = 9.5 \times 10^{-7}$, median `5.02 s → 30.0 s`)
+  - `mixed`: 0/80 vs 0/80 (`4.92 s` vs `4.71 s`; first-pulse survival `22/80` vs `20/80`)
+  - Non-mixed held-out survivors: **252/320 (`78.8%`, 68 falls)** vs **211/320 (`65.9%`, 109 falls)**. Full 500-case v2 non-mixed: **323/400 (`80.8%`)** vs **270/400 (`67.5%`)**.
+- **Daytime Phase-2 architecture & RL/ES campaign (`v2 selection`, `n=20`/condition; `graph-bal2x` `59/80`, `graph-bal4` `71/80`):**
+  - *BiomechTeacher v3 ceiling audit* (`244` cases): `msgym`'s single-clip `1.04 m/s` forward-walk tracker degrades when fed altered swing-hip poses (`10/10/7/0`), reversed phase (`18/10/3`), or loose omni-yaw (`13/20` wind), confirming that `>60 N·s` back and `mixed` require direct student-space physics learning or multi-clip mocap skills rather than further `msgym` reference warping.
+  - *Causal proprioceptive-delta FlyWire connectome* (`temporal_mode='causal_delta_v1'`, 20 ms + 100 ms kinematic/velocity deltas into the `1,024` FlyWire input neurons): `graph-bal4-temporal` scored **`69/80`** (`20/17/17/15/0`, `artifacts/claude/eval/graph-bal4-temporal-v2-selection/report.json`), edging `graph-bal4` on `lateral` (`17/20` vs `16/20`, surviving `20–30 N·s`).
+  - *Woodbury 16-mode biomechanical synergy DAPG + focused pre-shove curriculum* (`scripts/gpu_synergy_dapg.py`): `synergy-dapg-1` (`69/80`: `20/17/16/16/0`) lifted `back` `+1` over its `graph-bal4-temporal` seed by unlocking `2/5` survivors in `60–75 N·s`; `synergy-dapg-bal4` (`artifacts/claude/bc/graph-bal4-synergy-dapg/checkpoint.pt`, initialized at exact `0.0` diff from `graph-bal4` with zero-init `causal_delta_v1`, `55` actor updates) reached **`70/80`** (`20/17/16/17/0`, `+11` net over `graph-bal2x`, `artifacts/claude/eval/synergy-dapg-bal4-i20-v2-selection/report.json`).
+  - *Batched antithetic Warp evolution* (`scripts/gpu_warp_cem.py`, `256` lockstep worlds): 7-pair zero-order perturbations across `2.9M` parameters showed higher gradient variance than exact FlyWire backprop (`val64` held `best.pt` at generation `0`). Since no Phase-2 candidate strictly beat `71/80` on `v2 selection`, `graph-bal4` remains promoted and `v2 held-out` look #2 stays sealed.
+- **GPU & desktop safety:** CUDA graph capture is permanently disabled (`use_cuda_graph=False`); all daytime GPU runs (`train_bc`, `gpu_synergy_dapg`, `gpu_warp_cem`) ran under `GentleGpuPacer` (`11.2–25.8%` `/dev/dxg` sync duty, `0.95–3.74 GB` VRAM, `0` stall strikes).
+- **Next:** multi-clip omnidirectional/backward-step mocap reference library (replacing single-clip `msgym` for `mixed` / `>60 N·s` shoves) + longer multi-hour Gentle-GPU `gpu_synergy_dapg` curriculum; adapt T1 reference layer (`L 1774`) onto `graph-bal4`. Details in [progress.md](progress.md).
+
 # Current status — 10 November 2026 (Claude)
 
 **Fly-graph student, balance-trained (`artifacts/claude/bc/graph-bal2x/checkpoint.pt`):**

@@ -1,0 +1,899 @@
+"""Stage 5 Closed-Loop DAgger Distillation for Interior-Trigger FlyWire Binary-DAC Policy.
+
+Distills continuous-axis teacher `axis_loco_v1` into `FlyWireDACPolicy` using strictly
+binary `{0, 1}^{24}` stimulation on the 24 real interior FlyWire trigger neurons `U`
+(`optogenetic_clamp=True`), flowing exclusively through unmodified FlyWire synapses
+`U -> H -> L_post -> M`, combined with fast proprioceptive reflexes `P -> L_prop -> M`.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+if os.getcwd() not in sys.path:
+    sys.path.insert(0, os.getcwd())
+if __name__ == '__main__' and '--device' in sys.argv and os.path.exists('/usr/lib/wsl/lib'):
+    _di = sys.argv.index('--device')
+    if _di + 1 < len(sys.argv) and sys.argv[_di + 1].startswith('cuda'):
+        _ld = os.environ.get('LD_LIBRARY_PATH', '')
+        if _ld.split(':')[0] != '/usr/lib/wsl/lib':
+            _env = dict(os.environ)
+            _env['LD_LIBRARY_PATH'] = '/usr/lib/wsl/lib' + (f':{_ld}' if _ld else '')
+            os.execve(sys.executable, [sys.executable, '-B', '-m', 'scripts.train_flywire_dac_s5', *sys.argv[1:]], _env)
+
+import argparse
+import json
+import math
+from pathlib import Path
+import time
+
+import numpy as np
+import torch
+from torch import nn
+import torch.nn.functional as F
+
+from human_fly.common_students import TEMPORAL_DIM, TEMPORAL_MEM_DIM, causal_delta_step
+from human_fly.axis_symmetry import (
+    build_obs164_act37_mirror_maps,
+    build_qpos_qvel_mirror_maps,
+    mirror_qpos_qvel,
+    summarize_bilateral_walk_metrics,
+)
+from human_fly.flywire_dac_policy import (
+    DEFAULT_DAC_CONFIG,
+    build_flywire_dac_policy,
+    save_flywire_dac_checkpoint,
+)
+from human_fly.muscle_mapper import MuscleMapper, extract_skeleton_structure, extract_warp_moment
+from scripts.train_axis_loco_teacher import (
+    DET_EVAL_PROFILES,
+    NOMINAL_PELVIS_Z,
+    OBS_DIM_AXIS,
+    ROLL_EVAL_PROFILE,
+    compute_axis_obs,
+    sample_axis_commands,
+)
+from scripts.train_bridge_walk_teacher import (
+    _setup_warp,
+    compute_heading_rel_kinematics,
+    natural_gait_indices,
+    summarize_det_gait_metrics,
+)
+from scripts.train_hier_omni_teacher import (
+    ACT_DIM,
+    LatticeActor,
+    RunningObsNorm,
+    actions_to_qdes,
+    build_default_pose_and_spans,
+    qdes_to_actions,
+)
+from scripts.train_standalone_teacher import _schedule_aux_v3
+
+
+class BinaryDACRing:
+    """GPU fp16 replay ring `(x_norm_2304, d_feat_378, u_bin_24, targ_700)`."""
+
+    def __init__(self, capacity: int, device: torch.device):
+        self.capacity = int(capacity)
+        self.device = device
+        self.x_norm = torch.empty((capacity, 2304), dtype=torch.float16, device=device)
+        self.d_feat = torch.empty((capacity, TEMPORAL_DIM), dtype=torch.float16, device=device)
+        self.u_bin = torch.empty((capacity, 24), dtype=torch.float16, device=device)
+        self.targ_700 = torch.empty((capacity, 700), dtype=torch.float16, device=device)
+        self.ptr = 0
+        self.size = 0
+
+    @torch.no_grad()
+    def add_batch(self, x_n: torch.Tensor, d_f: torch.Tensor, u_b: torch.Tensor, t_700: torch.Tensor) -> None:
+        n = len(x_n)
+        if n == 0:
+            return
+        if n >= self.capacity:
+            self.x_norm.copy_(x_n[-self.capacity:].half())
+            self.d_feat.copy_(d_f[-self.capacity:].half())
+            self.u_bin.copy_(u_b[-self.capacity:].half())
+            self.targ_700.copy_(t_700[-self.capacity:].half())
+            self.ptr = 0
+            self.size = self.capacity
+            return
+        if self.ptr + n <= self.capacity:
+            sl = slice(self.ptr, self.ptr + n)
+            self.x_norm[sl].copy_(x_n.half())
+            self.d_feat[sl].copy_(d_f.half())
+            self.u_bin[sl].copy_(u_b.half())
+            self.targ_700[sl].copy_(t_700.half())
+        else:
+            first = self.capacity - self.ptr
+            rem = n - first
+            self.x_norm[self.ptr:].copy_(x_n[:first].half())
+            self.d_feat[self.ptr:].copy_(d_f[:first].half())
+            self.u_bin[self.ptr:].copy_(u_b[:first].half())
+            self.targ_700[self.ptr:].copy_(t_700[:first].half())
+            self.x_norm[:rem].copy_(x_n[first:].half())
+            self.d_feat[:rem].copy_(d_f[first:].half())
+            self.u_bin[:rem].copy_(u_b[first:].half())
+            self.targ_700[:rem].copy_(t_700[first:].half())
+        self.ptr = (self.ptr + n) % self.capacity
+        self.size = min(self.capacity, self.size + n)
+
+    def sample(self, batch_size: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        idx = torch.randint(0, self.size, (batch_size,), device=self.device)
+        return self.x_norm[idx].float(), self.d_feat[idx].float(), self.u_bin[idx].float(), self.targ_700[idx].float()
+
+
+def _train_dac_main(a):
+    import mujoco
+    from human_fly.free_balance_features import BalanceFeatures
+    from human_fly.free_mocap import BODY, PREPARED
+    from human_fly.gentle_gpu import GentleGpuPacer
+    from human_fly.mocap_learning import rate_command
+    from human_fly.warp_batch import world_arrays
+    from human_fly.warp_fast_backend import WarpFastBackend
+    from human_fly.warp_resident_reset import ResidentResetBank
+
+    started = time.monotonic()
+    a.out.mkdir(parents=True, exist_ok=True)
+    wp, mjw, put_pinned_model, versions, heartbeat = _setup_warp(a.device, a.cloud_unthrottled, a.warp_limit)
+    torch.set_num_threads(a.threads)
+    cuda = a.device.startswith('cuda')
+    dev = torch.device('cuda' if cuda else 'cpu')
+    rng = np.random.default_rng(a.seed)
+    torch.manual_seed(int(rng.integers(2**62)))
+
+    ck_t = torch.load(a.teacher_ckpt, map_location='cpu', weights_only=False)
+    arm_kp_scale = float(ck_t.get('arm_kp_scale', 1.0))
+    arm_kd_scale = float(ck_t.get('arm_kd_scale', 1.0))
+    roll_enabled = bool(a.enable_roll or ck_t.get('supports_roll', False))
+    roll_prob_eff = float(a.roll_prob) if roll_enabled else 0.0
+
+    model = mujoco.MjModel.from_binary_path(str(BODY))
+    struct = extract_skeleton_structure(model)
+    mapper = MuscleMapper(
+        struct, reg=1e-3, n_iters=a.mapper_iters, compensate_passive=True,
+        arm_kp_scale=arm_kp_scale, arm_kd_scale=arm_kd_scale,
+    ).to(dev)
+    key_ids = list(json.loads((PREPARED / 'report.json').read_text())['key_body_ids'])
+    body_id = {model.body(i).name: i for i in range(model.nbody)}
+    cmd_vec = rate_command('walk_forward', (1.0, 0.0), 1.0)
+    helper = BalanceFeatures(model)
+
+    t_norm = RunningObsNorm(OBS_DIM_AXIS).to(dev).eval()
+    t_norm.load_state_dict(ck_t['obs_norm_state_dict'])
+    t_actor = LatticeActor(obs_dim=OBS_DIM_AXIS, act_dim=ACT_DIM).to(dev).eval()
+    t_actor.load_state_dict(ck_t['actor_state_dict'])
+    t_alpha = float(ck_t.get('alpha_smooth', 0.65))
+    for p in list(t_actor.parameters()) + list(t_norm.parameters()):
+        p.requires_grad_(False)
+    print(f'[DAC Teacher] arm_kp_scale={arm_kp_scale}, arm_kd_scale={arm_kd_scale}, roll_enabled={roll_enabled}', flush=True)
+    if ck_t.get('mirror_equivariant', False):
+        _m_maps = build_obs164_act37_mirror_maps(struct)
+        t_actor.set_mirror_maps(
+            torch.from_numpy(_m_maps['obs_perm']).to(dev),
+            torch.from_numpy(_m_maps['obs_sign']).to(dev),
+            torch.from_numpy(_m_maps['act_perm']).to(dev),
+            torch.from_numpy(_m_maps['act_sign']).to(dev),
+        )
+        print('[DAC Teacher] Loaded mirror-equivariant teacher wrapper', flush=True)
+
+    policy = build_flywire_dac_policy(
+        ref_ckpt=a.ref_ckpt,
+        dac_config_path=a.dac_config,
+        connectome_path=a.connectome_path,
+        arithmetic=('dense' if cuda else 'sparse'),
+        seed=a.seed,
+    ).to(dev)
+    if a.resume is not None and a.resume.exists():
+        ck_res = torch.load(a.resume, map_location='cpu', weights_only=False)
+        sd_res = dict(ck_res['state_dict'])
+        if 'hub_m_mod' not in sd_res:
+            sd_res['hub_m_mod'] = torch.zeros((len(policy.m_nodes), 1), dtype=torch.float32)
+        policy.load_state_dict({k: v.to(dev) for k, v in sd_res.items()}, strict=True)
+        print(f'[DAC Phase 1 Resume] Loaded weights from {a.resume}', flush=True)
+    policy.codec.to(dev)
+    # Phase 1 trains downstream H->L_post->M, reflex P->L_prop->M, and readout->700 decoder;
+    # keep upstream S->L_pre->U parameters frozen for Phase 2 sensory/vision training.
+    upstream_prefixes = ('vision_encoder.', 'raw_gain_lpre', 'bias_lpre', 'raw_gain_u', 'bias_u')
+    for nm, prm in policy.named_parameters():
+        prm.requires_grad_(not nm.startswith(upstream_prefixes))
+    trainable = [p for p in policy.parameters() if p.requires_grad]
+
+    wm, _ = put_pinned_model(model, mjw, wp)
+    q_maps = build_qpos_qvel_mirror_maps(model)
+    zt = np.load(a.templates_npz, allow_pickle=False)
+    n_walk_base = min(64, int(zt['n_walk']) if 'n_walk' in zt.files else len(zt['qpos']))
+    template_arrays, first = None, None
+    n_walk_tpl = 0
+    for row_i in range(n_walk_base):
+        q_row = zt['qpos'][row_i]
+        v_row = zt['qvel'][row_i]
+        a_row = zt['act'][row_i] if 'act' in zt.files else 0.05
+        qm_row, vm_row = mirror_qpos_qvel(q_row, v_row, q_maps)
+        for qp_cur, qv_cur in ((q_row, v_row), (qm_row, vm_row)):
+            d = mujoco.MjData(model)
+            d.qpos[:] = qp_cur
+            d.qvel[:] = qv_cur
+            d.act[:] = a_row
+            d.xfrc_applied[:] = 0
+            mujoco.mj_fwdPosition(model, d)
+            mujoco.mj_fwdVelocity(model, d)
+            one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
+            wp.synchronize()
+            arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
+            template_arrays = {nm: [v] for nm, v in arrays.items()} if template_arrays is None else {
+                nm: template_arrays[nm] + [arrays[nm]] for nm in arrays
+            }
+            first = first or d
+            n_walk_tpl += 1
+    templates = {nm: torch.cat(v) for nm, v in template_arrays.items()}
+    n_stand_tpl = 0
+    if a.omni_clips_npz is not None and a.omni_clips_npz.exists():
+        zc = np.load(a.omni_clips_npz, allow_pickle=True)
+        rgs = json.loads(str(zc['ranges'].item() if hasattr(zc['ranges'], 'item') else zc['ranges']))
+        st_items = [it for it in rgs if it['clip'] == 'stand_to_walk']
+        if st_items:
+            rs_s, re_s = int(st_items[0]['start']), int(st_items[0]['end'])
+            st_end = min(re_s - 1, rs_s + 24)
+            st_fids = np.linspace(rs_s, max(rs_s, st_end), min(24, max(1, st_end - rs_s + 1)), dtype=int)
+            for k_st, fi in enumerate(st_fids):
+                d = mujoco.MjData(model)
+                d.qpos[:] = zc['qpos'][int(fi)]
+                d.qvel[:] = 0.0 if k_st < (len(st_fids) // 2) else zc['qvel'][int(fi)]
+                d.act[:] = 0.05
+                d.xfrc_applied[:] = 0
+                mujoco.mj_fwdPosition(model, d)
+                mujoco.mj_fwdVelocity(model, d)
+                one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
+                wp.synchronize()
+                arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
+                template_arrays = {nm: template_arrays[nm] + [arrays[nm]] for nm in arrays}
+                n_stand_tpl += 1
+            templates = {nm: torch.cat(v) for nm, v in template_arrays.items()}
+    print(f'[DAC Templates] walk={n_walk_tpl}, stand_rsi={n_stand_tpl}', flush=True)
+
+    n = a.worlds
+    wd = mjw.put_data(model, first, nworld=n, nconmax=128, njmax=512)
+    wp.synchronize()
+    bank = ResidentResetBank(wp, mjw, wm, wd, templates, max_temporary_bytes=2_000_000_000)
+
+    recent_imp_sched = torch.zeros((n, a.horizon + 75, 3), dtype=torch.float32, device=dev)
+    body_oh_sched = torch.zeros((n, a.horizon + 75, 4), dtype=torch.float32, device=dev)
+
+    def make_sched(i: int, push_prob: float | None = None):
+        p_use = float(a.push_prob) if push_prob is None else float(push_prob)
+        force = np.zeros((a.horizon + 75, 3), dtype=np.float64)
+        bodies = ['thoracic1'] * len(force)
+        if rng.random() < p_use and a.horizon > 160:
+            n_p = int(rng.choice((1, 2)))
+            t_p = int(rng.integers(75, min(260, a.horizon - 30)))
+            for _ in range(n_p):
+                if t_p >= a.horizon - 20:
+                    break
+                if rng.random() < 0.38:
+                    bname, dur, strength = 'head_neck', int(rng.integers(4, 9)), float(rng.uniform(110.0, 200.0))
+                else:
+                    bname, dur, strength = str(rng.choice(('thoracic1', 'humerus_l', 'humerus_r'))), int(rng.integers(8, 22)), float(rng.uniform(60.0, 155.0))
+                ang = float(rng.uniform(-math.pi, math.pi))
+                force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
+                bodies[t_p:t_p + dur] = [bname] * dur
+                t_p += dur + int(rng.integers(140, 260))
+        rimp, _, boh = _schedule_aux_v3(force, bodies)
+        recent_imp_sched[i] = torch.from_numpy(rimp).to(dev)
+        body_oh_sched[i] = torch.from_numpy(boh).to(dev)
+        bids = np.asarray([body_id[b] for b in bodies], dtype=np.int64)
+        return torch.from_numpy(force).to(dev, dtype=torch.float32), torch.from_numpy(bids).to(dev)
+
+    is_eval_mode = [False]
+    cmd4_ref = [None]
+
+    def _choose_tpl(idx):
+        w_t = torch.randint(0, n_walk_tpl, (len(idx),), device=dev)
+        if is_eval_mode[0] or n_stand_tpl == 0 or cmd4_ref[0] is None:
+            return w_t
+        c_sub = cmd4_ref[0][idx]
+        s_t = torch.randint(n_walk_tpl, n_walk_tpl + n_stand_tpl, (len(idx),), device=dev)
+        is_stand = (c_sub[:, 0].abs() < 0.10) & (c_sub[:, 1].abs() < 0.10) & (c_sub[:, 2].abs() < 0.12)
+        is_walk_st = (c_sub[:, 0] >= 0.35) & (c_sub[:, 0] <= 1.38) & (c_sub[:, 3] > -0.04)
+        use_stand = (is_stand & (torch.rand((len(idx),), device=dev) < 0.80)) | (is_walk_st & (torch.rand((len(idx),), device=dev) < 0.25))
+        return torch.where(use_stand, s_t, w_t)
+
+    f0, b0 = zip(*[make_sched(i) for i in range(n)])
+    backend = WarpFastBackend(
+        wp, mjw, wm, wd, bank,
+        key_ids=key_ids, pelvis=helper.root, upper=helper.upper, floor=helper.floor, mass=helper.mass,
+        fall_geoms=[model.geom(k).id for k in ('r_pelvis', 'l_pelvis', 'sacrum', 'skull')],
+        mean=torch.zeros(2289, device=dev), variance=torch.ones(2289, device=dev),
+        commands=torch.as_tensor(cmd_vec, device=dev, dtype=torch.float32).unsqueeze(0).expand(n, -1).contiguous(),
+        horizons=torch.full((n,), a.horizon, device=dev, dtype=torch.int64),
+        choose_templates=_choose_tpl,
+        force=torch.stack(f0), force_body=torch.stack(b0),
+        choose_schedules=lambda idx: (
+            lambda items: (torch.stack([x[0] for x in items]), torch.stack([x[1] for x in items]))
+        )([make_sched(i) for i in idx.tolist()]),
+        use_cuda_graph=bool(cuda and a.cloud_unthrottled),
+        pacer=GentleGpuPacer(torch, wp, enabled=(cuda and not a.cloud_unthrottled), pause_ms=a.pause_ms, substep_pause_ms=a.substep_pause_ms),
+        substep_chunk=5,
+    )
+    roll_grace_buf = torch.zeros((n,), device=dev, dtype=torch.bool)
+    backend.roll_grace_mask = roll_grace_buf
+
+    q_def_np, pos_span_np, neg_span_np, half_rng_np = build_default_pose_and_spans(struct)
+    q_def_t = torch.from_numpy(q_def_np).to(dev)
+    pos_span_t = torch.from_numpy(pos_span_np).to(dev)
+    neg_span_t = torch.from_numpy(neg_span_np).to(dev)
+    half_rng_t = torch.from_numpy(half_rng_np).to(dev)
+    indep_q_t = torch.from_numpy(struct.indep_qpos_idx).to(dev)
+    indep_d_t = torch.from_numpy(struct.indep_dof_idx).to(dev)
+    jnt_lo_t = torch.from_numpy(struct.jnt_lo).to(dev)
+    jnt_hi_t = torch.from_numpy(struct.jnt_hi).to(dev)
+
+    qpos_live = wp.to_torch(wd.qpos)
+    qvel_live = wp.to_torch(wd.qvel)
+    actlen_live = wp.to_torch(wd.actuator_length)
+    actvel_live = wp.to_torch(wd.actuator_velocity)
+    xpos_live = wp.to_torch(wd.xpos)
+    com_live = wp.to_torch(wd.subtree_com)[:, body_id['pelvis']]
+    floor_z = float(first.geom_xpos[model.geom('floor').id, 2])
+    tr_id, cr_id, tl_id, cl_id = body_id['toes_r'], body_id['calcn_r'], body_id['toes_l'], body_id['calcn_l']
+    g_idx = natural_gait_indices(struct, helper, body_id)
+
+    a_filt_t = torch.zeros((n, ACT_DIM), device=dev, dtype=torch.float32)
+    mem_state = torch.zeros((n, TEMPORAL_MEM_DIM), device=dev, dtype=torch.float32)
+    cmd4_tgt = sample_axis_commands(n, rng, dev, roll_prob=roll_prob_eff)
+    cmd4_ref[0] = cmd4_tgt
+    roll_seq_tick = torch.full((n,), -1, device=dev, dtype=torch.int64)
+    roll_recov_streak = torch.zeros((n,), device=dev, dtype=torch.int64)
+    u_bin_cur, _, cmd4_q_cur = policy.codec.encode_cmd4(cmd4_tgt)
+    cmd_switch_ticks = torch.from_numpy(rng.integers(110, 190, size=n)).to(dev)
+    world_use_teacher = np.zeros((n,), dtype=bool)
+    cur_beta = [1.0 if int(a.teacher_warmup_iters) > 0 else float(a.dagger_beta_start)]
+
+    def _assign_cmd_rows(idx, c_new: torch.Tensor) -> None:
+        is_rl = c_new[:, 3] < -0.20
+        roll_seq_tick[idx] = torch.where(is_rl, torch.zeros_like(roll_seq_tick[idx]), torch.full_like(roll_seq_tick[idx], -1))
+        roll_recov_streak[idx] = 0
+        roll_grace_buf[idx] = False
+        app = torch.tensor([1.35, 0.0, 0.0, 0.0], device=dev, dtype=torch.float32).unsqueeze(0).expand(len(idx), -1)
+        c_use = torch.where(is_rl.unsqueeze(-1), app, c_new)
+        ub_new, _, cq_new = policy.codec.encode_cmd4(c_use)
+        cmd4_tgt[idx] = c_use
+        u_bin_cur[idx] = ub_new
+        cmd4_q_cur[idx] = cq_new
+
+    _assign_cmd_rows(torch.arange(n, device=dev, dtype=torch.int64), cmd4_tgt.clone())
+
+    def _fc4():
+        return torch.stack((
+            xpos_live[:, tr_id, 2] - floor_z, xpos_live[:, cr_id, 2] - floor_z,
+            xpos_live[:, tl_id, 2] - floor_z, xpos_live[:, cl_id, 2] - floor_z,
+        ), dim=-1)
+
+    def _raw2314(raw):
+        t_c = backend.ticks.clamp_max(backend.force.shape[1] - 1)
+        return torch.cat((raw, backend.force[backend.rows, t_c], recent_imp_sched[backend.rows, t_c], body_oh_sched[backend.rows, t_c]), dim=1)
+
+    def _reset_local(idx, *, resample_cmd: bool = True):
+        a_filt_t[idx] = qdes_to_actions(qpos_live[idx][:, indep_q_t].float(), q_def_t, pos_span_t, neg_span_t)
+        mem_state[idx] = 0.0
+        if resample_cmd:
+            c_new = sample_axis_commands(len(idx), rng, dev, roll_prob=roll_prob_eff)
+            _assign_cmd_rows(idx, c_new)
+            cmd_switch_ticks[idx] = torch.from_numpy(rng.integers(110, 190, size=len(idx))).to(dev)
+        for i_w in idx.tolist():
+            world_use_teacher[i_w] = bool(rng.random() < cur_beta[0])
+
+    all_idx = torch.arange(n, device=dev, dtype=torch.int64)
+    eval_profiles = list(DET_EVAL_PROFILES) + ([ROLL_EVAL_PROFILE] if roll_enabled else [])
+    n_prof = len(eval_profiles)
+    push_prof_idx = 11
+    roll_prof_idx = 12 if roll_enabled else -1
+
+    def _run_det_dac_eval(*, silence_hubs: bool = False, n_ticks: int | None = None, eval_start_tick: int = 60, restore_train: bool = True) -> dict:
+        if n_ticks is None:
+            n_ticks = 250 if roll_enabled else 200
+        prev_beta = cur_beta[0]
+        cur_beta[0] = 0.0
+        recent_imp_sched.zero_()
+        body_oh_sched.zero_()
+        roll_grace_buf.zero_()
+        prof_id = np.arange(n) % n_prof
+        push_scheds = torch.zeros((n, a.horizon + 75, 3), device=dev, dtype=torch.float32)
+        push_bids = torch.full((n, a.horizon + 75), body_id['thoracic1'], device=dev, dtype=torch.int64)
+        for i_w in range(n):
+            pname, vf, vl, yr, hc, fmag = eval_profiles[prof_id[i_w]]
+            if pname == 'double_bar_roll':
+                cmd4_tgt[i_w] = torch.tensor([1.35, 0.0, 0.0, 0.0], device=dev)
+            else:
+                cmd4_tgt[i_w] = torch.tensor([vf, vl, yr, hc], device=dev)
+            if fmag > 0.0:
+                f_np = np.zeros((a.horizon + 75, 3), dtype=np.float64)
+                b_lp = ['thoracic1'] * len(f_np)
+                f_np[45:52, 0] = fmag
+                f_np[45:52, 1] = 0.35 * fmag
+                b_lp[45:52] = ['thoracic1'] * 7
+                rimp, _, boh = _schedule_aux_v3(f_np, b_lp)
+                recent_imp_sched[i_w] = torch.from_numpy(rimp).to(dev)
+                body_oh_sched[i_w] = torch.from_numpy(boh).to(dev)
+                push_scheds[i_w] = torch.from_numpy(f_np).to(dev, dtype=torch.float32)
+                push_bids[i_w] = torch.as_tensor([body_id[b] for b in b_lp], device=dev, dtype=torch.int64)
+        ub_ev, _, cq_ev = policy.codec.encode_cmd4(cmd4_tgt)
+        u_bin_cur.copy_(ub_ev)
+        cmd4_q_cur.copy_(cq_ev)
+        u_roll_trig, _, _ = policy.codec.encode_cmd4(torch.tensor([[1.35, 0.0, 0.0, -0.23]], device=dev))
+        u_roll_rec, _, _ = policy.codec.encode_cmd4(torch.tensor([[1.05, 0.0, 0.0, 0.0]], device=dev))
+
+        backend.force.copy_(push_scheds)
+        backend.force_body.copy_(push_bids)
+        is_eval_mode[0] = True
+        backend.needs_reset.fill_(True)
+        raw_ev = backend.reset(all_idx)
+        _reset_local(all_idx, resample_cmd=False)
+
+        policy.eval()
+        ever_fell = torch.zeros((n,), device=dev, dtype=torch.bool)
+        ef_v, el_v, ey_v, eh_v = [], [], [], []
+        per_prof_vf = {i: [] for i in range(n_prof)}
+        per_prof_vl = {i: [] for i in range(n_prof)}
+        per_prof_wy = {i: [] for i in range(n_prof)}
+        per_prof_pz = {i: [] for i in range(n_prof)}
+        tr_w, tl_w, hr_w, hl_w, hz_w, elb_w, shr_w, shl_w, rst_w, lst_w, rh_w, lh_w, hdf_w = [], [], [], [], [], [], [], [], [], [], [], [], []
+        hlat_w, hrout_w, hlout_w, shabdr_w, shabdl_w, tw_w, jfl_w, rh28_w, lh28_w, shpr_w, shpl_w, comlat_w, pz_w = [], [], [], [], [], [], [], [], [], [], [], [], []
+        walk_mask = torch.as_tensor(prof_id == 2, device=dev, dtype=torch.bool)
+        turn_mask = torch.as_tensor((prof_id == 6) | (prof_id == 7), device=dev, dtype=torch.bool)
+        jog_mask = torch.as_tensor((prof_id == 3) | (prof_id == 4), device=dev, dtype=torch.bool)
+        crouch_mask = torch.as_tensor(prof_id == 10, device=dev, dtype=torch.bool)
+        push_mask = torch.as_tensor(prof_id == push_prof_idx, device=dev, dtype=torch.bool)
+        roll_mask = torch.as_tensor(prof_id == roll_prof_idx, device=dev, dtype=torch.bool) if roll_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
+        roll_recov_ev = torch.zeros((n,), device=dev, dtype=torch.int64)
+        roll_min_up_ev = torch.ones((n,), device=dev, dtype=torch.float32)
+        wy_ev = torch.zeros((n,), device=dev, dtype=torch.float32)
+
+        with torch.no_grad():
+            for tk in range(n_ticks):
+                if roll_enabled:
+                    if 45 <= tk < 100:
+                        u_bin_cur[roll_mask] = u_roll_trig
+                    elif tk >= 100:
+                        u_bin_cur[roll_mask] = u_roll_rec
+                    if tk >= 75:
+                        ok_r_ev = (backend.mechanics['pelvis_height'] >= 0.78) & (backend.mechanics['upright'] >= 0.84)
+                        roll_recov_ev = torch.where(ok_r_ev, roll_recov_ev + 1, torch.zeros_like(roll_recov_ev))
+                    roll_grace_buf.copy_(roll_mask & (tk >= 45) & (tk < 155) & (roll_recov_ev < 15))
+                act_700, nxt_mem = policy.step(
+                    raw_ev, mem_state, u_binary=u_bin_cur, optogenetic_clamp=True, silence_hubs=silence_hubs,
+                )
+                mem_state.copy_(nxt_mem)
+                obs_nx, _, term_e, trunc_e = backend.step(act_700)
+                ever_fell |= term_e
+                ok_m = (~ever_fell) & (~term_e)
+                wy_ev.lerp_(obs_nx[:, 91], 0.15)
+                if roll_enabled:
+                    rm_ok = ok_m & roll_mask & (tk >= 45)
+                    roll_min_up_ev = torch.where(rm_ok, torch.minimum(roll_min_up_ev, backend.mechanics['upright']), roll_min_up_ev)
+                if tk >= eval_start_tick and bool(ok_m.any()):
+                    vc = backend.mechanics['com_velocity']
+                    hn = torch.hypot(obs_nx[:, 1], obs_nx[:, 3]).clamp_min(1e-6)
+                    ch, sh = obs_nx[:, 1] / hn, obs_nx[:, 3] / hn
+                    vf = ch * vc[:, 0] + sh * vc[:, 1]
+                    vl = -sh * vc[:, 0] + ch * vc[:, 1]
+                    pz = backend.mechanics['pelvis_height']
+                    no_push = ok_m & (~push_mask) & (~roll_mask)
+                    if bool(no_push.any()):
+                        ef_v.append(float((vf[no_push] - cmd4_q_cur[no_push, 0]).abs().mean()))
+                        el_v.append(float((vl[no_push] - cmd4_q_cur[no_push, 1]).abs().mean()))
+                        ey_v.append(float((wy_ev[no_push] - cmd4_q_cur[no_push, 2]).abs().mean()))
+                        eh_v.append(float((pz[no_push] - (NOMINAL_PELVIS_Z + cmd4_q_cur[no_push, 3])).abs().mean()))
+                    for p_i in range(n_prof):
+                        pm = ok_m & torch.as_tensor(prof_id == p_i, device=dev, dtype=torch.bool)
+                        if bool(pm.any()):
+                            per_prof_vf[p_i].append(float(vf[pm].mean()))
+                            per_prof_vl[p_i].append(float(vl[pm].mean()))
+                            per_prof_wy[p_i].append(float(wy_ev[pm].mean()))
+                            per_prof_pz[p_i].append(float(pz[pm].mean()))
+                    kin_ev = compute_heading_rel_kinematics(xpos_live, qpos_live, obs_nx, floor_z, g_idx)
+                    tr_w.append(kin_ev['tr_fwd'].clone()); tl_w.append(kin_ev['tl_fwd'].clone())
+                    hr_w.append(kin_ev['hr_fwd'].clone()); hl_w.append(kin_ev['hl_fwd'].clone())
+                    hz_w.append((0.5 * (kin_ev['hr_z'] + kin_ev['hl_z'])).clone())
+                    elb_w.append((0.5 * (kin_ev['elb_r'] + kin_ev['elb_l'])).clone())
+                    shr_w.append(kin_ev['sh_elv_r'].clone())
+                    shl_w.append(kin_ev['sh_elv_l'].clone())
+                    shpr_w.append(kin_ev['sh_pitch_r'].clone())
+                    shpl_w.append(kin_ev['sh_pitch_l'].clone())
+                    shabdr_w.append(kin_ev['sh_abd_r'].clone())
+                    shabdl_w.append(kin_ev['sh_abd_l'].clone())
+                    rst_w.append(torch.minimum(kin_ev['hr_toe'], kin_ev['hc_r']) < 0.038)
+                    lst_w.append(torch.minimum(kin_ev['hl_toe'], kin_ev['hc_l']) < 0.038)
+                    rh_w.append(kin_ev['hc_r'] < 0.048)
+                    lh_w.append(kin_ev['hc_l'] < 0.048)
+                    rh28_w.append(kin_ev['hc_r'] < 0.028)
+                    lh28_w.append(kin_ev['hc_l'] < 0.028)
+                    hdf_w.append(kin_ev['hd_f'].clone())
+                    pel_p = xpos_live[:, g_idx['pelv_id']]
+                    hr_rel_e = xpos_live[:, g_idx['hr_id']] - pel_p
+                    hl_rel_e = xpos_live[:, g_idx['hl_id']] - pel_p
+                    hr_lat_e = -kin_ev['s_h'] * hr_rel_e[:, 0] + kin_ev['c_h'] * hr_rel_e[:, 1]
+                    hl_lat_e = -kin_ev['s_h'] * hl_rel_e[:, 0] + kin_ev['c_h'] * hl_rel_e[:, 1]
+                    hlat_w.append((0.5 * (hr_lat_e.abs() + hl_lat_e.abs())).clone())
+                    hrout_w.append((-hr_lat_e).clone())
+                    hlout_w.append(hl_lat_e.clone())
+                    hum_d_e = xpos_live[:, g_idx['hum_r_id']] - xpos_live[:, g_idx['hum_l_id']]
+                    tw_w.append((kin_ev['c_h'] * hum_d_e[:, 0] + kin_ev['s_h'] * hum_d_e[:, 1]).clone())
+                    r_off_e = torch.minimum(kin_ev['hr_toe'], kin_ev['hc_r']) > 0.042
+                    l_off_e = torch.minimum(kin_ev['hl_toe'], kin_ev['hc_l']) > 0.042
+                    jfl_w.append(r_off_e & l_off_e)
+                    foot_mid_e = 0.25 * (
+                        xpos_live[:, tr_id] + xpos_live[:, cr_id] + xpos_live[:, tl_id] + xpos_live[:, cl_id]
+                    )
+                    dcom_e = com_live - foot_mid_e
+                    comlat_w.append((-kin_ev['s_h'] * dcom_e[:, 0] + kin_ev['c_h'] * dcom_e[:, 1]).clone())
+                    pz_w.append(pz.clone())
+                done_e = torch.nonzero(term_e | trunc_e, as_tuple=False).flatten()
+                if len(done_e):
+                    raw_ev = backend.reset(done_e)
+                    if len(done_e) != n:
+                        raw_ev = backend.observation
+                    _reset_local(done_e, resample_cmd=False)
+                else:
+                    raw_ev = obs_nx
+
+        walk_surv_m = (~ever_fell) & walk_mask
+        turn_surv_m = (~ever_fell) & turn_mask
+        jog_surv_m = (~ever_fell) & jog_mask
+        gm = summarize_det_gait_metrics(
+            tr_w, tl_w, hr_w, hl_w, hz_w, elb_w, walk_surv_m,
+            sh_r_hist_l=shr_w, sh_l_hist_l=shl_w,
+            r_st_hist_l=rst_w, l_st_hist_l=lst_w,
+            r_heel_hist_l=rh_w, l_heel_hist_l=lh_w,
+        )
+        gm_turn = summarize_det_gait_metrics(
+            tr_w, tl_w, hr_w, hl_w, hz_w, elb_w, turn_surv_m,
+            sh_r_hist_l=shr_w, sh_l_hist_l=shl_w,
+            r_st_hist_l=rst_w, l_st_hist_l=lst_w,
+            r_heel_hist_l=rh_w, l_heel_hist_l=lh_w,
+        ) if bool(turn_surv_m.any()) else dict(det_stride_T=0.0)
+        bm = summarize_bilateral_walk_metrics(comlat_w, rst_w, lst_w, pz_w, walk_surv_m)
+        det_walk_turn_stride_T = round(float(gm_turn['det_stride_T']), 3)
+        if shpr_w and shpl_w and bool(walk_surv_m.any()):
+            shpr_wt = torch.stack(shpr_w, dim=0)[:, walk_surv_m]
+            shpl_wt = torch.stack(shpl_w, dim=0)[:, walk_surv_m]
+            spr_span = torch.quantile(shpr_wt, 0.95, dim=0) - torch.quantile(shpr_wt, 0.05, dim=0)
+            spl_span = torch.quantile(shpl_wt, 0.95, dim=0) - torch.quantile(shpl_wt, 0.05, dim=0)
+            det_walk_sh_pitch_min = round(float(torch.minimum(spr_span, spl_span).mean().item()), 1)
+        else:
+            det_walk_sh_pitch_min = 0.0
+        det_walk_hdf = round(float(torch.stack(hdf_w, dim=0)[:, walk_surv_m].mean().item()), 3) if (hdf_w and bool(walk_surv_m.any())) else 0.0
+        det_walk_hand_lat = round(float(torch.stack(hlat_w, dim=0)[:, walk_surv_m].mean().item()), 3) if (hlat_w and bool(walk_surv_m.any())) else 0.45
+        if hrout_w and hlout_w and bool(walk_surv_m.any()):
+            hro_wt = torch.stack(hrout_w, dim=0)[:, walk_surv_m]
+            hlo_wt = torch.stack(hlout_w, dim=0)[:, walk_surv_m]
+            det_walk_hand_lat_p95 = round(float(0.5 * (torch.quantile(hro_wt, 0.95, dim=0) + torch.quantile(hlo_wt, 0.95, dim=0)).mean().item()), 3)
+            tr_wt = torch.stack(tr_w, dim=0)[:, walk_surv_m]
+            tl_wt = torch.stack(tl_w, dim=0)[:, walk_surv_m]
+            det_walk_foot_fwd_max = round(float(torch.minimum(tr_wt.max(dim=0).values, tl_wt.max(dim=0).values).mean().item()), 3)
+        else:
+            det_walk_hand_lat_p95 = 0.50
+            det_walk_foot_fwd_max = 0.0
+        if shabdr_w and shabdl_w and bool(walk_surv_m.any()):
+            abr_wt = torch.stack(shabdr_w, dim=0)[:, walk_surv_m]
+            abl_wt = torch.stack(shabdl_w, dim=0)[:, walk_surv_m]
+            abr_sp = torch.quantile(abr_wt, 0.95, dim=0) - torch.quantile(abr_wt, 0.05, dim=0)
+            abl_sp = torch.quantile(abl_wt, 0.95, dim=0) - torch.quantile(abl_wt, 0.05, dim=0)
+            det_walk_arm_abd_span = round(float(torch.maximum(abr_sp, abl_sp).mean().item()), 1)
+        else:
+            det_walk_arm_abd_span = 35.0
+        det_jog_elb = round(float(torch.stack(elb_w, dim=0)[:, jog_surv_m].mean().item()), 3) if (elb_w and bool(jog_surv_m.any())) else 0.0
+        det_jog_hand_lat = round(float(torch.stack(hlat_w, dim=0)[:, jog_surv_m].mean().item()), 3) if (hlat_w and bool(jog_surv_m.any())) else 0.40
+        det_roll_surv = round(float((~ever_fell)[roll_mask].float().mean().item()), 3) if (roll_enabled and bool(roll_mask.any())) else None
+        det_roll_min_up = round(float(roll_min_up_ev[roll_mask & (~ever_fell)].mean().item()), 3) if (roll_enabled and bool((roll_mask & (~ever_fell)).any())) else None
+        if tw_w and bool(walk_surv_m.any()):
+            tw_s = torch.stack(tw_w, dim=0)[:, walk_surv_m]
+            det_walk_sh_twist = round(float((torch.quantile(tw_s, 0.95, dim=0) - torch.quantile(tw_s, 0.05, dim=0)).mean().item()), 3)
+        else:
+            det_walk_sh_twist = 0.0
+        det_jog_flight = round(float(torch.stack(jfl_w, dim=0)[:, jog_surv_m].float().mean().item()), 3) if (jfl_w and bool(jog_surv_m.any())) else 0.0
+        det_crouch_surv = round(float((~ever_fell)[crouch_mask].float().mean().item()), 3) if bool(crouch_mask.any()) else 0.0
+        det_walk_heel_min = round(min(gm['det_r_heel'], gm['det_l_heel']), 3)
+        det_walk_heel28_min = round(min(
+            float(torch.stack(rh28_w, dim=0)[:, walk_surv_m].float().mean().item()),
+            float(torch.stack(lh28_w, dim=0)[:, walk_surv_m].float().mean().item()),
+        ), 3) if (rh28_w and bool(walk_surv_m.any())) else 0.0
+        det_surv = round(float((~ever_fell).float().mean()), 4)
+        det_push_surv = round(float((~ever_fell)[push_mask].float().mean()), 4) if bool(push_mask.any()) else 0.0
+        err_fwd = round(float(np.mean(ef_v)), 3) if ef_v else 9.9
+        err_lat = round(float(np.mean(el_v)), 3) if el_v else 9.9
+        err_yaw = round(float(np.mean(ey_v)), 3) if ey_v else 9.9
+        err_h = round(float(np.mean(eh_v)), 3) if eh_v else 9.9
+        per_profile = {}
+        for p_i, (pnm, vf, vl, yr, hc, fmag) in enumerate(eval_profiles):
+            pm_all = prof_id == p_i
+            surv_p = float((~ever_fell).cpu().numpy()[pm_all].mean())
+            per_profile[pnm] = dict(
+                surv=round(surv_p, 3),
+                cmd=dict(vf=vf, vl=vl, yr=yr, hc=hc, push_N=fmag),
+                meas=dict(
+                    vf=round(float(np.mean(per_prof_vf[p_i])), 3) if per_prof_vf[p_i] else None,
+                    vl=round(float(np.mean(per_prof_vl[p_i])), 3) if per_prof_vl[p_i] else None,
+                    yr=round(float(np.mean(per_prof_wy[p_i])), 3) if per_prof_wy[p_i] else None,
+                    pz=round(float(np.mean(per_prof_pz[p_i])), 3) if per_prof_pz[p_i] else None,
+                ),
+            )
+        crouch_pz_val = per_profile.get('crouch_walk', {}).get('meas', {}).get('pz')
+        crouch_err = abs(float(crouch_pz_val) - 0.76) if crouch_pz_val is not None else 0.20
+        det_jog_vf = round(float(per_profile.get('jog', {}).get('meas', {}).get('vf') or 0.0), 3)
+        roll_score_term = (5.0 * (det_roll_surv or 0.0) + 2.0 * (1.0 - max(0.0, float(det_roll_min_up or 1.0)))) if roll_enabled else 0.0
+        score = round(
+            det_surv + 0.35 * det_push_surv - 0.8 * err_fwd - 1.2 * err_lat - 0.8 * err_yaw
+            - 5.0 * err_h - 4.0 * crouch_err - 2.5 * max(0.0, 0.85 - det_crouch_surv)
+            - 3.5 * abs(gm['det_stride_T'] - 1.12) * (1.0 if gm['det_stride_T'] > 0.1 else 0.0)
+            - 8.0 * max(0.0, 0.96 - gm['det_stride_T'])
+            + 6.0 * min(det_walk_foot_fwd_max, 0.33) - 12.0 * max(0.0, 0.24 - det_walk_foot_fwd_max)
+            - 3.0 * abs(det_walk_turn_stride_T - 1.05) * (1.0 if det_walk_turn_stride_T > 0.1 else 0.0)
+            - 6.0 * max(0.0, 0.85 - det_walk_turn_stride_T)
+            - 8.0 * gm['det_st_asym'] - 8.0 * bm['det_walk_ss_asym']
+            - 12.0 * abs(bm['det_walk_com_frac_l'] - 0.50)
+            - 25.0 * bm['det_walk_step_dt_asym'] - 100.0 * bm['det_walk_pz_lr_diff']
+            + 3.0 * min(det_walk_heel28_min, 0.40) - 4.0 * max(0.0, 0.25 - det_walk_heel28_min)
+            - 14.0 * max(0.0, det_walk_hand_lat - 0.28) - 14.0 * max(0.0, det_walk_hand_lat_p95 - 0.30)
+            - 0.25 * max(0.0, det_walk_arm_abd_span - 13.0) + 1.0 * gm['det_arm_corr']
+            + 0.25 * min(det_walk_sh_pitch_min, 34.0) - 0.45 * max(0.0, 24.0 - det_walk_sh_pitch_min)
+            - 15.0 * max(0.0, det_walk_sh_twist - 0.19)
+            + 2.5 * min(det_walk_sh_twist, 0.16) + 14.0 * min(det_jog_flight, 0.24)
+            + 1.8 * min(det_jog_elb, 1.55) - 8.0 * max(0.0, det_jog_hand_lat - 0.26)
+            - 1.8 * abs(det_jog_vf - 1.80) + roll_score_term,
+            4,
+        )
+
+        roll_grace_buf.zero_()
+        raw_reset = None
+        cur_beta[0] = prev_beta
+        is_eval_mode[0] = False
+        if restore_train:
+            f_tr, b_tr = zip(*[make_sched(i) for i in range(n)])
+            backend.force.copy_(torch.stack(f_tr))
+            backend.force_body.copy_(torch.stack(b_tr))
+            backend.needs_reset.fill_(True)
+            raw_reset = backend.reset(all_idx)
+            _reset_local(all_idx, resample_cmd=True)
+
+        return dict(
+            det_surv=det_surv, det_push_surv=det_push_surv,
+            err_fwd=err_fwd, err_lat=err_lat, err_yaw=err_yaw, err_h=err_h,
+            det_crouch_surv=det_crouch_surv,
+            det_crouch_pz=per_profile.get('crouch_walk', {}).get('meas', {}).get('pz'),
+            det_jog_vf=det_jog_vf,
+            det_strafe_l=per_profile.get('strafe_left', {}).get('meas', {}).get('vl'),
+            det_strafe_r=per_profile.get('strafe_right', {}).get('meas', {}).get('vl'),
+            det_walk_stride_T=gm['det_stride_T'], det_walk_turn_stride_T=det_walk_turn_stride_T,
+            det_walk_foot_fwd_max=det_walk_foot_fwd_max,
+            det_walk_st_asym=gm['det_st_asym'],
+            det_walk_ss_asym=bm['det_walk_ss_asym'],
+            det_walk_com_frac_l=bm['det_walk_com_frac_l'],
+            det_walk_com_lat_mean=bm['det_walk_com_lat_mean'],
+            det_walk_step_dt_asym=bm['det_walk_step_dt_asym'],
+            det_walk_pz_lr_diff=bm['det_walk_pz_lr_diff'],
+            det_walk_r_heel=gm['det_r_heel'], det_walk_l_heel=gm['det_l_heel'],
+            det_walk_heel_min=det_walk_heel_min, det_walk_heel28_min=det_walk_heel28_min,
+            det_walk_heel_asym=gm['det_heel_asym'],
+            det_walk_hdf=det_walk_hdf, det_walk_arm_corr=gm['det_arm_corr'],
+            det_walk_hand_lat=det_walk_hand_lat, det_walk_hand_lat_p95=det_walk_hand_lat_p95,
+            det_walk_arm_abd_span=det_walk_arm_abd_span, det_walk_sh_pitch_min=det_walk_sh_pitch_min,
+            det_walk_sh_twist=det_walk_sh_twist,
+            det_jog_flight=det_jog_flight, det_jog_elb=det_jog_elb, det_jog_hand_lat=det_jog_hand_lat,
+            det_roll_surv=det_roll_surv, det_roll_min_up=det_roll_min_up,
+            det_dac_score=score, per_profile=per_profile, raw_cur=raw_reset,
+        )
+
+    ring = BinaryDACRing(a.dagger_ring_size, dev)
+    opt = torch.optim.AdamW(trainable, lr=a.dagger_lr, weight_decay=1e-4)
+    log = (a.out / 'metrics.jsonl').open('a')
+    best_score = -999.0
+    total_steps = it = 0
+
+    backend.needs_reset.fill_(True)
+    raw_cur = backend.reset(all_idx)
+    _reset_local(all_idx, resample_cmd=True)
+
+    try:
+        while time.monotonic() - started < a.seconds and not (a.out / 'STOP').exists():
+            t0 = time.monotonic()
+            frac = min(1.0, (time.monotonic() - started) / max(1.0, a.seconds))
+            b_start, b_end = float(a.dagger_beta_start), float(a.dagger_beta_end)
+            if it < int(a.teacher_warmup_iters):
+                cur_beta[0] = 1.0
+            else:
+                eff_frac = min(1.0, max(0.0, (frac - 0.10) / 0.70))
+                cur_beta[0] = b_start + (b_end - b_start) * eff_frac
+            lr_cur = a.dagger_lr * (0.20 + 0.80 * 0.5 * (1.0 + math.cos(math.pi * frac)))
+            for pg in opt.param_groups:
+                pg['lr'] = lr_cur
+
+            policy.eval()
+            win_s = [0, 0]
+            for _ in range(a.steps):
+                sw = (backend.ticks >= cmd_switch_ticks) & (roll_seq_tick < 0)
+                if bool(sw.any()):
+                    sw_idx = torch.nonzero(sw, as_tuple=False).flatten()
+                    c_new = sample_axis_commands(len(sw_idx), rng, dev, roll_prob=roll_prob_eff)
+                    _assign_cmd_rows(sw_idx, c_new)
+                    cmd_switch_ticks[sw_idx] = backend.ticks[sw_idx] + torch.from_numpy(rng.integers(110, 190, size=len(sw_idx))).to(dev)
+                if roll_enabled and bool((roll_seq_tick >= 0).any()):
+                    in_r = roll_seq_tick >= 0
+                    trig_s = roll_seq_tick == 45
+                    rec_s = roll_seq_tick == 100
+                    done_w = roll_seq_tick >= 190
+                    if bool(trig_s.any()):
+                        ub_t, _, cq_t = policy.codec.encode_cmd4(torch.tensor([1.35, 0.0, 0.0, -0.23], device=dev).unsqueeze(0).expand(int(trig_s.sum()), -1))
+                        cmd4_tgt[trig_s] = torch.tensor([1.35, 0.0, 0.0, -0.23], device=dev)
+                        u_bin_cur[trig_s] = ub_t
+                        cmd4_q_cur[trig_s] = cq_t
+                    if bool(rec_s.any()):
+                        ub_r, _, cq_r = policy.codec.encode_cmd4(torch.tensor([1.05, 0.0, 0.0, 0.0], device=dev).unsqueeze(0).expand(int(rec_s.sum()), -1))
+                        cmd4_tgt[rec_s] = torch.tensor([1.05, 0.0, 0.0, 0.0], device=dev)
+                        u_bin_cur[rec_s] = ub_r
+                        cmd4_q_cur[rec_s] = cq_r
+                    ok_rec_d = (roll_seq_tick >= 80) & (backend.mechanics['pelvis_height'] >= 0.78) & (backend.mechanics['upright'] >= 0.84)
+                    roll_recov_streak.copy_(torch.where(ok_rec_d, roll_recov_streak + 1, torch.zeros_like(roll_recov_streak)))
+                    roll_grace_buf.copy_(((roll_seq_tick >= 45) & (roll_seq_tick < 100)) | ((roll_seq_tick >= 100) & (roll_seq_tick < 155) & (roll_recov_streak < 15)))
+                    roll_seq_tick[in_r] += 1
+                    if bool(done_w.any()):
+                        roll_seq_tick[done_w] = -1
+                        roll_recov_streak[done_w] = 0
+                        roll_grace_buf[done_w] = False
+                else:
+                    roll_grace_buf.zero_()
+
+                raw2314 = _raw2314(raw_cur)
+                jm = extract_warp_moment(wd, wp, nu=struct.nu, nv=struct.nv)
+                fc4 = _fc4()
+                with torch.no_grad():
+                    obs164, _, _ = compute_axis_obs(
+                        raw2314, qpos_live, qvel_live, indep_q_t, indep_d_t,
+                        q_def_t, half_rng_t, fc4, a_filt_t, cmd4_q_cur,
+                    )
+                    a_cmd = t_actor.mean_only(t_norm(obs164)).clamp(-1.0, 1.0)
+                    a_filt_t.copy_((1.0 - t_alpha) * a_filt_t + t_alpha * a_cmd)
+                    qd = actions_to_qdes(a_filt_t, q_def_t, pos_span_t, neg_span_t, jnt_lo_t, jnt_hi_t)
+                    targ_700 = mapper.pd_targets_to_actions(qpos_live, qvel_live, actlen_live, actvel_live, jm, qd).clamp(-1.0, 1.0)
+
+                    x_n = policy.normalize(raw_cur)
+                    d_f, nxt_mem = causal_delta_step(x_n, mem_state)
+                    mem_state.copy_(nxt_mem)
+                    pre_s, _, _ = policy.forward_pre_tanh(
+                        raw_cur, u_binary=u_bin_cur, optogenetic_clamp=True, x_norm=x_n, d_feat=d_f,
+                    )
+                    s_700 = torch.tanh(pre_s).clamp(-1.0, 1.0)
+
+                ok_add = (roll_grace_buf & (raw_cur[:, 0] > 0.06)) | ((raw_cur[:, 6] > 0.66) & (raw_cur[:, 0] > 0.50))
+                if bool(ok_add.any()):
+                    ring.add_batch(x_n[ok_add], d_f[ok_add], u_bin_cur[ok_add], targ_700[ok_add])
+                use_t = torch.as_tensor(world_use_teacher, device=dev, dtype=torch.bool).unsqueeze(-1)
+                exec_700 = torch.where(use_t, targ_700, s_700).clamp(-1.0, 1.0)
+                obs_nx, _, term, trunc = backend.step(exec_700)
+                total_steps += n
+
+                done_idx = torch.nonzero(term | trunc, as_tuple=False).flatten()
+                if len(done_idx):
+                    for i_d in done_idx.tolist():
+                        if not world_use_teacher[i_d]:
+                            win_s[0] += 1
+                            win_s[1] += int(not bool(term[i_d]))
+                    raw_cur = backend.reset(done_idx)
+                    if len(done_idx) != n:
+                        raw_cur = backend.observation
+                    _reset_local(done_idx, resample_cmd=True)
+                else:
+                    raw_cur = obs_nx
+
+            collect_s = max(1e-3, time.monotonic() - t0)
+            policy.train()
+            loss_sum = rmse_sum = cnt = 0
+            if ring.size >= max(256, a.dagger_batch // 4):
+                for _ in range(a.dagger_updates):
+                    xb, db, ub, yb = ring.sample(a.dagger_batch)
+                    pre_700, _, _ = policy.forward_pre_tanh(
+                        xb, u_binary=ub, optogenetic_clamp=True, x_norm=xb, d_feat=db,
+                    )
+                    pred_700 = torch.tanh(pre_700)
+                    err_act = (pred_700 - yb).square().mean()
+                    err_exc = (torch.sigmoid(5.0 * (pred_700 - 0.5)) - torch.sigmoid(5.0 * (yb - 0.5))).square().mean()
+                    pre_targ = torch.atanh((yb * 0.98).clamp(-0.98, 0.98))
+                    err_pre = F.smooth_l1_loss(pre_700, pre_targ)
+                    loss = err_act + 0.5 * err_exc + 0.05 * err_pre
+                    opt.zero_grad(set_to_none=True)
+                    loss.backward()
+                    nn.utils.clip_grad_norm_(trainable, 1.0)
+                    opt.step()
+                    loss_sum += float(loss.detach())
+                    rmse_sum += float(err_act.detach().sqrt())
+                    cnt += 1
+
+            if heartbeat is not None:
+                heartbeat.beat()
+            it += 1
+            is_last = (time.monotonic() - started >= a.seconds) or (a.out / 'STOP').exists()
+            det_m = {}
+            if it % 15 == 0 or is_last:
+                ev = _run_det_dac_eval(silence_hubs=False, restore_train=True)
+                raw_cur = ev.pop('raw_cur')
+                ev.pop('per_profile', None)
+                det_m = ev
+                if ev['det_dac_score'] > best_score and ev['det_surv'] >= 0.75:
+                    best_score = ev['det_dac_score']
+                    save_flywire_dac_checkpoint(policy, a.out / 'dac-best.pt', phase='dagger', iteration=it, steps=total_steps)
+
+            row = dict(
+                algo='flywire_dac_v1', iteration=it, steps=total_steps,
+                beta=round(cur_beta[0], 3), lr=round(lr_cur, 6),
+                decisions_per_s=round((a.steps * n) / collect_s, 1),
+                bc_loss=round(loss_sum / max(1, cnt), 5),
+                bc_rmse=round(rmse_sum / max(1, cnt), 5),
+                student_surv_rate=round(win_s[1] / win_s[0], 4) if win_s[0] > 0 else None,
+                **det_m,
+                ring_size=ring.size, wall=round(time.monotonic() - started, 1),
+            )
+            log.write(json.dumps(row) + '\n'); log.flush()
+            print(json.dumps(row), flush=True)
+
+        final_p = a.out / 'dac-final.pt'
+        save_flywire_dac_checkpoint(policy, final_p, phase='dagger', iteration=it, steps=total_steps)
+        del ring
+        torch.cuda.empty_cache()
+
+        # Run full binary-stimulation benchmark + causal silence_hubs=True ablation on best checkpoint
+        best_p = a.out / 'dac-best.pt'
+        eval_ckpt = best_p if best_p.exists() else final_p
+        ck_ev = torch.load(eval_ckpt, map_location='cpu', weights_only=False)
+        policy.load_state_dict(ck_ev['state_dict'], strict=True)
+        ev_normal = _run_det_dac_eval(silence_hubs=False, n_ticks=350, eval_start_tick=60, restore_train=False)
+        ev_normal.pop('raw_cur', None)
+        ev_silenced = _run_det_dac_eval(silence_hubs=True, n_ticks=350, eval_start_tick=60, restore_train=False)
+        ev_silenced.pop('raw_cur', None)
+        report = dict(ckpt=str(eval_ckpt), normal_binary_dac=ev_normal, silence_hubs_ablation=ev_silenced)
+        (a.out / 'eval_dac_s5.json').write_text(json.dumps(report, indent=2))
+        print(f'[DAC Eval Summary] normal={ev_normal["det_surv"]:.3f} (err_fwd={ev_normal["err_fwd"]:.3f}, err_lat={ev_normal["err_lat"]:.3f}, err_yaw={ev_normal["err_yaw"]:.3f}, err_h={ev_normal["err_h"]:.3f}) | silence_hubs={ev_silenced["det_surv"]:.3f} (err_fwd={ev_silenced["err_fwd"]:.3f}, err_yaw={ev_silenced["err_yaw"]:.3f}, err_h={ev_silenced["err_h"]:.3f})', flush=True)
+    finally:
+        if heartbeat is not None:
+            heartbeat.close()
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--device', default='cuda:0')
+    p.add_argument('--cloud-unthrottled', action='store_true')
+    p.add_argument('--teacher-ckpt', type=Path, required=True)
+    p.add_argument('--ref-ckpt', type=Path, required=True)
+    p.add_argument('--templates-npz', type=Path, required=True)
+    p.add_argument('--omni-clips-npz', type=Path, default=None)
+    p.add_argument('--dac-config', type=Path, default=DEFAULT_DAC_CONFIG)
+    p.add_argument('--connectome-path', type=Path, default=None)
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--worlds', type=int, default=512)
+    p.add_argument('--steps', type=int, default=64)
+    p.add_argument('--horizon', type=int, default=750)
+    p.add_argument('--push-prob', type=float, default=0.30)
+    p.add_argument('--resume', type=Path, default=None)
+    p.add_argument('--enable-roll', action='store_true')
+    p.add_argument('--roll-prob', type=float, default=0.14)
+    p.add_argument('--mapper-iters', type=int, default=15)
+    p.add_argument('--seconds', type=float, default=1800.0)
+    p.add_argument('--dagger-ring-size', type=int, default=160_000)
+    p.add_argument('--dagger-updates', type=int, default=32)
+    p.add_argument('--dagger-batch', type=int, default=1024)
+    p.add_argument('--dagger-lr', type=float, default=1.0e-3)
+    p.add_argument('--dagger-beta-start', type=float, default=0.85)
+    p.add_argument('--dagger-beta-end', type=float, default=0.15)
+    p.add_argument('--teacher-warmup-iters', type=int, default=8)
+    p.add_argument('--pause-ms', type=float, default=9.0)
+    p.add_argument('--substep-pause-ms', type=float, default=3.5)
+    p.add_argument('--warp-limit', type=float, default=4.2e9)
+    p.add_argument('--threads', type=int, default=4)
+    p.add_argument('--seed', type=int, default=20261217)
+    return p.parse_args()
+
+
+def main():
+    a = parse_args()
+    _train_dac_main(a)
+
+
+if __name__ == '__main__':
+    main()

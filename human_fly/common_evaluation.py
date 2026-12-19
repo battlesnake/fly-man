@@ -61,6 +61,74 @@ def should_continue(tick, first_fall_tick, horizon=HORIZON):
     return tick < (horizon if first_fall_tick is None else first_fall_tick + FALL_TAIL)
 
 
+class RollTolerantFallTracker:
+    """Opt-in fall detector with a bounded recovery grace window for deliberate roll maneuvers."""
+
+    def __init__(
+        self,
+        *,
+        roll_grace_s: float = 0.0,
+        pelvis_fall_z: float = 0.40,
+        recover_pelvis_z: float = 0.72,
+        recover_upright: float = 0.75,
+        recover_hold_ticks: int = 15,
+        dt: float = DT,
+    ):
+        self.roll_grace_s = float(roll_grace_s)
+        self.pelvis_fall_z = float(pelvis_fall_z)
+        self.recover_pelvis_z = float(recover_pelvis_z)
+        self.recover_upright = float(recover_upright)
+        self.recover_hold_ticks = max(1, int(recover_hold_ticks))
+        self.dt = float(dt)
+        self.first_failure: float | None = None
+        self._grace_start_time: float | None = None
+        self._recovered_ticks: int = 0
+
+    def update(
+        self,
+        *,
+        sim_time: float,
+        pelvis_z: float,
+        upright: float,
+        monitor_failure: bool = False,
+        in_roll_zone: bool = False,
+    ) -> float | None:
+        """Advance fall state by one control tick and return `first_failure` if latched."""
+        if self.first_failure is not None:
+            return self.first_failure
+
+        fall_trigger = bool(monitor_failure or (float(pelvis_z) < self.pelvis_fall_z))
+        if self.roll_grace_s <= 0.0 or (not in_roll_zone and self._grace_start_time is None):
+            if fall_trigger:
+                self.first_failure = float(sim_time)
+            return self.first_failure
+
+        if self._grace_start_time is None:
+            if fall_trigger:
+                self._grace_start_time = float(sim_time)
+                self._recovered_ticks = 0
+            return None
+
+        if float(pelvis_z) >= self.recover_pelvis_z and float(upright) >= self.recover_upright:
+            self._recovered_ticks += 1
+            if self._recovered_ticks >= self.recover_hold_ticks:
+                self._grace_start_time = None
+                self._recovered_ticks = 0
+                return None
+        else:
+            self._recovered_ticks = 0
+
+        if (float(sim_time) - self._grace_start_time) >= self.roll_grace_s - 1e-9:
+            self.first_failure = self._grace_start_time
+        return self.first_failure
+
+    def finalize(self) -> float | None:
+        """Latch a fall if the rollout ended while still mid-unrecovered roll."""
+        if self.first_failure is None and self._grace_start_time is not None:
+            self.first_failure = self._grace_start_time
+        return self.first_failure
+
+
 def failure_outcome(fall, invalid, observed, horizon=30.):
     events = [(min(float(t), horizon), kind) for t, kind in ((fall, 'physical_fall'), (invalid, 'invalid'))
               if t is not None and t <= horizon+1e-8]

@@ -1,5 +1,36 @@
 # Human Fly working instructions
 
+## Cloud GPU & No-Colab Policy — 30 November 2026, 00:59 Europe/Tallinn
+
+At 00:38 and 00:59 the user instructed:
+- **STRICT ACCOUNT BOUNDARY: NEVER use the work (`fastest.ee` / `mark@fastest.ee` / `fastest-ee*` / `019D4C-FEE06C-3C4270`) GCP account, projects, or credits.** `human-fly` is strictly a personal side-project; use **ONLY** the user's personal Google account (with the Google AI Ultra subscription).
+- **NO Google Colab usage in this project** (`google-colab-cli` uninstalled; respect Colab's interactive-only Terms of Service strictly).
+- **GCP Compute Engine GPU VMs authorised ONLY on the personal Google Cloud Developer Program account/credits:**
+  - Default to **NVIDIA L4** (`g2-standard-*`, Spot preferred) for most unthrottled Cloud GPU work (`--cloud-unthrottled`, `use_cuda_graph=True` allowed ONLY on non-WSL2 Linux datacenter VMs).
+  - Reserve **NVIDIA A100** (`a2-highgpu-1g`) strictly for high-confidence runs where we are very confident we will learn something useful or achieve a major breakthrough.
+  - Always set a hard auto-shutdown deadman timer on every Cloud VM and explicitly stop/delete VMs immediately when a run finishes so zero idle GPU billing ever occurs.
+
+## Daytime Gentle GPU authorised — 28 November 2026, 13:13 Europe/Tallinn
+
+At 13:13 the user wrote: "If you can run desktop-safe now, then continue :) Good job :) Also consider if there are better approaches we could take too."
+Daytime and overnight GPU work are authorised **strictly under the Mandatory Desktop-Safe Gentle GPU rules below** (`use_cuda_graph=False` always, `GentleGpuPacer` keeping `/dev/dxg` sync duty `<= 25–35%` with `>= 3.5 ms` mid-step and `>= 8–9 ms` post-step/minibatch host sleeps after `wp.synchronize()` + `torch.cuda.synchronize()`, `worlds <= 256`, `minibatch <= 256`, `train_bc batch <= 1024`, whole-device VRAM `< 4.5 GB`, `WddmStallError` circuit-breaker active, and bounded job timeouts). If any desktop stutter or stall ever appears, halt GPU jobs immediately.
+
+## Gentle GPU re-authorised — 28 November 2026, 03:20 Europe/Tallinn
+
+At 03:20 the user wrote: "Continue working on GPU if you can, but in a way that won't lock up the rest of the desktop."
+(Context provided at 02:46: Ryzen 9 9950X3D Radeon iGPU drives the monitor, but WSL2 `/dev/dxg` VMBus DPCs + `dwm.exe`/WSLg cross-adapter locks freeze the desktop if the RTX 5080 receives long non-preemptible WDDM packets.)
+**Mandatory desktop-safe GPU rules for all Human Fly GPU runs:**
+1. **NEVER use CUDA graph capture** (`use_cuda_graph=False` always).
+2. **Use `GentleGpuPacer` (`human_fly/gentle_gpu.py`)** on every GPU loop: split Warp 20 ms decisions into 5-substep micro-bursts (`< 1.5–2 ms` each) with full `wp.synchronize()` + `torch.cuda.synchronize()` + host `time.sleep` (`>= 3 ms` mid-step, `>= 8 ms` post-step and post-minibatch) so `/dev/dxg` VMBus drains completely over 100 times/s (`<= 35%` GPU duty cycle).
+3. Keep batch/world sizes modest (`worlds <= 256`, `minibatch <= 256` in Warp PPO/DAPG; `batch <= 1024` with synchronized `8 ms` yield per step in `train_bc`), VRAM `< 4.5 GB`, and keep the `WddmStallError` circuit-breaker enabled so any driver stall aborts before desktop lockup.
+
+## GPU HOLD — 28 November 2026, 02:14 Europe/Tallinn (superseded at 03:20 by Gentle GPU rules above)
+
+At 02:13 the user wrote via SSH: "nice progrss. halt jt now, desktop became unresponsive. im sending this via ssh."
+All Human Fly jobs (`hf-dapg-run1b` and `hf-sweep-biomech-v2`) were immediately killed (`aira confine --kill ... --steal`).
+**NO GPU WORK (even inside 01:00–08:00) until the user explicitly re-authorises it.**
+Root cause note: `WarpFastBackend` used `wp.ScopedCapture` / `wp.capture_launch` to fuse 10 `mjw.step` physics substeps + kinematic refresh (~400 kernels) into a single monolithic CUDA graph launched 64 times per rollout (~4,255 decisions/s), submitting long non-preemptible WDDM command buffers that starved the Windows desktop compositor (`dwm.exe`). Do **not** use CUDA graph capture (`use_cuda_graph=True`) on this WSL2/WDDM host, and launch nothing until the user gives an all-clear.
+
 ## Daytime GPU trial authorised — 27 November 2026, ~10:30
 
 The user wrote: "Try running GPU during the day too, I changed some bios settings so it might not be problematic any more".

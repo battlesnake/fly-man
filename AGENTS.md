@@ -3,7 +3,7 @@
 ## Cloud GPU & No-Colab Policy — 30 November 2026, 00:59 Europe/Tallinn
 
 At 00:38 and 00:59 the user instructed:
-- **STRICT ACCOUNT BOUNDARY: NEVER use the work (`fastest.ee` / `mark@fastest.ee` / `fastest-ee*` / `019D4C-FEE06C-3C4270`) GCP account, projects, or credits.** `human-fly` is strictly a personal side-project; use **ONLY** the user's personal Google account (with the Google AI Ultra subscription).
+- **STRICT ACCOUNT BOUNDARY: NEVER use the work (`fastest.ee`) GCP account, projects, or credits.** `human-fly` is strictly a personal side-project; use **ONLY** the user's personal Google account (with the Google AI Ultra subscription).
 - **NO Google Colab usage in this project** (`google-colab-cli` uninstalled; respect Colab's interactive-only Terms of Service strictly).
 - **GCP Compute Engine GPU VMs authorised ONLY on the personal Google Cloud Developer Program account/credits:**
   - Default to **NVIDIA L4** (`g2-standard-*`, Spot preferred) for most unthrottled Cloud GPU work (`--cloud-unthrottled`, `use_cuda_graph=True` allowed ONLY on non-WSL2 Linux datacenter VMs).

@@ -53,7 +53,7 @@ Generate the review page after recording:
 python -m human_fly.review
 ```
 
-Open [the local review](../artifacts/review/index.html). It contains six videos,
+Open the local review (`artifacts/review/index.html`). It contains six videos,
 including the observed failure and reference/passive comparisons. Select videos
 and use the shared play/pause/speed controls. The tracking plot and telemetry
 follow displayed frame time. The page works directly from disk and requires no

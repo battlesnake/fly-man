@@ -46,7 +46,7 @@ The 9 November overnight batch is **closed at08:16 Tallinn time**. Both owned AI
 sections are empty, no Human Fly worker service is running, and the GPU compute
 process list is empty. Nothing needed stopping or a new checkpoint. No new
 experiment launched; existing daytime permissions remain unchanged.
-[Closeout receipt](../artifacts/runtime/overnight-closeout-20261109.json).
+Closeout receipt (`artifacts/runtime/overnight-closeout-20261109.json`).
 
 ## Current GPU backend work
 
@@ -63,9 +63,9 @@ All other observations and mechanics retained the original 2e-5 absolute/relativ
 tolerance; commands and integration state were exact. The length budget is an
 explicit engineering approximation, not proof that controllers are insensitive to
 it. These reference poses are not physically qualified movement skills.
-[Attribution](../artifacts/verification/warp-tendon-attribution-20261109/review.json),
+Attribution (`artifacts/verification/warp-tendon-attribution-20261109/review.json`),
 [new precision contract](../ops/warp-feature-precision-20261109.md),
-[verified result](../artifacts/verification/warp-feature-precision-20261109/verified.json).
+verified result (`artifacts/verification/warp-feature-precision-20261109/verified.json`).
 
 The **resident task backend is implemented and CPU tested**. It composes current
 observations/mechanics, the existing task reward, physical-fall sampling, explicit
@@ -74,7 +74,7 @@ CPU tests passed; three affected fall regressions were rerun after adding invali
 contact-owner refusal. Tests cover final-state bootstrap before reset, native fall
 dwell timing, independent resets, and latched partial failures with physical-work
 counters. No physical simulation or learned inference occurred in these tests.
-[CPU receipt](../artifacts/verification/warp-task-backend-20261109/verified.json).
+CPU receipt (`artifacts/verification/warp-task-backend-20261109/verified.json`).
 
 **Actual four-world collector integration passed.** It completed exactly120 GPU
 substeps with constant muscle controls. Independent horizons produced the expected
@@ -83,7 +83,7 @@ fields and final episode identities all passed. No unexpected fall or numerical
 fault. The three-decision collector portion took1.660s; total admitted job12.059s,
 host peak2.175GB and device peak0.785GB. This tiny setup is not a sustained
 throughput estimate. No teacher, learned inference or optimizer ran.
-[Verified result](../artifacts/verification/warp-task-backend-20261109/gpu/verified.json).
+Verified result (`artifacts/verification/warp-task-backend-20261109/gpu/verified.json`).
 Both owned AIRA running/queued sections and the GPU compute-process query are empty
 at closeout. Actual retained checkpoint and manifest hashes match.
 
@@ -125,19 +125,19 @@ AIRA exit 0/normal and systemd inactive/success are confirmed. Checkpoint counte
 optimizer/RNG, all ten full reports, sources and retained pins passed the final
 audit. The final plot was generated once from disjoint saved reports and visually
 inspected: all five full-pass points, six sources and four conditions are present.
-[Final analysis and plot](../artifacts/analysis/imitation-losses-20261108/through-262144/report.json).
-[Final verification](../artifacts/runtime/imitation-optimization-segment2-20261108/exit-verified.json). No GPU, teacher queries or native decisions.
+Final analysis and plot (`artifacts/analysis/imitation-losses-20261108/through-262144/report.json`).
+Final verification (`artifacts/runtime/imitation-optimization-segment2-20261108/exit-verified.json`). No GPU, teacher queries or native decisions.
 Segment 2 cost: 9,185.499 s admitted wall and 4,238.707 s CPU, 2.14749 GB cgroup
 peak. Both segments total 34,380.343 s admitted wall and 16,166.923 s CPU; these
 are sums of actual execution receipts, excluding queue waits and separate audits.
-[Endpoint result](../artifacts/repertoire/imitation-optimization-20261108/segment2/result.json).
+Endpoint result (`artifacts/repertoire/imitation-optimization-20261108/segment2/result.json`).
 
 Historical segment 1 deadline: service inactive/success and AIRAexit0/normal. Checkpoint hash,
 optimizer counters, RNG presence, finite tensors, completeddiagnostics, source/
 pause/split identities and both retainedpins verified. Parent checkpoint SHA
 `6ba39e4f5d7af2ca3d6877174d7a3da57b72ddaa015e1122fd0cc657cc226daa`.
 Its verified continuation completed the same endpoint in segment 2; no model selection or physical promotion.
-[Exit verification](../artifacts/runtime/imitation-optimization-20261108/exit-verified.json).
+Exit verification (`artifacts/runtime/imitation-optimization-20261108/exit-verified.json`).
 Parent cost:25,194.844s admittedwall,11,928.215CPU seconds,2.14749GB cgrouppeak.
 Checkpoint audit:2.444s CPU-only execution,406MBpeak,zero inference/optimizer/physics.
 
@@ -146,7 +146,7 @@ repeated `--input` arguments. Three synthetic CPU tests passed: exact provenance
 without copying, missing/duplicate refusal, and changed-identity/count refusal.
 No continuation, loss evaluation, plotting or GPU work was launched by these tests.
 The fixed fit is now complete; it must not be extended or resumed.
-[Reporting checks](../artifacts/verification/imitation-summary-segments-20261108/report.json).
+Reporting checks (`artifacts/verification/imitation-summary-segments-20261108/report.json`).
 
 Both segment alarms are satisfied by fixed-endpoint completion. No segment 3.
 Preserve both output trees and the normal-deadline provenance from segment 1.
@@ -157,7 +157,7 @@ clear only reset worlds' memory, and propagate invalid/partial reset failures.
 These CPU checks did not qualify a GPU backend. The9November small resident GPU
 collector/reset checks above now pass; the recurrent critic remains unfinished.
 No physics, model inference or optimizer work occurred in these CPU checks.
-[Evidence](../artifacts/verification/batched-transition-20261108/report.json).
+Evidence (`artifacts/verification/batched-transition-20261108/report.json`).
 
 The rollout collector now composes those boundaries with policy-time snapshots,
 per-world episode/memory state, GAE and an explicit retained-buffer memory budget.
@@ -166,7 +166,7 @@ terminal/timeout returns, pre-step memory refusal and failure propagation. No ne
 physics, learned inference, optimizer or GPU work in those CPU tests. The GPU
 backend later passed the small9November check above; recurrent critic, sequence
 optimizer and full simulator/RNG disk restore remain pending.
-[Collector evidence](../artifacts/verification/batched-collector-20261108/report.json).
+Collector evidence (`artifacts/verification/batched-collector-20261108/report.json`).
 The CPU tests alone granted no GPU admission; later GPU evidence is listed above.
 
 Resident selective-reset bookkeeping now has four passing synthetic CPU checks:
@@ -176,7 +176,7 @@ Execution2.719s,406MB peak, normal AIRA/outer exit0. The installed Warp reset so
 was inspected; at that stage actual Warp isolation was pending. The9November
 resident reset check above subsequently passed. Daytime GPU pacing remains
 unqualified for the new path. No physics, inference or optimizer work in these CPU tests.
-[Reset evidence](../artifacts/verification/batched-reset-20261108/report.json).
+Reset evidence (`artifacts/verification/batched-reset-20261108/report.json`).
 Fit cgroup at15:58:0OOM events,0.301GB anonymous/1.781GB file cache; recent60s
 CPU/memory/I/O pressure14.1%/6.4%/5.4%. Declared resources remain unchanged.
 
@@ -196,7 +196,7 @@ then stopped; no unchanged retry or daytime production admission. These wall
 times are not measured device occupancy. The CLI monitor remained responsive,
 observed0.910GB peak and returned to0.359GB before normal cleanup. This does not
 resolve the separate Warp monitoring failure.
-[Probe review](../artifacts/verification/imitation-baseline-cuda-20261108/review.json).
+Probe review (`artifacts/verification/imitation-baseline-cuda-20261108/review.json`).
 
 Two saved-state CPU checks now verify batched COM/linear/angular momentum and
 upright/height measurements, without integration. The experimental Warp refresh
@@ -210,7 +210,7 @@ archived-source hashes matched. The new normalizer uses training rows only;
 14 episodes in the historical normalizer belong to this validation partition.
 Three split/leakage tests passed. This is prospective validation for a fresh fit,
 not a held-out score for historical models or evidence of improved balance.
-[Data and audit](../artifacts/analysis/imitation-split-20261108/verified.json).
+Data and audit (`artifacts/analysis/imitation-split-20261108/verified.json`).
 That split audit used no optimizer or GPU and ended with empty ownership. Subsequent
 preparation and the completed diagnostic are described above. The split-aware
 sampler and full-pass source/condition loss reporting are implemented.
@@ -224,13 +224,13 @@ after a failed reply. Four CPU tests passed.
 Batched native task terms, per-world episode boundaries and PPO GAE now pass four
 CPU tests against saved rows and analytical cases. This advances the collector's
 math without selecting a new learning objective or claiming GPU parity.
-[Eight-test evidence](../artifacts/verification/daytime-components-20261108/report.json).
+Eight-test evidence (`artifacts/verification/daytime-components-20261108/report.json`).
 
 The browser diagnostic located its stall inside WebGL2 context creation, after
 successful navigation and JavaScript. The targeted CPU/software launch-setting check
 passed all six checks with actual SwiftShader. Wide, glass and full-fall screenshots
 were inspected and accepted. This single pass does not establish the causal fix.
-That renderer job is complete. [Visual receipt](../artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json).
+That renderer job is complete. Visual receipt (`artifacts/verification/room-renderer-settings-20261108/pipeline-complete.json`).
 
 ## Active direction
 
@@ -270,7 +270,7 @@ supervision failure. Completed points remain useful measurements, but there is
 no complete scaling pass or production throughput claim. Resident inputs omit
 real observations, reward, termination and PPO updates. At 1,024 worlds, CPU
 observation building consumed 5.47 of 6.79 seconds, identifying a practical bottleneck.
-[Consolidated evidence and costs](../artifacts/verification/mjwarp-scaling-summary-20261108.json).
+Consolidated evidence and costs (`artifacts/verification/mjwarp-scaling-summary-20261108.json`).
 
 Observed device peak across attempts was 2.53 GB; host peak was 3.27 GB under a
 4 GiB reservation. There are 648,016 recorded GPU physical substeps, plus up to
@@ -288,7 +288,7 @@ regressions and a 45-second dense-MLP/256 MB load check: 169 samples, maximum ga
 **That dense-load result did not generalize to Warp.** The next 1,024-world Warp
 attempt also exceeded the three-second response deadline and stopped safely.
 Its 22.083-second admitted job used 1.73 GB host and at most 2.33 GB observed device
-memory. [Preserved failure](../artifacts/verification/mjwarp-scaling-nvml-20261108/failure-audit.json).
+memory. Preserved failure (`artifacts/verification/mjwarp-scaling-nvml-20261108/failure-audit.json`).
 The driver or scheduling cause remains unestablished. Both monitors fail closed.
 The default CLI and daytime behavior remain unchanged; opt-in NVML is experimental
 and is not admitted for long Warp training. No further unchanged retry is queued.
@@ -304,7 +304,7 @@ Batched physical tensor features in `human_fly/warp_observations.py` passed thre
 CPU checks against saved native states: parity within 2e-5, unchanged inputs and
 exact commands, no world mixing, and refusal of the old body. Cost: 5.404 seconds,
 778 MB peak; zero physics, inference or GPU use in those CPU checks. Subsequent
-small GPU feature and collector checks are recorded above. [Verification](../artifacts/verification/batched-observation-20261108/verified.json).
+small GPU feature and collector checks are recorded above. Verification (`artifacts/verification/batched-observation-20261108/verified.json`).
 
 The [manual kinematic room prototype](../web/game/index.html) now has keyboard
 movement, solid glass, an open exit, RGB64 sensor, swatter, placeholder full fall

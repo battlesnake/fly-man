@@ -176,18 +176,18 @@ mass scaling, invalid parameters, orbital momentum and segment cancellation.
 integration states and recomputes kinematics and velocities without physics
 stepping, policy inference or contact-force recomputation.
 
-The [audit report](../artifacts/biomechanics/centroidal-20261101/report.json) covers
+The audit report (`artifacts/biomechanics/centroidal-20261101/report.json`) covers
 **2,546 pre-fall frames in five selected recordings**, all existing seed 111
 development cases. Model/asset versions and source hashes are checked. Independent
 segment sums agree with native MuJoCo whole-body COM, linear momentum and angular
 momentum to within **1.8e-13 in their respective units**. Model mass is 60.2193 kg.
 This validates the decomposition, not the recovery objective or the body model.
 
-- [Matched momentum plot](../artifacts/biomechanics/centroidal-20261101/matched-momentum.png):
+- Matched momentum plot (`artifacts/biomechanics/centroidal-20261101/matched-momentum.png`):
   full feedback completes the selected 16 s gentle-push trial. Replaying calm
   upper-body or arm commands produces falls at 7.04 s and 9.72 s, with substantial
   momentum growth. These are existing physical runs, not new learning results.
-- [Segment contribution plot](../artifacts/biomechanics/centroidal-20261101/segment-momentum.png):
+- Segment contribution plot (`artifacts/biomechanics/centroidal-20261101/segment-momentum.png`):
   in this full-feedback walk, arm angular-momentum RMS about world X/Y/Z is
   approximately **0.327/0.240/0.547 kg m²/s**, compared with whole-body
   **1.263/4.218/0.494 kg m²/s**. The arms contribute visibly to yaw cancellation;
@@ -239,7 +239,7 @@ implemented but has not passed physical learning gates.
 
 ## Aligned native measurements and learning pilot, 1 November late evening
 
-The [new verification](../artifacts/biomechanics/aligned-measurements-20261101/report.json)
+The new verification (`artifacts/biomechanics/aligned-measurements-20261101/report.json`)
 isolates the lag on a training start: legacy COM velocity and angular momentum
 match the state immediately before the final 2 ms physics substep. Current
 integration state is later. `AlignedBalanceSampler` copies native `MjData`, keeps
@@ -364,8 +364,8 @@ do not infer an arm-specific mechanism from whole-body momentum alone. This
 human result does not establish that the present simulated controller can do it.
 
 Two new plots use the native, aligned recordings directly:
-[equal-impulse lateral pulses](../artifacts/biomechanics/impulse-mechanics-20261101/lateral-equal-impulse.png)
-and [short/sustained back pushes](../artifacts/biomechanics/impulse-mechanics-20261101/back-short-and-sustained.png).
+equal-impulse lateral pulses (`artifacts/biomechanics/impulse-mechanics-20261101/lateral-equal-impulse.png`)
+and short/sustained back pushes (`artifacts/biomechanics/impulse-mechanics-20261101/back-short-and-sustained.png`).
 They show applied force, current COM velocity, net/regional angular momentum,
 last-solver foot loads and orientation/height. The lateral examples both fall;
 the back examples are qualified teacher recoveries. These are explicitly human
@@ -493,7 +493,7 @@ while shared success 110 still recovers. Replaying calm torso/arm commands makes
 all three fall (2.58/3.34/3.30 s). Other muscles continue receiving live graph
 feedback, so changing upper-body motion also changes later leg feedback. These
 are closed-loop interventions, not an isolated measure of arm angular momentum.
-See the [complete mechanics review](../artifacts/impact-mechanics-review-20261102/index.html).
+See the complete mechanics review (`artifacts/impact-mechanics-review-20261102/index.html`).
 
 The first qualified post-push landing at start 113 is 20 ms earlier than its
 matched calm landing and its foot-minus-COM forward placement is 3.30 cm farther
@@ -631,8 +631,8 @@ including an independent exact zero repeat, completed with no falls or invalid
 states. The corrections change toe clearance, relative placement and whole-body
 momentum. Their signs and magnitudes depend on state and elapsed time; a toe
 raised at .20 s can be lower at .40 s. A near-zero endpoint height difference can
-also occur after both feet have landed. See the [response plots](../artifacts/verification/coordinate-authority-20261104/index.html)
-and [complete short traces](../artifacts/verification/coordinate-authority-20261104/contact-review/index.html).
+also occur after both feet have landed. See the response plots (`artifacts/verification/coordinate-authority-20261104/index.html`)
+and complete short traces (`artifacts/verification/coordinate-authority-20261104/contact-review/index.html`).
 
 At the existing 10%-body-weight / 80 ms sustained-load threshold, 112 intervention/
 zero pairs have a first loading bout observed in both short windows. Eight begin

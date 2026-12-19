@@ -1,6 +1,6 @@
 # Three.js recorded-run viewer
 
-The [privileged teacher baseline gallery](../artifacts/review/common-teacher-20261106-recovered-1/viewer/index.html)
+The privileged teacher baseline gallery (`artifacts/review/common-teacher-20261106-recovered-1/viewer/index.html`)
 adds 40 matched clips from ten selected physical cases, alongside all-case outcome
 plots. It pairs the reference-fed teacher with the first declared 160k-row student
 seed, including successes, full falls and separate teacher-coordinate failures.
@@ -12,11 +12,11 @@ Current matched phase-free comparisons (6 November):
 
 | Teacher rows | Seed 61106111 | Seed 61106112 | Seed 61106113 |
 | ---: | --- | --- | --- |
-| 16,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/16000-61106113/index.html) |
-| 160,000 | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/comparisons/160000-61106113/index.html) |
-| 1,600,000 | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106111/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106112/index.html) | [Replays](../artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106113/index.html) |
+| 16,000 | `artifacts/repertoire/common-students-20261106/comparisons/16000-61106111/index.html` | `artifacts/repertoire/common-students-20261106/comparisons/16000-61106112/index.html` | `artifacts/repertoire/common-students-20261106/comparisons/16000-61106113/index.html` |
+| 160,000 | `artifacts/repertoire/common-students-20261106/comparisons/160000-61106111-v2/index.html` | `artifacts/repertoire/common-students-20261106/comparisons/160000-61106112/index.html` | `artifacts/repertoire/common-students-20261106/comparisons/160000-61106113/index.html` |
+| 1,600,000 | `artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106111/index.html` | `artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106112/index.html` | `artifacts/repertoire/common-students-20261106/large-dose/comparisons/1600000-61106113/index.html` |
 
-The [complete 27-model table](../artifacts/repertoire/common-students-20261106/comparisons/all-27/summary.md) keeps all three seeds and five conditions.
+The complete 27-model table (`artifacts/repertoire/common-students-20261106/comparisons/all-27/summary.md`) keeps all three seeds and five conditions.
 
 Each linked gallery contains 500-case-per-model outcome curves and 15 selected,
 matched full-fall replays for the graph, MLP and GRU. All linked galleries passed
@@ -32,8 +32,8 @@ inspect forces and complete fall tails. Earlier browser startup failures remain
 preserved. See [current status](status.md) and [progress](progress.md).
 
 **GPU physics comparison, 2 November:** the
-[eight paired replays](../artifacts/three-viewer-mjwarp-20261102/index.html) and
-[results page](../artifacts/mjwarp-review-20261102/index.html) compare unchanged
+eight paired replays (`artifacts/three-viewer-mjwarp-20261102/index.html`) and
+results page (`artifacts/mjwarp-review-20261102/index.html`) compare unchanged
 teacher/fly controllers across native and Warp physics. The standalone viewer
 contains 2,943 frames in 23.5 MB, including complete fall tails. GPU runs are
 labelled in the selector and subtitle; they restore recorded poses for display,
@@ -43,8 +43,8 @@ no external requests or JavaScript exceptions. No improved recovery is implied
 by a longer GPU survival time; native evaluation remains authoritative.
 
 **Recovery mechanics, 2 November:** open the
-[27-run viewer](../artifacts/three-viewer-recovery-v2-20261102/index.html) or its
-[complete results review](../artifacts/recovery-review-20261102/index.html).
+27-run viewer (`artifacts/three-viewer-recovery-v2-20261102/index.html`) or its
+complete results review (`artifacts/recovery-review-20261102/index.html`).
 It includes selected candidate gains and regressions, full falls, teacher rescues
 and matched calm controls. For aligned recordings, select momentum error, net
 angular momentum or signed arm/trunk/leg contributions in the chart menu. The
@@ -55,16 +55,16 @@ controller supplies muscle commands. These are recorded teacher interventions,
 not new fly recovery skills. All 27 runs and their chart values were browser-
 checked; the standalone file is 156.6 MB and may take a moment to open.
 
-The smaller [supervised balance-input viewer](../artifacts/three-viewer-supervised-balance-20261102/index.html)
+The smaller supervised balance-input viewer (`artifacts/three-viewer-supervised-balance-20261102/index.html`)
 contains four matched runs / 2,376 frames in 21.1 MB. It shows the largest tiny-push
 gain and the calm regression that rejected the frozen-gait fit, with complete
 recorded falls and the same momentum charts. Its
-[review table](../artifacts/supervised-balance-review-20261102/index.html) includes
+review table (`artifacts/supervised-balance-review-20261102/index.html`) includes
 all twelve trials. These selected gains do not establish strong-shove recovery.
 
 **Learning comparisons, 1 November:** open the
-[12-run viewer](../artifacts/three-viewer-learning-20261101/index.html) or
-[six synchronized videos](../artifacts/learning-review-20261101/index.html).
+12-run viewer (`artifacts/three-viewer-learning-20261101/index.html`) or
+six synchronized videos (`artifacts/learning-review-20261101/index.html`).
 The 38.0 MB standalone viewer retains 7,120 recorded frames. It includes matched
 small-push gains, back-shove and calm regressions, a survival without established
 recovery, the rejected 350k continuation, and an existing very-strong-shove fall.
@@ -75,8 +75,8 @@ rates. Browser checks verified all twelve geometries, cameras, playback and meas
 charts; all six native clips have zero recorded-state replay error and full falls.
 
 **New diagnostics, 1 November:** open the
-[five-run frozen-noise viewer](../artifacts/three-viewer-exploration-20261101/index.html)
-or [three matched videos](../artifacts/exploration-review-20261101/index.html).
+five-run frozen-noise viewer (`artifacts/three-viewer-exploration-20261101/index.html`)
+or three matched videos (`artifacts/exploration-review-20261101/index.html`).
 These are unchanged-controller comparisons, including a helpful noisy trial and
 a calm regression; they are not a new trained policy. The standalone viewer is
 22.4 MB and retains all 3,915 recorded frames. Selected falls include the full
@@ -92,8 +92,8 @@ to these straight-walk trials. Browser checks verified each readout, the moving
 time window, force markers and all existing camera/playback controls.
 
 **Retained-controller review, 31 October:** open the
-[17-run articulated viewer](../artifacts/three-viewer-qualified-20261031/index.html)
-or [seven synchronized videos](../artifacts/qualified-review-20261031/index.html).
+17-run articulated viewer (`artifacts/three-viewer-qualified-20261031/index.html`)
+or seven synchronized videos (`artifacts/qualified-review-20261031/index.html`).
 The viewer includes a 30-second six-pulse survivor, matched full/upper/arm feedback
 comparisons, and complete stronger-shove failures. It is a standalone 57.7 MB HTML
 file with the same fixed, chase and mouse-orbit controls. No server is needed.
@@ -102,16 +102,16 @@ See [progress](progress.md) for survival versus sustained recovery, and for the
 limits of the foot-contact examples. The **1 November collision-clearance/load
 audit** found that the previously highlighted 140 ms earlier contact does not
 meet the added load-bearing criteria; the next qualified landing is 20 ms later
-than calm. The [contact zoom](../artifacts/verification/recovery-steps-20261101/seed-111-contact-zoom.png)
+than calm. The contact zoom (`artifacts/verification/recovery-steps-20261101/seed-111-contact-zoom.png`)
 shows the recorded evidence. Do not read that earlier contact as an established
 quick recovery step. The historical descriptions
 below cover older exports, some of which use the rigid-upper-body model.
 
-The newer [balance viewer](../artifacts/three-viewer-balance/index.html) contains
+The newer balance viewer (`artifacts/three-viewer-balance/index.html`) contains
 all twenty original matched development diagnostics plus five training-pilot
 comparisons: both shoulders, forward/backward
 pushes, different durations, gentle wind, and natural continuations through falls.
-[Annotated videos](../artifacts/balance-review/index.html) include the full selected
+Annotated videos (`artifacts/balance-review/index.html`) include the full selected
 episodes and 1.5 seconds after detected ground-contact falls. Jump buttons mark
 pushes, the original tracking limit, and physical falls. Yellow arrows mark pushes;
 cyan arrows mark wind. Arrow tips show application points, with illustrative lengths.
@@ -119,7 +119,7 @@ See [forces and recording criteria](balance-disturbances.md).
 This expanded file is about 131 MB, with 11,427 recorded control-step frames;
 only the selected run and one cached run are decompressed at a time.
 
-Open [Walking lab](../artifacts/three-viewer/index.html) directly in a desktop
+Open Walking lab (`artifacts/three-viewer/index.html`) directly in a desktop
 browser. The standalone HTML contains the pinned Three.js bundle, geometry and
 recorded motion; it needs no server, installation or network connection. The file
 is about 65 MB because it includes all nine runs. Decoding is lazy per selected
@@ -171,10 +171,10 @@ most 9.03e-7 in their matrix/position components, below the documented 2e-6 boun
 Browser verification separately compares sampled transformed mesh vertices with
 MuJoCo's native world coordinates, using a 1e-5 m tolerance.
 
-The [export manifest](../artifacts/three-viewer/manifest.json) records source hashes,
+The export manifest (`artifacts/three-viewer/manifest.json`) records source hashes,
 asset pins, selected episodes and timings. The browser verification report and
 screenshots are saved alongside it. Existing MP4s remain accessible through
-[Videos & all results](../artifacts/review/index.html).
+Videos & all results (`artifacts/review/index.html`).
 
 ## Rebuild
 
@@ -216,8 +216,8 @@ Implementation references: [Three.js geometry](https://threejs.org/docs/pages/Bu
 
 ## Latest articulated-body review, 30 October
 
-Open [the whole-body viewer](../artifacts/three-viewer-fullbody-v2/index.html)
-directly in a browser, or [the seven-video comparison page](../artifacts/fullbody-review/index.html).
+Open the whole-body viewer (`artifacts/three-viewer-fullbody-v2/index.html`)
+directly in a browser, or the seven-video comparison page (`artifacts/fullbody-review/index.html`).
 There is no server dependency. The older rigid-body pages above are retained.
 
 The articulated export contains **35 runs and 20,708 recorded frames**, in a
@@ -245,7 +245,7 @@ still lacks enabled arm/hand floor collisions.
 
 ## Repeated-push preparation, 30 October afternoon
 
-Open [the repeated-push viewer](../artifacts/three-viewer-sequences-v2/index.html)
+Open the repeated-push viewer (`artifacts/three-viewer-sequences-v2/index.html`)
 directly in a browser: **11 runs / 2,666 frames / 16.5 MB**. The first two fly
 examples receive two differently timed pushes before falling; the next teacher
 example receives three. Remaining selections compare seed 100 across gentle,

@@ -4,7 +4,6 @@ import {drawSupportMap} from './support-map.js';
 import flyHeadAsset from './fly-head-mesh.json';
 
 const $=s=>document.querySelector(s);
-const data=JSON.parse($('#run-data').textContent);
 async function unpack(packed){
   const decoded=atob(packed.gzip), compressed=new Uint8Array(decoded.length);
   for(let i=0;i<decoded.length;i++)compressed[i]=decoded.charCodeAt(i);
@@ -14,7 +13,22 @@ async function unpack(packed){
   return Object.fromEntries(Object.entries(packed.fields).map(([key,field])=>[key,new (field.type==='u32'?Uint32Array:Float32Array)(buffer,field.offset,field.length)]));
 }
 
+async function loadRunPayload(entry){
+  if(entry.packed&&entry.telemetry)return;
+  if(!entry.data_url)throw new Error(`Missing data_url for ${entry.slug||'run'}`);
+  const resp=await fetch(entry.data_url);
+  if(!resp.ok)throw new Error(`Failed to fetch ${entry.data_url}: ${resp.status}`);
+  const buf=await resp.arrayBuffer(),u8=new Uint8Array(buf);
+  let text;
+  if(u8.length>=2&&u8[0]===0x1f&&u8[1]===0x8b){
+    const stream=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+    text=await new Response(stream).text();
+  }else{text=new TextDecoder().decode(u8)}
+  Object.assign(entry,JSON.parse(text));
+}
+
 async function main(){
+  const data=JSON.parse($('#run-data').textContent);
   const geometryData=await unpack(data.geometry.packed);
   const canvas=$('#viewport');
   const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:false});
@@ -489,8 +503,14 @@ async function main(){
   async function selectRun(index){
     const generation=++loadingGeneration;pause();$('#loading').hidden=false;$('#loading').textContent='Loading the recorded run…';
     const next=Number(index);
+    const entry=data.runs[next];
+    if(!entry.packed||!entry.telemetry){
+      $('#loading').textContent=`Loading ${entry.slug||'episode'}…`;
+      await loadRunPayload(entry);
+      if(generation!==loadingGeneration)return;
+    }
     let loaded=cache.get(next);
-    if(!loaded){loaded=await unpack(data.runs[next].packed);cache.set(next,loaded);if(cache.size>2)cache.delete([...cache.keys()].find(k=>k!==next))}
+    if(!loaded){loaded=await unpack(entry.packed);cache.set(next,loaded);if(cache.size>2)cache.delete([...cache.keys()].find(k=>k!==next))}
     if(generation!==loadingGeneration)return;
     selected=next;arrays=loaded;$('#run').value=selected;
     const r=run(),m=r.metrics;
@@ -596,7 +616,7 @@ async function main(){
     supportMap:()=>lastSupportMap,
     visibility(){updateAtmosphere();camera.updateMatrixWorld(true);const p=target(),depth=-p.clone().applyMatrix4(camera.matrixWorldInverse).z;return {ndc:p.project(camera).toArray(),fogFraction:THREE.MathUtils.clamp((depth-scene.fog.near)/(scene.fog.far-scene.fog.near),0,1)}},
     verifyFrame(index){seek(index);scene.updateMatrixWorld(true);const probe=run().probes.find(p=>p.frame===index);if(!probe)throw new Error('No probe for frame');return probe.vertices.map(p=>({expected:p.world,actual:objects[p.geom].localToWorld(new THREE.Vector3().fromArray(p.local)).toArray()}))},
-    probes:()=>run().probes.map(p=>p.frame),runs:()=>data.runs.map(r=>({label:r.label,frames:r.times.length,threshold:r.threshold_frame})),
+    probes:()=>run().probes.map(p=>p.frame),runs:()=>data.runs.map(r=>({label:r.label,frames:r.times?r.times.length:(r.frame_count||0),threshold:r.threshold_frame})),
     forceSample:()=>arrays.forces?{forces:[...arrays.forces.slice(frame*6,frame*6+6)],points:[...arrays.points.slice(frame*6,frame*6+6)]}:null,
     projectVertex(geom,local){scene.updateMatrixWorld(true);return objects[geom].localToWorld(new THREE.Vector3().fromArray(local)).toArray()}};
   function animate(now){requestAnimationFrame(animate);if(now-lastRender<1000/30)return;const elapsed=Math.min(.25,(now-lastTick)/1000);lastTick=now;

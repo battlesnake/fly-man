@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime
+import gzip
 import html
 import json
 import math
@@ -38,6 +39,23 @@ from human_fly.free_mocap import BODY
 from human_fly.measurements import AlignedBalanceSampler
 from human_fly.runtime import ROOT, ZONE
 from human_fly.stage0 import sha256
+
+
+def _sanitize_json(obj):
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, np.floating):
+        val = float(obj)
+        return val if math.isfinite(val) else None
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.ndarray):
+        return _sanitize_json(obj.tolist())
+    if isinstance(obj, dict):
+        return {k: _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_json(v) for v in obj]
+    return obj
 from human_fly.terrain_arena import (
     ARENA_BODY,
     LandmineController,
@@ -1040,8 +1058,25 @@ def main():
     if not args.skip_review:
         build_dac_review_html(args.review, args.output, runs, dac_cfg, args.eval_json, args.vision_eval_json)
 
+    lazy_runs = []
+    heavy_keys = ('times', 'telemetry', 'packed', 'probes', 'roller_poses')
+    for r in runs:
+        slug = r['slug']
+        heavy = {k: r[k] for k in heavy_keys if k in r}
+        ep_dir = args.output / 'episodes' / slug
+        ep_dir.mkdir(parents=True, exist_ok=True)
+        gz_bytes = gzip.compress(
+            json.dumps(_sanitize_json(heavy), separators=(',', ':'), allow_nan=False).encode('utf-8'),
+            compresslevel=6,
+        )
+        (ep_dir / 'run.json.gz').write_bytes(gz_bytes)
+        stub = {k: v for k, v in r.items() if k not in heavy_keys}
+        stub['frame_count'] = len(r['times'])
+        stub['data_url'] = f'episodes/{slug}/run.json.gz'
+        lazy_runs.append(stub)
+
     payload = dict(
-        geometry=geometry_data, runs=runs, three_version='0.180.0', body_variant='full', tendons_hidden=bool(args.hide_tendons),
+        geometry=geometry_data, runs=lazy_runs, three_version='0.180.0', body_variant='full', tendons_hidden=bool(args.hide_tendons),
     )
     template = (ROOT / 'web/viewer/index.html').read_text()
     template = template.replace(
@@ -1052,7 +1087,10 @@ def main():
     template = template.replace('<option value="load">Foot loads</option>', '<option value="load" selected>Foot loads</option>')
     template = template.replace('../review/index.html', html.escape(os.path.relpath(args.review, args.output), quote=True))
     bundle = (ROOT / 'web/viewer/dist/viewer.js').read_text()
-    page = template.replace('__RUN_DATA__', json.dumps(payload, separators=(',', ':')).replace('<', '\\u003c'))
+    page = template.replace(
+        '__RUN_DATA__',
+        json.dumps(_sanitize_json(payload), separators=(',', ':'), allow_nan=False).replace('<', '\\u003c'),
+    )
     page = page.replace('__VIEWER_BUNDLE__', bundle.replace('</script', '<\\/script'))
     (args.output / 'index.html').write_text(page)
     shutil.copy2(ROOT / 'web/viewer/node_modules/three/LICENSE', args.output / 'THREE-LICENSE.txt')

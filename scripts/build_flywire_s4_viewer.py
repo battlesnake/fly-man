@@ -11,6 +11,7 @@ import argparse
 from datetime import datetime
 import html
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -28,6 +29,23 @@ from human_fly.measurements import AlignedBalanceSampler
 from human_fly.mocap_learning import rate_command
 from human_fly.runtime import ROOT, ZONE
 from human_fly.stage0 import sha256
+
+
+def _sanitize_json(obj):
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, np.floating):
+        val = float(obj)
+        return val if math.isfinite(val) else None
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.ndarray):
+        return _sanitize_json(obj.tolist())
+    if isinstance(obj, dict):
+        return {k: _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_json(v) for v in obj]
+    return obj
 from scripts.build_bal4_viewer import record_viewer_episode
 from scripts.gpu_dapg import load_graph_student
 from scripts.train_standalone_teacher import _build_heavy_showcase_cases
@@ -576,7 +594,10 @@ def main():
         html.escape(os.path.relpath(args.review, args.output), quote=True),
     )
     bundle = (ROOT / 'web/viewer/dist/viewer.js').read_text()
-    page = template.replace('__RUN_DATA__', json.dumps(payload, separators=(',', ':')).replace('<', '\\u003c'))
+    page = template.replace(
+        '__RUN_DATA__',
+        json.dumps(_sanitize_json(payload), separators=(',', ':'), allow_nan=False).replace('<', '\\u003c'),
+    )
     page = page.replace('__VIEWER_BUNDLE__', bundle.replace('</script', '<\\/script'))
     (args.output / 'index.html').write_text(page)
     shutil.copy2(ROOT / 'web/viewer/node_modules/three/LICENSE', args.output / 'THREE-LICENSE.txt')

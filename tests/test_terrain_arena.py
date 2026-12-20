@@ -4,11 +4,13 @@ from __future__ import annotations
 import json
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import mujoco
 import numpy as np
 
 from human_fly.free_mocap import BODY, PREPARED, physical_state
+from human_fly.measurements import AlignedBalanceSampler
 from human_fly.terrain_arena import (
     ARENA_BODY,
     DEFAULT_MS_HUMAN_XML,
@@ -119,6 +121,31 @@ class TestTerrainArena(unittest.TestCase):
         self.assertIsNotNone(blast)
         self.assertGreater(float(blast[2]), 500.0)
         self.assertAlmostEqual(layout['landmines'][0]['triggered_time'], 1.24)
+
+    def test_arena_sampler_emits_strict_json(self) -> None:
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        floor_z = float(self.arena_model.geom_pos[self.arena_model.geom('floor').id, 2])
+        layout = transform_layout_to_world(
+            {
+                'steps': [{'x': 2.0, 'y': 0.0, 'z_top': 0.12}],
+                'banana_peels': [{'x': 1.0, 'y': 0.0}],
+                'landmines': [{'x': 3.5, 'y': 0.0}],
+                'rollers': [{'x': 5.0, 'y': 0.0}],
+            },
+            origin_xy=np.array([0.0, 0.0]),
+            origin_ch=1.0,
+            origin_sh=0.0,
+            floor_z=floor_z,
+        )
+        apply_arena_layout(self.arena_model, d, layout, floor_z=floor_z)
+        mujoco.mj_forward(self.arena_model, d)
+        sampler = AlignedBalanceSampler(
+            SimpleNamespace(model=self.arena_model, data=d, pelvis_id=self.arena_model.body('pelvis').id),
+        )
+        sample = sampler.sample(desired_velocity=(1.0, 0.0), include_contacts=True)
+        serialized = json.dumps(sample, allow_nan=False)
+        self.assertGreater(len(serialized), 100)
 
 
 if __name__ == '__main__':

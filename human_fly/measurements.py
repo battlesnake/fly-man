@@ -86,7 +86,12 @@ def ground_contacts(model, data, com, foot_bodies, solver_time):
         body = int(model.geom_bodyid[other])
         if body == 0:
             continue
+        body_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, body) or ''
+        if body_name.startswith('arena_'):
+            continue
         mujoco.mj_contactForce(model,data,index,local)
+        if not np.all(np.isfinite(local)):
+            continue
         sign = 1. if geom1 == floor else -1.
         rotation = contact.frame.reshape(3,3).T
         f = sign*(rotation@local[:3]); torque = sign*(rotation@local[3:])

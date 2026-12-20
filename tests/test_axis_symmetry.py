@@ -219,6 +219,147 @@ class TestAxisSymmetry(unittest.TestCase):
         h_roll = cmd4_to_hub_targets(cmd_roll)
         self.assertLess(float(h_roll[0, 3]), -0.89)
 
+    def test_summarize_bilateral_walk_metrics_catches_opposite_limps(self):
+        from human_fly.axis_symmetry import summarize_bilateral_walk_metrics
+
+        T, W = 50, 4
+        # Worlds 0,1 limp left (+com_lat, more L stance); Worlds 2,3 limp right (-com_lat, more R stance)
+        com_lat = torch.zeros((T, W), dtype=torch.float32)
+        com_lat[:, :2] = 0.03
+        com_lat[:, 2:] = -0.03
+        rst = torch.zeros((T, W), dtype=torch.bool)
+        lst = torch.zeros((T, W), dtype=torch.bool)
+        rst[:12, :2] = True
+        lst[12:48, :2] = True
+        lst[:12, 2:] = True
+        rst[12:48, 2:] = True
+        pz = torch.full((T, W), 0.91, dtype=torch.float32)
+        surv = torch.ones((W,), dtype=torch.bool)
+        bm = summarize_bilateral_walk_metrics(
+            [com_lat[t] for t in range(T)],
+            [rst[t] for t in range(T)],
+            [lst[t] for t in range(T)],
+            [pz[t] for t in range(T)],
+            surv,
+        )
+        self.assertGreater(bm['det_walk_ss_asym'], 0.15)
+        self.assertGreater(bm['det_walk_st_asym_pw'], 0.15)
+        self.assertGreater(bm['det_walk_com_asym_pw'], 0.15)
+        self.assertAlmostEqual(bm['det_walk_com_frac_l'], 0.5, places=3)
+
+    def test_symmetric_stand_qpos_and_raw2304_mirror_maps(self):
+        from human_fly.axis_symmetry import (
+            build_raw2304_act700_mirror_maps,
+            build_symmetric_stand_qpos,
+        )
+
+        q_maps = build_qpos_qvel_mirror_maps(self.model)
+        q_std, v_std = build_symmetric_stand_qpos(self.model, q_maps, floor_z=self.floor_z)
+        self.assertLess(float(np.max(np.abs(v_std))), 1e-9)
+        d_std = mujoco.MjData(self.model)
+        d_std.qpos[:] = q_std
+        mujoco.mj_forward(self.model, d_std)
+        pel_y = float(d_std.xpos[self.pelv_id, 1])
+        head_y = float(d_std.xpos[self.body_id['head_neck'], 1])
+        tr_pos = d_std.xpos[self.body_id['toes_r']]
+        tl_pos = d_std.xpos[self.body_id['toes_l']]
+        cr_pos = d_std.xpos[self.body_id['calcn_r']]
+        cl_pos = d_std.xpos[self.body_id['calcn_l']]
+        self.assertLess(abs(float(d_std.xmat[self.pelv_id, 6])), 1e-5)  # r20 ~ 0 level
+        self.assertLess(abs(head_y - pel_y), 1e-5)
+        self.assertLess(abs(float(tr_pos[1] + tl_pos[1])), 1e-5)
+        min_fz = min(float(tr_pos[2]), float(tl_pos[2]), float(cr_pos[2]), float(cl_pos[2]))
+        self.assertLess(abs((min_fz - self.floor_z) - 0.008), 1e-3)
+
+        rng = np.random.default_rng(77)
+        rm = build_raw2304_act700_mirror_maps(self.model, self.key_ids, q_maps=q_maps)
+        rp, rs = rm['raw2304_perm'], rm['raw2304_sign']
+        dp, ds = rm['d378_perm'], rm['d378_sign']
+        ap7 = rm['act700_perm']
+        self.assertEqual(np.max(np.abs(rp[rp] - np.arange(2304))), 0)
+        self.assertEqual(np.max(np.abs(rs[rp] * rs - 1.0)), 0.0)
+        self.assertEqual(np.max(np.abs(dp[dp] - np.arange(378))), 0)
+        self.assertEqual(np.max(np.abs(ds[dp] * ds - 1.0)), 0.0)
+        self.assertEqual(np.max(np.abs(ap7[ap7] - np.arange(700))), 0)
+
+        q0 = self.model.qpos0.copy()
+        q0[:3] = [0.15, -0.22, 0.93]
+        ax = np.array([0.1, -0.2, 0.8])
+        ax /= np.linalg.norm(ax)
+        dq = np.empty(4, dtype=np.float64)
+        mujoco.mju_axisAngle2Quat(dq, ax, 0.25)
+        mujoco.mju_mulQuat(q0[3:7], dq, q0[3:7])
+        for j_i, qa in enumerate(self.struct.indep_qpos_idx):
+            lo, hi = self.struct.jnt_lo[j_i], self.struct.jnt_hi[j_i]
+            q0[qa] = float(rng.uniform(0.5 * lo, 0.5 * hi))
+        v0 = rng.normal(0.0, 0.4, size=self.model.nv)
+        act0 = rng.uniform(0.02, 0.60, size=self.model.nu)
+        d0 = mujoco.MjData(self.model)
+        d0.qpos[:] = q0
+        d0.qvel[:] = v0
+        d0.act[:] = act0
+        mujoco.mj_step(self.model, d0)
+        q0, v0, act0 = d0.qpos.copy(), d0.qvel.copy(), d0.act.copy()
+
+        qm, vm = mirror_qpos_qvel(q0, v0, q_maps)
+        actm = act0[ap7]
+        d0f = mujoco.MjData(self.model)
+        d0f.qpos[:], d0f.qvel[:], d0f.act[:] = q0, v0, act0
+        mujoco.mj_forward(self.model, d0f)
+        dmf = mujoco.MjData(self.model)
+        dmf.qpos[:], dmf.qvel[:], dmf.act[:] = qm, vm, actm
+        mujoco.mj_forward(self.model, dmf)
+
+        def _phys(d):
+            vals = dict(
+                qpos=torch.from_numpy(d.qpos.astype(np.float32)).unsqueeze(0),
+                qvel=torch.from_numpy(d.qvel.astype(np.float32)).unsqueeze(0),
+                act=torch.from_numpy(d.act.astype(np.float32)).unsqueeze(0),
+                xpos=torch.from_numpy(d.xpos.astype(np.float32)).unsqueeze(0),
+                xmat=torch.from_numpy(d.xmat.reshape(self.model.nbody, 3, 3).astype(np.float32)).unsqueeze(0),
+                actuator_length=torch.from_numpy(d.actuator_length.astype(np.float32)).unsqueeze(0),
+                actuator_velocity=torch.from_numpy(d.actuator_velocity.astype(np.float32)).unsqueeze(0),
+            )
+            return physical_batch(vals, self.key_ids, self.pelv_id)[0].numpy()
+
+        p0 = _phys(d0f)
+        pm = _phys(dmf)
+        diff = np.abs(pm - p0[rp[:2289]] * rs[:2289])
+        # Exact < 1e-5 on all kinematics, root orientation/velocity, muscle activations [0:871], and landmarks [2271:2289]
+        self.assertLess(float(np.max(diff[:871])), 1e-5)
+        self.assertLess(float(np.max(diff[2271:2289])), 1e-5)
+        # Tendon lengths/velocities [871:2271]: almost all 700 pairs exact (< 1e-4), tiny XML path asymmetry on ~12 spine/forearm muscles
+        self.assertGreater(int((diff[871:1571] < 1e-4).sum()), 675)
+        self.assertLess(float(np.max(diff[871:2271])), 0.12)
+
+    def test_dac_u_mirror_lut(self):
+        from human_fly.flywire_dac_policy import BinaryDACCodec, DEFAULT_DAC_CONFIG, build_dac_u_mirror_lut, mirror_u_binary
+
+        dac_cfg = json.loads(DEFAULT_DAC_CONFIG.read_text())
+        codec = BinaryDACCodec(dac_cfg)
+        lut_lat, lut_turn = build_dac_u_mirror_lut(dac_cfg)
+        cmds = torch.tensor([
+            [1.05, 0.72, 0.85, -0.10],
+            [0.60, -0.45, -0.60, 0.02],
+            [1.80, 0.00, 0.00, 0.00],
+        ], dtype=torch.float32)
+        u, hq, _ = codec.encode_cmd4(cmds)
+        u_m = mirror_u_binary(u, lut_lat, lut_turn)
+        u_mm = mirror_u_binary(u_m, lut_lat, lut_turn)
+        self.assertTrue(torch.equal(u_m[:, 0:6], u[:, 0:6]))
+        self.assertTrue(torch.equal(u_m[:, 18:24], u[:, 18:24]))
+        self.assertTrue(torch.equal(u_m[2], u[2]))  # v_lat=0, v_turn=0 preserves exact 000000 codes
+        # Verify decoded hub values for mirrored lat/turn codes negate the original hub values within DAC quantization
+        for ax_idx, sl, tbl_nm in ((1, slice(6, 12), 'h_lat'), (2, slice(12, 18), 'h_turn')):
+            tbl = dac_cfg['axes'][tbl_nm]['dac_lookup_table']
+            b_to_v = {tuple(int(x) for x in r['bits']): float(r['hub_value']) for r in tbl}
+            for row_i in range(len(cmds)):
+                v0 = b_to_v[tuple(int(x) for x in u[row_i, sl].tolist())]
+                vm = b_to_v[tuple(int(x) for x in u_m[row_i, sl].tolist())]
+                vmm = b_to_v[tuple(int(x) for x in u_mm[row_i, sl].tolist())]
+                self.assertAlmostEqual(vm, -v0, delta=0.05)
+                self.assertAlmostEqual(vmm, v0, delta=0.05)
+
 
 if __name__ == '__main__':
     unittest.main()

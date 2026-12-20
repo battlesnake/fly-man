@@ -127,20 +127,43 @@ def eval_closed_loop_vision_scenarios(
     cases_json: Path,
     selection_report: Path,
     silence_hubs: bool = False,
+    include_roll: bool = False,
+    symmetric_stand: bool = False,
 ) -> dict[str, dict]:
     """Run all closed-loop 20 s MuJoCo scenarios strictly via autonomous 128-D vision."""
+    from human_fly.axis_symmetry import build_symmetric_stand_qpos
+    from human_fly.disturbances import FallMonitor
+    from types import SimpleNamespace
+    import mujoco
+
     torch.set_num_threads(1)
     sel_ids = {r['id'] for r in json.loads(selection_report.read_text())['rows']}
     calm0 = next(c for c in json.loads(cases_json.read_text())['cases'] if c['id'] in sel_ids and c['condition'] == 'calm')
     world = InitStateReviewWorld(init_states_npz)
     pelvis_id = int(world.model.body('pelvis').id)
     head_id = int(world.model.body('head_neck').id)
+    floor_z_v = float(world.model.geom_pos[world.model.geom('floor').id, 2])
+    stand_q, stand_v = build_symmetric_stand_qpos(world.model, floor_z=floor_z_v)
     results = {}
 
     for slug, sc in VISION_SCENARIO_SPECS.items():
+        if not include_roll and slug == 'vis-05-double-bar-roll':
+            continue
         case = dict(calm0)
         case['pulses'] = list(sc.get('pulses', []))
         world.set_case(case)
+        if symmetric_stand:
+            world.data.qpos[:] = stand_q
+            world.data.qvel[:] = stand_v
+            world.data.act[:] = 0.05
+            world.data.xfrc_applied[:] = 0.0
+            mujoco.mj_fwdPosition(world.model, world.data)
+            mujoco.mj_fwdVelocity(world.model, world.data)
+            world.rollout_start = float(world.data.time)
+            world.refresh()
+            world.monitor = FallMonitor(SimpleNamespace(model=world.model, data=world.view, pelvis_id=pelvis_id))
+            world.monitor.sample()
+            world.first_failure = None
 
         # Calm 40-tick (0.80 s) normal-walk pre-roll so autonomous vision scenarios start from settled stride
         u_pre, _, _ = policy.codec.encode_cmd4(torch.tensor([[1.05, 0.0, 0.0, 0.0]], dtype=torch.float32))
@@ -358,6 +381,8 @@ def _train_vision_main(a):
         cases_json=a.cases,
         selection_report=a.selection_report,
         silence_hubs=False,
+        include_roll=bool(a.include_roll),
+        symmetric_stand=False,
     )
     sil_res = eval_closed_loop_vision_scenarios(
         pol_cpu,
@@ -365,6 +390,8 @@ def _train_vision_main(a):
         cases_json=a.cases,
         selection_report=a.selection_report,
         silence_hubs=True,
+        include_roll=bool(a.include_roll),
+        symmetric_stand=False,
     )
     eval_report = dict(
         ckpt=str(best_path),
@@ -374,7 +401,7 @@ def _train_vision_main(a):
     )
     (a.out / 'eval_vision_s5p2.json').write_text(json.dumps(eval_report, indent=2) + '\n')
     print(f'[Phase 2 Closed-Loop Summary] val_mae={best_val_mae:.4f}', flush=True)
-    for slug in VISION_SCENARIO_SPECS:
+    for slug in norm_res:
         print(f'  {slug:28s}: normal={norm_res[slug]} | silenced={sil_res[slug]}', flush=True)
 
 
@@ -392,6 +419,7 @@ def parse_args():
     p.add_argument('--init-states-npz', type=Path, default=DEFAULT_INIT_STATES_NPZ)
     p.add_argument('--cases', type=Path, default=ROOT / 'artifacts/verification/common-native-review-v2-20261127/cases.json')
     p.add_argument('--selection-report', type=Path, default=DEFAULT_SELECTION_REPORT)
+    p.add_argument('--include-roll', action='store_true')
     return p.parse_args()
 
 

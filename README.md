@@ -22,15 +22,13 @@ Implemented in [`human_fly/flywire_dac_policy.py`](human_fly/flywire_dac_policy.
 - **Zero-Crosstalk Axis Hubs (`H`, `4` integrators):** Pure unmodified FlyWire synapses convert binary trigger spikes into continuous 4-axis locomotion commands (`h_a = tanh(gain_a * W_uh u)`), then expand through `H -> L_post -> M`.
 - **Fast Proprioceptive Reflexes (`P -> L_prop -> M`):** Processes `2304`-D body state plus `378`-D causal temporal deltas (`1`-tick + `100 ms` EMA) through 2 FlyWire hops to maintain balance and recover from fly-swatter hits without routing command inputs through `P`.
 
-## Latest Verified Milestone (Stage 5 v9 · [`9c6e951`](https://github.com/battlesnake/fly-man/commit/9c6e951))
+## Latest Verified Milestone · Stage 5 v10
 
-- **Binary-DAC Evaluation (`eval_dac_s5.json`):** `det_dac_score = 13.3002` (collapses to `-16.1067` when hubs are silenced via causal `silence_hubs=True`), `det_push_surv = 0.9487`, `det_surv = 0.7695` (`0.8809` at `it=45`).
-- **Airborne Bent-Elbow Jogging:** `det_jog_flight = 0.307` airborne fraction, `det_jog_elb = 1.547 rad`, `det_jog_vf = 1.739 m/s`.
-- **Walking Gait:** `det_walk_arm_corr = 0.911`, `det_walk_stride_T = 0.94 s`, `det_walk_foot_fwd_max = 0.247 m`.
-- **Phase 2 Autonomous Vision (`S -> L_pre -> U`):** `phase2a_val_hub_mae = 0.0868` driving real-time waypoint slalom, overhead low-bar ducking, and pillar sidestepping.
-- **Interactive 3D Viewer ([`web/viewer/`](web/viewer/)):** Three.js Walking Lab replay suite (`14` curated runs, `99.94 MB` `--hide-tendons` HTML bundle, `9/14` full `20.00 s` deterministic survivals) featuring a toggleable textured *Drosophila* head ([`web/viewer/fly-head-mesh.json`](web/viewer/fly-head-mesh.json)), non-clipping fly-swatter impacts, 3D course obstacles, and COM / foot-load telemetry charts.
-
-> **Active Cycle (Stage 5 v10 · in progress):** Training upright walking posture calibration, longer strides, elimination of residual bilateral limp via exact mirror-paired DAgger distillation (`tests/test_axis_symmetry.py`), and stronger arm/shoulder swing during jogging.
+- **3-Expert Teacher (`out_axis_loco_v12e/axis-best.pt`):** Combined slow-walk/stand, upright long-stride walk/turn/strafe, and vigorous jog experts (`det_surv = 0.9648`, `slow_walk = 0.977`, `det_walk_hdf = -0.056 m`, `det_walk_foot_fwd_max = 0.249 m`, `det_walk_stride_T = 0.94 s`, `det_walk_ss_asym = 0.028`, `det_jog_flight = 0.413`, `det_jog_sh_pitch_min = 33.7°`, `det_jog_hand_amp = 0.534 m`).
+- **Binary-DAC Evaluation (`eval_dac_s5.json`, `350` ticks, `--no-mirror-augment`):** `det_dac_score = 27.783` (collapses to `-14.5116` when hubs are silenced via causal `silence_hubs=True`), `det_surv = 0.7754` (`stand = 0.884`, `crouch = 0.857`, `push = 0.881`), `det_walk_ss_asym = 0.043`, `det_walk_com_frac_l = 0.461`, `det_walk_arm_corr = 0.918`.
+- **Airborne Bent-Elbow Jogging & Arm Swing:** `det_jog_flight = 0.412` airborne fraction, `det_jog_sh_pitch_min = 33.9°` shoulder pitch swing, `det_jog_hand_amp = 0.553 m`, `det_jog_elb = 1.506 rad`.
+- **Phase 2 Autonomous Vision (`S -> L_pre -> U`):** `phase2a_val_hub_mae = 0.0881` (`strict_binary=True`), completing closed-loop `20.00 s` `vis-01-waypoint-slalom` (`4/4` waypoints) and `vis-03-obstacle-sidestep-hit` (`min_pillar_clearance = 0.268 m` in standalone eval / `0.204 m` in viewer).
+- **Interactive 3D Viewer ([`web/viewer/`](web/viewer/)):** Three.js Walking Lab replay suite (`12` episodes `dac-01..08` + `vis-01..04`, `10,150` frames, `86.85 MB` `--hide-tendons` HTML bundle, `8/12` full `20.00 s` deterministic survivals including `dac-01, 02, 03, 06, 07, 08, vis-01, vis-03`) featuring a toggleable textured *Drosophila* head ([`web/viewer/fly-head-mesh.json`](web/viewer/fly-head-mesh.json)), non-clipping fly-swatter impacts, 3D course obstacles, and COM / foot-load telemetry charts. Local review server URL (when serving `artifacts/` on port `8765`): `http://localhost:8765/flywire-s5-v10-review-20261220/index.html`.
 
 ## Repository Layout
 

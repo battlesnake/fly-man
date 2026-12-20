@@ -22,6 +22,7 @@ import mujoco
 import numpy as np
 import torch
 
+from human_fly.axis_symmetry import build_symmetric_stand_qpos
 from human_fly.common_evaluation import DT, HORIZON, RollTolerantFallTracker, failure_outcome, should_continue
 from human_fly.disturbances import FallMonitor
 from human_fly.flywire_dac_policy import DEFAULT_DAC_CONFIG, load_flywire_dac_policy
@@ -260,6 +261,7 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             pulses=list(sc.get('pulses', [])),
         )
         for slug, sc in VISION_SCENARIO_SPECS.items()
+        if include_dac_roll or slug != 'vis-05-double-bar-roll'
     ]
     for sd in specs_dac:
         sd.setdefault('preroll_ticks', 0 if sd.get('quiet_start') else 40)
@@ -297,6 +299,7 @@ def record_dac_viewer_episode(
     head_id = int(m.body('head_neck').id)
     tr_id, cr_id = int(m.body('toes_r').id), int(m.body('calcn_r').id)
     tl_id, cl_id = int(m.body('toes_l').id), int(m.body('calcn_l').id)
+    thor_id = int(m.body('thoracic1').id)
     hr_id, hl_id = int(m.body('hand_r').id), int(m.body('hand_l').id)
     hum_r_id, hum_l_id = int(m.body('humerus_r').id), int(m.body('humerus_l').id)
     uln_r_id, uln_l_id = int(m.body('ulna_r').id), int(m.body('ulna_l').id)
@@ -306,7 +309,7 @@ def record_dac_viewer_episode(
     case = dict(base_case)
     case['pulses'] = list(spec.get('pulses', []))
     world.set_case(case)
-    if spec.get('quiet_start') and stand_pose is not None:
+    if stand_pose is not None and spec.get('quiet_start'):
         d.qpos[:] = stand_pose
         d.qvel[:] = 0.0
         d.act[:] = 0.05
@@ -472,7 +475,7 @@ def record_dac_viewer_episode(
             f_rt = roll_tracker.update(
                 sim_time=round(float(times[-1]), 4),
                 pelvis_z=float(world.data.xpos[pelvis_id, 2]),
-                upright=float(world.data.xmat[pelvis_id, 8]),
+                upright=float(world.data.xmat[pelvis_id, 7]),
                 monitor_failure=False,
                 in_roll_zone=in_roll_zone_now,
             )
@@ -494,7 +497,7 @@ def record_dac_viewer_episode(
                 bits_by_axis=' '.join(''.join(str(b) for b in bits_list[k * 6:(k + 1) * 6]) for k in range(4)),
                 hub_vals=[round(x, 3) for x in h_act],
                 t_start=t_s,
-                vf=[], vl=[], wy=[], pz=[], hdf=[], rst=[], lst=[],
+                vf=[], vl=[], wy=[], pz=[], hdf=[], thor_f=[], r20=[], rst=[], lst=[],
                 heel_r=[], heel_l=[], hand_lat=[], hrout=[], hlout=[], sh_abdr=[], sh_abdl=[], elb=[],
                 flight=[], sh_tw=[], shpr=[], shpl=[], td_fwd=[], tr_f=[], tl_f=[],
                 rfz=[], lfz=[], rst_f=[], lst_f=[], com_lat=[],
@@ -509,6 +512,9 @@ def record_dac_viewer_episode(
             st['wy'].append(float(raw[91]))
             st['pz'].append(float(world.data.xpos[pelvis_id, 2]))
             st['hdf'].append(ch * float(raw[2274]) + sh * float(raw[2275]))
+            thor_rel = world.data.xpos[thor_id] - world.data.xpos[pelvis_id]
+            st['thor_f'].append(ch * float(thor_rel[0]) + sh * float(thor_rel[1]))
+            st['r20'].append(float(raw[5]))
             rz_t = float(world.data.xpos[tr_id, 2] - floor_z)
             rz_c = float(world.data.xpos[cr_id, 2] - floor_z)
             lz_t = float(world.data.xpos[tl_id, 2] - floor_z)
@@ -668,6 +674,8 @@ def record_dac_viewer_episode(
             meas_wy=round(float(np.mean(st['wy'])), 3) if st['wy'] else None,
             meas_pz=round(float(np.mean(st['pz'])), 3) if st['pz'] else None,
             meas_hdf=round(float(np.mean(st['hdf'])), 3) if st['hdf'] else None,
+            meas_thor_f=round(float(np.mean(st['thor_f'])), 3) if st['thor_f'] else None,
+            meas_r20=round(float(np.mean(st['r20'])), 3) if st['r20'] else None,
             st_asym=round(abs(r_st_m - l_st_m), 3) if (r_st_m is not None and l_st_m is not None) else None,
             st_asym_f=st_asym_f,
             ss_asym=ss_asym,
@@ -920,14 +928,6 @@ def main():
         shutil.rmtree(args.output)
     args.output.mkdir(parents=True, exist_ok=True)
 
-    stand_pose = None
-    if args.omni_clips_npz is not None and args.omni_clips_npz.exists():
-        zc = np.load(args.omni_clips_npz, allow_pickle=True)
-        rgs = json.loads(str(zc['ranges'].item() if hasattr(zc['ranges'], 'item') else zc['ranges']))
-        st_items = [it for it in rgs if it['clip'] == 'stand_to_walk']
-        if st_items:
-            stand_pose = np.asarray(zc['qpos'][int(st_items[0]['start'])], dtype=np.float64).copy()
-
     meta = torch.load(args.ckpt, map_location='cpu', weights_only=False)
     steps = int(meta.get('steps', 0))
     dac_cfg = json.loads(args.dac_config.read_text())
@@ -939,6 +939,17 @@ def main():
 
     world = InitStateReviewWorld(args.init_states_npz)
     m = world.model
+    floor_z_v = float(m.geom_pos[m.geom('floor').id, 2])
+    omni_npz_p = Path('/home/mark/tmp/human-fly/agy/omni_clip_bank_v2.npz')
+    stand_pose = None
+    if omni_npz_p.exists():
+        zo_v = np.load(omni_npz_p, allow_pickle=True)
+        rgs_v = json.loads(str(zo_v['ranges'].item() if hasattr(zo_v['ranges'], 'item') else zo_v['ranges']))
+        st_v = [it for it in rgs_v if str(it.get('clip', '')) == 'stand_to_walk']
+        if st_v:
+            stand_pose = zo_v['qpos'][int(st_v[0]['start'])].copy()
+    if stand_pose is None:
+        stand_pose, _ = build_symmetric_stand_qpos(m, floor_z=floor_z_v)
     sampler = AlignedBalanceSampler(SimpleNamespace(model=m, data=world.data, pelvis_id=m.body('pelvis').id))
     scene = mujoco.MjvScene(m, maxgeom=10000)
     option, camera = mujoco.MjvOption(), mujoco.MjvCamera()

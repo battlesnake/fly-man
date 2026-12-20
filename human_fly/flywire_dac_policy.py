@@ -115,6 +115,48 @@ class BinaryDACCodec:
         return u_bin, h_quant, hub_targets_to_cmd4(h_quant)
 
 
+_BIT6_WEIGHTS = (32, 16, 8, 4, 2, 1)
+
+
+def _axis_mirror_lut(table: list[dict], device: torch.device) -> torch.Tensor:
+    lut = torch.zeros((64, 6), dtype=torch.float32, device=device)
+    vals = torch.tensor([float(r['hub_value']) for r in table], dtype=torch.float32, device=device)
+    bits = torch.tensor([r['bits'] for r in table], dtype=torch.float32, device=device)
+    w = torch.tensor(_BIT6_WEIGHTS, dtype=torch.long, device=device)
+    codes = (bits.round().long() * w.unsqueeze(0)).sum(dim=-1)
+    code_to_row = {int(c.item()): idx for idx, c in enumerate(codes)}
+    for code_i in range(64):
+        row_i = code_to_row[code_i]
+        opp_idx = int((vals + vals[row_i]).abs().argmin().item())
+        lut[code_i] = bits[opp_idx]
+    return lut
+
+
+def build_dac_u_mirror_lut(
+    dac_cfg: dict,
+    device: torch.device = torch.device('cpu'),
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Precompute 64-entry LUTs `(lut_lat, lut_turn)` negating lateral and turn binary trigger codes."""
+    ax_map = dac_cfg['axes']
+    lat_key = 'h_lat' if 'h_lat' in ax_map else 'lat'
+    turn_key = 'h_turn' if 'h_turn' in ax_map else 'turn'
+    lut_lat = _axis_mirror_lut(ax_map[lat_key]['dac_lookup_table'], device)
+    lut_turn = _axis_mirror_lut(ax_map[turn_key]['dac_lookup_table'], device)
+    return lut_lat, lut_turn
+
+
+def mirror_u_binary(
+    u_bin: torch.Tensor,
+    lut_lat: torch.Tensor,
+    lut_turn: torch.Tensor,
+) -> torch.Tensor:
+    """Sagittal-mirror 24-bit `U` code (`lat` [6:12] and `turn` [12:18] negated, `fwd`/`height` unchanged)."""
+    w = torch.tensor(_BIT6_WEIGHTS, dtype=torch.long, device=u_bin.device).unsqueeze(0)
+    lat_idx = (u_bin[:, 6:12].round().long() * w).sum(dim=-1).clamp(0, 63)
+    turn_idx = (u_bin[:, 12:18].round().long() * w).sum(dim=-1).clamp(0, 63)
+    return torch.cat((u_bin[:, 0:6], lut_lat[lat_idx], lut_turn[turn_idx], u_bin[:, 18:24]), dim=-1)
+
+
 class FlyWireDACPolicy(nn.Module):
     """Interior-trigger multi-axis binary-DAC connectome policy built on unmodified FlyWire v783 edges."""
 

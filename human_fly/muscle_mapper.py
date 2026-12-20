@@ -62,7 +62,7 @@ class SkeletonStructure:
 
 def extract_skeleton_structure(model: mujoco.MjModel) -> SkeletonStructure:
     """Extract independent DOFs, ordered joint constraints, muscle params, and PD gains."""
-    nq, nv, nu = int(model.nq), int(model.nv), int(model.nu)
+    nq, nv, nu = min(int(model.nq), 86), min(int(model.nv), 85), int(model.nu)
     n_nonroot = nv - 6
 
     raw_eq = []
@@ -86,6 +86,8 @@ def extract_skeleton_structure(model: mujoco.MjModel) -> SkeletonStructure:
     jnt_lo, jnt_hi = [], []
     for j in range(1, int(model.njnt)):
         dof = int(model.jnt_dofadr[j])
+        if dof >= nv or model.joint(j).name.startswith('arena_'):
+            continue
         nr = dof - 6
         if nr in slaves:
             continue
@@ -126,8 +128,9 @@ def extract_skeleton_structure(model: mujoco.MjModel) -> SkeletonStructure:
     data.act[:] = 1.0
     mujoco.mj_forward(model, data)
     f_act = data.actuator_force.copy() - f0
-    mom = np.zeros((nu, nv), dtype=np.float64)
+    mom = np.zeros((nu, int(model.nv)), dtype=np.float64)
     mujoco.mju_sparse2dense(mom, data.actuator_moment, data.moment_rownnz, data.moment_rowadr, data.moment_colind)
+    mom = mom[:, :nv]
 
     # Include constraint Jacobian C at neutral qpos0 so slave contributions count in torque scale.
     c_mat = np.zeros((n_nonroot, len(indep_nr)), dtype=np.float64)
@@ -211,10 +214,10 @@ def arm_muscle_indices(struct: SkeletonStructure, model: mujoco.MjModel) -> np.n
 
 
 def extract_cpu_moment(model: mujoco.MjModel, data: mujoco.MjData) -> np.ndarray:
-    """Return dense `(nu, nv - 6)` non-root moment-arm matrix from MuJoCo `MjData`."""
+    """Return dense `(nu, nv - 6)` non-root moment-arm matrix for human DOFs from MuJoCo `MjData`."""
     mom = np.zeros((model.nu, model.nv), dtype=np.float64)
     mujoco.mju_sparse2dense(mom, data.actuator_moment, data.moment_rownnz, data.moment_rowadr, data.moment_colind)
-    return mom[:, 6:].astype(np.float32)
+    return mom[:, 6:min(int(model.nv), 85)].astype(np.float32)
 
 
 def extract_warp_moment(wd, wp, *, nu: int = 700, nv: int = 85) -> torch.Tensor:

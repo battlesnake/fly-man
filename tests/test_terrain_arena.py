@@ -1,0 +1,125 @@
+"""Unit tests for Stage 6 terrain/debris arena MuJoCo model and physical helpers."""
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+from human_fly.free_mocap import BODY, PREPARED, physical_state
+from human_fly.terrain_arena import (
+    ARENA_BODY,
+    DEFAULT_MS_HUMAN_XML,
+    LandmineController,
+    apply_arena_layout,
+    build_or_load_arena_model,
+    local_ground_z,
+    read_roller_poses,
+    transform_layout_to_world,
+)
+from human_fly.warp_observations import physical_batch
+import torch
+
+
+class TestTerrainArena(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.base_model = mujoco.MjModel.from_binary_path(str(BODY))
+        cls.arena_model = build_or_load_arena_model(
+            source_xml=DEFAULT_MS_HUMAN_XML, out_mjb=ARENA_BODY, force=True,
+        )
+        cls.key_ids = list(json.loads((PREPARED / 'report.json').read_text())['key_body_ids'])
+
+    def test_human_body_indices_and_observations_preserved(self) -> None:
+        self.assertGreater(self.arena_model.nq, 86)
+        self.assertEqual(self.arena_model.nu, 700)
+        for i in range(self.base_model.nbody):
+            self.assertEqual(self.base_model.body(i).name, self.arena_model.body(i).name)
+
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        d.act[:] = 0.05
+        mujoco.mj_forward(self.arena_model, d)
+        obs_cpu = physical_state(self.arena_model, d, self.key_ids)
+        self.assertEqual(obs_cpu.shape, (2289,))
+        self.assertTrue(np.isfinite(obs_cpu).all())
+
+        vals = {
+            k: torch.from_numpy(getattr(d, k)[None].copy()).float()
+            for k in ('qpos', 'qvel', 'act', 'xpos', 'xmat', 'actuator_length', 'actuator_velocity')
+        }
+        obs_batch = physical_batch(vals, self.key_ids, self.arena_model.body('pelvis').id)
+        self.assertEqual(tuple(obs_batch.shape), (1, 2289))
+        self.assertTrue(torch.allclose(obs_batch[0], torch.from_numpy(obs_cpu), atol=1e-4))
+
+    def test_upper_body_collides_with_floor_without_leg_self_collision(self) -> None:
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        # Lower body on its side/back so hand/forearm geoms touch floor cleanly
+        d.qpos[2] = 0.05
+        d.qpos[3:7] = [0.7071, 0.7071, 0.0, 0.0]
+        mujoco.mj_forward(self.arena_model, d)
+        hand_floor_hits = 0
+        self_hits = 0
+        for ci in range(int(d.ncon)):
+            g1, g2 = int(d.contact[ci].geom1), int(d.contact[ci].geom2)
+            b1 = self.arena_model.body(self.arena_model.geom_bodyid[g1]).name
+            b2 = self.arena_model.body(self.arena_model.geom_bodyid[g2]).name
+            names = {b1, b2}
+            if 'world' in names and ('hand_r' in names or 'hand_l' in names or 'ulna_r' in names or 'ulna_l' in names or 'thoracic6' in names):
+                hand_floor_hits += 1
+            if 'world' not in names and not b1.startswith('arena_') and not b2.startswith('arena_'):
+                if 'hand_r' in names or 'hand_l' in names or 'thoracic6' in names:
+                    self_hits += 1
+        self.assertGreater(hand_floor_hits, 0)
+        self.assertEqual(self_hits, 0)
+
+    def test_steps_banana_roller_and_landmine_physics(self) -> None:
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        floor_z = float(self.arena_model.geom_pos[self.arena_model.geom('floor').id, 2])
+        layout = transform_layout_to_world(
+            {
+                'steps': [{'x': 2.0, 'y': 0.0, 'z_top': 0.12}],
+                'banana_peels': [{'x': 1.0, 'y': 0.0}],
+                'landmines': [{'x': 3.5, 'y': 0.0}],
+                'rollers': [{'x': 5.0, 'y': 0.0}],
+            },
+            origin_xy=np.array([0.0, 0.0]),
+            origin_ch=1.0,
+            origin_sh=0.0,
+            floor_z=floor_z,
+        )
+        roller_ids = apply_arena_layout(self.arena_model, d, layout, floor_z=floor_z)
+        self.assertEqual(len(roller_ids), 1)
+        self.assertAlmostEqual(local_ground_z(layout, 2.0, 0.0, floor_z=floor_z), floor_z + 0.12, places=4)
+        self.assertAlmostEqual(local_ground_z(layout, 0.0, 0.0, floor_z=floor_z), floor_z, places=4)
+
+        # Banana peel has ultra-low sliding friction (< 0.05)
+        ban_gid = mujoco.mj_name2id(self.arena_model, mujoco.mjtObj.mjOBJ_GEOM, 'arena_banana_0_g')
+        self.assertLess(float(self.arena_model.geom_friction[ban_gid, 0]), 0.05)
+
+        # Roller moves in X under applied horizontal force over 0.20 s (100 substeps)
+        poses0 = read_roller_poses(d, roller_ids)
+        d.xfrc_applied[roller_ids[0], 0] = 25.0
+        for _ in range(100):
+            mujoco.mj_step(self.arena_model, d)
+        poses1 = read_roller_poses(d, roller_ids)
+        self.assertGreater(poses1[0] - poses0[0], 0.05)
+
+        # Landmine detonates with upward + lateral blast when a foot touches within radius
+        lc = LandmineController(layout['landmines'], floor_z=floor_z)
+        blast = lc.step(
+            sim_time=1.24,
+            foot_positions=np.array([[3.52, 0.02, floor_z + 0.02]]),
+            pelvis_xy=np.array([3.45, 0.0]),
+        )
+        self.assertIsNotNone(blast)
+        self.assertGreater(float(blast[2]), 500.0)
+        self.assertAlmostEqual(layout['landmines'][0]['triggered_time'], 1.24)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -10,8 +10,10 @@ import torch
 def physical_batch(values, key_ids, pelvis_id):
     q, v, act = (values[k] for k in ('qpos','qvel','act'))
     n = len(q)
-    if q.shape != (n,86) or v.shape != (n,85) or act.shape != (n,700):
+    if len(q.shape) != 2 or q.shape[0] != n or q.shape[1] < 86 or len(v.shape) != 2 or v.shape[0] != n or v.shape[1] < 85 or act.shape != (n, 700):
         raise ValueError('Expected the current quaternion-root 700-muscle body')
+    q = q[:, :86]
+    v = v[:, :85]
     if len(key_ids) != 6:
         raise ValueError('Expected six physical landmark bodies')
     rotation = values['xmat'].reshape(n,-1,3,3)[:,pelvis_id]

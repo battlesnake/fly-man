@@ -196,14 +196,27 @@ def scene_target_cmd4(
 
     is_roll_bar = (bar_active > 0.5) & (bar_h < 0.58) & (bar_dy.abs() < 1.45)
     is_duck_bar = (bar_active > 0.5) & (bar_h >= 0.58) & (bar_h < 0.90) & (bar_dy.abs() < 1.45)
-    bar_entry = ((2.60 - bar_dx) / 1.20).clamp(0.0, 1.0)
+    is_step_over = (bar_active > 0.5) & (bar_h >= 0.98) & (bar_dy.abs() < 1.65)
+    # Staged barrier duck: align + slow down (4.6 -> 2.4 m) BEFORE lowering CoM (2.35 -> -1.35 m)
+    bar_pre_w = torch.where(
+        is_duck_bar & (bar_dx > -0.60) & (bar_dx < 4.60),
+        ((4.60 - bar_dx) / 1.80).clamp(0.0, 1.0),
+        torch.zeros_like(vf_base),
+    )
+    bar_entry = ((2.35 - bar_dx) / 1.00).clamp(0.0, 1.0)
     bar_exit = ((bar_dx + 1.35) / 0.80).clamp(0.0, 1.0)
     duck_w = torch.where(is_duck_bar, torch.minimum(bar_entry, bar_exit), torch.zeros_like(vf_base))
+    step_w = torch.where(
+        is_step_over,
+        torch.minimum(((1.65 - bar_dx) / 0.80).clamp(0.0, 1.0), ((bar_dx + 0.55) / 0.35).clamp(0.0, 1.0)),
+        torch.zeros_like(vf_base),
+    )
     roll_in_win = is_roll_bar & (bar_dx > -0.35) & (bar_dx < 1.35)
     roll_approach = is_roll_bar & (bar_dx >= -0.35) & (bar_dx < 3.80)
-    height_cmd = torch.where(roll_in_win, torch.full_like(vf_base, -0.23), -0.16 * duck_w)
+    height_cmd = torch.where(roll_in_win, torch.full_like(vf_base, -0.23), -0.16 * duck_w + 0.05 * step_w)
     vf_base = torch.where(roll_approach, torch.full_like(vf_base, 1.35), vf_base)
-    vf_base = torch.where(duck_w > 0.05, torch.minimum(vf_base, 1.05 - 0.35 * duck_w), vf_base)
+    vf_base = torch.where(bar_pre_w > 0.05, torch.minimum(vf_base, 1.05 - 0.37 * bar_pre_w), vf_base)
+    vf_base = torch.where(step_w > 0.05, torch.minimum(vf_base, 0.86 - 0.12 * step_w), vf_base)
 
     obs_in_y = (obs_active > 0.5) & (obs_dy.abs() < (obs_r + 0.55))
     block_depth = ((obs_r + 0.55 - obs_dy.abs()) / (obs_r + 0.55)).clamp(0.0, 1.0)
@@ -221,15 +234,16 @@ def scene_target_cmd4(
     v_lat = pass_sign * (0.45 * lat_w + 0.25 * block_depth * (lat_w > 0.05).float())
     vf_cmd = torch.where(lat_w > 0.15, vf_approach.clamp_max(0.75), vf_approach)
 
-    bar_align = (bar_active > 0.5) & (bar_h < 0.90) & (bar_dx > -0.60) & (bar_dx < 5.20) & (bar_dy.abs() < 3.50)
+    bar_align = (bar_active > 0.5) & (bar_h < 0.90) & (bar_dx > 1.80) & (bar_dx < 5.20) & (bar_dy.abs() < 3.50)
     bar_theta = torch.atan2(bar_dy, bar_dx.clamp_min(0.60))
     bar_yaw = (1.35 * bar_theta).clamp(-0.85, 0.85)
     bar_align_w = torch.where(bar_align, ((5.20 - bar_dx) / 1.60).clamp(0.0, 1.0), torch.zeros_like(vf_base))
     no_obs = lat_w < 0.08
-    v_lat_bar = torch.where(bar_align & no_obs & (duck_w > 0.03), (0.85 * bar_dy).clamp(-0.45, 0.45), torch.zeros_like(vf_base))
+    # Zero lateral bar-centering while lowering CoM so braking+ducking stays planar and upright
+    v_lat_bar = torch.zeros_like(vf_base)
     v_lat = torch.where(no_obs, v_lat_bar, v_lat)
     yaw_base = torch.where(bar_align & no_obs, (1.0 - 0.80 * bar_align_w) * yaw_raw + (0.80 * bar_align_w) * bar_yaw, yaw_raw)
-    yaw_cmd = yaw_base * (1.0 - 0.65 * lat_w)
+    yaw_cmd = yaw_base * (1.0 - 0.65 * lat_w) * (1.0 - 0.75 * duck_w)
     v_lat = torch.where(roll_in_win & no_obs, torch.zeros_like(v_lat), v_lat)
     yaw_cmd = torch.where(roll_in_win & no_obs, torch.zeros_like(yaw_cmd), yaw_cmd)
 
@@ -276,14 +290,89 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
     ),
     'vis-04-full-obstacle-course': dict(
         slug='vis-04-full-obstacle-course',
-        title='Stage 5 Phase 2 · Full Autonomous Visual Obstacle Course (Walk -> Sidestep -> Duck -> Steer)',
-        reason='End-to-end S->L_pre->U->H->L_post->M: walks smoothly, sidesteps cleanly around a pillar, aligns and ducks under a 1.56 m bar, and steers to final waypoint.',
+        title='Stage 6 · Full Obstacle Course (Debris -> Pillar -> Low Bar -> Step)',
+        reason='End-to-end S->L_pre->U->H->L_post->M: steps over a floor curb, sidesteps a 0.45 m pillar, pre-decelerates cleanly before ducking under a 1.56 m bar, and finishes across an elevated step.',
         horizon_ticks=1000,
-        pace_mode=1.15,
-        waypoints=[(7.4, 0.0), (11.5, 0.0), (15.0, 2.4)],
+        pace_mode=1.10,
+        waypoints=[(7.4, 0.0), (11.5, 0.0), (15.0, 2.2)],
         low_bars=[dict(x=9.6, y=0.0, height=0.76, bar_bottom_z=1.56, width_y=2.8, depth_x=0.22)],
         pillars=[dict(x=4.2, y=0.08, radius=0.45)],
+        steps=[dict(x=12.6, y=0.75, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08)],
+        debris=[dict(x=2.3, y=0.0, size_x=0.22, size_y=1.20, size_z=0.07)],
+        banana_peels=[dict(x=6.2, y=-0.38, radius=0.18, avoid=True)],
+        rollers=[dict(x=11.4, y=-0.10, radius=0.055, length=0.84)],
+        landmines=[],
         pulses=[],
+    ),
+    'vis-05-stairs-up-down': dict(
+        slug='vis-05-stairs-up-down',
+        title='Stage 6 · Multi-Level Steps Up & Down + Debris Curbs',
+        reason='Climbs two 8 cm steps up to a 16 cm raised platform, steps back down cleanly to ground level, clears a floor curb, and ascends a second platform.',
+        horizon_ticks=1000,
+        pace_mode=0.95,
+        waypoints=[(4.2, 0.0), (9.5, 0.0), (15.0, 0.0)],
+        low_bars=[],
+        pillars=[],
+        steps=[
+            dict(x=3.0, y=0.0, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08),
+            dict(x=4.1, y=0.0, z_top=0.16, size_x=1.10, size_y=2.80, size_z=0.08),
+            dict(x=5.2, y=0.0, z_top=0.16, size_x=1.10, size_y=2.80, size_z=0.08),
+            dict(x=6.3, y=0.0, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08),
+            dict(x=10.6, y=0.0, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08),
+            dict(x=11.7, y=0.0, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08),
+        ],
+        debris=[dict(x=8.4, y=0.0, size_x=0.22, size_y=1.20, size_z=0.08)],
+        banana_peels=[],
+        rollers=[],
+        landmines=[],
+        pulses=[],
+    ),
+    'vis-06-debris-gauntlet': dict(
+        slug='vis-06-debris-gauntlet',
+        title='Stage 6 · Floor Debris Gauntlet (Banana Peel, Roller, Curbs & Landmines)',
+        reason='Navigates heterogeneous floor hazards: wooden curb, slick banana peel, physics-coupled rolling cylinder, armed pressure landmines (one avoided, one close to path), and end step.',
+        horizon_ticks=1000,
+        pace_mode=0.95,
+        waypoints=[(6.0, 0.0), (11.5, 0.0), (15.5, 0.0)],
+        low_bars=[],
+        pillars=[],
+        steps=[dict(x=13.5, y=0.0, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08)],
+        debris=[
+            dict(x=2.8, y=0.0, size_x=0.22, size_y=1.20, size_z=0.075),
+            dict(x=10.4, y=0.15, size_x=0.22, size_y=1.20, size_z=0.075),
+        ],
+        banana_peels=[
+            dict(x=4.6, y=0.04, radius=0.18, avoid=True),
+            dict(x=11.9, y=-0.08, radius=0.18, avoid=False),
+        ],
+        rollers=[
+            dict(x=6.4, y=0.0, radius=0.055, length=0.84),
+            dict(x=9.0, y=-0.10, radius=0.055, length=0.84),
+        ],
+        landmines=[
+            dict(x=7.7, y=0.06, radius=0.15, avoid=True),
+            dict(x=5.6, y=0.0, radius=0.15, avoid=False),
+        ],
+        pulses=[],
+    ),
+    'vis-07-knockdown-getup': dict(
+        slug='vis-07-knockdown-getup',
+        title='Stage 6 · Heavy Knockdown Fall -> Physical Get-Up -> Continue Walking',
+        reason='Receives a heavy knockdown swatter strike (-340 N at t=3.2 s) causing a physical fall, gets back up off the floor using upper-limb + leg coordination within 6 s, and resumes walking through a second hit.',
+        horizon_ticks=1000,
+        pace_mode=1.0,
+        waypoints=[(7.0, 0.0), (15.0, 0.0)],
+        low_bars=[],
+        pillars=[],
+        steps=[],
+        debris=[],
+        banana_peels=[],
+        rollers=[],
+        landmines=[],
+        pulses=[
+            dict(start_tick=160, duration_ticks=14, body='thoracic1', force=[-320.0, -110.0, 0.0]),
+            dict(start_tick=620, duration_ticks=8, body='head_neck', force=[180.0, 90.0, 0.0]),
+        ],
     ),
     'vis-05-double-bar-roll': dict(
         slug='vis-05-double-bar-roll',
@@ -333,7 +422,7 @@ def eval_vision_scenario_step(
 
     gdx, gdy = _loc_to_ego(wx_loc, wy_loc)
 
-    # Nearest low bar / double-bar roll gate in local frame
+    # Nearest low bar / double-bar roll gate / step-over elevation cue in local frame
     bar_act, bdx, bdy, bh, bar_half_w = 0.0, 12.0, 0.0, 2.0, 1.2
     bar_roll_gate = False
     bar_bot_z, bar_low_z, bar_loc_x = 1.56, 0.0, 0.0
@@ -346,13 +435,26 @@ def eval_vision_scenario_step(
             bar_bot_z = float(bar.get('bar_bottom_z', 1.56))
             bar_low_z = float(bar.get('lower_bar_top_z', 0.0))
             bar_loc_x = float(bar['x'])
+    if bar_act < 0.5:
+        for obj_key in ('steps', 'debris', 'rollers'):
+            for it in scenario.get(obj_key, ()):
+                ex, ey = _loc_to_ego(float(it['x']), float(it['y']))
+                if -0.55 <= ex <= 2.0 and abs(ey) < 1.5 and (not bar_act or abs(ex) < abs(bdx)):
+                    bar_act, bdx, bdy, bh = 1.0, ex, ey, 1.08
 
-    # Nearest blocking pillar
+    # Nearest blocking pillar or avoidable floor hazard (banana peel / landmine)
     obs_act, odx, ody, orad = 0.0, 12.0, 0.0, 0.0
     for pil in scenario.get('pillars', ()):
         ex, ey = _loc_to_ego(float(pil['x']), float(pil['y']))
         if -0.8 <= ex <= 6.0 and (not obs_act or abs(ex) < abs(odx)):
             obs_act, odx, ody, orad = 1.0, ex, ey, float(pil['radius'])
+    for haz_key in ('banana_peels', 'landmines'):
+        for hz in scenario.get(haz_key, ()):
+            if not hz.get('avoid', True):
+                continue
+            ex, ey = _loc_to_ego(float(hz['x']), float(hz['y']))
+            if -0.5 <= ex <= 5.0 and (not obs_act or abs(ex) < abs(odx)):
+                obs_act, odx, ody, orad = 1.0, ex, ey, max(0.28, float(hz.get('radius', 0.18)))
 
     pace = float(scenario.get('pace_mode', 1.0))
     kw = dict(

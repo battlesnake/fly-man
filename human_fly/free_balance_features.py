@@ -15,7 +15,11 @@ class BalanceFeatures:
         self.model=model;self.data=mujoco.MjData(model)
         self.root=model.body('pelvis').id;self.upper=model.body('thoracic1').id
         self.floor=model.geom('floor').id;self.mass=float(model.body_subtreemass[self.root])
-        assert np.isclose(self.mass,model.body_mass.sum()) and model.npair==0
+        non_arena_mass = sum(
+            float(model.body_mass[i]) for i in range(model.nbody)
+            if not str(mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, i) or '').startswith('arena_')
+        )
+        assert np.isclose(self.mass, non_arena_mass) and model.npair == 0
         assert model.geom_type[self.floor]==mujoco.mjtGeom.mjGEOM_PLANE
         self.heel={side:model.body(f'calcn_{side}').id for side in ('r','l')}
         self.geoms={}

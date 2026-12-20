@@ -35,18 +35,26 @@ def swap_rl_name(name: str) -> str | None:
 
 
 def build_qpos_qvel_mirror_maps(model: mujoco.MjModel) -> dict[str, np.ndarray]:
-    """Build exact index permutations and sign flips for mirroring `(qpos, qvel)` across world X-Z."""
-    qpos_perm = np.arange(model.nq, dtype=np.int64)
-    qpos_sign = np.ones(model.nq, dtype=np.float32)
-    qvel_perm = np.arange(model.nv, dtype=np.int64)
-    qvel_sign = np.ones(model.nv, dtype=np.float32)
+    """Build exact index permutations and sign flips for mirroring human `(qpos, qvel)` across world X-Z."""
+    human_nq = min(int(model.nq), 86)
+    human_nv = min(int(model.nv), 85)
+    qpos_perm = np.arange(human_nq, dtype=np.int64)
+    qpos_sign = np.ones(human_nq, dtype=np.float32)
+    qvel_perm = np.arange(human_nv, dtype=np.int64)
+    qvel_sign = np.ones(human_nv, dtype=np.float32)
     qpos_sign[1] = -1.0  # world y -> -y
 
-    jname_to_id = {model.joint(j).name: j for j in range(1, int(model.njnt))}
+    jname_to_id = {
+        model.joint(j).name: j
+        for j in range(1, int(model.njnt))
+        if int(model.jnt_qposadr[j]) < human_nq and int(model.jnt_dofadr[j]) < human_nv
+    }
     for j in range(1, int(model.njnt)):
         nm = model.joint(j).name
         qa = int(model.jnt_qposadr[j])
         da = int(model.jnt_dofadr[j])
+        if qa >= human_nq or da >= human_nv or nm.startswith('arena_'):
+            continue
         partner = swap_rl_name(nm)
         if partner is not None and partner in jname_to_id:
             pj = jname_to_id[partner]
@@ -258,7 +266,9 @@ def build_symmetric_stand_qpos(
     """Construct an exact sagittal-symmetric level standing `(qpos, zeros_qvel)` on `floor_z`."""
     if q_maps is None:
         q_maps = build_qpos_qvel_mirror_maps(model)
-    q = np.asarray(model.qpos0, dtype=np.float64).copy()
+    nq_h = len(q_maps['qpos_perm'])
+    nv_h = len(q_maps['qvel_perm'])
+    q = np.asarray(model.qpos0[:nq_h], dtype=np.float64).copy()
     q[0] = 0.0
     q[1] = 0.0
     # Level upright pelvis: col0=(1,0,0) fwd, col1=(0,0,1) up, col2=(0,-1,0) right
@@ -268,18 +278,22 @@ def build_symmetric_stand_qpos(
     q[3:7] = q_quat
     for nm in ('hip_adduction_r', 'hip_adduction_l'):
         jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, nm)
-        if jid >= 0:
+        if jid >= 0 and int(model.jnt_qposadr[jid]) < nq_h:
             q[int(model.jnt_qposadr[jid])] = -0.04
-    v0 = np.zeros(int(model.nv), dtype=np.float64)
+    v0 = np.zeros(nv_h, dtype=np.float64)
     qm, _ = mirror_qpos_qvel(q, v0, q_maps)
     q[7:] = 0.5 * (q[7:] + qm[7:])
     d = mujoco.MjData(model)
-    d.qpos[:] = q
+    d.qpos[:nq_h] = q
+    if model.nmocap > 0:
+        d.mocap_pos[:, 2] = float(floor_z) - 5.0
     mujoco.mj_forward(model, d)
     foot_ids = [model.body(nm).id for nm in ('toes_r', 'calcn_r', 'toes_l', 'calcn_l')]
     min_foot_z = min(float(d.xpos[fid, 2]) for fid in foot_ids)
     q[2] += (float(floor_z) + 0.008) - min_foot_z
-    d.qpos[:] = q
+    d.qpos[:nq_h] = q
+    if model.nmocap > 0:
+        d.mocap_pos[:, 2] = float(floor_z) - 5.0
     mujoco.mj_forward(model, d)
     return q.astype(np.float64), v0
 
@@ -321,22 +335,22 @@ def build_raw2304_act700_mirror_maps(
     # [0]: pelvis_z (+1); [1:7]: pelvis rotation cols 0..1 -> y-row flips sign
     raw_sign[1:7] = np.array([1.0, 1.0, -1.0, -1.0, 1.0, 1.0], dtype=np.float32)
 
-    # [7:86]: q[:, 7:] (79 non-free qpos)
-    nq_rel = int(model.nq) - 7
+    # [7:86]: q[:, 7:86] (79 non-free human qpos)
+    nq_rel = min(int(model.nq), 86) - 7
     if nq_rel != 79:
         raise ValueError(f'Expected 79 non-free qpos, got {nq_rel}')
-    raw_perm[7:86] = 7 + (q_maps['qpos_perm'][7:] - 7)
-    raw_sign[7:86] = q_maps['qpos_sign'][7:]
+    raw_perm[7:86] = 7 + (q_maps['qpos_perm'][7:86] - 7)
+    raw_sign[7:86] = q_maps['qpos_sign'][7:86]
 
     # [86:92]: [vx, vy, vz, wx, wy, wz] in world frame
     raw_sign[86:92] = np.array([1.0, -1.0, 1.0, -1.0, 1.0, -1.0], dtype=np.float32)
 
-    # [92:171]: v[:, 6:] (79 non-free qvel)
-    nv_rel = int(model.nv) - 6
+    # [92:171]: v[:, 6:85] (79 non-free human qvel)
+    nv_rel = min(int(model.nv), 85) - 6
     if nv_rel != 79:
         raise ValueError(f'Expected 79 non-free qvel, got {nv_rel}')
-    raw_perm[92:171] = 92 + (q_maps['qvel_perm'][6:] - 6)
-    raw_sign[92:171] = q_maps['qvel_sign'][6:]
+    raw_perm[92:171] = 92 + (q_maps['qvel_perm'][6:85] - 6)
+    raw_sign[92:171] = q_maps['qvel_sign'][6:85]
 
     # [171:871]: act, [871:1571]: actuator_length, [1571:2271]: actuator_velocity
     raw_perm[171:871] = 171 + act700_perm

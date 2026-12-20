@@ -38,8 +38,10 @@ DEFAULT_INIT_STATES_NPZ = Path('/home/mark/tmp/human-fly/agy/v2_selection_init_s
 class InitStateReviewWorld:
     """Self-contained ReviewWorld backed by pre-transferred MuJoCo integration states."""
 
-    def __init__(self, init_states_npz: Path):
-        self.model = mujoco.MjModel.from_binary_path(str(BODY))
+    def __init__(self, init_states_npz: Path, model_path: Path = BODY):
+        self.model = mujoco.MjModel.from_binary_path(str(model_path))
+        self._base_model = None if Path(model_path) == BODY else mujoco.MjModel.from_binary_path(str(BODY))
+        self._base_data = None if self._base_model is None else mujoco.MjData(self._base_model)
         self.data = mujoco.MjData(self.model)
         self.view = mujoco.MjData(self.model)
         self.pelvis_id = int(self.model.body('pelvis').id)
@@ -66,7 +68,15 @@ class InitStateReviewWorld:
         self.scheduled_force, self.scheduled_bodies = schedule(case)
         st = self.states[f"{case['source_seed']}_{case['source_index']}"]
         mujoco.mj_resetData(self.model, self.data)
-        mujoco.mj_setState(self.model, self.data, st, mujoco.mjtState.mjSTATE_INTEGRATION)
+        if self._base_data is not None and len(st) != len(self._buf):
+            mujoco.mj_resetData(self._base_model, self._base_data)
+            mujoco.mj_setState(self._base_model, self._base_data, st, mujoco.mjtState.mjSTATE_INTEGRATION)
+            self.data.time = float(self._base_data.time)
+            self.data.qpos[:86] = self._base_data.qpos[:86]
+            self.data.qvel[:85] = self._base_data.qvel[:85]
+            self.data.act[:700] = self._base_data.act[:700]
+        else:
+            mujoco.mj_setState(self.model, self.data, st, mujoco.mjtState.mjSTATE_INTEGRATION)
         mujoco.mj_forward(self.model, self.data)
         self.rollout_start = float(self.data.time)
         self.refresh()
@@ -80,11 +90,13 @@ class InitStateReviewWorld:
             return self.thoracic_id, np.zeros(3)
         return self.body_id[self.scheduled_bodies[tick]], self.scheduled_force[tick].copy()
 
-    def step(self, action):
+    def step(self, action, extra_pelvis_force: np.ndarray | None = None):
         action = np.asarray(action, dtype=np.float32)
         bid, frc = self.force()
         self.data.xfrc_applied[:] = 0.0
         self.data.xfrc_applied[bid, :3] = frc
+        if extra_pelvis_force is not None:
+            self.data.xfrc_applied[self.pelvis_id, :3] += np.asarray(extra_pelvis_force, dtype=np.float64)
         self.data.ctrl[:] = 1.0 / (1.0 + np.exp(-5.0 * (np.clip(action, -1.0, 1.0) - 0.5)))
         mujoco.mj_step(self.model, self.data, nstep=10)
         self.refresh()

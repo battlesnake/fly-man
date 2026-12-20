@@ -20,13 +20,13 @@ BODY=Path('artifacts/verification/free-root-20261104/model.mjb')
 
 
 def physical_state(model,data,key_ids):
-    if (model.nq,model.nv,model.nu)!=(86,85,700):raise ValueError('Wrong free-root rig')
+    if model.nq<86 or model.nv<85 or model.nu!=700:raise ValueError('Wrong free-root rig')
     root=model.body('pelvis').id
     rotation=data.xmat[root].reshape(3,3)
     # Two rotation-matrix columns avoid Euler singularities and quaternion sign
     # ambiguity. Body root velocity is expressed in world Cartesian coordinates.
-    spatial=spatial_jacobian(model,data,root)@data.qvel
-    return np.r_[data.xpos[root,2],rotation[:,:2].reshape(-1),data.qpos[7:],spatial,data.qvel[6:],
+    spatial=spatial_jacobian(model,data,root)[:,:85]@data.qvel[:85]
+    return np.r_[data.xpos[root,2],rotation[:,:2].reshape(-1),data.qpos[7:86],spatial,data.qvel[6:85],
                  data.act,data.actuator_length,np.clip(data.actuator_velocity,-100,100),
                  (data.xpos[key_ids]-data.xpos[root]).reshape(-1)].astype(np.float32)
 

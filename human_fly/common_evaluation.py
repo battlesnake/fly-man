@@ -129,6 +129,110 @@ class RollTolerantFallTracker:
         return self.first_failure
 
 
+class RecoverableFallTracker:
+    """Tracks falls without immediate termination; allows recovery within `max_down_s`."""
+
+    def __init__(
+        self,
+        *,
+        max_down_s: float = 6.0,
+        pelvis_fall_z: float = 0.45,
+        fall_upright: float = 0.45,
+        recover_pelvis_z: float = 0.74,
+        recover_upright: float = 0.78,
+        recover_hold_ticks: int = 15,
+        fall_penalty: float = 2.5,
+        unrecovered_penalty: float = 8.0,
+        dt: float = DT,
+    ):
+        self.max_down_s = float(max_down_s)
+        self.pelvis_fall_z = float(pelvis_fall_z)
+        self.fall_upright = float(fall_upright)
+        self.recover_pelvis_z = float(recover_pelvis_z)
+        self.recover_upright = float(recover_upright)
+        self.recover_hold_ticks = max(1, int(recover_hold_ticks))
+        self.fall_penalty = float(fall_penalty)
+        self.unrecovered_penalty = float(unrecovered_penalty)
+        self.dt = float(dt)
+        self.events: list[dict] = []
+        self._active_idx: int | None = None
+        self._recovered_ticks: int = 0
+        self.timed_out: bool = False
+
+    def update(
+        self,
+        *,
+        sim_time: float,
+        pelvis_z: float,
+        upright: float,
+        monitor_failure: bool = False,
+        local_ground_z: float = 0.0,
+    ) -> dict:
+        """Advance state by one control tick and return live fall/recovery status."""
+        t = float(sim_time)
+        rel_pz = float(pelvis_z) - float(local_ground_z)
+        up = float(upright)
+        is_fallen_pose = bool(monitor_failure or (rel_pz < self.pelvis_fall_z) or (up < self.fall_upright))
+
+        if self._active_idx is None:
+            if is_fallen_pose and not self.timed_out:
+                self._active_idx = len(self.events)
+                self.events.append({
+                    'fall_time': round(t, 4),
+                    'recovered_time': None,
+                    'down_duration_s': 0.0,
+                    'recovered': False,
+                })
+                self._recovered_ticks = 0
+            return dict(is_down=(self._active_idx is not None), timed_out=self.timed_out, just_recovered=False)
+
+        ev = self.events[self._active_idx]
+        ev['down_duration_s'] = round(max(0.0, t - float(ev['fall_time'])), 4)
+        just_recovered = False
+        if (rel_pz >= self.recover_pelvis_z) and (up >= self.recover_upright):
+            self._recovered_ticks += 1
+            if self._recovered_ticks >= self.recover_hold_ticks:
+                ev['recovered_time'] = round(t, 4)
+                ev['recovered'] = True
+                self._active_idx = None
+                self._recovered_ticks = 0
+                just_recovered = True
+        else:
+            self._recovered_ticks = 0
+            if ev['down_duration_s'] >= self.max_down_s - 1e-9:
+                self.timed_out = True
+
+        return dict(is_down=(self._active_idx is not None), timed_out=self.timed_out, just_recovered=just_recovered)
+
+    def finalize(self, sim_time: float) -> dict:
+        """Finalize episode accounting; an active fall at horizon counts as unrecovered."""
+        if self._active_idx is not None:
+            ev = self.events[self._active_idx]
+            ev['down_duration_s'] = round(max(0.0, float(sim_time) - float(ev['fall_time'])), 4)
+            if ev['down_duration_s'] >= self.max_down_s - 1e-9:
+                self.timed_out = True
+        return self.summary()
+
+    def summary(self) -> dict:
+        """Return fall counts, recovery rate, score penalty, and per-fall events."""
+        n_falls = len(self.events)
+        n_rec = sum(1 for e in self.events if e.get('recovered'))
+        n_unrec = n_falls - n_rec
+        penalty = n_falls * self.fall_penalty + n_unrec * self.unrecovered_penalty
+        first_t = float(self.events[0]['fall_time']) if self.events else None
+        first_unrec = next((float(e['fall_time']) for e in self.events if not e.get('recovered')), None)
+        return dict(
+            fall_count=n_falls,
+            recovered_falls=n_rec,
+            unrecovered_falls=n_unrec,
+            timed_out=bool(self.timed_out),
+            first_fall_time=first_t,
+            first_unrecovered_time=first_unrec,
+            score_penalty=round(penalty, 4),
+            events=[dict(e) for e in self.events],
+        )
+
+
 def failure_outcome(fall, invalid, observed, horizon=30.):
     events = [(min(float(t), horizon), kind) for t, kind in ((fall, 'physical_fall'), (invalid, 'invalid'))
               if t is not None and t <= horizon+1e-8]

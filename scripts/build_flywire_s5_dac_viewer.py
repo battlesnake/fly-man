@@ -23,13 +23,30 @@ import numpy as np
 import torch
 
 from human_fly.axis_symmetry import build_symmetric_stand_qpos
-from human_fly.common_evaluation import DT, HORIZON, RollTolerantFallTracker, failure_outcome, should_continue
+from human_fly.common_evaluation import (
+    DT,
+    HORIZON,
+    RecoverableFallTracker,
+    RollTolerantFallTracker,
+    failure_outcome,
+    should_continue,
+)
 from human_fly.disturbances import FallMonitor
 from human_fly.flywire_dac_policy import DEFAULT_DAC_CONFIG, load_flywire_dac_policy
 from human_fly.flywire_dac_vision import VISION_SCENARIO_SPECS, eval_vision_scenario_step
+from human_fly.free_mocap import BODY
 from human_fly.measurements import AlignedBalanceSampler
 from human_fly.runtime import ROOT, ZONE
 from human_fly.stage0 import sha256
+from human_fly.terrain_arena import (
+    ARENA_BODY,
+    LandmineController,
+    apply_arena_layout,
+    build_or_load_arena_model,
+    local_ground_z,
+    read_roller_poses,
+    transform_layout_to_world,
+)
 from human_fly.three_export import PackedArrays, geometry
 from scripts.train_hier_omni_teacher import pelvis_heading_cs
 from scripts.build_bal4_viewer import raw_input, shift_aligned_times
@@ -123,15 +140,16 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             algo='interior_binary_dac',
             steps=steps,
             group=g1,
-            base_label='Stage 5 DAC · High/Low Posture (Normal -> Crouch -> Tall -> Normal)',
-            reason='Binary stimulation on U_height: drops CoM cleanly to crouched walk (-0.16 m -> ~0.76 m) and rises back to upright walk (+0.04 m -> ~0.95 m).',
+            base_label='Stage 6 DAC · High/Low Posture (Normal -> Decel -> Crouch -> Tall -> Normal)',
+            reason='Binary stimulation on U_height with pre-crouch deceleration: slows cleanly to 0.45 m/s before crouching (-0.15 m), steps tall (+0.05 m), then returns to walk.',
             horizon_ticks=1000,
             quiet_start=True,
             preroll_ticks=0,
             schedule=[
-                (0.0, 3.0, 'normal_height', [1.00, 0.0, 0.0, 0.00]),
-                (3.0, 9.0, 'crouch_low (-0.16m)', [0.65, 0.0, 0.0, -0.16]),
-                (9.0, 14.5, 'tall_high (+0.04m)', [1.05, 0.0, 0.0, 0.04]),
+                (0.0, 2.5, 'normal_height', [1.00, 0.0, 0.0, 0.00]),
+                (2.5, 4.0, 'pre_crouch_decel', [0.45, 0.0, 0.0, 0.00]),
+                (4.0, 9.5, 'crouch_low (-0.15m)', [0.45, 0.0, 0.0, -0.15]),
+                (9.5, 14.5, 'tall_step (+0.05m)', [0.95, 0.0, 0.0, 0.05]),
                 (14.5, 20.0, 'normal_height', [1.05, 0.0, 0.0, 0.00]),
             ],
             pulses=[],
@@ -292,6 +310,7 @@ def record_dac_viewer_episode(
     *,
     hide_tendons: bool = False,
     stand_pose: np.ndarray | None = None,
+    recoverable_falls: bool = True,
 ) -> tuple[dict, dict, list[dict]]:
     torch.set_num_threads(1)
     m, d = world.model, world.data
@@ -310,10 +329,13 @@ def record_dac_viewer_episode(
     case['pulses'] = list(spec.get('pulses', []))
     world.set_case(case)
     if stand_pose is not None and spec.get('quiet_start'):
-        d.qpos[:] = stand_pose
-        d.qvel[:] = 0.0
+        nq_sp = min(len(stand_pose), m.nq)
+        d.qpos[:nq_sp] = stand_pose[:nq_sp]
+        d.qvel[:min(85, m.nv)] = 0.0
         d.act[:] = 0.05
         d.xfrc_applied[:] = 0.0
+        if m.nmocap > 0:
+            d.mocap_pos[:, 2] = floor_z - 5.0
         mujoco.mj_fwdPosition(m, d)
         mujoco.mj_fwdVelocity(m, d)
         world.rollout_start = float(d.time)
@@ -358,7 +380,12 @@ def record_dac_viewer_episode(
     vis_last_info = {}
     roll_grace_s = float(spec.get('roll_grace_s', scenario.get('roll_grace_s', 0.0) if scenario is not None else 0.0))
     roll_tracker = RollTolerantFallTracker(roll_grace_s=roll_grace_s)
+    fall_tracker = RecoverableFallTracker(max_down_s=6.0)
     roll_win = spec.get('roll_zone_window')
+    roller_poses_flat: list[float] = []
+    layout_world = None
+    roller_body_ids: list[int] = []
+    mine_ctrl: LandmineController | None = None
 
     def capture_state():
         nonlocal geometry_data
@@ -398,12 +425,21 @@ def record_dac_viewer_episode(
         ))
         return aligned
 
-    capture_state()
     if scenario is not None:
         raw0 = raw_input(world)
         origin_xy = world.data.xpos[pelvis_id, :2].astype(np.float64).copy()
         ch0_t, sh0_t = pelvis_heading_cs(torch.from_numpy(raw0).float())
         origin_ch, origin_sh = float(ch0_t), float(sh0_t)
+        layout_world = transform_layout_to_world(scenario, origin_xy, origin_ch, origin_sh, floor_z=floor_z)
+        roller_body_ids = apply_arena_layout(m, d, layout_world, floor_z=floor_z)
+        mine_ctrl = LandmineController(layout_world['landmines'], floor_z=floor_z)
+        world.refresh()
+    else:
+        apply_arena_layout(m, d, {}, floor_z=floor_z)
+        world.refresh()
+    capture_state()
+    if roller_body_ids:
+        roller_poses_flat.extend(read_roller_poses(d, roller_body_ids))
     first_fall_tick = None
     tick = 0
 
@@ -458,6 +494,13 @@ def record_dac_viewer_episode(
         action = act[0].cpu().numpy().copy()
 
         expected_body, expected_force = world.force()
+        blast_f = None
+        if mine_ctrl is not None:
+            foot_xyz = np.asarray([d.xpos[tr_id], d.xpos[cr_id], d.xpos[tl_id], d.xpos[cl_id]], dtype=np.float64)
+            blast_f = mine_ctrl.step(sim_time=t_s, foot_positions=foot_xyz, pelvis_xy=d.xpos[pelvis_id, :2])
+            if blast_f is not None and float(np.linalg.norm(expected_force)) <= 0.05:
+                expected_force = blast_f
+                expected_body = pelvis_id
         anchor_pos = world.view.xipos[expected_body].astype(np.float32).copy()
         f_pair = np.zeros((2, 3), dtype=np.float32)
         p_pair = np.zeros((2, 3), dtype=np.float32)
@@ -466,9 +509,12 @@ def record_dac_viewer_episode(
         forces.append(f_pair)
         points.append(p_pair)
 
-        world.step(action)
+        world.step(action, extra_pelvis_force=blast_f)
         tick += 1
         aligned = capture_state()
+        if roller_body_ids:
+            roller_poses_flat.extend(read_roller_poses(d, roller_body_ids))
+        gz_cur = local_ground_z(layout_world, float(d.xpos[pelvis_id, 0]), float(d.xpos[pelvis_id, 1]), floor_z=floor_z) if layout_world is not None else floor_z
         if roll_grace_s > 0.0:
             if world.first_failure is not None:
                 world.first_failure = None
@@ -481,6 +527,20 @@ def record_dac_viewer_episode(
             )
             if f_rt is not None and first_fall_tick is None:
                 world.first_failure = f_rt
+                first_fall_tick = tick
+        elif recoverable_falls:
+            mon_fail = bool(world.first_failure is not None)
+            world.first_failure = None
+            st_ft = fall_tracker.update(
+                sim_time=round(float(times[-1]), 4),
+                pelvis_z=float(world.data.xpos[pelvis_id, 2]),
+                upright=float(world.data.xmat[pelvis_id, 7]),
+                monitor_failure=mon_fail,
+                local_ground_z=gz_cur,
+            )
+            if st_ft['timed_out'] and first_fall_tick is None:
+                unrec_t = fall_tracker.summary()['first_unrecovered_time']
+                world.first_failure = unrec_t if unrec_t is not None else float(times[-1])
                 first_fall_tick = tick
         elif first_fall_tick is None and world.first_failure is not None:
             first_fall_tick = tick
@@ -589,6 +649,12 @@ def record_dac_viewer_episode(
         fin_f = roll_tracker.finalize()
         if fin_f is not None:
             world.first_failure = fin_f
+    fall_summary = fall_tracker.finalize(float(times[-1])) if (recoverable_falls and roll_grace_s <= 0.0) else dict(
+        fall_count=0, recovered_falls=0, unrecovered_falls=0, timed_out=False,
+        first_fall_time=None, first_unrecovered_time=None, score_penalty=0.0, events=[],
+    )
+    if recoverable_falls and roll_grace_s <= 0.0 and fall_summary['timed_out'] and world.first_failure is None:
+        world.first_failure = fall_summary['first_unrecovered_time']
 
     outcome = failure_outcome(world.first_failure, None, float(times[-1]), horizon_ticks * DT)
     end_pz = float(bodies[-1][pelvis_id, 2])
@@ -699,41 +765,16 @@ def record_dac_viewer_episode(
         ))
 
     obstacles_world = None
-    if scenario is not None and origin_xy is not None:
-        def _loc2world(lx: float, ly: float) -> tuple[float, float]:
-            return (
-                round(float(origin_xy[0]) + origin_ch * lx - origin_sh * ly, 3),
-                round(float(origin_xy[1]) + origin_sh * lx + origin_ch * ly, 3),
-            )
-        yaw_w = round(float(math.atan2(origin_sh, origin_ch)), 4)
-        obstacles_world = dict(
-            waypoints=[
-                dict(x=_loc2world(float(wx), float(wy))[0], y=_loc2world(float(wx), float(wy))[1], index=idx)
-                for idx, (wx, wy) in enumerate(scenario.get('waypoints', ()))
-            ],
-            pillars=[
-                dict(
-                    x=_loc2world(float(p['x']), float(p['y']))[0],
-                    y=_loc2world(float(p['x']), float(p['y']))[1],
-                    radius=float(p['radius']),
-                    height=2.0,
-                )
-                for p in scenario.get('pillars', ())
-            ],
-            low_bars=[
-                dict(
-                    x=_loc2world(float(b['x']), float(b['y']))[0],
-                    y=_loc2world(float(b['x']), float(b['y']))[1],
-                    yaw=yaw_w,
-                    bar_bottom_z=float(b.get('bar_bottom_z', 1.56)),
-                    lower_bar_top_z=float(b.get('lower_bar_top_z', 0.0)),
-                    is_roll_gate=bool(b.get('is_roll_gate', False)),
-                    width_y=float(b.get('width_y', 2.4)),
-                    depth_x=float(b.get('depth_x', 0.22)),
-                )
-                for b in scenario.get('low_bars', ())
-            ],
-        )
+    if scenario is not None and layout_world is not None:
+        obstacles_world = dict(layout_world)
+        obstacles_world['waypoints'] = [
+            dict(wp, index=idx) for idx, wp in enumerate(layout_world.get('waypoints', ()))
+        ]
+        src_bars = list(scenario.get('low_bars', ()))
+        obstacles_world['low_bars'] = [
+            dict(bar_w, is_roll_gate=bool(src_bars[bi].get('is_roll_gate', False)) if bi < len(src_bars) else False)
+            for bi, bar_w in enumerate(layout_world.get('low_bars', ()))
+        ]
 
     metrics = dict(
         case_id=case['id'],
@@ -755,6 +796,11 @@ def record_dac_viewer_episode(
         diagnostic_continuation=True,
         first_tracking_failure_seconds=None,
         physical_fall=None if world.first_failure is None else dict(time=float(world.first_failure)),
+        fall_events=fall_summary['events'],
+        falls_count=int(fall_summary['fall_count']),
+        falls_recovered=int(fall_summary['recovered_falls']),
+        fall_penalty=float(fall_summary['score_penalty']),
+        recoverable_falls=bool(recoverable_falls),
         invalid_transition=None,
         physics_backend='mujoco-native',
         aligned_measurement_version='aligned-centroidal-v1',
@@ -805,6 +851,7 @@ def record_dac_viewer_episode(
         max_muscles=int(max(np.diff(offsets))) if len(offsets) > 1 else 0,
         threshold_frame=None,
         probes=probes,
+        roller_poses=roller_poses_flat,
     )
     return run_entry, geometry_data, seg_rows
 
@@ -837,12 +884,17 @@ def build_dac_review_html(
     seg_html_rows = []
     for r in runs:
         pf = r['metrics']['physical_fall']
+        n_f = int(r['metrics'].get('falls_count', 0))
+        n_rec = int(r['metrics'].get('falls_recovered', 0))
+        pen_f = float(r['metrics'].get('fall_penalty', 0.0))
         if pf is not None:
-            out_s = f"Fell at {pf['time']:.2f} s"
+            out_s = f"Timed out unrecovered at {pf['time']:.2f} s ({n_rec}/{n_f} recovered, pen=-{pen_f:.1f})"
+        elif n_f > 0:
+            out_s = f"<strong>Recovered {n_rec}/{n_f} falls ({r['times'][-1]:.2f} s, pen=-{pen_f:.1f})</strong>"
         elif r['metrics'].get('falling_at_horizon'):
             out_s = f"<strong>FALLING AT HORIZON ({r['times'][-1]:.2f} s, pz={r['metrics'].get('end_pz')}m)</strong>"
         else:
-            out_s = f"<strong>Survived {r['times'][-1]:.2f} s</strong>"
+            out_s = f"<strong>Survived {r['times'][-1]:.2f} s (0 falls)</strong>"
         for sr in r['metrics']['segments']:
             seg_html_rows.append(
                 f"<tr><td>{html.escape(r['slug'])}</td><td>{out_s}</td>"
@@ -889,9 +941,9 @@ def build_dac_review_html(
         )
 
     review_path.write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Human Fly · Stage 5 Interior-Trigger FlyWire Binary-DAC Circuit</title>
+<title>Human Fly · Stage 6 Recoverable-Fall &amp; Terrain FlyWire Binary-DAC Circuit</title>
 <style>body{{font:16px/1.6 system-ui,sans-serif;max-width:1360px;margin:2.5rem auto;padding:0 1.2rem;background:#0d141b;color:#e1ecf2}}a{{color:#7be1ca}}h1,h2{{letter-spacing:-.02em}}table{{border-collapse:collapse;width:100%;margin:1rem 0 2rem;font-size:.90rem}}th,td{{text-align:left;padding:.55rem .7rem;border-bottom:1px solid #2a3c49;vertical-align:top}}.cta{{display:inline-block;padding:.65rem 1.1rem;background:#234e49;border:1px solid #5cc9b4;border-radius:8px;color:#ddfff7;text-decoration:none;font-weight:600;margin:.25rem 0}}</style>
-<h1>Human Fly · Stage 5 Interior-Trigger FlyWire Binary-DAC Command Circuit</h1>
+<h1>Human Fly · Stage 6 Terrain, Debris &amp; Get-Up FlyWire Binary-DAC Command Circuit</h1>
 <p><a class="cta" href="{viewer_rel}">▶ Open {len(runs)}-Run Interactive 3D Binary-Neuron Replay Viewer</a></p>
 <p>Unmodified FlyWire v783 4-axis binary-to-continuous hub architecture: binary stimulation on 24 interior trigger neurons <code>U</code> flows through frozen FlyWire synapses (<code>0</code> inter-axis cross-talk) into axis integrators <code>H = [h_fwd, h_lat, h_turn, h_height]</code> and 2 hops downstream to motor readout <code>M</code>, while <code>S = 512</code> sensory/vision nodes drive all 24 triggers autonomously in 2 hops.</p>
 <h2>Mined FlyWire v783 Interior Trigger -> Axis Hub Circuit (<code>unmodified signed_counts.npz</code>)</h2>
@@ -919,6 +971,8 @@ def main():
     p.add_argument('--review', type=Path, default=ROOT / 'artifacts/flywire-s5-dac-review-20261217/index.html')
     p.add_argument('--hide-tendons', action='store_true')
     p.add_argument('--include-dac-roll', action='store_true')
+    p.add_argument('--arena-model', action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument('--recoverable-falls', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--skip-review', action='store_true')
     args = p.parse_args()
 
@@ -937,7 +991,9 @@ def main():
     all_cases = json.loads(args.cases.read_text())['cases']
     calm0 = next(c for c in all_cases if c['id'] in sel_ids and c['condition'] == 'calm')
 
-    world = InitStateReviewWorld(args.init_states_npz)
+    if args.arena_model:
+        build_or_load_arena_model()
+    world = InitStateReviewWorld(args.init_states_npz, model_path=(ARENA_BODY if args.arena_model else BODY))
     m = world.model
     floor_z_v = float(m.geom_pos[m.geom('floor').id, 2])
     omni_npz_p = Path('/home/mark/tmp/human-fly/agy/omni_clip_bank_v2.npz')
@@ -963,10 +1019,15 @@ def main():
         run_entry, geometry_data, _ = record_dac_viewer_episode(
             world, sampler, scene, option, camera, policy, calm0, spec, args.output, geometry_data,
             hide_tendons=bool(args.hide_tendons), stand_pose=stand_pose,
+            recoverable_falls=bool(args.recoverable_falls),
         )
         pf = run_entry['metrics']['physical_fall']
+        n_f = int(run_entry['metrics'].get('falls_count', 0))
+        n_rec = int(run_entry['metrics'].get('falls_recovered', 0))
         if pf is not None:
-            st_s = f"fell {pf['time']:.2f}s"
+            st_s = f"unrecovered {pf['time']:.2f}s"
+        elif n_f > 0:
+            st_s = f"recovered {n_rec}/{n_f} falls · {run_entry['times'][-1]:.2f}s"
         elif run_entry['metrics'].get('falling_at_horizon'):
             st_s = f"FALLING AT HORIZON ({run_entry['times'][-1]:.2f}s, pz={run_entry['metrics'].get('end_pz')}m)"
         else:
@@ -985,8 +1046,8 @@ def main():
     template = (ROOT / 'web/viewer/index.html').read_text()
     template = template.replace(
         '<h1>Walking lab</h1><p class="intro">Watch the gait. Follow the push. Inspect where tracking breaks.</p>',
-        '<h1>Walking lab · Stage 5 Interior FlyWire Binary-DAC Command Circuit</h1>'
-        '<p class="intro">Strictly binary {0,1}^24 stimulation on 24 real interior FlyWire trigger neurons driving speed, turning, strafing, and height through unmodified synapses + swatter recovery.</p>',
+        '<h1>Walking lab · Stage 6 Terrain, Debris &amp; Get-Up FlyWire Binary-DAC Circuit</h1>'
+        '<p class="intro">Strictly binary {0,1}^24 stimulation on interior FlyWire trigger neurons with non-terminating recoverable falls, steps, floor debris, blast landmines, and physics-coupled rollers.</p>',
     )
     template = template.replace('<option value="load">Foot loads</option>', '<option value="load" selected>Foot loads</option>')
     template = template.replace('../review/index.html', html.escape(os.path.relpath(args.review, args.output), quote=True))

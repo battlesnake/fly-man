@@ -32,7 +32,15 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from human_fly.common_evaluation import RollTolerantFallTracker
+from human_fly.common_evaluation import RecoverableFallTracker, RollTolerantFallTracker
+from human_fly.free_mocap import BODY
+from human_fly.terrain_arena import (
+    ARENA_BODY,
+    LandmineController,
+    apply_arena_layout,
+    local_ground_z,
+    transform_layout_to_world,
+)
 from human_fly.flywire_dac_policy import (
     cmd4_to_hub_targets,
     load_flywire_dac_policy,
@@ -62,9 +70,9 @@ def sample_vision_dataset(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Generate diverse ego-centric visual scenes and corresponding target `[u_bin, h_des, cmd4]`."""
     cats = rng.choice(
-        ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'combo_course'],
+        ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'combo_course'],
         size=n_samples,
-        p=[0.20, 0.10, 0.18, 0.18, 0.18, 0.16],
+        p=[0.16, 0.08, 0.20, 0.14, 0.16, 0.12, 0.14],
     )
     # Mix full bearings [-pi, pi] and fine centered bearings [-0.6, 0.6]
     ang = np.where(
@@ -84,21 +92,26 @@ def sample_vision_dataset(
     pace_choices = np.where(cats == 'stop_goal', np.float32(0.0), pace_choices)
     pace_choices = np.where((cats != 'stop_goal') & (pace_choices == 0.0), np.float32(1.0), pace_choices)
 
-    bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | (cats == 'combo_course')).astype(np.float32)
-    bar_dx = np.where(bar_active > 0.5, rng.uniform(-0.9, 5.2, size=n_samples), 12.0).astype(np.float32)
+    bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | (cats == 'step_over') | (cats == 'combo_course')).astype(np.float32)
+    bar_dx = np.where(
+        bar_active > 0.5,
+        np.where(cats == 'step_over', rng.uniform(-0.55, 2.1, size=n_samples), rng.uniform(-0.9, 5.2, size=n_samples)),
+        12.0,
+    ).astype(np.float32)
     bar_dy = np.where(bar_active > 0.5, rng.uniform(-3.2, 3.2, size=n_samples), 0.0).astype(np.float32)
-    bar_h_duck = np.where(rng.random(n_samples) < 0.72, rng.uniform(0.72, 0.86, size=n_samples), rng.uniform(0.92, 1.08, size=n_samples))
+    bar_h_duck = rng.uniform(0.70, 0.86, size=n_samples)
+    bar_h_step = rng.uniform(1.02, 1.18, size=n_samples)
     bar_h_roll = rng.uniform(0.40, 0.52, size=n_samples)
     bar_h = np.where(
         bar_active > 0.5,
-        np.where(cats == 'double_bar_roll', bar_h_roll, bar_h_duck),
+        np.where(cats == 'double_bar_roll', bar_h_roll, np.where(cats == 'step_over', bar_h_step, bar_h_duck)),
         2.0,
     ).astype(np.float32)
 
     obs_active = ((cats == 'pillar') | (cats == 'combo_course')).astype(np.float32)
-    obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 3.0, size=n_samples), 12.0).astype(np.float32)
-    obs_dy = np.where(obs_active > 0.5, rng.uniform(-0.85, 0.85, size=n_samples), 0.0).astype(np.float32)
-    obs_r = np.where(obs_active > 0.5, rng.uniform(0.28, 0.55, size=n_samples), 0.0).astype(np.float32)
+    obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 4.8, size=n_samples), 12.0).astype(np.float32)
+    obs_dy = np.where(obs_active > 0.5, rng.uniform(-0.95, 0.95, size=n_samples), 0.0).astype(np.float32)
+    obs_r = np.where(obs_active > 0.5, rng.uniform(0.22, 0.55, size=n_samples), 0.0).astype(np.float32)
 
     kw = dict(
         goal_dx=torch.from_numpy(goal_dx).to(dev),
@@ -129,8 +142,11 @@ def eval_closed_loop_vision_scenarios(
     silence_hubs: bool = False,
     include_roll: bool = False,
     symmetric_stand: bool = False,
+    arena_model: bool = True,
+    recoverable_falls: bool = True,
+    max_down_s: float = 6.0,
 ) -> dict[str, dict]:
-    """Run all closed-loop 20 s MuJoCo scenarios strictly via autonomous 128-D vision."""
+    """Run closed-loop 20 s MuJoCo scenarios strictly via autonomous 128-D vision."""
     from human_fly.axis_symmetry import build_symmetric_stand_qpos
     from human_fly.disturbances import FallMonitor
     from types import SimpleNamespace
@@ -139,9 +155,11 @@ def eval_closed_loop_vision_scenarios(
     torch.set_num_threads(1)
     sel_ids = {r['id'] for r in json.loads(selection_report.read_text())['rows']}
     calm0 = next(c for c in json.loads(cases_json.read_text())['cases'] if c['id'] in sel_ids and c['condition'] == 'calm')
-    world = InitStateReviewWorld(init_states_npz)
+    m_path = ARENA_BODY if (arena_model and ARENA_BODY.exists()) else BODY
+    world = InitStateReviewWorld(init_states_npz, model_path=m_path)
     pelvis_id = int(world.model.body('pelvis').id)
     head_id = int(world.model.body('head_neck').id)
+    foot_bids = [int(world.model.body(k).id) for k in ('calcn_r', 'toes_r', 'calcn_l', 'toes_l')]
     floor_z_v = float(world.model.geom_pos[world.model.geom('floor').id, 2])
     stand_q, stand_v = build_symmetric_stand_qpos(world.model, floor_z=floor_z_v)
     results = {}
@@ -152,9 +170,12 @@ def eval_closed_loop_vision_scenarios(
         case = dict(calm0)
         case['pulses'] = list(sc.get('pulses', []))
         world.set_case(case)
+        if m_path != BODY:
+            apply_arena_layout(world.model, world.data, {}, floor_z=floor_z_v)
+            world.refresh()
         if symmetric_stand:
-            world.data.qpos[:] = stand_q
-            world.data.qvel[:] = stand_v
+            world.data.qpos[:86] = stand_q[:86]
+            world.data.qvel[:85] = stand_v[:85]
             world.data.act[:] = 0.05
             world.data.xfrc_applied[:] = 0.0
             mujoco.mj_fwdPosition(world.model, world.data)
@@ -181,14 +202,22 @@ def eval_closed_loop_vision_scenarios(
                 break
         world.rollout_start = float(world.data.time)
         world.first_failure = None
+        world.monitor = FallMonitor(SimpleNamespace(model=world.model, data=world.view, pelvis_id=pelvis_id))
+        world.monitor.sample()
 
         raw0 = raw_input(world)
         origin_xy = world.data.xpos[pelvis_id, :2].astype(np.float64).copy()
         ch0_t, sh0_t = pelvis_heading_cs(torch.from_numpy(raw0).float())
         origin_ch, origin_sh = float(ch0_t), float(sh0_t)
+        layout_world = transform_layout_to_world(sc, origin_xy, origin_ch, origin_sh, floor_z=floor_z_v)
+        if m_path != BODY:
+            apply_arena_layout(world.model, world.data, layout_world, floor_z=floor_z_v)
+            world.refresh()
+        landmine_ctrl = LandmineController(layout_world.get('landmines', []), floor_z=floor_z_v)
 
         roll_grace_s = float(sc.get('roll_grace_s', 0.0))
         tracker = RollTolerantFallTracker(roll_grace_s=roll_grace_s)
+        rec_tracker = RecoverableFallTracker(max_down_s=float(max_down_s)) if recoverable_falls else None
         mem_state = mem_pre
         wp_idx = 0
         pz_all, under_bar_pz, pil_clears, vl_near_pil, u_codes = [], [], [], [], []
@@ -198,6 +227,7 @@ def eval_closed_loop_vision_scenarios(
         survived_ticks = 0
 
         for tick in range(max_ticks):
+            t_next = round((tick + 1) * 0.02, 4)
             raw = raw_input(world)
             pel_xy = world.data.xpos[pelvis_id, :2].astype(np.float64)
             ch_t, sh_t = pelvis_heading_cs(torch.from_numpy(raw).float())
@@ -238,34 +268,58 @@ def eval_closed_loop_vision_scenarios(
                 if info['min_pil_clear'] < 1.2:
                     vl_near_pil.append(abs(-s_h * float(world.data.qvel[0]) + c_h * float(world.data.qvel[1])))
 
-            world.step(act[0].cpu().numpy().copy())
+            foot_xyz = world.data.xpos[foot_bids].copy()
+            blast_frc = landmine_ctrl.step(sim_time=round(tick * 0.02, 4), foot_positions=foot_xyz, pelvis_xy=pel_xy)
+            world.step(act[0].cpu().numpy().copy(), extra_pelvis_force=blast_frc)
             survived_ticks = tick + 1
             pz_post = float(world.data.xpos[pelvis_id, 2])
             up_post = float(world.data.xmat[pelvis_id, 7])
+            gz_post = local_ground_z(layout_world, float(world.data.xpos[pelvis_id, 0]), float(world.data.xpos[pelvis_id, 1]), floor_z=floor_z_v)
             if roll_grace_s > 0.0:
-                if world.first_failure is not None:
-                    world.first_failure = None
+                world.first_failure = None
                 f_time = tracker.update(
-                    sim_time=round((tick + 1) * 0.02, 4),
-                    pelvis_z=pz_post,
+                    sim_time=t_next,
+                    pelvis_z=pz_post - gz_post,
                     upright=up_post,
                     monitor_failure=False,
                     in_roll_zone=bool(info.get('in_roll_zone', False)),
                 )
                 if f_time is not None:
                     break
+            elif rec_tracker is not None:
+                mon_fail = bool(world.first_failure is not None)
+                world.first_failure = None
+                world.monitor.first = None
+                rst = rec_tracker.update(
+                    sim_time=t_next, pelvis_z=pz_post, upright=up_post,
+                    monitor_failure=mon_fail, local_ground_z=gz_post,
+                )
+                if rst['timed_out']:
+                    break
             elif world.first_failure is not None:
                 break
 
         if roll_grace_s > 0.0:
             fell_t = tracker.finalize()
+            rec_sum = dict(fall_count=(1 if fell_t is not None else 0), recovered_falls=0, unrecovered_falls=(1 if fell_t is not None else 0), timed_out=bool(fell_t is not None), score_penalty=(10.5 if fell_t is not None else 0.0), events=[])
+        elif rec_tracker is not None:
+            rec_sum = rec_tracker.finalize(round(survived_ticks * 0.02, 4))
+            fell_t = rec_sum['first_unrecovered_time']
         else:
             fell_t = world.first_failure
+            rec_sum = dict(fall_count=(1 if fell_t is not None else 0), recovered_falls=0, unrecovered_falls=(1 if fell_t is not None else 0), timed_out=bool(fell_t is not None), score_penalty=(10.5 if fell_t is not None else 0.0), events=[])
         end_pz = float(world.data.xpos[pelvis_id, 2])
         end_up = float(world.data.xmat[pelvis_id, 7])
+        mines_trig = [float(lm['triggered_time']) for lm in layout_world.get('landmines', []) if lm.get('triggered_time') is not None]
         results[slug] = dict(
             survived_s=round(survived_ticks * 0.02, 2),
             fell_at=None if fell_t is None else round(float(fell_t), 2),
+            fall_count=int(rec_sum['fall_count']),
+            recovered_falls=int(rec_sum['recovered_falls']),
+            unrecovered_falls=int(rec_sum['unrecovered_falls']),
+            score_penalty=float(rec_sum['score_penalty']),
+            fall_events=rec_sum['events'],
+            landmines_triggered=mines_trig,
             disp_loc_x=round(float(last_info['loc_x']), 2),
             disp_loc_y=round(float(last_info['loc_y']), 2),
             waypoints_reached=int(wp_idx + (1 if last_info['goal_dist'] < 0.85 else 0)),
@@ -383,6 +437,8 @@ def _train_vision_main(a):
         silence_hubs=False,
         include_roll=bool(a.include_roll),
         symmetric_stand=False,
+        arena_model=bool(a.arena_model),
+        recoverable_falls=bool(a.recoverable_falls),
     )
     sil_res = eval_closed_loop_vision_scenarios(
         pol_cpu,
@@ -392,6 +448,8 @@ def _train_vision_main(a):
         silence_hubs=True,
         include_roll=bool(a.include_roll),
         symmetric_stand=False,
+        arena_model=bool(a.arena_model),
+        recoverable_falls=bool(a.recoverable_falls),
     )
     eval_report = dict(
         ckpt=str(best_path),
@@ -420,6 +478,8 @@ def parse_args():
     p.add_argument('--cases', type=Path, default=ROOT / 'artifacts/verification/common-native-review-v2-20261127/cases.json')
     p.add_argument('--selection-report', type=Path, default=DEFAULT_SELECTION_REPORT)
     p.add_argument('--include-roll', action='store_true')
+    p.add_argument('--arena-model', action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument('--recoverable-falls', action=argparse.BooleanOptionalAction, default=True)
     return p.parse_args()
 
 

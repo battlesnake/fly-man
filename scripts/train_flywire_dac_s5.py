@@ -52,9 +52,12 @@ from human_fly.flywire_dac_policy import (
 from human_fly.muscle_mapper import MuscleMapper, extract_skeleton_structure, extract_warp_moment
 from scripts.train_axis_loco_teacher import (
     DET_EVAL_PROFILES,
+    GETUP_EVAL_PROFILES,
     NOMINAL_PELVIS_Z,
     OBS_DIM_AXIS,
     ROLL_EVAL_PROFILE,
+    _build_settled_fallen_templates,
+    _set_mj_human_state,
     compute_axis_obs,
     sample_axis_commands,
 )
@@ -151,7 +154,12 @@ def _train_dac_main(a):
     roll_enabled = bool(a.enable_roll or ck_t.get('supports_roll', False))
     roll_prob_eff = float(a.roll_prob) if roll_enabled else 0.0
 
-    model = mujoco.MjModel.from_binary_path(str(BODY))
+    if a.arena_model:
+        from human_fly.terrain_arena import build_or_load_arena_model
+        model = build_or_load_arena_model()
+    else:
+        model = mujoco.MjModel.from_binary_path(str(BODY))
+    floor_z_init = float(model.geom_pos[model.geom('floor').id, 2])
     struct = extract_skeleton_structure(model)
     mapper = MuscleMapper(
         struct, reg=1e-3, n_iters=a.mapper_iters, compensate_passive=True,
@@ -226,12 +234,7 @@ def _train_dac_main(a):
         qm_row, vm_row = mirror_qpos_qvel(q_row, v_row, q_maps)
         for qp_cur, qv_cur in ((q_row, v_row), (qm_row, vm_row)):
             d = mujoco.MjData(model)
-            d.qpos[:] = qp_cur
-            d.qvel[:] = qv_cur
-            d.act[:] = a_row
-            d.xfrc_applied[:] = 0
-            mujoco.mj_fwdPosition(model, d)
-            mujoco.mj_fwdVelocity(model, d)
+            _set_mj_human_state(model, d, qp_cur, qv_cur, act_v=a_row, floor_z=floor_z_init)
             one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
             wp.synchronize()
             arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
@@ -255,12 +258,7 @@ def _train_dac_main(a):
                 qm_s, vm_s = mirror_qpos_qvel(q_s, v_s, q_maps)
                 for qp_cur, qv_cur in ((q_s, v_s), (qm_s, vm_s)):
                     d = mujoco.MjData(model)
-                    d.qpos[:] = qp_cur
-                    d.qvel[:] = qv_cur
-                    d.act[:] = 0.05
-                    d.xfrc_applied[:] = 0
-                    mujoco.mj_fwdPosition(model, d)
-                    mujoco.mj_fwdVelocity(model, d)
+                    _set_mj_human_state(model, d, qp_cur, qv_cur, act_v=0.05, floor_z=floor_z_init)
                     one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
                     wp.synchronize()
                     arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
@@ -271,19 +269,30 @@ def _train_dac_main(a):
         for _ in range(12):
             q_sym_st, v_sym_st = build_symmetric_stand_qpos(model, q_maps, floor_z=floor_z_tpl)
             d = mujoco.MjData(model)
-            d.qpos[:] = q_sym_st
-            d.qvel[:] = v_sym_st
-            d.act[:] = 0.05
-            d.xfrc_applied[:] = 0
-            mujoco.mj_fwdPosition(model, d)
-            mujoco.mj_fwdVelocity(model, d)
+            _set_mj_human_state(model, d, q_sym_st, v_sym_st, act_v=0.05, floor_z=floor_z_init)
             one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
             wp.synchronize()
             arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
             template_arrays = {nm: template_arrays[nm] + [arrays[nm]] for nm in arrays}
             n_stand_tpl += 1
+    n_fallen_tpl = 0
+    fallen_supine_local, fallen_prone_local = [], []
+    if a.recoverable_falls:
+        fallen_list = [x for x in _build_settled_fallen_templates(model, q_maps, floor_z=floor_z_init, n_base=24) if x[2] == 'squat']
+        for q_fl, v_fl, fl_kind in fallen_list:
+            d = mujoco.MjData(model)
+            _set_mj_human_state(model, d, q_fl, v_fl, act_v=0.05, floor_z=floor_z_init)
+            one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
+            wp.synchronize()
+            arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
+            template_arrays = {nm: template_arrays[nm] + [arrays[nm]] for nm in arrays}
+            if fl_kind == 'supine':
+                fallen_supine_local.append(n_fallen_tpl)
+            elif fl_kind == 'prone':
+                fallen_prone_local.append(n_fallen_tpl)
+            n_fallen_tpl += 1
     templates = {nm: torch.cat(v) for nm, v in template_arrays.items()}
-    print(f'[DAC Templates] walk={n_walk_tpl}, stand_to_walk_mirrored_rsi={n_stand_tpl}', flush=True)
+    print(f'[DAC Templates] walk={n_walk_tpl}, stand_to_walk_mirrored_rsi={n_stand_tpl}, fallen_rsi={n_fallen_tpl}', flush=True)
 
     n = a.worlds
     wd = mjw.put_data(model, first, nworld=n, nconmax=128, njmax=512)
@@ -303,7 +312,9 @@ def _train_dac_main(a):
             for _ in range(n_p):
                 if t_p >= a.horizon - 20:
                     break
-                if rng.random() < 0.38:
+                if a.recoverable_falls and rng.random() < 0.22:
+                    bname, dur, strength = str(rng.choice(('head_neck', 'thoracic1'))), int(rng.integers(6, 13)), float(rng.uniform(210.0, 340.0))
+                elif rng.random() < 0.38:
                     bname, dur, strength = 'head_neck', int(rng.integers(4, 9)), float(rng.uniform(110.0, 200.0))
                 else:
                     bname, dur, strength = str(rng.choice(('thoracic1', 'humerus_l', 'humerus_r'))), int(rng.integers(8, 22)), float(rng.uniform(60.0, 155.0))
@@ -320,14 +331,24 @@ def _train_dac_main(a):
     is_eval_mode = [False]
     cmd4_ref = [None]
     eval_quiet_mask_ref = [None]
+    eval_fallen_idx = [-1] * n
+    roll_grace_buf = torch.zeros((n,), device=dev, dtype=torch.bool)
 
     def _choose_tpl(idx):
         w_t = torch.randint(0, n_walk_tpl, (len(idx),), device=dev)
         if is_eval_mode[0]:
+            out_ev = w_t.clone()
             if eval_quiet_mask_ref[0] is not None and n_stand_tpl > 0:
                 s_t = torch.randint(n_walk_tpl, n_walk_tpl + n_stand_tpl, (len(idx),), device=dev)
-                return torch.where(eval_quiet_mask_ref[0][idx], s_t, w_t)
-            return w_t
+                out_ev = torch.where(eval_quiet_mask_ref[0][idx], s_t, out_ev)
+            if n_fallen_tpl > 0:
+                fa_lo_ev = n_walk_tpl + n_stand_tpl
+                for pos_i, wi in enumerate(idx.tolist()):
+                    ft_local = eval_fallen_idx[wi]
+                    if ft_local >= 0:
+                        out_ev[pos_i] = fa_lo_ev + (ft_local % n_fallen_tpl)
+                        roll_grace_buf[wi] = True
+            return out_ev
         if n_stand_tpl == 0 or cmd4_ref[0] is None:
             return w_t
         c_sub = cmd4_ref[0][idx]
@@ -335,7 +356,14 @@ def _train_dac_main(a):
         is_stand = (c_sub[:, 0].abs() < 0.10) & (c_sub[:, 1].abs() < 0.10) & (c_sub[:, 2].abs() < 0.12)
         is_walk_st = (c_sub[:, 0] >= 0.35) & (c_sub[:, 0] <= 1.38) & (c_sub[:, 3] > -0.04)
         use_stand = (is_stand & (torch.rand((len(idx),), device=dev) < 0.85)) | (is_walk_st & (torch.rand((len(idx),), device=dev) < 0.40))
-        return torch.where(use_stand, s_t, w_t)
+        out_t = torch.where(use_stand, s_t, w_t)
+        if a.recoverable_falls and n_fallen_tpl > 0:
+            fa_lo = n_walk_tpl + n_stand_tpl
+            use_fl = (c_sub[:, 3] >= -0.04) & (torch.rand((len(idx),), device=dev) < 0.16)
+            fl_t = fa_lo + torch.randint(0, n_fallen_tpl, (len(idx),), device=dev)
+            out_t = torch.where(use_fl, fl_t, out_t)
+            roll_grace_buf[idx] |= use_fl
+        return out_t
 
     f0, b0 = zip(*[make_sched(i) for i in range(n)])
     backend = WarpFastBackend(
@@ -354,7 +382,6 @@ def _train_dac_main(a):
         pacer=GentleGpuPacer(torch, wp, enabled=(cuda and not a.cloud_unthrottled), pause_ms=a.pause_ms, substep_pause_ms=a.substep_pause_ms),
         substep_chunk=5,
     )
-    roll_grace_buf = torch.zeros((n,), device=dev, dtype=torch.bool)
     backend.roll_grace_mask = roll_grace_buf
 
     q_def_np, pos_span_np, neg_span_np, half_rng_np = build_default_pose_and_spans(struct)
@@ -383,6 +410,8 @@ def _train_dac_main(a):
     cmd4_ref[0] = cmd4_tgt
     roll_seq_tick = torch.full((n,), -1, device=dev, dtype=torch.int64)
     roll_recov_streak = torch.zeros((n,), device=dev, dtype=torch.int64)
+    down_ticks_buf = torch.zeros((n,), device=dev, dtype=torch.int64)
+    up_streak_buf = torch.zeros((n,), device=dev, dtype=torch.int64)
     u_bin_cur, _, cmd4_q_cur = policy.codec.encode_cmd4(cmd4_tgt)
     cmd_switch_ticks = torch.from_numpy(rng.integers(110, 190, size=n)).to(dev)
     world_use_teacher = np.zeros((n,), dtype=bool)
@@ -415,6 +444,8 @@ def _train_dac_main(a):
     def _reset_local(idx, *, resample_cmd: bool = True):
         a_filt_t[idx] = qdes_to_actions(qpos_live[idx][:, indep_q_t].float(), q_def_t, pos_span_t, neg_span_t)
         mem_state[idx] = 0.0
+        down_ticks_buf[idx] = 0
+        up_streak_buf[idx] = 0
         if resample_cmd:
             c_new = sample_axis_commands(len(idx), rng, dev, roll_prob=roll_prob_eff)
             _assign_cmd_rows(idx, c_new)
@@ -422,21 +453,26 @@ def _train_dac_main(a):
         for i_w in idx.tolist():
             world_use_teacher[i_w] = bool(rng.random() < cur_beta[0])
 
+    getup_eval_enabled = bool(a.recoverable_falls and fallen_supine_local and fallen_prone_local)
     all_idx = torch.arange(n, device=dev, dtype=torch.int64)
-    eval_profiles = list(DET_EVAL_PROFILES) + ([ROLL_EVAL_PROFILE] if roll_enabled else [])
+    eval_profiles = list(DET_EVAL_PROFILES) + ([ROLL_EVAL_PROFILE] if roll_enabled else []) + (list(GETUP_EVAL_PROFILES) if getup_eval_enabled else [])
     n_prof = len(eval_profiles)
     push_prof_idx = 11
     roll_prof_idx = 12 if roll_enabled else -1
+    getup_supine_prof_idx = len(DET_EVAL_PROFILES) + (1 if roll_enabled else 0) if getup_eval_enabled else -1
+    getup_prone_prof_idx = getup_supine_prof_idx + 1 if getup_eval_enabled else -1
 
     def _run_det_dac_eval(*, silence_hubs: bool = False, n_ticks: int | None = None, eval_start_tick: int = 60, restore_train: bool = True) -> dict:
         if n_ticks is None:
-            n_ticks = 250 if roll_enabled else 200
+            n_ticks = 300 if (getup_eval_enabled or a.recoverable_falls) else (250 if roll_enabled else 200)
         prev_beta = cur_beta[0]
         cur_beta[0] = 0.0
         recent_imp_sched.zero_()
         body_oh_sched.zero_()
         roll_grace_buf.zero_()
         prof_id = np.arange(n) % n_prof
+        for wi in range(n):
+            eval_fallen_idx[wi] = -1
         push_scheds = torch.zeros((n, a.horizon + 75, 3), device=dev, dtype=torch.float32)
         push_bids = torch.full((n, a.horizon + 75), body_id['thoracic1'], device=dev, dtype=torch.int64)
         for i_w in range(n):
@@ -445,6 +481,11 @@ def _train_dac_main(a):
                 cmd4_tgt[i_w] = torch.tensor([1.35, 0.0, 0.0, 0.0], device=dev)
             else:
                 cmd4_tgt[i_w] = torch.tensor([vf, vl, yr, hc], device=dev)
+            if getup_eval_enabled:
+                if pname == 'getup_supine' and fallen_supine_local:
+                    eval_fallen_idx[i_w] = fallen_supine_local[i_w % len(fallen_supine_local)]
+                elif pname == 'getup_prone' and fallen_prone_local:
+                    eval_fallen_idx[i_w] = fallen_prone_local[i_w % len(fallen_prone_local)]
             if fmag > 0.0:
                 f_np = np.zeros((a.horizon + 75, 3), dtype=np.float64)
                 b_lp = ['thoracic1'] * len(f_np)
@@ -487,6 +528,12 @@ def _train_dac_main(a):
         crouch_mask = torch.as_tensor(prof_id == 10, device=dev, dtype=torch.bool)
         push_mask = torch.as_tensor(prof_id == push_prof_idx, device=dev, dtype=torch.bool)
         roll_mask = torch.as_tensor(prof_id == roll_prof_idx, device=dev, dtype=torch.bool) if roll_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
+        getup_mask = torch.as_tensor((prof_id == getup_supine_prof_idx) | (prof_id == getup_prone_prof_idx), device=dev, dtype=torch.bool) if getup_eval_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
+        getup_rec_ev = torch.zeros((n,), device=dev, dtype=torch.int64)
+        getup_done_tk = torch.full((n,), -1, device=dev, dtype=torch.int64)
+        ev_down_ticks = torch.zeros((n,), device=dev, dtype=torch.int64)
+        ev_was_down = torch.zeros((n,), device=dev, dtype=torch.bool)
+        ev_fall_events = torch.zeros((n,), device=dev, dtype=torch.int64)
         roll_recov_ev = torch.zeros((n,), device=dev, dtype=torch.int64)
         roll_min_up_ev = torch.ones((n,), device=dev, dtype=torch.float32)
         wy_ev = torch.zeros((n,), device=dev, dtype=torch.float32)
@@ -502,6 +549,20 @@ def _train_dac_main(a):
                         ok_r_ev = (backend.mechanics['pelvis_height'] >= 0.78) & (backend.mechanics['upright'] >= 0.84)
                         roll_recov_ev = torch.where(ok_r_ev, roll_recov_ev + 1, torch.zeros_like(roll_recov_ev))
                     roll_grace_buf.copy_(roll_mask & (tk >= 45) & (tk < 155) & (roll_recov_ev < 15))
+                else:
+                    roll_grace_buf.zero_()
+                if a.recoverable_falls:
+                    pz_ev_c = backend.mechanics['pelvis_height']
+                    up_ev_c = backend.mechanics['upright']
+                    now_down_ev = ((pz_ev_c < 0.45) | (up_ev_c < 0.55)) & (~(roll_mask & (tk >= 45) & (tk < 155)))
+                    ev_up_ok = (pz_ev_c >= 0.76) & (up_ev_c >= 0.82)
+                    getup_rec_ev = torch.where(ev_up_ok, getup_rec_ev + 1, torch.zeros_like(getup_rec_ev))
+                    newly_up_ev = getup_mask & (getup_done_tk < 0) & (getup_rec_ev >= 15)
+                    getup_done_tk = torch.where(newly_up_ev, torch.full_like(getup_done_tk, tk), getup_done_tk)
+                    ev_fall_events += (now_down_ev & (~ev_was_down) & (~getup_mask)).long()
+                    ev_down_ticks = torch.where(now_down_ev, ev_down_ticks + 1, torch.where(getup_rec_ev >= 10, torch.zeros_like(ev_down_ticks), ev_down_ticks))
+                    ev_was_down = now_down_ev | (ev_was_down & (getup_rec_ev < 10))
+                    roll_grace_buf.logical_or_((ev_down_ticks < 300) | (getup_mask & (tk < 280) & (getup_rec_ev < 15)))
                 act_700, nxt_mem = policy.step(
                     raw_ev, mem_state, u_binary=u_bin_cur, optogenetic_clamp=True, silence_hubs=silence_hubs,
                 )
@@ -520,7 +581,7 @@ def _train_dac_main(a):
                     vf = ch * vc[:, 0] + sh * vc[:, 1]
                     vl = -sh * vc[:, 0] + ch * vc[:, 1]
                     pz = backend.mechanics['pelvis_height']
-                    no_push = ok_m & (~push_mask) & (~roll_mask)
+                    no_push = ok_m & (~push_mask) & (~roll_mask) & (~(getup_mask & (tk < 200)))
                     if bool(no_push.any()):
                         ef_v.append(float((vf[no_push] - cmd4_q_cur[no_push, 0]).abs().mean()))
                         el_v.append(float((vl[no_push] - cmd4_q_cur[no_push, 1]).abs().mean()))
@@ -647,6 +708,15 @@ def _train_dac_main(a):
         det_walk_r20 = round(float(torch.stack(r20_w, dim=0)[:, walk_surv_m].mean().item()), 3) if (r20_w and bool(walk_surv_m.any())) else 0.0
         det_roll_surv = round(float((~ever_fell)[roll_mask].float().mean().item()), 3) if (roll_enabled and bool(roll_mask.any())) else None
         det_roll_min_up = round(float(roll_min_up_ev[roll_mask & (~ever_fell)].mean().item()), 3) if (roll_enabled and bool((roll_mask & (~ever_fell)).any())) else None
+        getup_ok_ev = getup_mask & (~ever_fell) & (getup_done_tk >= 0)
+        det_getup_rate = round(float(getup_ok_ev[getup_mask].float().mean().item()), 3) if (getup_eval_enabled and bool(getup_mask.any())) else None
+        det_getup_time_s = round(float((getup_done_tk[getup_ok_ev].float() * 0.02).mean().item()), 3) if (getup_eval_enabled and bool(getup_ok_ev.any())) else None
+        if a.recoverable_falls and bool((~getup_mask).any()):
+            fall_cnt_mean = float(ev_fall_events[~getup_mask].float().mean().item())
+            unrec_rate = float(ever_fell[~getup_mask].float().mean().item())
+            det_fall_penalty = round(2.5 * fall_cnt_mean + 8.0 * unrec_rate, 3)
+        else:
+            det_fall_penalty = 0.0
         if tw_w and bool(walk_surv_m.any()):
             tw_s = torch.stack(tw_w, dim=0)[:, walk_surv_m]
             det_walk_sh_twist = round(float((torch.quantile(tw_s, 0.95, dim=0) - torch.quantile(tw_s, 0.05, dim=0)).mean().item()), 3)
@@ -687,6 +757,7 @@ def _train_dac_main(a):
         turn_r_surv = float(per_profile.get('turn_right', {}).get('surv') or 0.0)
         min_walk_turn_surv = min(slow_w_surv, turn_l_surv, turn_r_surv)
         roll_score_term = (5.0 * (det_roll_surv or 0.0) + 2.0 * (1.0 - max(0.0, float(det_roll_min_up or 1.0)))) if roll_enabled else 0.0
+        getup_score_term = (6.0 * (det_getup_rate or 0.0) - float(det_fall_penalty)) if getup_eval_enabled else 0.0
         score = round(
             10.0 * det_surv + 1.5 * det_push_surv + 3.0 * min_walk_turn_surv
             - 1.5 * err_fwd - 2.0 * err_lat - 1.5 * err_yaw
@@ -709,10 +780,12 @@ def _train_dac_main(a):
             + 0.35 * min(det_jog_sh_pitch_min, 50.0) - 0.50 * max(0.0, 36.0 - det_jog_sh_pitch_min)
             + 5.0 * min(det_jog_hand_amp, 0.55) - 6.0 * max(0.0, det_jog_hand_fwd - 0.08)
             + 1.8 * min(det_jog_elb, 1.55) - 8.0 * max(0.0, det_jog_hand_lat - 0.26)
-            - 1.8 * abs(det_jog_vf - 1.80) + roll_score_term,
+            - 1.8 * abs(det_jog_vf - 1.80) + roll_score_term + getup_score_term,
             4,
         )
 
+        for wi in range(n):
+            eval_fallen_idx[wi] = -1
         roll_grace_buf.zero_()
         eval_quiet_mask_ref[0] = None
         raw_reset = None
@@ -759,6 +832,8 @@ def _train_dac_main(a):
             det_jog_flight=det_jog_flight, det_jog_elb=det_jog_elb, det_jog_hand_lat=det_jog_hand_lat,
             det_jog_sh_pitch_min=det_jog_sh_pitch_min, det_jog_hand_amp=det_jog_hand_amp, det_jog_hand_fwd=det_jog_hand_fwd,
             det_roll_surv=det_roll_surv, det_roll_min_up=det_roll_min_up,
+            det_getup_rate=det_getup_rate, det_getup_time_s=det_getup_time_s,
+            det_fall_penalty=det_fall_penalty, det_recoverable_falls=bool(a.recoverable_falls),
             det_dac_score=score, per_profile=per_profile, raw_cur=raw_reset,
         )
 
@@ -820,6 +895,21 @@ def _train_dac_main(a):
                         roll_grace_buf[done_w] = False
                 else:
                     roll_grace_buf.zero_()
+                if a.recoverable_falls:
+                    pz_tr = raw_cur[:, 0]
+                    up_tr = raw_cur[:, 6]
+                    now_down_tr = ((pz_tr < 0.45) | (up_tr < 0.55)) & (~roll_grace_buf)
+                    up_ok_tr = (pz_tr >= 0.72) & (up_tr >= 0.80)
+                    up_streak_buf.copy_(torch.where(up_ok_tr, up_streak_buf + 1, torch.zeros_like(up_streak_buf)))
+                    down_ticks_buf.copy_(
+                        torch.where(
+                            now_down_tr,
+                            down_ticks_buf + 1,
+                            torch.where(up_streak_buf >= 10, torch.zeros_like(down_ticks_buf), down_ticks_buf),
+                        )
+                    )
+                    # Non-terminating fall grace (6.0 s = 300 ticks) except unrecovered timeout
+                    roll_grace_buf.logical_or_(down_ticks_buf < 300)
 
                 raw2314 = _raw2314(raw_cur)
                 jm = extract_warp_moment(wd, wp, nu=struct.nu, nv=struct.nv)
@@ -842,7 +932,7 @@ def _train_dac_main(a):
                     )
                     s_700 = torch.tanh(pre_s).clamp(-1.0, 1.0)
 
-                ok_add = (roll_grace_buf & (raw_cur[:, 0] > 0.06)) | ((raw_cur[:, 6] > 0.66) & (raw_cur[:, 0] > 0.50))
+                ok_add = (roll_grace_buf & (raw_cur[:, 0] > 0.06) & (down_ticks_buf < 220)) | ((raw_cur[:, 6] > 0.66) & (raw_cur[:, 0] > 0.50))
                 if bool(ok_add.any()):
                     ring.add_batch(x_n[ok_add], d_f[ok_add], u_bin_cur[ok_add], targ_700[ok_add])
                 use_t = torch.as_tensor(world_use_teacher, device=dev, dtype=torch.bool).unsqueeze(-1)
@@ -973,6 +1063,8 @@ def parse_args():
     p.add_argument('--mirror-augment', action=argparse.BooleanOptionalAction, default=False)
     p.add_argument('--enable-roll', action='store_true')
     p.add_argument('--roll-prob', type=float, default=0.14)
+    p.add_argument('--arena-model', action='store_true')
+    p.add_argument('--recoverable-falls', action='store_true')
     p.add_argument('--mapper-iters', type=int, default=15)
     p.add_argument('--seconds', type=float, default=1800.0)
     p.add_argument('--dagger-ring-size', type=int, default=160_000)

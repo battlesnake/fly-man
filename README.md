@@ -22,13 +22,12 @@ Implemented in [`human_fly/flywire_dac_policy.py`](human_fly/flywire_dac_policy.
 - **Zero-Crosstalk Axis Hubs (`H`, `4` integrators):** Pure unmodified FlyWire synapses convert binary trigger spikes into continuous 4-axis locomotion commands (`h_a = tanh(gain_a * W_uh u)`), then expand through `H -> L_post -> M`.
 - **Fast Proprioceptive Reflexes (`P -> L_prop -> M`):** Processes `2304`-D body state plus `378`-D causal temporal deltas (`1`-tick + `100 ms` EMA) through 2 FlyWire hops to maintain balance and recover from fly-swatter hits without routing command inputs through `P`.
 
-## Latest Verified Milestone · Stage 5 v10
+## Latest Verified Milestone · Stage 6 v1
 
-- **3-Expert Teacher (`out_axis_loco_v12e/axis-best.pt`):** Combined slow-walk/stand, upright long-stride walk/turn/strafe, and vigorous jog experts (`det_surv = 0.9648`, `slow_walk = 0.977`, `det_walk_hdf = -0.056 m`, `det_walk_foot_fwd_max = 0.249 m`, `det_walk_stride_T = 0.94 s`, `det_walk_ss_asym = 0.028`, `det_jog_flight = 0.413`, `det_jog_sh_pitch_min = 33.7°`, `det_jog_hand_amp = 0.534 m`).
-- **Binary-DAC Evaluation (`eval_dac_s5.json`, `350` ticks, `--no-mirror-augment`):** `det_dac_score = 27.783` (collapses to `-14.5116` when hubs are silenced via causal `silence_hubs=True`), `det_surv = 0.7754` (`stand = 0.884`, `crouch = 0.857`, `push = 0.881`), `det_walk_ss_asym = 0.043`, `det_walk_com_frac_l = 0.461`, `det_walk_arm_corr = 0.918`.
-- **Airborne Bent-Elbow Jogging & Arm Swing:** `det_jog_flight = 0.412` airborne fraction, `det_jog_sh_pitch_min = 33.9°` shoulder pitch swing, `det_jog_hand_amp = 0.553 m`, `det_jog_elb = 1.506 rad`.
-- **Phase 2 Autonomous Vision (`S -> L_pre -> U`):** `phase2a_val_hub_mae = 0.0881` (`strict_binary=True`), completing closed-loop `20.00 s` `vis-01-waypoint-slalom` (`4/4` waypoints) and `vis-03-obstacle-sidestep-hit` (`min_pillar_clearance = 0.268 m` in standalone eval / `0.204 m` in viewer).
-- **Interactive 3D Viewer ([`web/viewer/`](web/viewer/)):** Three.js Walking Lab replay suite (`12` episodes `dac-01..08` + `vis-01..04`, `10,150` frames, `86.85 MB` `--hide-tendons` HTML bundle, `8/12` full `20.00 s` deterministic survivals including `dac-01, 02, 03, 06, 07, 08, vis-01, vis-03`) featuring a toggleable textured *Drosophila* head ([`web/viewer/fly-head-mesh.json`](web/viewer/fly-head-mesh.json)), non-clipping fly-swatter impacts, 3D course obstacles, and COM / foot-load telemetry charts. Local review server URL (when serving `artifacts/` on port `8765`): `http://localhost:8765/flywire-s5-v10-review-20261220/index.html`.
+- **3-Expert Arena Teacher (`out_axis_loco_v13_fused/axis-best.pt`):** Combined slow-walk/stand, upright long-stride walk/turn/strafe, and vigorous jog experts trained in the unified `nq=100, nv=97, nmocap=14` MuJoCo + Warp arena (`det_surv = 0.9746`, `det_push_surv = 0.9762`, `det_crouch_surv = 1.0`, `det_walk_foot_fwd_max = 0.239 m`, `det_walk_stride_T = 0.94 s`, `det_walk_st_asym = 0.002`, `det_walk_com_frac_l = 0.494`, `det_walk_arm_corr = 0.973`, `det_jog_flight = 0.408`, `det_jog_sh_pitch_min = 35.1°`, `det_jog_hand_amp = 0.515 m`, `det_axis_score = 24.633`).
+- **Binary-DAC Evaluation (`eval_dac_s5.json`, `--arena-model --recoverable-falls --no-mirror-augment`):** `det_dac_score = 34.2304` (collapses to `-5.3561` when hubs are silenced via causal `silence_hubs_ablation`), `det_surv = 1.0` (`det_recoverable_falls = True`, `det_fall_penalty = 0.884`), `det_crouch_pz = 0.683`, `det_walk_st_asym = 0.019`, `det_walk_com_frac_l = 0.449`, `det_walk_arm_corr = 0.881`, `det_jog_vf = 1.583`, `det_jog_flight = 0.37`, `det_jog_sh_pitch_min = 59.2°`, `det_jog_hand_amp = 0.536 m`, `det_jog_elb = 1.604 rad`.
+- **Stage 6 Arena, Recoverable Falls & Staged Bar-Ducking (`S -> L_pre -> U`):** Added unified stairs, wooden curbs, slick `0.025`-friction banana peels, pressure landmines, and free-joint rollers ([`human_fly/terrain_arena.py`](human_fly/terrain_arena.py)), `6.0 s` non-terminating fall recovery grace + penalty (`RecoverableFallTracker`), smooth pre-crouch deceleration (`dac-04` improved from `4.50 s` fall to full `20.00 s`), and staged bar-approach deceleration (`phase2a_val_hub_mae = 0.0783`; `vis-02-low-bar-duck` improved from `5.58 s` fall to full `20.00 s`, `2/2` waypoints, `under_bar_min_pz = 0.712 m`, `under_bar_max_head_z = 1.294 m`). *Honest limitation:* dedicated flat-supine/prone get-up RL attempts (`out_getup_spec_v1..v3`) stayed at `det_getup_rate = 0.0` without floor-to-stand CMU mocap clips, so prone/supine falls time out after the `6.0 s` recovery window (`vis-04..07`).
+- **Interactive 3D Viewer ([`web/viewer/`](web/viewer/)):** Three.js Walking Lab replay suite (`15` episodes `dac-01..08` + `vis-01..07`, `12,985` frames, `110.23 MB` `--hide-tendons` HTML bundle; `6/15` zero-fall `20.00 s` runs including `dac-01, 04, 06, 07, vis-02, vis-03`) featuring one-click + mousewheel playback speed pills (`0.1×..4×`), Stage 6 stairs/curbs/peels/rollers/landmines + fall-recovery markers, a toggleable textured *Drosophila* head ([`web/viewer/fly-head-mesh.json`](web/viewer/fly-head-mesh.json)), non-clipping fly-swatter impacts, and COM / foot-load telemetry charts. Local review server URL (when serving `artifacts/` on port `8765`): `http://localhost:8765/flywire-s6-v1-review-20261220/index.html`.
 
 ## Repository Layout
 
@@ -41,10 +40,10 @@ Implemented in [`human_fly/flywire_dac_policy.py`](human_fly/flywire_dac_policy.
 
 ## Verification & Docs
 
-Run active Stage 4/5 and symmetry unit tests (outside the read-only sandbox for FlyWire matrix files under `/home/mark/tmp/human-fly/processed`):
+Run active Stage 4/5/6, arena, and symmetry unit tests (outside the read-only sandbox for FlyWire matrix files and scratch assets under `/home/mark/tmp/human-fly`):
 
 ```bash
-.venv/bin/python -m unittest tests.test_axis_symmetry tests.test_flywire_command_dac tests.test_flywire_dac_policy tests.test_flywire_distill_s4 tests.test_roll_fall_tracker
+.venv/bin/python -m unittest tests.test_axis_symmetry tests.test_terrain_arena tests.test_flywire_command_dac tests.test_flywire_dac_policy tests.test_flywire_distill_s4 tests.test_roll_fall_tracker
 ```
 
 Further documentation:

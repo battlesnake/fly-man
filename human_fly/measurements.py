@@ -130,7 +130,11 @@ class AlignedBalanceSampler:
         self.root = base.pelvis_id
         self.data = mujoco.MjData(m)
         self.mass = float(m.body_subtreemass[self.root])
-        if not np.isclose(self.mass,m.body_mass.sum()):
+        non_arena_mass = sum(
+            float(m.body_mass[i]) for i in range(m.nbody)
+            if not str(mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, i) or '').startswith('arena_')
+        )
+        if not np.isclose(self.mass, non_arena_mass):
             raise ValueError('Expected all dynamic mass inside the human root')
         self.foot_bodies = {side:{m.body(f'{name}_{side}').id for name in ('talus','calcn','toes')}
                             for side in ('r','l')}

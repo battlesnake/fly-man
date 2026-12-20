@@ -123,7 +123,11 @@ class WarpTaskBackend:
             self.ticks[indices] = 0
             self.falls.reset(indices)
             self.observation,self.mechanics = self._refresh()
-            if self._fall_sample(indices)[indices].any():
+            init_fallen = self._fall_sample(indices)
+            grace = getattr(self, 'roll_grace_mask', None)
+            if grace is not None:
+                init_fallen = init_fallen & (~grace)
+            if init_fallen[indices].any():
                 raise ValueError('Reset selected an initially fallen template')
             self.needs_reset[indices] = False
             return self.observation[indices].clone()

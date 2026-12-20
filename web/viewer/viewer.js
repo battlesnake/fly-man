@@ -152,10 +152,11 @@ async function main(){
   const forceArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.9,0xffc875,.17,.09);scene.add(forceArrow);
   const windArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.5,0x69d9ee,.1,.05);scene.add(windArrow);
   const obstacleGroup=new THREE.Group();scene.add(obstacleGroup);
+  let dynamicRollers=[],mineFlashes=[];
   function clearObstacles(){
     const mats=new Set();
     obstacleGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)}});
-    mats.forEach(m=>m.dispose());obstacleGroup.clear();
+    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];mineFlashes=[];
   }
   function populateObstacles(obs){
     clearObstacles();if(!obs)return;
@@ -202,6 +203,53 @@ async function main(){
       }
       const shadow=new THREE.Mesh(new THREE.PlaneGeometry(dx,w),new THREE.MeshBasicMaterial({color:0xf2b738,side:THREE.DoubleSide,transparent:true,opacity:.28}));
       shadow.position.set(0,0,.012);g.add(shadow);
+      obstacleGroup.add(g);
+    }
+    for(const st of obs.steps||[]){
+      const sx=st.size_x||1.10,sy=st.size_y||2.80,sz=st.size_z||.08,zt=st.z_top!=null?st.z_top:sz;
+      const g=new THREE.Group();g.position.set(st.x,st.y,0);g.rotation.z=st.yaw||0;
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color:0x385161,roughness:.7,metalness:.1}));
+      slab.position.set(0,0,zt-sz/2);slab.castShadow=true;slab.receiveShadow=true;g.add(slab);
+      const edge=new THREE.Mesh(new THREE.BoxGeometry(sx+.01,sy+.01,.014),new THREE.MeshStandardMaterial({color:0x6de3cb,emissive:0x17473e,roughness:.4}));
+      edge.position.set(0,0,zt-.004);g.add(edge);
+      obstacleGroup.add(g);
+    }
+    for(const db of obs.debris||[]){
+      const sx=db.size_x||.22,sy=db.size_y||1.20,sz=db.size_z||.09;
+      const g=new THREE.Group();g.position.set(db.x,db.y,0);g.rotation.z=db.yaw||0;
+      const blk=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color:0xc97b36,roughness:.65,metalness:.08}));
+      blk.position.set(0,0,sz/2);blk.castShadow=true;blk.receiveShadow=true;g.add(blk);
+      obstacleGroup.add(g);
+    }
+    for(const bp of obs.banana_peels||[]){
+      const r=bp.radius||.18;
+      const g=new THREE.Group();g.position.set(bp.x,bp.y,.008);
+      const slick=new THREE.Mesh(new THREE.CircleGeometry(r,24),new THREE.MeshBasicMaterial({color:0xf7d83b,side:THREE.DoubleSide,transparent:true,opacity:.72}));
+      g.add(slick);
+      const peel=new THREE.Mesh(new THREE.TorusGeometry(r*.45,.022,8,16,Math.PI*1.3),new THREE.MeshStandardMaterial({color:0xffe44d,emissive:0x554400,roughness:.3}));
+      peel.position.set(0,0,.015);g.add(peel);
+      obstacleGroup.add(g);
+    }
+    for(const rl of obs.rollers||[]){
+      const r=rl.radius||.055,len=rl.length||.84;
+      const g=new THREE.Group();g.position.set(rl.x,rl.y,rl.z!=null?rl.z:r);
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),new THREE.MeshStandardMaterial({color:0x8fb3c9,roughness:.35,metalness:.55}));
+      mesh.castShadow=true;g.add(mesh);
+      const stripe=new THREE.Mesh(new THREE.CylinderGeometry(r*1.02,r*1.02,len*.18,20),new THREE.MeshStandardMaterial({color:0xe86b42,roughness:.4}));
+      g.add(stripe);
+      obstacleGroup.add(g);dynamicRollers.push(g);
+    }
+    for(const lm of obs.landmines||[]){
+      const r=lm.radius||.15;
+      const g=new THREE.Group();g.position.set(lm.x,lm.y,0);
+      const body=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.05,.024,20),new THREE.MeshStandardMaterial({color:0x2b3036,roughness:.6,metalness:.4}));
+      body.rotation.x=Math.PI/2;body.position.set(0,0,.012);g.add(body);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.45,.012,16),new THREE.MeshStandardMaterial({color:0xe83b2e,emissive:0x771108,roughness:.35}));
+      cap.rotation.x=Math.PI/2;cap.position.set(0,0,.026);g.add(cap);
+      const flashMat=new THREE.MeshBasicMaterial({color:0xff6b2b,side:THREE.DoubleSide,transparent:true,opacity:.9});
+      const flash=new THREE.Mesh(new THREE.SphereGeometry(r*1.8,14,10),flashMat);
+      flash.position.set(0,0,.08);flash.visible=false;g.add(flash);
+      mineFlashes.push({mesh:flash,mat:flashMat,t0:lm.triggered_time!=null?Number(lm.triggered_time):null});
       obstacleGroup.add(g);
     }
   }
@@ -408,8 +456,26 @@ async function main(){
         }
       }
     }
-    const fallen=run().metrics.physical_fall&&time>=run().metrics.physical_fall.time-1e-8;
-    $('#event').textContent=fallen?'Physical fall · recording aftermath':pushed?forceLabel:run().threshold_frame!==null&&frame>=run().threshold_frame?'Pose-tracking limit crossed':windArrow.visible?'Gentle wind':'';
+    if(dynamicRollers.length&&Array.isArray(run().roller_poses)){
+      const rp=run().roller_poses,stride=dynamicRollers.length*7,base=frame*stride;
+      for(let k=0;k<dynamicRollers.length;k++){
+        const off=base+k*7,g=dynamicRollers[k];
+        if(off+6<rp.length){
+          const x=rp[off],y=rp[off+1],z=rp[off+2],qw=rp[off+3],qx=rp[off+4],qy=rp[off+5],qz=rp[off+6];
+          g.position.set(x,y,z);g.quaternion.set(qx,qy,qz,qw).normalize();g.visible=z>-1.0;
+        }
+      }
+    }
+    for(const mf of mineFlashes){
+      if(mf.t0!=null&&time>=mf.t0-1e-8&&time<=mf.t0+.48){
+        const u=THREE.MathUtils.clamp((time-mf.t0)/.48,0,1);
+        mf.mesh.visible=true;mf.mesh.scale.setScalar(1.0+4.2*u);mf.mat.opacity=.92*(1-u);
+      }else{mf.mesh.visible=false}
+    }
+    const fallEv=(run().metrics.fall_events||[]).find(fe=>time>=fe.fall_time-1e-8&&(fe.recovered_time==null||time<=fe.recovered_time+1.0));
+    const fallen=fallEv?(fallEv.recovered_time==null||time<fallEv.recovered_time):!!(run().metrics.physical_fall&&time>=run().metrics.physical_fall.time-1e-8);
+    const recoveredNow=!!(fallEv&&fallEv.recovered_time!=null&&time>=fallEv.recovered_time-1e-8);
+    $('#event').textContent=recoveredNow?`Recovered from fall · ${fallEv.recovered_time.toFixed(2)} s`:fallen?(fallEv?'Fall · getting back up…':'Physical fall · recording aftermath'):pushed?forceLabel:run().threshold_frame!==null&&frame>=run().threshold_frame?'Pose-tracking limit crossed':windArrow.visible?'Gentle wind':'';
     if(run().metrics.invalid_transition&&time>=run().metrics.invalid_transition.time-1e-8)$('#event').textContent='Simulator stopped · invalid next transition';
     const row=run().telemetry[frame];
     $('#frame-hud').textContent=`Step ${frame} / ${run().times.length-1} · pelvis ${row.height.toFixed(3)} m · pose error ${row.pose_mae.toFixed(4)}`;
@@ -452,12 +518,13 @@ async function main(){
     if(m.external_force_cue_version)controllerLabel+=['graph-stability-readout-v1','graph-coordinate-readout-v1'].includes(m.actor_balance_feature_version)?' · continuous balance correction':m.actor_balance_feature_version==='graph-impact-readout-v1'?' · load-triggered graph output adjustment':' · force-activated balance input';
     $('#run-title').textContent=r.label;$('#run-subtitle').textContent=`${controllerLabel} · seed ${m.seed} · ${m.reference_cycles} gait cycles`;
     $('#reason').textContent=r.reason;$('#duration').textContent=r.times.at(-1).toFixed(2);$('#distance').textContent=m.pelvis_displacement[0].toFixed(2);
-    $('#status').textContent=m.termination_reason==='horizon'?'Completed reference horizon':'Stopped on tracking error';$('#status').classList.toggle('failed',m.termination_reason!=='horizon');
+    $('#status').textContent=m.termination_reason==='horizon'?(m.fall_count>0?`Recovered ${m.recovered_falls}/${m.fall_count} fall(s) · 20 s`:'Completed reference horizon'):'Stopped on tracking error';$('#status').classList.toggle('failed',m.termination_reason!=='horizon'||(m.unrecovered_falls||0)>0);
     $('#trace').href='../../'+r.path+'/metrics.json';$('#timeline').max=r.times.length-1;
     $('#footnote').textContent=m.termination_reason==='horizon'?'Completed the configured physical tracking horizon. This is a selected example; it does not establish longer-term stability.':'Recording ends at the first tracking-limit violation. It does not show whether the controller would keep walking, recover or fall afterward.';
     if(m.diagnostic_continuation){
-      $('#status').textContent=m.physical_fall?'Physical fall recorded':'Continuation · no fall detected';
-      $('#status').classList.toggle('failed',!!m.physical_fall);
+      const unrec=(m.unrecovered_falls!=null)?m.unrecovered_falls:(m.physical_fall?1:0);
+      $('#status').textContent=unrec>0?'Unrecovered physical fall':(m.fall_count>0?`Recovered ${m.recovered_falls}/${m.fall_count} fall(s)`:'Continuation · no fall detected');
+      $('#status').classList.toggle('failed',unrec>0);
       $('#footnote').textContent=`Diagnostic continuation. The original tracking failure ${m.first_tracking_failure_seconds===null?'was not reached':`occurred at ${m.first_tracking_failure_seconds.toFixed(2)} s`}. The controller kept acting; this run is excluded from original benchmark completion rates. ${data.body_variant==='full'?'Articulated torso and arms; hand/arm floor collisions are absent.':'Upper body is rigid.'} Force arrows show direction/location; lengths are illustrative.`;
       if(m.invalid_transition){$('#status').textContent='Simulator stopped · invalid transition';$('#footnote').textContent+=' Only the valid prefix is shown; the simulator reset/invalid transition was discarded.'}
     }
@@ -478,7 +545,10 @@ async function main(){
     function eventButton(label,at){const button=document.createElement('button');button.textContent=label;button.onclick=()=>{pause();seek(at)};$('#events').append(button)}
     pulses().forEach((push,index)=>{if(push.start_seconds<r.times.at(-1)&&!(m.disturbances?.pushes_cancelled_at_seconds!=null&&m.disturbances.pushes_cancelled_at_seconds<=push.start_seconds))eventButton(`↗ Push ${index+1} · ${push.start_seconds.toFixed(2)}–${(push.start_seconds+push.duration_seconds).toFixed(2)} s`,Math.round(push.start_seconds/m.control_dt))});
     if(r.threshold_frame!==null)eventButton(`Tracking limit · ${r.times[r.threshold_frame].toFixed(2)} s`,r.threshold_frame);
-    if(m.physical_fall)eventButton(`Fall · ${m.physical_fall.time.toFixed(2)} s`,Math.round(m.physical_fall.time/m.control_dt));
+    if(Array.isArray(m.fall_events)&&m.fall_events.length){
+      m.fall_events.forEach((fe,idx)=>eventButton(fe.recovered_time!=null?`Fall ${idx+1} · ${fe.fall_time.toFixed(2)}→${fe.recovered_time.toFixed(2)} s`:`Unrecovered fall · ${fe.fall_time.toFixed(2)} s`,Math.round(fe.fall_time/m.control_dt)));
+    }else if(m.physical_fall){eventButton(`Fall · ${m.physical_fall.time.toFixed(2)} s`,Math.round(m.physical_fall.time/m.control_dt))}
+    for(const lm of m.obstacles?.landmines||[]){if(lm.triggered_time!=null)eventButton(`Landmine · ${lm.triggered_time.toFixed(2)} s`,Math.round(lm.triggered_time/m.control_dt))}
     if(takeover?.takeover_time!=null)eventButton(`Teacher takeover · ${takeover.takeover_time.toFixed(2)} s`,Math.round(takeover.takeover_time/m.control_dt));
     if(!$('#events').children.length){const text=document.createElement('small');text.textContent=m.disturbances?.config.wind?'Gentle changing wind throughout the run':'No perturbation · completed horizon';$('#events').append(text)}
     $('#loading').hidden=true;seek(0,true);
@@ -493,6 +563,13 @@ async function main(){
   $('#reset-camera').onclick=()=>updateCamera(true);
   $('#play').onclick=()=>{if(playing)pause();else{if(frame===run().times.length-1)seek(0);playing=true;lastTick=performance.now();$('#play').textContent='Ⅱ Pause'}};
   $('#previous').onclick=()=>{pause();seek(frame-1)};$('#next').onclick=()=>{pause();seek(frame+1)};
+  const SPEEDS=[0.1,0.25,0.5,1,2,4];let speedIdx=3;
+  function setSpeedIdx(i){
+    speedIdx=Math.max(0,Math.min(SPEEDS.length-1,i));
+    document.querySelectorAll('#speed-pills button').forEach((btn,idx)=>btn.setAttribute('aria-pressed',String(idx===speedIdx)));
+  }
+  document.querySelectorAll('#speed-pills button').forEach((btn,idx)=>{btn.onclick=()=>setSpeedIdx(idx)});
+  $('#speed-pills').addEventListener('wheel',e=>{e.preventDefault();setSpeedIdx(speedIdx+(e.deltaY<0?1:-1))},{passive:false});
   $('#timeline').oninput=()=>{pause();seek(Number($('#timeline').value))};
   for(const id of ['muscles','reference','trail','forces','fly-head','fly-swatter'])$('#'+id).onchange=()=>seek(frame);
   $('#follow').onchange=()=>{
@@ -515,7 +592,7 @@ async function main(){
     if(match>=0)initialRun=match;
   }
   await selectRun(initialRun);setCamera('chase');
-  window.__viewer={ready:true,selectRun,seek,state:()=>({selected,frame,time,playing,cameraMode,camera:camera.position.toArray(),target:controls.target.toArray(),bodyTarget:target().toArray(),reference:reference.visible,pushVisible:forceArrow.visible,windVisible:windArrow.visible,flyHead:!!(flyHeadGroup&&flyHeadGroup.visible),swatterVisible:swatter.root.visible,pushOrigin:forceArrow.position.toArray(),muscleCount:cylinders.count,geometryCount:objects.length,renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER)}),
+  window.__viewer={ready:true,selectRun,seek,state:()=>({selected,frame,time,playing,speed:SPEEDS[speedIdx],cameraMode,camera:camera.position.toArray(),target:controls.target.toArray(),bodyTarget:target().toArray(),reference:reference.visible,pushVisible:forceArrow.visible,windVisible:windArrow.visible,flyHead:!!(flyHeadGroup&&flyHeadGroup.visible),swatterVisible:swatter.root.visible,pushOrigin:forceArrow.position.toArray(),muscleCount:cylinders.count,geometryCount:objects.length,renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER)}),
     supportMap:()=>lastSupportMap,
     visibility(){updateAtmosphere();camera.updateMatrixWorld(true);const p=target(),depth=-p.clone().applyMatrix4(camera.matrixWorldInverse).z;return {ndc:p.project(camera).toArray(),fogFraction:THREE.MathUtils.clamp((depth-scene.fog.near)/(scene.fog.far-scene.fog.near),0,1)}},
     verifyFrame(index){seek(index);scene.updateMatrixWorld(true);const probe=run().probes.find(p=>p.frame===index);if(!probe)throw new Error('No probe for frame');return probe.vertices.map(p=>({expected:p.world,actual:objects[p.geom].localToWorld(new THREE.Vector3().fromArray(p.local)).toArray()}))},
@@ -523,7 +600,7 @@ async function main(){
     forceSample:()=>arrays.forces?{forces:[...arrays.forces.slice(frame*6,frame*6+6)],points:[...arrays.points.slice(frame*6,frame*6+6)]}:null,
     projectVertex(geom,local){scene.updateMatrixWorld(true);return objects[geom].localToWorld(new THREE.Vector3().fromArray(local)).toArray()}};
   function animate(now){requestAnimationFrame(animate);if(now-lastRender<1000/30)return;const elapsed=Math.min(.25,(now-lastTick)/1000);lastTick=now;
-    if(playing&&arrays){const duration=run().times.at(-1);let nextTime=time+elapsed*Number($('#speed').value);if(nextTime>=duration){if($('#loop').checked)nextTime=0;else{nextTime=duration;pause()}}const nextFrame=Math.min(run().times.length-1,Math.floor((nextTime+1e-8)/run().metrics.control_dt));if(nextFrame!==frame)seek(nextFrame);time=nextTime;dirty=true}
+    if(playing&&arrays){const duration=run().times.at(-1);let nextTime=time+elapsed*SPEEDS[speedIdx];if(nextTime>=duration){if($('#loop').checked)nextTime=0;else{nextTime=duration;pause()}}const nextFrame=Math.min(run().times.length-1,Math.floor((nextTime+1e-8)/run().metrics.control_dt));if(nextFrame!==frame)seek(nextFrame);time=nextTime;dirty=true}
     if(dirty){updateAtmosphere();renderer.render(scene,camera);dirty=false;lastRender=now}
   }
   requestAnimationFrame(animate);

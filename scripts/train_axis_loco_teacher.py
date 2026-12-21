@@ -88,7 +88,7 @@ AXIS_CLIPS = {
     'sway_recover', 'swing_arms', 'basketball_shuffle',
 }
 
-# Fixed 12 deterministic eval profiles: (name, v_fwd, v_lat, yaw_rate, height_cmd, push_N)
+# Fixed 13 deterministic eval profiles: (name, v_fwd, v_lat, yaw_rate, height_cmd, push_N)
 DET_EVAL_PROFILES = [
     ('stand', 0.00, 0.00, 0.00, 0.00, 0.0),
     ('slow_walk', 0.60, 0.00, 0.00, 0.00, 0.0),
@@ -102,6 +102,7 @@ DET_EVAL_PROFILES = [
     ('strafe_right', 0.05, -0.75, 0.00, 0.00, 0.0),
     ('crouch_walk', 0.65, 0.00, 0.00, -0.16, 0.0),
     ('push_walk', 1.05, 0.00, 0.00, 0.00, 140.0),
+    ('step_over', 0.72, 0.00, 0.00, 0.054, 0.0),
 ]
 ROLL_EVAL_PROFILE = ('double_bar_roll', 1.35, 0.00, 0.00, -0.23, 0.0)
 GETUP_EVAL_PROFILES = [
@@ -461,8 +462,8 @@ def sample_axis_commands(n: int, rng: np.random.Generator, dev: torch.device, ro
     out = np.zeros((n, 4), dtype=np.float32)
     rp = max(0.0, min(0.25, float(roll_prob)))
     scale = 1.0 - rp
-    names = ['walk_clean', 'turn_sweep', 'run_sweep', 'height_sweep', 'strafe_sweep', 'speed_sweep', 'brake_sweep', 'combo_all']
-    probs = [0.18 * scale, 0.16 * scale, 0.24 * scale, 0.14 * scale, 0.10 * scale, 0.05 * scale, 0.08 * scale, 0.05 * scale]
+    names = ['walk_clean', 'turn_sweep', 'run_sweep', 'height_sweep', 'step_over', 'strafe_sweep', 'speed_sweep', 'brake_sweep', 'combo_all']
+    probs = [0.16 * scale, 0.16 * scale, 0.22 * scale, 0.11 * scale, 0.12 * scale, 0.09 * scale, 0.04 * scale, 0.06 * scale, 0.04 * scale]
     if rp > 0.0:
         names.append('roll_sweep')
         probs.append(rp)
@@ -473,21 +474,19 @@ def sample_axis_commands(n: int, rng: np.random.Generator, dev: torch.device, ro
         elif cat == 'run_sweep':
             out[i] = [float(rng.uniform(1.70, 2.30)), 0.0, 0.0, 0.0]
         elif cat == 'speed_sweep':
-            # 55% pure stand (0.0), 20% back (-0.35..-0.05), 25% walk/jog (0.35..2.15)
             r = rng.random()
-            if r < 0.55:
+            if r < 0.50:
                 vf = 0.0
-            elif r < 0.75:
-                vf = float(rng.uniform(-0.35, -0.05))
+            elif r < 0.78:
+                vf = float(rng.uniform(-0.42, -0.10))
             else:
                 vf = float(rng.uniform(0.35, 2.15))
             out[i] = [vf, 0.0, 0.0, float(rng.uniform(-0.02, 0.02))]
         elif cat == 'brake_sweep':
-            # Crisp deceleration, stand-before-crouch, and controlled backward-step commands
             r_bk = rng.random()
-            if r_bk < 0.45:
-                out[i] = [float(rng.uniform(-0.35, -0.08)), 0.0, 0.0, 0.0]
-            elif r_bk < 0.75:
+            if r_bk < 0.55:
+                out[i] = [float(rng.uniform(-0.42, -0.14)), 0.0, 0.0, 0.0]
+            elif r_bk < 0.80:
                 out[i] = [0.0, 0.0, float(rng.uniform(-0.20, 0.20)), float(rng.uniform(-0.14, 0.0))]
             else:
                 out[i] = [float(rng.uniform(0.15, 0.45)), 0.0, 0.0, float(rng.uniform(-0.12, 0.0))]
@@ -499,9 +498,11 @@ def sample_axis_commands(n: int, rng: np.random.Generator, dev: torch.device, ro
             vf = float(rng.uniform(-0.08, 0.25))
             vl = float(rng.uniform(0.45, 0.85) * rng.choice([-1.0, 1.0]))
             out[i] = [vf, vl, 0.0, 0.0]
+        elif cat == 'step_over':
+            out[i] = [float(rng.uniform(0.60, 0.85)), 0.0, 0.0, 0.054]
         elif cat == 'height_sweep':
             vf = float(rng.uniform(0.0, 0.90))
-            hc = float(rng.uniform(-0.17, -0.10)) if rng.random() < 0.76 else float(rng.uniform(0.028, 0.058))
+            hc = float(rng.uniform(-0.17, -0.10)) if rng.random() < 0.82 else float(rng.uniform(0.036, 0.054))
             out[i] = [vf, 0.0, 0.0, hc]
         elif cat == 'roll_sweep':
             out[i] = [1.35, 0.0, 0.0, -0.23]
@@ -575,15 +576,23 @@ def _train_main(a):
     actor = LatticeActor(obs_dim=OBS_DIM_AXIS, act_dim=ACT_DIM).to(dev)
     critic = LatticeValueNet(obs_dim=OBS_DIM_AXIS).to(dev)
 
+    old_gt_mean = old_gt_std = None
     if a.resume is not None:
         ck = torch.load(a.resume, map_location='cpu', weights_only=False)
-        obs_norm.load_state_dict(ck['obs_norm_state_dict'])
+        if not (a.getup_specialist and a.getup_backward_chain):
+            obs_norm.load_state_dict(ck['obs_norm_state_dict'])
+        else:
+            old_gt_mean = ck['obs_norm_state_dict']['mean'].to(dev).float()
+            old_gt_std = ck['obs_norm_state_dict']['var'].to(dev).float().clamp_min(1e-6).sqrt()
+            obs_norm.update(mocap_d['obs'])
+            obs_norm.update(mocap_d['walk_obs'])
+            obs_norm.var.clamp_min_(2e-2)
         actor.load_state_dict(ck['actor_state_dict'])
         if 'critic_state_dict' in ck and (not a.jog_specialist or a.skip_spec_bc) and (not a.getup_specialist) and a.fuse_jog_ckpt is None:
             critic.load_state_dict(ck['critic_state_dict'])
         actor.log_std_h.data.clamp_(math.log(0.14), math.log(0.24))
         actor.log_std_a.data.clamp_(math.log(0.10), math.log(0.16))
-        if a.getup_specialist or (a.fuse_getup_ckpt is not None):
+        if (a.getup_specialist and not a.getup_backward_chain) or (a.fuse_getup_ckpt is not None):
             obs_norm.var[0].clamp_min_(0.09)
             obs_norm.var[1:5].clamp_min_(0.25)
         if a.getup_specialist:
@@ -818,9 +827,27 @@ def _train_main(a):
         gq_des_la = (gq_ind[gic] + 1.4 * (gq_ind[gila] - gq_ind[gic])).clamp(jl_tg, jh_tg)
         ga_targ = qdes_to_actions(gq_des_la, qd_tg, ps_tg, ns_tg)
         getup_mc_d = dict(obs=gobs164[gic], act=ga_targ, phi_curr=gphi[gic], phi_next=gphi[gin])
-        ref_ids = torch.linspace(0, nf_g - 1, min(128, nf_g), device=dev, dtype=torch.long)
+        ref_ids = torch.linspace(0, nf_g - 1, min(256, nf_g), device=dev, dtype=torch.long)
         gt_ref_pz_t = (gv_t['xpos'][ref_ids, body_id['pelvis'], 2] - fl_z_gc).clone()
         gt_ref_q_t = gq_ind[ref_ids].clone()
+        if a.getup_specialist and a.getup_backward_chain:
+            obs_norm.train()
+            obs_norm.update(getup_mc_d['obs'])
+            obs_norm.var.clamp_min_(2e-2)
+            if a.mirror_equivariant:
+                symmetrize_obs_norm_(obs_norm, op_t, osgn_t)
+            obs_norm.eval()
+            if old_gt_mean is not None and old_gt_std is not None:
+                with torch.no_grad():
+                    new_m = obs_norm.mean.float()
+                    new_s = obs_norm.var.float().clamp_min(1e-6).sqrt()
+                    sc_t = new_s / old_gt_std
+                    sh_t = (new_m - old_gt_mean) / old_gt_std
+                    w0 = actor.trunk[0].weight
+                    b0 = actor.trunk[0].bias
+                    b0.copy_(b0 + w0 @ sh_t)
+                    w0.copy_(w0 * sc_t.unsqueeze(0))
+            print(f'[Backward-Chain Getup Norm] Refit obs_norm + exact trunk affine rescale (pz std={float(obs_norm.var[0].sqrt()):.3f})', flush=True)
         getup_amp_disc = AMPDiscriminator(AMP_FEAT_DIM).to(dev)
         getup_amp_disc.fit_normalizer(getup_mc_d['phi_curr'])
         getup_amp_opt = torch.optim.AdamW(getup_amp_disc.parameters(), lr=1.5e-5, weight_decay=1e-4)
@@ -945,14 +972,19 @@ def _train_main(a):
     elif a.roll_specialist and a.skip_spec_bc:
         actor.log_std_h.data.clamp_min_(math.log(0.18))
         actor.log_std_a.data.clamp_min_(math.log(0.14))
-    elif a.getup_specialist and not a.skip_spec_bc and getup_mc_d is not None:
+    elif a.getup_specialist and not a.skip_spec_bc and not a.getup_backward_chain and getup_mc_d is not None:
         ref_actor_gt = copy.deepcopy(actor).eval()
         for prm in ref_actor_gt.parameters():
             prm.requires_grad_(False)
+        gt_norm_src = None
+        if a.getup_backward_chain and a.resume is not None:
+            ck_res_gt = torch.load(a.resume, map_location='cpu', weights_only=False)
+            gt_norm_src = RunningObsNorm(OBS_DIM_AXIS).to(dev).eval()
+            gt_norm_src.load_state_dict(ck_res_gt['obs_norm_state_dict'])
         with torch.no_grad():
             o_upr_all_gt = torch.cat((mocap_d['obs'], mocap_d['walk_obs'], mocap_d['run_fwd_obs']), dim=0)
             nobs_upr_gt = obs_norm(o_upr_all_gt)
-            y_upr_gt = ref_actor_gt.mean_only(nobs_upr_gt).detach().clamp(-1.0, 1.0)
+            y_upr_gt = ref_actor_gt.mean_only(gt_norm_src(o_upr_all_gt) if gt_norm_src is not None else nobs_upr_gt).detach().clamp(-1.0, 1.0)
             gt_low_m = getup_mc_d['obs'][:, 0] < 0.78
             gt_obs_src = getup_mc_d['obs'][gt_low_m] if bool(gt_low_m.any()) else getup_mc_d['obs']
             gt_act_src = getup_mc_d['act'][gt_low_m] if bool(gt_low_m.any()) else getup_mc_d['act']
@@ -961,18 +993,18 @@ def _train_main(a):
         bs_gt = min(256, len(nobs_gt_bc))
         bs_upr_g = min(256, len(nobs_upr_gt))
         actor.train()
-        for stp in range(1, 181):
+        for stp in range(1, 221):
             iu_bc = torch.randint(0, len(nobs_upr_gt), (bs_upr_g,), device=dev)
             ig_bc = torch.randint(0, len(nobs_gt_bc), (bs_gt,), device=dev)
             l_upr = 0.5 * F.mse_loss(actor.mean_only(nobs_upr_gt[iu_bc]), y_upr_gt[iu_bc]) + 0.5 * F.smooth_l1_loss(actor.mean_only(nobs_upr_gt[iu_bc]), y_upr_gt[iu_bc], beta=0.1)
             l_fl = 0.5 * F.mse_loss(actor.mean_only(nobs_gt_bc[ig_bc]), gt_act_src[ig_bc]) + 0.5 * F.smooth_l1_loss(actor.mean_only(nobs_gt_bc[ig_bc]), gt_act_src[ig_bc], beta=0.1)
-            l_gt = 1.5 * l_upr + 1.0 * l_fl
+            l_gt = 1.5 * l_upr + 1.2 * l_fl
             gt_bc_opt.zero_grad(set_to_none=True)
             l_gt.backward()
             nn.utils.clip_grad_norm_(actor.parameters(), 1.0)
             gt_bc_opt.step()
-            if stp in (1, 90, 180):
-                print(f'[Getup Spec BC step {stp:3d}/180] l_upr={float(l_upr.detach()):.4f} l_fl={float(l_fl.detach()):.4f}', flush=True)
+            if stp in (1, 110, 220):
+                print(f'[Getup Spec BC step {stp:3d}/220] l_upr={float(l_upr.detach()):.4f} l_fl={float(l_fl.detach()):.4f}', flush=True)
         actor.log_std_h.data.fill_(math.log(0.18))
         actor.log_std_a.data.fill_(math.log(0.20))
     elif a.resume is not None and a.hybrid_mocap_reanchor:
@@ -1147,11 +1179,13 @@ def _train_main(a):
     n_fallen_tpl = 0
     fallen_supine_local, fallen_prone_local, fallen_side_local = [], [], []
     fallen_mocap_flat_local, fallen_mocap_mid_local = [], []
+    fallen_tpl_prog_l = []
     if a.getup_specialist or (a.fuse_getup_ckpt is not None and a.fuse_getup_ckpt.exists()):
         fallen_list = _build_settled_fallen_templates(model, q_maps, floor_z=floor_z_init, n_base=24)
         for q_fl, v_fl, fl_kind in fallen_list:
             d = mujoco.MjData(model)
             _set_mj_human_state(model, d, q_fl, v_fl, act_v=0.05, floor_z=floor_z_init)
+            pz_fl = float(d.xpos[body_id['pelvis'], 2]) - floor_z_init
             one = mjw.put_data(model, d, nworld=1, nconmax=128, njmax=512)
             wp.synchronize()
             arrays = {nm: wp.to_torch(v).clone() for nm, v in world_arrays(one, wp)}
@@ -1159,23 +1193,28 @@ def _train_main(a):
             if fl_kind == 'supine':
                 fallen_supine_local.append(n_fallen_tpl)
                 fallen_mocap_flat_local.append(n_fallen_tpl)
+                fallen_tpl_prog_l.append(0.0)
             elif fl_kind == 'prone':
                 fallen_prone_local.append(n_fallen_tpl)
                 fallen_mocap_flat_local.append(n_fallen_tpl)
+                fallen_tpl_prog_l.append(0.0)
             elif fl_kind == 'side':
                 fallen_side_local.append(n_fallen_tpl)
                 fallen_mocap_flat_local.append(n_fallen_tpl)
-            elif fl_kind in ('kneel', 'squat'):
+                fallen_tpl_prog_l.append(0.0)
+            else:
                 fallen_mocap_mid_local.append(n_fallen_tpl)
+                fallen_tpl_prog_l.append(float(np.clip((pz_fl - 0.12) / 0.72, 0.0, 1.0)))
             n_fallen_tpl += 1
         if a.getup_clips_npz is not None and a.getup_clips_npz.exists():
             z_g2 = np.load(a.getup_clips_npz, allow_pickle=True)
             g2_rgs = json.loads(str(z_g2['ranges'].item() if hasattr(z_g2['ranges'], 'item') else z_g2['ranges']))
             for it_g2 in g2_rgs:
                 s_g2, e_g2 = int(it_g2['start']), int(it_g2['end'])
-                span_lo = (s_g2 + 5) if (e_g2 - s_g2) > 15 else s_g2
-                span_hi = max(span_lo, s_g2 + int(0.82 * (e_g2 - s_g2)))
-                for fi_g2 in np.linspace(span_lo, span_hi, 6, dtype=int):
+                span_lo = (s_g2 + 4) if (e_g2 - s_g2) > 15 else s_g2
+                span_hi = max(span_lo, s_g2 + int(0.86 * (e_g2 - s_g2)))
+                n_samp_g = 12 if a.getup_backward_chain else 6
+                for fi_g2 in np.linspace(span_lo, span_hi, n_samp_g, dtype=int):
                     qg0, vg0 = z_g2['qpos'][int(fi_g2)], z_g2['qvel'][int(fi_g2)]
                     qgm, vgm = mirror_qpos_qvel(qg0, vg0, q_maps)
                     for q_gc_cur, v_gc_cur in ((qg0, vg0), (qgm, vgm)):
@@ -1190,6 +1229,7 @@ def _train_main(a):
                             fallen_mocap_flat_local.append(n_fallen_tpl)
                         else:
                             fallen_mocap_mid_local.append(n_fallen_tpl)
+                        fallen_tpl_prog_l.append(float(np.clip((pz_g2 - 0.12) / 0.72, 0.0, 1.0)))
                         n_fallen_tpl += 1
         if n_fallen_tpl > 0:
             templates = {nm: torch.cat(v) for nm, v in template_arrays.items()}
@@ -1209,16 +1249,17 @@ def _train_main(a):
     recent_imp_sched = torch.zeros((n, a.horizon + 75, 3), dtype=torch.float32, device=dev)
     body_oh_sched = torch.zeros((n, a.horizon + 75, 4), dtype=torch.float32, device=dev)
 
-    push_prob_ref = [0.0 if (a.jog_specialist or a.roll_specialist) else (0.32 if a.resume is not None else 0.0)]
+    push_prob_ref = [0.0 if (a.jog_specialist or a.roll_specialist or a.step_over_specialist) else (0.32 if a.resume is not None else 0.0)]
 
     def make_sched(i: int, push_prob: float | None = None):
         p_use = push_prob_ref[0] if push_prob is None else float(push_prob)
         force = np.zeros((a.horizon + 75, 3), dtype=np.float64)
         bodies = ['thoracic1'] * len(force)
         if a.getup_specialist:
-            # 30% of getup-specialist worlds receive strong knockdown pushes (210-340 N)
-            if rng.random() < 0.30 and a.horizon > 160:
-                t_p = int(rng.integers(55, min(140, a.horizon - 180)))
+            # 30% of getup-specialist worlds receive strong knockdown pushes (210-340 N) when horizon permits
+            hi_p = min(140, a.horizon - 180)
+            if rng.random() < 0.30 and hi_p > 55:
+                t_p = int(rng.integers(55, hi_p))
                 dur = int(rng.integers(7, 14))
                 bname = str(rng.choice(('head_neck', 'thoracic1')))
                 strength = float(rng.uniform(210.0, 340.0))
@@ -1231,11 +1272,13 @@ def _train_main(a):
             for _ in range(n_p):
                 if t_p >= a.horizon - 20:
                     break
-                if rng.random() < 0.42:
-                    bname, dur, strength = 'head_neck', int(rng.integers(4, 10)), float(rng.uniform(125.0, 200.0))
+                if rng.random() < 0.48:
+                    # 50% of head_neck strikes are frontal jabs (~180 deg opposing +X) to drill crossing-free backward catch
+                    bname, dur, strength = 'head_neck', int(rng.integers(4, 10)), float(rng.uniform(130.0, 210.0))
+                    ang = float(rng.uniform(math.pi - 0.45, math.pi + 0.45)) if rng.random() < 0.50 else float(rng.uniform(-math.pi, math.pi))
                 else:
                     bname, dur, strength = str(rng.choice(('thoracic1', 'humerus_l', 'humerus_r'))), int(rng.integers(8, 22)), float(rng.uniform(55.0, 150.0))
-                ang = float(rng.uniform(-math.pi, math.pi))
+                    ang = float(rng.uniform(-math.pi, math.pi))
                 force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
                 bodies[t_p:t_p + dur] = [bname] * dur
                 t_p += dur + int(rng.integers(140, 240))
@@ -1261,6 +1304,11 @@ def _train_main(a):
             return out_j
         if a.roll_specialist:
             return torch.tensor([1.35, 0.0, 0.0, -0.23], device=dev, dtype=torch.float32).unsqueeze(0).expand(m, -1).clone()
+        if a.step_over_specialist:
+            out_so = torch.zeros((m, 4), device=dev, dtype=torch.float32)
+            out_so[:, 0] = torch.from_numpy(rng.uniform(0.55, 0.90, size=m).astype(np.float32)).to(dev)
+            out_so[:, 3] = 0.054
+            return out_so
         c_full = sample_axis_commands(m, rng, dev, roll_prob=roll_prob_eff)
         sc = float(cmd_scale_ref[0])
         if sc >= 0.999:
@@ -1276,6 +1324,7 @@ def _train_main(a):
     roll_grace_buf = torch.zeros((n,), device=dev, dtype=torch.bool)
     getup_active = torch.zeros((n,), device=dev, dtype=torch.bool)
     getup_recov_streak = torch.zeros((n,), device=dev, dtype=torch.int64)
+    ever_stood_gt = torch.zeros((n,), device=dev, dtype=torch.bool)
     getup_prev_pz = torch.full((n,), 0.92, device=dev, dtype=torch.float32)
     is_eval_mode = [False]
     eval_fallen_idx = [-1] * n
@@ -1301,9 +1350,11 @@ def _train_main(a):
     it_ref = [0]
     flat_gt_t = torch.as_tensor(fallen_mocap_flat_local, device=dev, dtype=torch.int64) if fallen_mocap_flat_local else None
     mid_gt_t = torch.as_tensor(fallen_mocap_mid_local, device=dev, dtype=torch.int64) if fallen_mocap_mid_local else None
+    fallen_prog_np = np.asarray(fallen_tpl_prog_l, dtype=np.float32) if fallen_tpl_prog_l else np.empty((0,), dtype=np.float32)
+    getup_stage_lo = [0.65 if (a.getup_specialist and a.getup_backward_chain) else 0.0]
     arena_curr = (
         ArenaWarpCurriculum(model, n, dev, floor_z=floor_z_init)
-        if (ArenaWarpCurriculum is not None and a.arena_model and a.arena_curriculum and (not a.getup_specialist) and (not a.jog_specialist) and (not a.roll_specialist))
+        if (ArenaWarpCurriculum is not None and a.arena_model and a.arena_curriculum and (not a.getup_specialist) and (not a.jog_specialist) and (not a.roll_specialist) and (not a.step_over_specialist))
         else None
     )
     last_det_getup = [0.0]
@@ -1323,13 +1374,34 @@ def _train_main(a):
             return w_t
         if a.getup_specialist and n_fallen_tpl > 0:
             fa_lo = n_walk_tpl + n_run_tpl + n_stand_tpl + n_roll_tpl
-            use_fl = torch.rand((len(idx),), device=dev) < 0.75
+            use_fl = torch.ones((len(idx),), device=dev, dtype=torch.bool) if a.getup_backward_chain else (torch.rand((len(idx),), device=dev) < 0.75)
             out_gt = w_t
             getup_active[idx] = use_fl
             getup_recov_streak[idx] = 0
+            ever_stood_gt[idx] = False
             roll_grace_buf[idx] = use_fl
             if bool(use_fl.any()):
-                if flat_gt_t is not None and mid_gt_t is not None:
+                if a.getup_backward_chain and len(fallen_prog_np) == n_fallen_tpl:
+                    s_lo = float(getup_stage_lo[0])
+                    if s_lo <= 0.02:
+                        pool = np.arange(n_fallen_tpl, dtype=np.int64)
+                        flat_pool = np.nonzero(fallen_prog_np < 0.12)[0]
+                        if len(flat_pool) > 0:
+                            r_p = rng.random(len(idx))
+                            pick_fl = r_p < 0.70
+                            sel_fl = rng.choice(flat_pool, size=len(idx))
+                            sel_all = rng.choice(pool, size=len(idx))
+                            fl_k = torch.from_numpy(np.where(pick_fl, sel_fl, sel_all).astype(np.int64)).to(dev)
+                        else:
+                            fl_k = torch.randint(0, n_fallen_tpl, (len(idx),), device=dev)
+                    else:
+                        band_pool = np.nonzero((fallen_prog_np >= s_lo) & (fallen_prog_np <= min(1.0, s_lo + 0.25)))[0]
+                        wide_pool = np.nonzero(fallen_prog_np >= s_lo)[0]
+                        use_pool = wide_pool if len(band_pool) == 0 else (band_pool if rng.random() < 0.80 else wide_pool)
+                        if len(use_pool) == 0:
+                            use_pool = np.arange(n_fallen_tpl, dtype=np.int64)
+                        fl_k = torch.from_numpy(rng.choice(use_pool, size=len(idx)).astype(np.int64)).to(dev)
+                elif flat_gt_t is not None and mid_gt_t is not None:
                     p_flat = min(0.75, 0.25 + 0.60 * float(last_det_getup[0]))
                     pick_flat = torch.rand((len(idx),), device=dev) < p_flat
                     fl_flat = flat_gt_t[torch.randint(0, len(flat_gt_t), (len(idx),), device=dev)]
@@ -1591,11 +1663,13 @@ def _train_main(a):
     all_idx = torch.arange(n, device=dev, dtype=torch.int64)
     eval_profiles = list(DET_EVAL_PROFILES) + ([ROLL_EVAL_PROFILE] if roll_enabled else []) + (list(GETUP_EVAL_PROFILES) if getup_eval_enabled else [])
     n_prof = len(eval_profiles)
-    push_prof_idx = 11
-    roll_prof_idx = 12 if roll_enabled else -1
-    getup_supine_prof_idx = len(DET_EVAL_PROFILES) + (1 if roll_enabled else 0) if getup_eval_enabled else -1
-    getup_prone_prof_idx = getup_supine_prof_idx + 1 if getup_eval_enabled else -1
-    getup_side_prof_idx = getup_supine_prof_idx + 2 if getup_eval_enabled else -1
+    prof_idx_map = {p[0]: i for i, p in enumerate(eval_profiles)}
+    push_prof_idx = prof_idx_map['push_walk']
+    step_over_prof_idx = prof_idx_map.get('step_over', -1)
+    roll_prof_idx = prof_idx_map.get('double_bar_roll', -1) if roll_enabled else -1
+    getup_supine_prof_idx = prof_idx_map.get('getup_supine', -1) if getup_eval_enabled else -1
+    getup_prone_prof_idx = prof_idx_map.get('getup_prone', -1) if getup_eval_enabled else -1
+    getup_side_prof_idx = prof_idx_map.get('getup_side', -1) if getup_eval_enabled else -1
 
     def _run_det_axis_eval(n_ticks: int | None = None, eval_start_tick: int = 60) -> dict:
         if n_ticks is None:
@@ -1653,8 +1727,10 @@ def _train_main(a):
         walk_mask = torch.as_tensor(prof_id == 2, device=dev, dtype=torch.bool)
         turn_mask = torch.as_tensor((prof_id == 6) | (prof_id == 7), device=dev, dtype=torch.bool)
         jog_mask = torch.as_tensor((prof_id == 3) | (prof_id == 4), device=dev, dtype=torch.bool)
-        crouch_mask = torch.as_tensor(prof_id == 10, device=dev, dtype=torch.bool)
+        crouch_mask = torch.as_tensor(prof_id == prof_idx_map['crouch_walk'], device=dev, dtype=torch.bool)
         push_mask = torch.as_tensor(prof_id == push_prof_idx, device=dev, dtype=torch.bool)
+        step_over_mask = torch.as_tensor(prof_id == step_over_prof_idx, device=dev, dtype=torch.bool) if step_over_prof_idx >= 0 else torch.zeros((n,), device=dev, dtype=torch.bool)
+        step_toe_w = []
         roll_mask = torch.as_tensor(prof_id == roll_prof_idx, device=dev, dtype=torch.bool) if roll_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
         getup_mask = torch.as_tensor((prof_id == getup_supine_prof_idx) | (prof_id == getup_prone_prof_idx) | (prof_id == getup_side_prof_idx), device=dev, dtype=torch.bool) if getup_eval_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
         getup_rec_ev = torch.zeros((n,), device=dev, dtype=torch.int64)
@@ -1727,6 +1803,10 @@ def _train_main(a):
                             per_prof_wy[p_i].append(float(wy_ev[pm].mean()))
                             per_prof_pz[p_i].append(float(pz[pm].mean()))
                     kin_ev = compute_heading_rel_kinematics(xpos_live, qpos_live, obs_nx, floor_z, g_idx)
+                    r_st_ev = torch.minimum(kin_ev['hr_toe'], kin_ev['hc_r']) < 0.038
+                    l_st_ev = torch.minimum(kin_ev['hl_toe'], kin_ev['hc_l']) < 0.038
+                    sw_toe_ev = torch.where((~r_st_ev) & l_st_ev, kin_ev['hr_toe'], torch.where((~l_st_ev) & r_st_ev, kin_ev['hl_toe'], torch.maximum(kin_ev['hr_toe'], kin_ev['hl_toe'])))
+                    step_toe_w.append(sw_toe_ev.clone())
                     tr_w.append(kin_ev['tr_fwd'].clone())
                     tl_w.append(kin_ev['tl_fwd'].clone())
                     hr_w.append(kin_ev['hr_fwd'].clone())
@@ -1876,6 +1956,9 @@ def _train_main(a):
         else:
             det_walk_sh_twist = 0.0
         det_jog_flight = round(float(torch.stack(jfl_w, dim=0)[:, jog_surv_m].float().mean().item()), 3) if (jfl_w and bool(jog_surv_m.any())) else 0.0
+        step_surv_m = (~ever_fell) & step_over_mask
+        det_step_over_surv = round(float(step_surv_m[step_over_mask].float().mean().item()), 3) if bool(step_over_mask.any()) else 0.0
+        det_step_over_toe_z = round(float(torch.quantile(torch.stack(step_toe_w, dim=0)[:, step_surv_m], 0.95, dim=0).mean().item()), 3) if (step_toe_w and bool(step_surv_m.any())) else 0.0
         det_crouch_surv = round(float((~ever_fell)[crouch_mask].float().mean().item()), 3) if bool(crouch_mask.any()) else 0.0
         det_walk_heel_min = round(min(gm['det_r_heel'], gm['det_l_heel']), 3)
         det_walk_heel28_min = round(min(
@@ -1945,6 +2028,7 @@ def _train_main(a):
             + 0.35 * min(det_jog_sh_pitch_min, 50.0) - 0.50 * max(0.0, 36.0 - det_jog_sh_pitch_min)
             + 3.0 * min(det_walk_sh_twist, 0.16) + 16.0 * min(det_jog_flight, 0.24)
             + 2.0 * min(det_jog_elb, 1.55) - 10.0 * max(0.0, det_jog_hand_lat - 0.26)
+            + 12.0 * min(det_step_over_toe_z, 0.22) - 25.0 * max(0.0, 0.17 - det_step_over_toe_z) - 4.0 * max(0.0, 0.90 - det_step_over_surv)
             - 2.5 * abs(det_jog_vf - 1.80) + roll_score_term,
             4,
         )
@@ -1997,6 +2081,7 @@ def _train_main(a):
             det_walk_r20=det_walk_r20,
             det_roll_surv=det_roll_surv, det_roll_min_up=det_roll_min_up,
             det_roll_min_hz=det_roll_min_hz, det_roll_clean=det_roll_clean,
+            det_step_over_surv=det_step_over_surv, det_step_over_toe_z=det_step_over_toe_z,
             det_getup_rate=det_getup_rate, det_getup_time_s=det_getup_time_s,
             det_getup_supine=det_getup_supine, det_getup_prone=det_getup_prone, det_getup_side=det_getup_side,
             det_axis_score=score, per_profile=per_profile, raw_cur=raw_reset,
@@ -2035,11 +2120,27 @@ def _train_main(a):
             else:
                 slow_norm.load_state_dict(obs_norm.state_dict())
 
-        fuse_jog_x, fuse_jog_y, fuse_oth_x, fuse_oth_y = [], [], [], []
-        other_profs = [0, 1, 1, 2, 2, 5, 6, 7, 8, 9, 10, 11]
+        step_over_actor = None
+        step_over_norm = None
+        if a.fuse_step_over_ckpt is not None and a.fuse_step_over_ckpt.exists():
+            ck_so = torch.load(a.fuse_step_over_ckpt, map_location='cpu', weights_only=False)
+            step_over_actor = LatticeActor(OBS_DIM_AXIS, ACT_DIM).to(dev).eval()
+            step_over_actor.load_state_dict(ck_so['actor_state_dict'])
+            if a.mirror_equivariant:
+                step_over_actor.set_mirror_maps(op_t, osgn_t, ap_t, asgn_t)
+            for prm in step_over_actor.parameters():
+                prm.requires_grad_(False)
+            step_over_norm = RunningObsNorm(OBS_DIM_AXIS).to(dev).eval()
+            if 'obs_norm_state_dict' in ck_so:
+                step_over_norm.load_state_dict(ck_so['obs_norm_state_dict'])
+            else:
+                step_over_norm.load_state_dict(obs_norm.state_dict())
+
+        fuse_jog_x, fuse_jog_y, fuse_oth_x, fuse_oth_y, fuse_step_x, fuse_step_y = [], [], [], [], [], []
+        other_profs = [0, 1, 1, 2, 2, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12]
         is_eval_mode[0] = False
 
-        # Rollout 1: 200 ticks — 50% jog, 50% other 10 profiles (stand/slow_walk via slow_actor when provided)
+        # Rollout 1: 200 ticks — 50% jog, 50% other profiles (stand/slow_walk via slow_actor, step_over via step_over_actor when provided)
         recent_imp_sched.zero_()
         body_oh_sched.zero_()
         backend.force.zero_()
@@ -2047,6 +2148,7 @@ def _train_main(a):
         r1_jog_m = torch.zeros((n,), device=dev, dtype=torch.bool)
         r1_jog_m[: n // 2] = True
         r1_slow_m = torch.zeros((n,), device=dev, dtype=torch.bool)
+        r1_step_m = torch.zeros((n,), device=dev, dtype=torch.bool)
         r1_cmd = torch.zeros((n, 4), device=dev, dtype=torch.float32)
         push_sched_f = torch.zeros((n, a.horizon + 75, 3), device=dev, dtype=torch.float32)
         push_bids_f = torch.full((n, a.horizon + 75), body_id['thoracic1'], device=dev, dtype=torch.int64)
@@ -2057,6 +2159,8 @@ def _train_main(a):
                 p_idx = other_profs[(i_w - n // 2) % len(other_profs)]
                 if slow_actor is not None and p_idx in (0, 1):
                     r1_slow_m[i_w] = True
+                if step_over_actor is not None and p_idx == step_over_prof_idx:
+                    r1_step_m[i_w] = True
                 _, vf, vl, yr, hc, fmag = DET_EVAL_PROFILES[p_idx]
                 r1_cmd[i_w] = torch.tensor([vf, vl, yr, hc], device=dev)
                 if fmag > 0.0:
@@ -2090,6 +2194,9 @@ def _train_main(a):
                     ac_oth = torch.where(r1_slow_m.unsqueeze(-1), ac_slow, ac_ref)
                 else:
                     ac_oth = ac_ref
+                if step_over_actor is not None:
+                    ac_step = step_over_actor.mean_only(step_over_norm(obs164))
+                    ac_oth = torch.where(r1_step_m.unsqueeze(-1), ac_step, ac_oth)
                 ac_f1 = torch.where(r1_jog_m.unsqueeze(-1), ac_jog, ac_oth).clamp(-1.0, 1.0)
                 a_filt.copy_((1.0 - a.alpha_smooth) * a_filt + a.alpha_smooth * ac_f1)
                 qd_f1 = actions_to_qdes(a_filt, q_def_t, pos_span_t, neg_span_t, jnt_lo_t, jnt_hi_t)
@@ -2101,8 +2208,12 @@ def _train_main(a):
                     m1 = ok_f1 & r1_jog_m
                     fuse_jog_x.append(nobs_f1[m1].clone())
                     fuse_jog_y.append(ac_jog[m1].clamp(-1.0, 1.0).clone())
-                if bool((ok_f1 & (~r1_jog_m)).any()):
-                    m2 = ok_f1 & (~r1_jog_m)
+                if bool((ok_f1 & r1_step_m).any()):
+                    ms1 = ok_f1 & r1_step_m
+                    fuse_step_x.append(nobs_f1[ms1].clone())
+                    fuse_step_y.append(ac_oth[ms1].clamp(-1.0, 1.0).clone())
+                if bool((ok_f1 & (~r1_jog_m) & (~r1_step_m)).any()):
+                    m2 = ok_f1 & (~r1_jog_m) & (~r1_step_m)
                     fuse_oth_x.append(nobs_f1[m2].clone())
                     fuse_oth_y.append(ac_oth[m2].clamp(-1.0, 1.0).clone())
                 done_f1 = torch.nonzero(term_f1 | trunc_f1, as_tuple=False).flatten()
@@ -2116,7 +2227,7 @@ def _train_main(a):
                 else:
                     raw_f = obs_nx_f1
 
-        # Rollout 2: 140 ticks — closed-loop transitions (walk->jog, jog->walk, and stand->slow / slow->walk with slow_actor)
+        # Rollout 2: 140 ticks — closed-loop transitions (walk->jog, jog->walk, walk->step_over->walk, crouch->rise)
         recent_imp_sched.zero_()
         body_oh_sched.zero_()
         backend.force.zero_()
@@ -2124,20 +2235,30 @@ def _train_main(a):
         j2w_mask = torch.zeros((n,), device=dev, dtype=torch.bool)
         s2s_mask = torch.zeros((n,), device=dev, dtype=torch.bool)
         s2n_mask = torch.zeros((n,), device=dev, dtype=torch.bool)
+        st2w_mask = torch.zeros((n,), device=dev, dtype=torch.bool)
+        c2r_mask = torch.zeros((n,), device=dev, dtype=torch.bool)
+        n_stp = max(1, n // 8)
+        n_c2r = max(1, n // 8)
+        st2w_mask[:n_stp] = True
+        c2r_mask[n_stp : n_stp + n_c2r] = True
+        rem_lo = n_stp + n_c2r
+        rem_n = max(1, n - rem_lo)
         if slow_actor is not None:
-            n_third = n // 3
-            n_rem = n - 2 * n_third
+            n_third = rem_n // 3
+            n_rem = rem_n - 2 * n_third
             n_s2s = n_rem // 2
-            w2j_mask[:n_third] = True
-            j2w_mask[n_third : 2 * n_third] = True
-            s2s_mask[2 * n_third : 2 * n_third + n_s2s] = True
-            s2n_mask[2 * n_third + n_s2s :] = True
+            w2j_mask[rem_lo : rem_lo + n_third] = True
+            j2w_mask[rem_lo + n_third : rem_lo + 2 * n_third] = True
+            s2s_mask[rem_lo + 2 * n_third : rem_lo + 2 * n_third + n_s2s] = True
+            s2n_mask[rem_lo + 2 * n_third + n_s2s :] = True
         else:
-            w2j_mask[: n // 2] = True
-            j2w_mask[n // 2 :] = True
+            w2j_mask[rem_lo : rem_lo + rem_n // 2] = True
+            j2w_mask[rem_lo + rem_n // 2 :] = True
         r2_init_cmd = torch.zeros((n, 4), device=dev, dtype=torch.float32)
         r2_init_cmd[w2j_mask] = torch.tensor([1.05, 0.0, 0.0, 0.0], device=dev)
         r2_init_cmd[j2w_mask] = torch.tensor([1.90, 0.0, 0.0, 0.0], device=dev)
+        r2_init_cmd[st2w_mask] = torch.tensor([0.78, 0.0, 0.0, 0.0], device=dev)
+        r2_init_cmd[c2r_mask] = torch.tensor([0.65, 0.0, 0.0, -0.16], device=dev)
         if bool(s2s_mask.any()):
             r2_init_cmd[s2s_mask] = torch.tensor([0.00, 0.0, 0.0, 0.0], device=dev)
         if bool(s2n_mask.any()):
@@ -2149,7 +2270,12 @@ def _train_main(a):
         _reset_local(all_idx, resample_cmd=False)
         with torch.no_grad():
             for tk_f2 in range(140):
-                if tk_f2 == 45:
+                if tk_f2 == 35:
+                    cmd4_tgt[st2w_mask] = torch.tensor([0.72, 0.0, 0.0, 0.054], device=dev)
+                    cmd4_cur[st2w_mask] = cmd4_tgt[st2w_mask]
+                    cmd4_tgt[c2r_mask] = torch.tensor([0.82, 0.0, 0.0, 0.0], device=dev)
+                    cmd4_cur[c2r_mask] = cmd4_tgt[c2r_mask]
+                elif tk_f2 == 45:
                     vf_sw = 1.80 + 0.35 * torch.rand((int(w2j_mask.sum()),), device=dev)
                     cmd4_tgt[w2j_mask] = torch.stack((vf_sw, torch.zeros_like(vf_sw), torch.zeros_like(vf_sw), torch.zeros_like(vf_sw)), dim=-1)
                     cmd4_cur[w2j_mask] = cmd4_tgt[w2j_mask]
@@ -2162,8 +2288,12 @@ def _train_main(a):
                 elif tk_f2 == 55:
                     cmd4_tgt[j2w_mask] = torch.tensor([1.05, 0.0, 0.0, 0.0], device=dev)
                     cmd4_cur[j2w_mask] = cmd4_tgt[j2w_mask]
+                elif tk_f2 == 90:
+                    cmd4_tgt[st2w_mask] = torch.tensor([0.95, 0.0, 0.0, 0.0], device=dev)
+                    cmd4_cur[st2w_mask] = cmd4_tgt[st2w_mask]
                 use_jog_ctl = (w2j_mask & (tk_f2 >= 45)) | (j2w_mask & (tk_f2 < 55))
                 use_slow_ctl = s2s_mask | (s2n_mask & (tk_f2 < 45))
+                use_step_ctl = (step_over_actor is not None) & st2w_mask & (tk_f2 >= 35) & (tk_f2 < 90)
                 obs164, _, _ = compute_axis_obs(
                     _raw2314(raw_f2), qpos_live, qvel_live, indep_q_t, indep_d_t,
                     q_def_t, half_rng_t, _fc4(), a_filt, cmd4_cur,
@@ -2176,6 +2306,9 @@ def _train_main(a):
                     ac_oth2 = torch.where(use_slow_ctl.unsqueeze(-1), ac_slow, ac_ref)
                 else:
                     ac_oth2 = ac_ref
+                if step_over_actor is not None:
+                    ac_step2 = step_over_actor.mean_only(step_over_norm(obs164))
+                    ac_oth2 = torch.where(use_step_ctl.unsqueeze(-1), ac_step2, ac_oth2)
                 ac_f2 = torch.where(use_jog_ctl.unsqueeze(-1), ac_jog, ac_oth2).clamp(-1.0, 1.0)
                 a_filt.copy_((1.0 - a.alpha_smooth) * a_filt + a.alpha_smooth * ac_f2)
                 qd_f2 = actions_to_qdes(a_filt, q_def_t, pos_span_t, neg_span_t, jnt_lo_t, jnt_hi_t)
@@ -2187,8 +2320,12 @@ def _train_main(a):
                     mj = ok_f2 & use_jog_ctl
                     fuse_jog_x.append(nobs_f2[mj].clone())
                     fuse_jog_y.append(ac_jog[mj].clamp(-1.0, 1.0).clone())
-                if bool((ok_f2 & (~use_jog_ctl)).any()):
-                    mo = ok_f2 & (~use_jog_ctl)
+                if bool((ok_f2 & use_step_ctl).any()):
+                    ms2 = ok_f2 & use_step_ctl
+                    fuse_step_x.append(nobs_f2[ms2].clone())
+                    fuse_step_y.append(ac_oth2[ms2].clamp(-1.0, 1.0).clone())
+                if bool((ok_f2 & (~use_jog_ctl) & (~use_step_ctl)).any()):
+                    mo = ok_f2 & (~use_jog_ctl) & (~use_step_ctl)
                     fuse_oth_x.append(nobs_f2[mo].clone())
                     fuse_oth_y.append(ac_oth2[mo].clamp(-1.0, 1.0).clone())
                 done_f2 = torch.nonzero(term_f2 | trunc_f2, as_tuple=False).flatten()
@@ -2206,15 +2343,26 @@ def _train_main(a):
         yj_all = torch.cat(fuse_jog_y, dim=0)
         xo_all = torch.cat(fuse_oth_x, dim=0)
         yo_all = torch.cat(fuse_oth_y, dim=0)
+        has_step_f = len(fuse_step_x) > 0
+        if has_step_f:
+            xs_all = torch.cat(fuse_step_x, dim=0)
+            ys_all = torch.cat(fuse_step_y, dim=0)
         fuse_opt = torch.optim.AdamW(actor.parameters(), lr=5e-4, weight_decay=1e-4)
         actor.train()
-        n_fsteps = 700 if slow_actor is not None else 600
-        fuse_tag = '3-Expert' if slow_actor is not None else '2-Expert'
+        n_fsteps = 800 if has_step_f else (700 if slow_actor is not None else 600)
+        fuse_tag = '4-Expert' if (has_step_f and slow_actor is not None) else ('3-Expert' if (slow_actor is not None or has_step_f) else '2-Expert')
         for f_stp in range(1, n_fsteps + 1):
-            ij = torch.randint(0, len(xj_all), (512,), device=dev)
-            io = torch.randint(0, len(xo_all), (512,), device=dev)
-            xb = torch.cat((xj_all[ij], xo_all[io]), dim=0)
-            yb = torch.cat((yj_all[ij], yo_all[io]), dim=0)
+            if has_step_f:
+                ij = torch.randint(0, len(xj_all), (400,), device=dev)
+                io = torch.randint(0, len(xo_all), (400,), device=dev)
+                ist = torch.randint(0, len(xs_all), (224,), device=dev)
+                xb = torch.cat((xj_all[ij], xo_all[io], xs_all[ist]), dim=0)
+                yb = torch.cat((yj_all[ij], yo_all[io], ys_all[ist]), dim=0)
+            else:
+                ij = torch.randint(0, len(xj_all), (512,), device=dev)
+                io = torch.randint(0, len(xo_all), (512,), device=dev)
+                xb = torch.cat((xj_all[ij], xo_all[io]), dim=0)
+                yb = torch.cat((yj_all[ij], yo_all[io]), dim=0)
             pred = actor.mean_only(xb)
             f_loss = 0.5 * F.mse_loss(pred, yb) + 0.5 * F.smooth_l1_loss(pred, yb, beta=0.1)
             fuse_opt.zero_grad(set_to_none=True)
@@ -2222,7 +2370,8 @@ def _train_main(a):
             nn.utils.clip_grad_norm_(actor.parameters(), 1.0)
             fuse_opt.step()
             if f_stp in (1, n_fsteps // 2, n_fsteps):
-                print(f'[{fuse_tag} Fuse step {f_stp:3d}/{n_fsteps}] jog_n={len(xj_all)} oth_n={len(xo_all)} loss={float(f_loss.detach()):.5f}', flush=True)
+                step_info = f' step_n={len(xs_all)}' if has_step_f else ''
+                print(f'[{fuse_tag} Fuse step {f_stp:3d}/{n_fsteps}] jog_n={len(xj_all)} oth_n={len(xo_all)}{step_info} loss={float(f_loss.detach()):.5f}', flush=True)
         actor.log_std_h.data.fill_(math.log(0.16))
         actor.log_std_a.data.fill_(math.log(0.11))
 
@@ -2354,7 +2503,7 @@ def _train_main(a):
         gt_w_f = torch.zeros((n,), device=dev, dtype=torch.bool)
         gt_w_f[: n // 2] = True
         gt_cmd_f = torch.zeros((n, 4), device=dev, dtype=torch.float32)
-        up_profs_f = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        up_profs_f = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
         is_eval_mode[0] = True
         for iw_g in range(n):
             if gt_w_f[iw_g]:
@@ -2378,8 +2527,8 @@ def _train_main(a):
                 ok_rfg = (pz_fg >= 0.76) & (up_fg >= 0.82)
                 gt_rec_f = torch.where(ok_rfg, gt_rec_f + 1, torch.zeros_like(gt_rec_f))
                 roll_grace_buf.copy_(gt_w_f & (tk_fg < 220) & (gt_rec_f < 25))
-                # Use getup expert until upright for 25 ticks, then hand off smoothly to ref_actor
-                use_gt_f = gt_w_f & ((pz_fg < 0.74) | (up_fg < 0.80) | (gt_rec_f < 25))
+                # Use getup expert whenever pelvis is down (<0.64 m) or tilted (<0.70), blending smoothly once upright
+                use_gt_f = gt_w_f & ((pz_fg < 0.64) | (up_fg < 0.70) | (gt_rec_f < 20))
                 obs164_fg, _, _ = compute_axis_obs(
                     _raw2314(raw_fg), qpos_live, qvel_live, indep_q_t, indep_d_t,
                     q_def_t, half_rng_t, _fc4(), a_filt, cmd4_cur,
@@ -2445,7 +2594,7 @@ def _train_main(a):
     init_pp = init_det.pop('per_profile', None)
     last_det_surv = [float(init_det['det_surv'])]
     last_det_getup[0] = float(init_det.get('det_getup_rate') or 0.0)
-    getup_assist_ref = [320.0 if a.getup_specialist else 0.0]
+    getup_assist_ref = [0.0 if (a.getup_specialist and a.getup_backward_chain) else (320.0 if a.getup_specialist else 0.0)]
     print(f'[Axis Init Eval] {json.dumps(init_det)}', flush=True)
 
     a_opt = torch.optim.Adam(actor.parameters(), lr=a.lr)
@@ -2488,17 +2637,20 @@ def _train_main(a):
             _use_new_zipfile_serialization=False,
         )
 
-    if (not a.jog_specialist) and (not a.roll_specialist) and (not a.getup_specialist) and float(init_det['det_surv']) >= 0.70:
+    if (not a.jog_specialist) and (not a.roll_specialist) and (not a.getup_specialist) and (not a.step_over_specialist) and float(init_det['det_surv']) >= 0.70:
         best_score = float(init_det['det_axis_score'])
         save_ckpt('best', 0)
         if init_pp is not None:
             (a.out / 'eval_axis.json').write_text(json.dumps(dict(**init_det, per_profile=init_pp), indent=2))
 
     try:
+        win_gt = [0, 0]
         while time.monotonic() - started < a.seconds and it < a.iterations and not (a.out / 'STOP').exists():
             t0 = time.monotonic()
             if a.getup_specialist:
-                if last_det_getup[0] >= 0.65:
+                if a.getup_backward_chain:
+                    getup_assist_ref[0] = 0.0
+                elif last_det_getup[0] >= 0.65:
                     getup_assist_ref[0] = 0.0
                 else:
                     getup_assist_ref[0] = max(0.0, 320.0 * (1.0 - float(it) / 65.0))
@@ -2510,18 +2662,24 @@ def _train_main(a):
             ef_l, el_l, ey_l, eh_l = [], [], [], []
 
             for t in range(roll_steps):
-                # Smooth + 50% sharp mid-episode command switching + bounded double-bar roll sequences
+                # Smooth + sharp mid-episode command switching + crouch->rise + bounded double-bar roll
                 sw = (backend.ticks >= cmd_switch_ticks) & (roll_seq_tick < 0)
                 if arena_curr is not None:
                     sw = sw & (arena_curr.world_kind == 0)
                 if bool(sw.any()):
                     sw_idx = torch.nonzero(sw, as_tuple=False).flatten()
                     c_sw = _sample_curr(len(sw_idx))
-                    if (not a.jog_specialist) and (not a.roll_specialist) and (not a.getup_specialist):
+                    if (not a.jog_specialist) and (not a.roll_specialist) and (not a.getup_specialist) and (not a.step_over_specialist):
                         fast_now = cmd4_cur[sw_idx, 0] >= 1.35
                         j2c_m = fast_now & (torch.rand((len(sw_idx),), device=dev) < 0.25)
                         if bool(j2c_m.any()):
                             c_sw[j2c_m] = torch.tensor([0.55, 0.0, 0.0, -0.18], device=dev)
+                        crouch_now = cmd4_cur[sw_idx, 3] <= -0.10
+                        c2r_m = crouch_now & (torch.rand((len(sw_idx),), device=dev) < 0.35)
+                        if bool(c2r_m.any()):
+                            n_c2r_s = int(c2r_m.sum())
+                            vf_r_s = torch.from_numpy(rng.uniform(0.72, 1.00, size=n_c2r_s).astype(np.float32)).to(dev)
+                            c_sw[c2r_m] = torch.stack((vf_r_s, torch.zeros_like(vf_r_s), torch.zeros_like(vf_r_s), torch.zeros_like(vf_r_s)), dim=-1)
                     _init_cmd_rows(sw_idx, c_sw, snap_all=False)
                     cmd_switch_ticks[sw_idx] = backend.ticks[sw_idx] + torch.from_numpy(rng.integers(100, 190, size=len(sw_idx))).to(dev)
                 if arena_curr is not None:
@@ -2552,9 +2710,12 @@ def _train_main(a):
                         roll_did_tuck[done_w] = False
                         roll_grace_buf[done_w] = False
                 elif a.getup_specialist:
-                    roll_grace_buf.copy_(
-                        getup_active & (backend.ticks < max(50, int(a.horizon) - 5)) & (getup_recov_streak < 15)
-                    )
+                    if a.getup_backward_chain:
+                        roll_grace_buf.copy_(getup_active)
+                    else:
+                        roll_grace_buf.copy_(
+                            getup_active & (backend.ticks < max(50, int(a.horizon) - 5)) & (getup_recov_streak < 15)
+                        )
                 else:
                     roll_grace_buf.zero_()
                 cmd4_cur.lerp_(cmd4_tgt, 0.15)
@@ -2637,8 +2798,9 @@ def _train_main(a):
 
                 pz_tgt = (NOMINAL_PELVIS_Z + cmd4_cur[:, 3]).clamp(0.70, 0.98)
                 crouch_m = (cmd4_cur[:, 3] < -0.05) & (cmd4_cur[:, 3] >= -0.20) & (~roll_phase_m)
+                step_over_m = (~crouch_m) & (~roll_phase_m) & (cmd4_cur[:, 3] >= 0.030)
                 pure_strafe_m = (cmd4_cur[:, 1].abs() > 0.30) & (~roll_phase_m)
-                walk_upright = (~crouch_m) & (~pure_strafe_m) & (~roll_phase_m) & (cmd4_cur[:, 0] >= 0.35) & (cmd4_cur[:, 0] <= 1.38)
+                walk_upright = (~crouch_m) & (~pure_strafe_m) & (~roll_phase_m) & (~step_over_m) & (cmd4_cur[:, 0] >= 0.35) & (cmd4_cur[:, 0] <= 1.38)
                 run_band = (~crouch_m) & (~pure_strafe_m) & (~roll_phase_m) & (cmd4_cur[:, 0] >= 1.45)
                 walk_amp_m = alive_m & walk_upright
                 run_amp_m = alive_m & run_band
@@ -2653,7 +2815,11 @@ def _train_main(a):
                     m_gtf = alive_m & getup_active
                     getup_fake_ring.add_batch(phi_c[m_gtf], phi_n[m_gtf])
                 err_h_abs = (pz - pz_tgt).abs()
-                err_h_eff = torch.where(run_band, (0.87 - pz).clamp_min(0.0) + (pz - 1.04).clamp_min(0.0), err_h_abs)
+                err_h_eff = torch.where(
+                    step_over_m,
+                    (0.84 - pz).clamp_min(0.0) + (pz - 1.02).clamp_min(0.0),
+                    torch.where(run_band, (0.87 - pz).clamp_min(0.0) + (pz - 1.04).clamp_min(0.0), err_h_abs),
+                )
                 r_alive = 1.0 + 0.7 * up_r.clamp(0.0, 1.0).square() + 0.4 * torch.exp(-(err_h_eff / 0.14).square())
                 up_target_lo = torch.where(crouch_m | run_band, torch.full_like(up_r, 0.78), torch.full_like(up_r, 0.88))
                 up_tol = torch.where(crouch_m | run_band, torch.full_like(up_r, 0.13), torch.full_like(up_r, 0.035))
@@ -2668,12 +2834,20 @@ def _train_main(a):
                     - 0.80 * pure_strafe_m.float() * wy.abs()
                     - 4.00 * crouch_straight.float() * vl_ema.abs()
                 )
+                turn_active = walk_upright & (cmd4_cur[:, 2].abs() >= 0.15) & (cmd4_cur[:, 1].abs() < 0.10)
                 straight_m = (cmd4_cur[:, 2].abs() < 0.05) & (cmd4_cur[:, 1].abs() < 0.10)
                 r_yaw = (
                     16.00 * torch.exp(-((wy_ema - cmd4_cur[:, 2]) / 0.25).square())
                     + 8.00 * (1.0 - (wy_ema - cmd4_cur[:, 2]).abs() / 1.30).clamp(0.0, 1.0)
                     - 10.00 * (wy_ema - cmd4_cur[:, 2]).abs().clamp_max(1.50)
+                    - 8.00 * (wy - cmd4_cur[:, 2]).abs().clamp_max(1.50)
+                    - 14.00 * (wy.abs() - (cmd4_cur[:, 2].abs() + 0.30)).clamp_min(0.0)
                     - 12.00 * straight_m.float() * wy_ema.abs()
+                    + turn_active.float() * (
+                        3.50 * torch.exp(-(v_lat / 0.14).square())
+                        - 8.00 * v_lat.abs().clamp_max(1.20)
+                        - 6.00 * torch.atan2(v_lat.abs(), v_fwd.clamp_min(0.15)).clamp_max(1.20)
+                    )
                 )
                 h_lin_w = torch.where(crouch_m, torch.full_like(err_h_eff, -48.0), torch.full_like(err_h_eff, -12.0))
                 r_height = (
@@ -2682,6 +2856,7 @@ def _train_main(a):
                     + h_lin_w * err_h_eff.clamp_max(0.26)
                 )
                 r_height = torch.where(run_band, -25.0 * (0.84 - pz).clamp_min(0.0), r_height)
+                r_height = torch.where(step_over_m, -25.0 * (0.84 - pz).clamp_min(0.0), r_height)
                 d_c = (-cmd4_cur[:, 3] / 0.20).clamp(0.0, 1.10)
                 q_ind_live = qpos_live[:, indep_q_t].float()
                 k_r, k_l = q_ind_live[:, i_knee_r], q_ind_live[:, i_knee_l]
@@ -2964,11 +3139,11 @@ def _train_main(a):
                     r_td_now.float() * (8.0 * (r_air_pre - 0.28).clamp(-0.18, 0.22) + 32.0 * (kin_p['tr_fwd'] - 0.21).clamp(-0.15, 0.25))
                     + l_td_now.float() * (8.0 * (l_air_pre - 0.28).clamp(-0.18, 0.22) + 32.0 * (kin_p['tl_fwd'] - 0.21).clamp(-0.15, 0.25))
                 )
-                r_swing_reach = vel_yaw_ok * (
+                r_swing_reach = (~step_over_m).float() * vel_yaw_ok * (
                     (~r_st_now).float() * 4.50 * ((kin_p['tr_fwd'] - 0.05) / 0.28).clamp(0.0, 1.2)
                     + (~l_st_now).float() * 4.50 * ((kin_p['tl_fwd'] - 0.05) / 0.28).clamp(0.0, 1.2)
                 )
-                r_stride_reach = ticks_ok * vel_yaw_ok * (
+                r_stride_reach = ticks_ok * vel_yaw_ok * (~step_over_m).float() * (
                     14.00 * (foot_fwd_min / 0.34).clamp(0.0, 1.15)
                     - 32.0 * (0.26 - foot_fwd_min).clamp_min(0.0)
                 ) + r_swing_reach
@@ -3022,7 +3197,7 @@ def _train_main(a):
                 )
 
                 amp_w = torch.where(
-                    crouch_m | run_band | pure_strafe_m | roll_phase_m | (cmd4_cur[:, 0] < 0.35),
+                    crouch_m | run_band | pure_strafe_m | roll_phase_m | step_over_m | (cmd4_cur[:, 0] < 0.35),
                     torch.zeros_like(r_amp),
                     torch.where(walk_band > 0.5, torch.full_like(r_amp, 4.2), torch.full_like(r_amp, 3.2)),
                 )
@@ -3061,18 +3236,19 @@ def _train_main(a):
                     - 4.0 * (q_ind_live[:, i_l5_fe].abs() - 0.16).clamp_min(0.0)
                     - 3.0 * (q_ind_live[:, i_t12_fe].abs() - 0.16).clamp_min(0.0)
                 )
-                foot_sep_lat = (-s_h * (kin_p['cur_tr'][:, 0] - kin_p['cur_tl'][:, 0]) + c_h * (kin_p['cur_tr'][:, 1] - kin_p['cur_tl'][:, 1])).abs()
-                pass_by = ((kin_p['tr_fwd'] - kin_p['tl_fwd']).abs() < 0.14).float()
+                foot_sep_signed = -s_h * (kin_p['cur_tl'][:, 0] - kin_p['cur_tr'][:, 0]) + c_h * (kin_p['cur_tl'][:, 1] - kin_p['cur_tr'][:, 1])
                 swing_toe_z = torch.where(
                     (~r_st_now) & l_st_now,
                     kin_p['hr_toe'],
                     torch.where((~l_st_now) & r_st_now, kin_p['hl_toe'], torch.full_like(kin_p['hr_toe'], 0.08)),
                 )
-                r_foot_clear = walk_upright.float() * turn_boost * pass_by * (
-                    -12.0 * (0.095 - foot_sep_lat).clamp_min(0.0)
-                    - 14.0 * (0.055 - swing_toe_z).clamp_min(0.0)
+                non_strafe_upr = (~roll_phase_m) & (~pure_strafe_m)
+                r_foot_clear = non_strafe_upr.float() * (
+                    -24.0 * (0.10 - foot_sep_signed).clamp_min(0.0)
+                    - 35.0 * (0.04 - foot_sep_signed).clamp_min(0.0)
+                    - 14.0 * walk_upright.float() * turn_boost * ((kin_p['tr_fwd'] - kin_p['tl_fwd']).abs() < 0.14).float() * (0.055 - swing_toe_z).clamp_min(0.0)
                 )
-                r_term_knee = walk_upright.float() * vel_yaw_ok * (
+                r_term_knee = walk_upright.float() * (~step_over_m).float() * vel_yaw_ok * (
                     ((~r_st_now) & (kin_p['tr_fwd'] > 0.06)).float() * (
                         3.00 * torch.exp(-((k_r - 0.22) / 0.15).square()) - 5.0 * (k_r - 0.38).clamp_min(0.0)
                     )
@@ -3081,19 +3257,34 @@ def _train_main(a):
                     )
                 )
                 upright_rew_m = (~roll_phase_m).float()
-                step_over_m = (~crouch_m) & (~pure_strafe_m) & (~roll_phase_m) & (cmd4_cur[:, 3] >= 0.030)
                 k_swing = torch.where((~r_st_now) & l_st_now, k_r, torch.where((~l_st_now) & r_st_now, k_l, torch.maximum(k_r, k_l)))
+                h_swing = torch.where((~r_st_now) & l_st_now, h_r, torch.where((~l_st_now) & r_st_now, h_l, torch.maximum(h_r, h_l)))
+                swing_air = 1.0 - (r_st_now.float() * l_st_now.float())
+                max_toe_z = torch.maximum(kin_p['hr_toe'], kin_p['hl_toe'])
+                lift_pk_min = torch.minimum(sym_tracker.hr_lift_pk, sym_tracker.hl_lift_pk)
+                lift_pk_asym = (sym_tracker.hr_lift_pk - sym_tracker.hl_lift_pk).abs()
+                k_max_s = torch.maximum(k_r, k_l)
+                h_max_s = torch.maximum(h_r, h_l)
                 r_step_over = step_over_m.float() * (
-                    6.00 * torch.exp(-((swing_toe_z - 0.155) / 0.065).square())
-                    + 3.50 * (swing_toe_z / 0.16).clamp(0.0, 1.0)
-                    + 2.50 * ((k_swing - 0.70) / 0.50).clamp(0.0, 1.0) * (1.0 - (r_st_now.float() * l_st_now.float()))
-                    - 14.0 * (0.095 - swing_toe_z).clamp_min(0.0) * (1.0 - (r_st_now.float() * l_st_now.float()))
+                    16.00 * (max_toe_z / 0.26).clamp(0.0, 1.15)
+                    + 14.00 * torch.exp(-((max_toe_z - 0.25) / 0.08).square()) * swing_air
+                    + 20.00 * ticks_ok * (lift_pk_min / 0.24).clamp(0.0, 1.15)
+                    - 16.00 * ticks_ok * (lift_pk_asym - 0.04).clamp_min(0.0)
+                    + 6.00 * ((k_max_s - 0.40) / 1.10).clamp(0.0, 1.0)
+                    + 5.00 * ((h_max_s - 0.30) / 0.90).clamp(0.0, 1.0)
+                    - 6.00 * (v_fwd - (cmd4_cur[:, 0] + 0.35)).clamp_min(0.0)
+                    - 4.00 * (0.35 - v_fwd).clamp_min(0.0)
                 )
-                brake_m = (~crouch_m) & (~roll_phase_m) & (cmd4_cur[:, 0] <= 0.15) & (cmd4_cur[:, 0] >= -0.40)
+                brake_m = (~crouch_m) & (~roll_phase_m) & (cmd4_cur[:, 0] <= 0.15) & (cmd4_cur[:, 0] >= -0.45)
+                rising_m = (~crouch_m) & (~roll_phase_m) & (cmd4_cur[:, 3].abs() < 0.05) & (pz < 0.85) & (pz > 0.62)
                 r_crouch_brake = crouch_m.float() * (v_fwd > 0.90).float() * (
                     3.00 * torch.exp(-((r20_live + 0.005) / 0.045).square())
                     - 16.0 * (-0.045 - r20_live).clamp_min(0.0)
                     - 4.0 * (v_fwd - 0.90).clamp(0.0, 1.2)
+                ) + rising_m.float() * (
+                    -14.0 * (-0.08 - r20_live).clamp_min(0.0)
+                    - 8.0 * (v_fwd - (cmd4_cur[:, 0] + 0.45)).clamp_min(0.0)
+                    + 2.50 * torch.exp(-((r20_live + 0.02) / 0.05).square())
                 )
                 r_brake = r_crouch_brake + brake_m.float() * (
                     2.50 * torch.exp(-((v_fwd - cmd4_cur[:, 0]) / 0.14).square())
@@ -3109,14 +3300,16 @@ def _train_main(a):
                         + xpos_live[:, tl_id, :2] + xpos_live[:, cl_id, :2]
                     )
                     d_pel_foot = torch.linalg.vector_norm(xpos_live[:, g_idx['pelv_id'], :2] - foot_mid_xy, dim=-1)
-                    ok_gt_step = (pz >= 0.76) & (up_r >= 0.82) & (head_z_g >= 1.30)
+                    ok_gt_step = (pz >= 0.78) & (up_r >= 0.84) & (head_z_g >= 1.32)
                     getup_recov_streak.copy_(torch.where(ok_gt_step, getup_recov_streak + 1, torch.zeros_like(getup_recov_streak)))
+                    ever_stood_gt |= (getup_recov_streak >= 15)
                     is_upright_gt = ok_gt_step.float()
                     r_gt_guide = torch.zeros_like(pz)
                     if gt_ref_pz_t is not None and gt_ref_q_t is not None:
-                        near_k = (pz.unsqueeze(1) - gt_ref_pz_t.unsqueeze(0)).abs().argmin(dim=1)
+                        tgt_pz_gt = (pz + 0.06).clamp_max(0.88) if a.getup_backward_chain else pz
+                        near_k = (tgt_pz_gt.unsqueeze(1) - gt_ref_pz_t.unsqueeze(0)).abs().argmin(dim=1)
                         q_diff_gt = (q_ind_live - gt_ref_q_t[near_k]).square().mean(dim=1)
-                        r_gt_guide = 3.5 * torch.exp(-q_diff_gt / 0.55) * (pz < 0.80).float()
+                        r_gt_guide = (4.5 if a.getup_backward_chain else 3.5) * torch.exp(-q_diff_gt / 0.55) * (pz < 0.82).float()
                     r_getup_only = (
                         6.0 * ((pz - 0.10) / 0.80).clamp(0.0, 1.0)
                         + 6.0 * ((head_z_g - 0.15) / 1.40).clamp(0.0, 1.0)
@@ -3163,6 +3356,10 @@ def _train_main(a):
                 if len(done_idx):
                     win_surv[0] += len(done_idx)
                     win_surv[1] += int((~term[done_idx]).sum().item())
+                    if a.getup_specialist and a.getup_backward_chain:
+                        win_gt[0] += len(done_idx)
+                        win_gt[1] += int(ever_stood_gt[done_idx].sum().item())
+                        ever_stood_gt[done_idx] = False
                     new_c = _sample_curr(len(done_idx))
                     _init_cmd_rows(done_idx, new_c, snap_all=True)
                     cmd_switch_ticks[done_idx] = torch.from_numpy(rng.integers(140, 240, size=len(done_idx))).to(dev)
@@ -3307,7 +3504,7 @@ def _train_main(a):
                 heartbeat.beat()
             it += 1
             it_ref[0] = it
-            if a.jog_specialist or a.roll_specialist:
+            if a.jog_specialist or a.roll_specialist or a.step_over_specialist:
                 push_prob_ref[0] = 0.0
             elif a.init_bridge is not None:
                 cmd_scale_ref[0] = min(1.0, 0.50 + 0.50 * float(it) / 15.0)
@@ -3324,6 +3521,12 @@ def _train_main(a):
                     push_prob_ref[0] = 0.35 * float(it - 20) / 40.0
                 else:
                     push_prob_ref[0] = 0.35
+            if a.getup_specialist and a.getup_backward_chain and win_gt[0] >= 160:
+                gt_succ_r = win_gt[1] / win_gt[0]
+                if gt_succ_r >= 0.55 and getup_stage_lo[0] > 0.0:
+                    getup_stage_lo[0] = max(0.0, round(getup_stage_lo[0] - 0.10, 2))
+                    print(f'[Backward-Chain Advance] it={it} gt_succ={gt_succ_r:.3f} -> getup_stage_lo={getup_stage_lo[0]:.2f}', flush=True)
+                win_gt = [0, 0]
             surv_rt = round(win_surv[1] / win_surv[0], 4) if win_surv[0] > 0 else None
             if win_surv[0] >= 120:
                 win_surv[0] //= 2; win_surv[1] //= 2
@@ -3365,10 +3568,18 @@ def _train_main(a):
                 elif a.getup_specialist:
                     gu_r = float(det_m.get('det_getup_rate') or 0.0)
                     gu_t = float(det_m.get('det_getup_time_s') or 6.0)
-                    getup_score = round(14.0 * gu_r + 3.0 * float(det_m['det_surv']) - 1.2 * min(gu_t, 6.0) - 0.4 * float(det_m['err_fwd']), 4)
+                    getup_score = round(14.0 * gu_r + 3.0 * float(det_m['det_surv']) - 1.2 * min(gu_t, 6.0) - 0.4 * float(det_m['err_fwd']) - 5.0 * float(getup_stage_lo[0]), 4)
                     det_m['det_getup_score'] = getup_score
                     cand_score = getup_score
-                    save_ok = (cand_score > best_score) and (gu_r >= 0.25)
+                    save_ok = (cand_score > best_score) and ((gu_r >= 0.25) or (a.getup_backward_chain and (gu_r >= 0.05 or (getup_stage_lo[0] < 0.65 and float(det_m['det_surv']) >= 0.50))))
+                elif a.step_over_specialist:
+                    st_s = float(det_m.get('det_step_over_surv') or 0.0)
+                    st_z = float(det_m.get('det_step_over_toe_z') or 0.0)
+                    st_vf = float(pp['step_over']['meas']['vf']) if (pp and 'step_over' in pp) else 0.72
+                    step_over_score = round(12.0 * st_s + 40.0 * min(st_z, 0.28) - 8.0 * abs(st_vf - 0.72), 4)
+                    det_m['det_step_over_score'] = step_over_score
+                    cand_score = step_over_score
+                    save_ok = (cand_score > best_score) and (st_s >= 0.85)
                 else:
                     cand_score = float(det_m['det_axis_score']) + (8.0 * float(det_m.get('det_getup_rate') or 0.0) if getup_eval_enabled else 0.0)
                     save_ok = (cand_score > best_score) and (float(det_m['det_surv']) >= 0.70)
@@ -3396,6 +3607,8 @@ def _train_main(a):
             )
             if a.getup_specialist:
                 row['assist_N'] = round(getup_assist_ref[0], 1)
+                if a.getup_backward_chain:
+                    row['stage_lo'] = round(getup_stage_lo[0], 2)
             log.write(json.dumps(row) + '\n'); log.flush()
             print(json.dumps(row), flush=True)
             if it % max(1, a.save_every) == 0:
@@ -3431,12 +3644,15 @@ def parse_args():
     p.add_argument('--hybrid-mocap-reanchor', action='store_true')
     p.add_argument('--jog-specialist', action='store_true')
     p.add_argument('--roll-specialist', action='store_true')
+    p.add_argument('--step-over-specialist', action='store_true')
     p.add_argument('--getup-specialist', action='store_true')
+    p.add_argument('--getup-backward-chain', action='store_true')
     p.add_argument('--arena-model', action='store_true')
     p.add_argument('--skip-spec-bc', action='store_true')
     p.add_argument('--fuse-jog-ckpt', type=Path, default=None)
     p.add_argument('--fuse-slow-ckpt', type=Path, default=None)
     p.add_argument('--fuse-roll-ckpt', type=Path, default=None)
+    p.add_argument('--fuse-step-over-ckpt', type=Path, default=None)
     p.add_argument('--fuse-getup-ckpt', type=Path, default=None)
     p.add_argument('--eval-every', type=int, default=10)
     p.add_argument('--templates-npz', type=Path, required=True)

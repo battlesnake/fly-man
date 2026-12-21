@@ -95,7 +95,7 @@ def sample_vision_dataset(
     bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | (cats == 'step_over') | (cats == 'combo_course')).astype(np.float32)
     bar_dx = np.where(
         bar_active > 0.5,
-        np.where(cats == 'step_over', rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-0.9, 5.2, size=n_samples)),
+        np.where(cats == 'step_over', rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-2.1, 5.2, size=n_samples)),
         12.0,
     ).astype(np.float32)
     bar_dy = np.where(bar_active > 0.5, rng.uniform(-3.2, 3.2, size=n_samples), 0.0).astype(np.float32)

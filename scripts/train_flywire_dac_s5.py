@@ -347,11 +347,13 @@ def _train_dac_main(a):
                     break
                 if a.recoverable_falls and rng.random() < 0.22:
                     bname, dur, strength = str(rng.choice(('head_neck', 'thoracic1'))), int(rng.integers(6, 13)), float(rng.uniform(210.0, 340.0))
-                elif rng.random() < 0.38:
-                    bname, dur, strength = 'head_neck', int(rng.integers(4, 9)), float(rng.uniform(110.0, 200.0))
+                    ang = float(rng.uniform(-math.pi, math.pi))
+                elif rng.random() < 0.45:
+                    bname, dur, strength = 'head_neck', int(rng.integers(4, 10)), float(rng.uniform(130.0, 205.0))
+                    ang = float(rng.uniform(math.pi - 0.45, math.pi + 0.45)) if rng.random() < 0.50 else float(rng.uniform(-math.pi, math.pi))
                 else:
                     bname, dur, strength = str(rng.choice(('thoracic1', 'humerus_l', 'humerus_r'))), int(rng.integers(8, 22)), float(rng.uniform(60.0, 155.0))
-                ang = float(rng.uniform(-math.pi, math.pi))
+                    ang = float(rng.uniform(-math.pi, math.pi))
                 force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
                 bodies[t_p:t_p + dur] = [bname] * dur
                 t_p += dur + int(rng.integers(140, 260))
@@ -521,11 +523,13 @@ def _train_dac_main(a):
     all_idx = torch.arange(n, device=dev, dtype=torch.int64)
     eval_profiles = list(DET_EVAL_PROFILES) + ([ROLL_EVAL_PROFILE] if roll_enabled else []) + (list(GETUP_EVAL_PROFILES) if getup_eval_enabled else [])
     n_prof = len(eval_profiles)
-    push_prof_idx = 11
-    roll_prof_idx = 12 if roll_enabled else -1
-    getup_supine_prof_idx = len(DET_EVAL_PROFILES) + (1 if roll_enabled else 0) if getup_eval_enabled else -1
-    getup_prone_prof_idx = getup_supine_prof_idx + 1 if getup_eval_enabled else -1
-    getup_side_prof_idx = getup_supine_prof_idx + 2 if getup_eval_enabled else -1
+    prof_idx_map = {p[0]: i for i, p in enumerate(eval_profiles)}
+    push_prof_idx = prof_idx_map['push_walk']
+    step_over_prof_idx = prof_idx_map.get('step_over', -1)
+    roll_prof_idx = prof_idx_map.get('double_bar_roll', -1) if roll_enabled else -1
+    getup_supine_prof_idx = prof_idx_map.get('getup_supine', -1) if getup_eval_enabled else -1
+    getup_prone_prof_idx = prof_idx_map.get('getup_prone', -1) if getup_eval_enabled else -1
+    getup_side_prof_idx = prof_idx_map.get('getup_side', -1) if getup_eval_enabled else -1
 
     def _run_det_dac_eval(*, silence_hubs: bool = False, n_ticks: int | None = None, eval_start_tick: int = 60, restore_train: bool = True) -> dict:
         if n_ticks is None:
@@ -592,8 +596,10 @@ def _train_dac_main(a):
         walk_mask = torch.as_tensor((prof_id == 1) | (prof_id == 2), device=dev, dtype=torch.bool)
         turn_mask = torch.as_tensor((prof_id == 6) | (prof_id == 7), device=dev, dtype=torch.bool)
         jog_mask = torch.as_tensor((prof_id == 3) | (prof_id == 4), device=dev, dtype=torch.bool)
-        crouch_mask = torch.as_tensor(prof_id == 10, device=dev, dtype=torch.bool)
+        crouch_mask = torch.as_tensor(prof_id == prof_idx_map['crouch_walk'], device=dev, dtype=torch.bool)
         push_mask = torch.as_tensor(prof_id == push_prof_idx, device=dev, dtype=torch.bool)
+        step_over_mask = torch.as_tensor(prof_id == step_over_prof_idx, device=dev, dtype=torch.bool) if step_over_prof_idx >= 0 else torch.zeros((n,), device=dev, dtype=torch.bool)
+        step_toe_w = []
         roll_mask = torch.as_tensor(prof_id == roll_prof_idx, device=dev, dtype=torch.bool) if roll_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
         getup_mask = torch.as_tensor((prof_id == getup_supine_prof_idx) | (prof_id == getup_prone_prof_idx) | (prof_id == getup_side_prof_idx), device=dev, dtype=torch.bool) if getup_eval_enabled else torch.zeros((n,), device=dev, dtype=torch.bool)
         getup_rec_ev = torch.zeros((n,), device=dev, dtype=torch.int64)
@@ -662,6 +668,10 @@ def _train_dac_main(a):
                             per_prof_wy[p_i].append(float(wy_ev[pm].mean()))
                             per_prof_pz[p_i].append(float(pz[pm].mean()))
                     kin_ev = compute_heading_rel_kinematics(xpos_live, qpos_live, obs_nx, floor_z, g_idx)
+                    r_st_ev = torch.minimum(kin_ev['hr_toe'], kin_ev['hc_r']) < 0.038
+                    l_st_ev = torch.minimum(kin_ev['hl_toe'], kin_ev['hc_l']) < 0.038
+                    sw_toe_ev = torch.where((~r_st_ev) & l_st_ev, kin_ev['hr_toe'], torch.where((~l_st_ev) & r_st_ev, kin_ev['hl_toe'], torch.maximum(kin_ev['hr_toe'], kin_ev['hl_toe'])))
+                    step_toe_w.append(sw_toe_ev.clone())
                     tr_w.append(kin_ev['tr_fwd'].clone()); tl_w.append(kin_ev['tl_fwd'].clone())
                     hr_w.append(kin_ev['hr_fwd'].clone()); hl_w.append(kin_ev['hl_fwd'].clone())
                     hz_w.append((0.5 * (kin_ev['hr_z'] + kin_ev['hl_z'])).clone())
@@ -790,6 +800,9 @@ def _train_dac_main(a):
         else:
             det_walk_sh_twist = 0.0
         det_jog_flight = round(float(torch.stack(jfl_w, dim=0)[:, jog_surv_m].float().mean().item()), 3) if (jfl_w and bool(jog_surv_m.any())) else 0.0
+        step_surv_m = (~ever_fell) & step_over_mask
+        det_step_over_surv = round(float(step_surv_m[step_over_mask].float().mean().item()), 3) if bool(step_over_mask.any()) else 0.0
+        det_step_over_toe_z = round(float(torch.quantile(torch.stack(step_toe_w, dim=0)[:, step_surv_m], 0.95, dim=0).mean().item()), 3) if (step_toe_w and bool(step_surv_m.any())) else 0.0
         det_crouch_surv = round(float((~ever_fell)[crouch_mask].float().mean().item()), 3) if bool(crouch_mask.any()) else 0.0
         det_walk_heel_min = round(min(gm['det_r_heel'], gm['det_l_heel']), 3)
         det_walk_heel28_min = round(min(
@@ -847,6 +860,7 @@ def _train_dac_main(a):
             + 0.35 * min(det_jog_sh_pitch_min, 50.0) - 0.50 * max(0.0, 36.0 - det_jog_sh_pitch_min)
             + 5.0 * min(det_jog_hand_amp, 0.55) - 6.0 * max(0.0, det_jog_hand_fwd - 0.08)
             + 1.8 * min(det_jog_elb, 1.55) - 8.0 * max(0.0, det_jog_hand_lat - 0.26)
+            + 8.0 * min(det_step_over_toe_z, 0.22) - 18.0 * max(0.0, 0.16 - det_step_over_toe_z) - 3.0 * max(0.0, 0.85 - det_step_over_surv)
             - 1.8 * abs(det_jog_vf - 1.80) + roll_score_term + getup_score_term,
             4,
         )
@@ -899,6 +913,7 @@ def _train_dac_main(a):
             det_jog_flight=det_jog_flight, det_jog_elb=det_jog_elb, det_jog_hand_lat=det_jog_hand_lat,
             det_jog_sh_pitch_min=det_jog_sh_pitch_min, det_jog_hand_amp=det_jog_hand_amp, det_jog_hand_fwd=det_jog_hand_fwd,
             det_roll_surv=det_roll_surv, det_roll_min_up=det_roll_min_up,
+            det_step_over_surv=det_step_over_surv, det_step_over_toe_z=det_step_over_toe_z,
             det_getup_rate=det_getup_rate, det_getup_time_s=det_getup_time_s,
             det_fall_penalty=det_fall_penalty, det_recoverable_falls=bool(a.recoverable_falls),
             det_dac_score=score, per_profile=per_profile, raw_cur=raw_reset,
@@ -941,8 +956,20 @@ def _train_dac_main(a):
                     j2c_m = fast_now & (torch.rand((len(sw_idx),), device=dev) < 0.25)
                     if bool(j2c_m.any()):
                         c_new[j2c_m] = torch.tensor([0.55, 0.0, 0.0, -0.18], device=dev)
+                    crouch_now = cmd4_tgt[sw_idx, 3] <= -0.10
+                    c2r_m = crouch_now & (torch.rand((len(sw_idx),), device=dev) < 0.35)
+                    if bool(c2r_m.any()):
+                        n_c2r_s = int(c2r_m.sum())
+                        vf_r_s = torch.from_numpy(rng.uniform(0.72, 1.00, size=n_c2r_s).astype(np.float32)).to(dev)
+                        c_new[c2r_m] = torch.stack((vf_r_s, torch.zeros_like(vf_r_s), torch.zeros_like(vf_r_s), torch.zeros_like(vf_r_s)), dim=-1)
                     _assign_cmd_rows(sw_idx, c_new)
-                    cmd_switch_ticks[sw_idx] = backend.ticks[sw_idx] + torch.from_numpy(rng.integers(100, 180, size=len(sw_idx))).to(dev)
+                    is_turn_sw = c_new[:, 2].abs() >= 0.40
+                    nxt_sw = torch.where(
+                        is_turn_sw,
+                        torch.from_numpy(rng.integers(220, 300, size=len(sw_idx))).to(dev),
+                        torch.from_numpy(rng.integers(100, 180, size=len(sw_idx))).to(dev),
+                    )
+                    cmd_switch_ticks[sw_idx] = backend.ticks[sw_idx] + nxt_sw
                 if arena_curr is not None:
                     ar_on = arena_curr.world_kind > 0
                     if bool(ar_on.any()):

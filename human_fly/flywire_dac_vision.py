@@ -197,17 +197,17 @@ def scene_target_cmd4(
     is_roll_bar = (bar_active > 0.5) & (bar_h < 0.58) & (bar_dy.abs() < 1.45)
     is_duck_bar = (bar_active > 0.5) & (bar_h >= 0.58) & (bar_h < 0.90) & (bar_dy.abs() < 1.45)
     is_step_over = (bar_active > 0.5) & (bar_h >= 0.98) & (bar_dy.abs() < 1.65)
-    # Staged barrier duck: align + slow down (4.6 -> 2.4 m) BEFORE lowering CoM (2.35 -> -1.35 m)
+    # Staged barrier duck & rise: stay speed-regulated from pre-duck through full upright rise (-1.95 -> -1.25 m)
     bar_pre_w = torch.where(
-        is_duck_bar & (bar_dx > -0.60) & (bar_dx < 4.60),
-        ((4.60 - bar_dx) / 1.80).clamp(0.0, 1.0),
+        is_duck_bar & (bar_dx > -1.95) & (bar_dx < 4.60),
+        torch.minimum(((4.60 - bar_dx) / 1.80).clamp(0.0, 1.0), ((bar_dx + 1.95) / 0.70).clamp(0.0, 1.0)),
         torch.zeros_like(vf_base),
     )
     bar_entry = ((2.35 - bar_dx) / 1.00).clamp(0.0, 1.0)
-    bar_exit = ((bar_dx + 1.35) / 0.80).clamp(0.0, 1.0)
+    bar_exit = ((bar_dx + 1.55) / 1.15).clamp(0.0, 1.0)
     duck_w = torch.where(is_duck_bar, torch.minimum(bar_entry, bar_exit), torch.zeros_like(vf_base))
-    bar_step_exit = ((bar_dx + 0.60) / 0.35).clamp(0.0, 1.0)
-    bar_step_entry = ((2.25 - bar_dx) / 0.85).clamp(0.0, 1.0)
+    bar_step_exit = ((bar_dx + 0.65) / 0.35).clamp(0.0, 1.0)
+    bar_step_entry = ((2.35 - bar_dx) / 0.85).clamp(0.0, 1.0)
     step_w = torch.where(
         is_step_over,
         torch.minimum(bar_step_entry, bar_step_exit),
@@ -217,8 +217,8 @@ def scene_target_cmd4(
     roll_approach = is_roll_bar & (bar_dx >= -0.35) & (bar_dx < 3.80)
     height_cmd = torch.where(roll_in_win, torch.full_like(vf_base, -0.23), -0.16 * duck_w + 0.054 * step_w)
     vf_base = torch.where(roll_approach, torch.full_like(vf_base, 1.35), vf_base)
-    vf_base = torch.where(bar_pre_w > 0.05, torch.minimum(vf_base, 1.05 - 0.37 * bar_pre_w), vf_base)
-    vf_base = torch.where(step_w > 0.05, torch.minimum(vf_base, 0.82 - 0.14 * step_w), vf_base)
+    vf_base = torch.where(bar_pre_w > 0.05, torch.minimum(vf_base, 1.05 - 0.35 * bar_pre_w), vf_base)
+    vf_base = torch.where(step_w > 0.05, torch.minimum(vf_base, 0.80 - 0.14 * step_w), vf_base)
 
     obs_in_y = (obs_active > 0.5) & (obs_dy.abs() < (obs_r + 0.62))
     block_depth = ((obs_r + 0.62 - obs_dy.abs()) / (obs_r + 0.62)).clamp(0.0, 1.0)
@@ -292,18 +292,25 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
     ),
     'vis-04-full-obstacle-course': dict(
         slug='vis-04-full-obstacle-course',
-        title='Stage 6 · Full Obstacle Course (Debris -> Pillar -> Low Bar -> Step)',
-        reason='End-to-end S->L_pre->U->H->L_post->M: steps over a floor curb, sidesteps a 0.45 m pillar, pre-decelerates cleanly before ducking under a 1.56 m bar, and finishes across an elevated step.',
-        horizon_ticks=1000,
+        title='Stage 8 · Full Obstacle Course (Debris -> Pillar -> Low Bar -> Guarded Step)',
+        reason='End-to-end S->L_pre->U->H->L_post->M: steps over a floor curb, sidesteps a 0.45 m pillar, pre-decelerates and rises smoothly across a 1.56 m bar, and crosses a flanked elevated step within 30 s.',
+        horizon_ticks=1500,
         pace_mode=1.10,
-        waypoints=[(7.4, 0.0), (11.5, 0.0), (15.0, 2.2)],
+        waypoints=[(7.4, 0.0), (11.2, 0.0), (14.8, 0.0)],
         low_bars=[dict(x=9.6, y=0.0, height=0.76, bar_bottom_z=1.56, width_y=2.8, depth_x=0.22)],
-        pillars=[dict(x=4.2, y=0.08, radius=0.45)],
-        steps=[dict(x=12.6, y=0.75, z_top=0.08, size_x=1.10, size_y=2.80, size_z=0.08)],
+        pillars=[
+            dict(x=4.2, y=0.08, radius=0.45),
+            dict(x=12.4, y=-1.35, radius=0.45),
+            dict(x=12.4, y=1.35, radius=0.45),
+        ],
+        steps=[dict(x=12.4, y=0.0, z_top=0.08, size_x=1.10, size_y=2.00, size_z=0.08)],
         debris=[dict(x=2.3, y=0.0, size_x=0.22, size_y=1.20, size_z=0.07)],
         banana_peels=[dict(x=6.2, y=-0.38, radius=0.18, avoid=True)],
-        rollers=[dict(x=11.4, y=-0.10, radius=0.055, length=0.84)],
-        landmines=[],
+        rollers=[dict(x=11.0, y=-0.25, radius=0.055, length=0.84)],
+        landmines=[
+            dict(x=11.7, y=-1.05, radius=0.15, avoid=True),
+            dict(x=11.7, y=1.05, radius=0.15, avoid=True),
+        ],
         pulses=[],
     ),
     'vis-05-stairs-up-down': dict(
@@ -441,8 +448,14 @@ def eval_vision_scenario_step(
         for obj_key in ('steps', 'debris'):
             for it in scenario.get(obj_key, ()):
                 ex, ey = _loc_to_ego(float(it['x']), float(it['y']))
-                if -0.55 <= ex <= 2.55 and abs(ey) < 1.55 and (not bar_act or abs(ex) < abs(bdx)):
-                    bar_act, bdx, bdy, bh = 1.0, ex, ey, 1.08
+                half_x = 0.5 * float(it.get('size_x', 0.30))
+                ex_front = ex - half_x
+                ex_back = ex + half_x
+                if ex_back >= -0.45 and ex_front <= 2.35 and abs(ey) < 1.65:
+                    # Feed leading-edge distance while approaching, 0.35 while traversing/descending
+                    ex_eff = max(0.25, ex_front) if ex_front > 0.0 else max(-0.20, ex_front)
+                    if (not bar_act) or abs(ex_eff) < abs(bdx):
+                        bar_act, bdx, bdy, bh = 1.0, ex_eff, ey, 1.08
 
     # Nearest blocking pillar or avoidable floor hazard (banana peel / landmine / roller)
     obs_act, odx, ody, orad = 0.0, 12.0, 0.0, 0.0

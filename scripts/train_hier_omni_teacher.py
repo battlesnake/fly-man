@@ -113,7 +113,7 @@ def qdes_to_actions(
 
 
 def pelvis_heading_cs(raw: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    """Singularity-free horizontal heading `(c, s)` immune to 360-degree pitch inversion during rolls."""
+    """Singularity-free horizontal heading `(c, s)` immune to 360-degree pitch/side-lying inversions."""
     r00, r10 = raw[..., 1], raw[..., 3]
     r01, r11, r20, r21 = raw[..., 2], raw[..., 4], raw[..., 5], raw[..., 6]
     # col2 = col0 x col1 gives pelvis local right axis; (-col2_y, +col2_x) stays constant through pitch rolls.
@@ -121,6 +121,11 @@ def pelvis_heading_cs(raw: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     c2y = r20 * r01 - r00 * r21
     hx_alt = -c2y
     hy_alt = c2x
+    # When lying sideways (r21 near 0 and (-c2y, c2x) near 0), fall back to pelvis up-axis XY projection.
+    alt_n = torch.hypot(hx_alt, hy_alt)
+    side_m = alt_n < 0.20
+    hx_alt = torch.where(side_m, r01, hx_alt)
+    hy_alt = torch.where(side_m, r11, hy_alt)
     w_up = ((r21 - 0.25) / 0.35).clamp(0.0, 1.0)
     hx = w_up * r00 + (1.0 - w_up) * hx_alt
     hy = w_up * r10 + (1.0 - w_up) * hy_alt

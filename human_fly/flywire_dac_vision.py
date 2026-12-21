@@ -193,6 +193,8 @@ def scene_target_cmd4(
     turn_slow = torch.cos(dtheta).clamp(0.15, 1.0)
     dist_slow = (dist / 1.2).clamp(0.0, 1.0)
     vf_base = (1.05 * pace_mode * turn_slow * dist_slow).clamp(0.0, 1.95)
+    sharp_turn = yaw_raw.abs() > 0.35
+    vf_base = torch.where(sharp_turn, torch.minimum(vf_base, 0.95 - 0.20 * yaw_raw.abs()), vf_base)
 
     is_roll_bar = (bar_active > 0.5) & (bar_h < 0.58) & (bar_dy.abs() < 1.45)
     is_duck_bar = (bar_active > 0.5) & (bar_h >= 0.58) & (bar_h < 0.90) & (bar_dy.abs() < 1.45)
@@ -232,8 +234,9 @@ def scene_target_cmd4(
     lat_entry = ((3.10 - obs_dx) / 1.50).clamp(0.0, 1.0)
     lat_exit = ((obs_dx + 0.45) / 0.60).clamp(0.0, 1.0)
     lat_w = torch.where(obs_in_y, torch.minimum(lat_entry, lat_exit) * block_depth, torch.zeros_like(obs_dy))
-    pass_sign = torch.where(obs_dy <= 0.02, torch.ones_like(obs_dy), -torch.ones_like(obs_dy))
+    pass_sign = torch.where(obs_dy <= 0.16, torch.ones_like(obs_dy), -torch.ones_like(obs_dy))
     v_lat = pass_sign * (0.55 * lat_w + 0.30 * block_depth * (lat_w > 0.05).float())
+    v_lat = v_lat * (1.0 - 0.80 * step_w)
     vf_cmd = torch.where(lat_w > 0.15, vf_approach.clamp_max(0.72), vf_approach)
 
     bar_align = (bar_active > 0.5) & (bar_h < 0.90) & (bar_dx > 1.80) & (bar_dx < 5.20) & (bar_dy.abs() < 3.50)
@@ -245,7 +248,7 @@ def scene_target_cmd4(
     v_lat_bar = torch.zeros_like(vf_base)
     v_lat = torch.where(no_obs, v_lat_bar, v_lat)
     yaw_base = torch.where(bar_align & no_obs, (1.0 - 0.80 * bar_align_w) * yaw_raw + (0.80 * bar_align_w) * bar_yaw, yaw_raw)
-    yaw_cmd = yaw_base * (1.0 - 0.65 * lat_w) * (1.0 - 0.75 * duck_w)
+    yaw_cmd = yaw_base * (1.0 - 0.65 * lat_w) * (1.0 - 0.75 * duck_w) * (1.0 - 0.60 * step_w)
     v_lat = torch.where(roll_in_win & no_obs, torch.zeros_like(v_lat), v_lat)
     yaw_cmd = torch.where(roll_in_win & no_obs, torch.zeros_like(yaw_cmd), yaw_cmd)
 
@@ -292,25 +295,26 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
     ),
     'vis-04-full-obstacle-course': dict(
         slug='vis-04-full-obstacle-course',
-        title='Stage 8 · Full Obstacle Course (Debris -> Pillar -> Low Bar -> Guarded Step)',
-        reason='End-to-end S->L_pre->U->H->L_post->M: steps over a floor curb, sidesteps a 0.45 m pillar, pre-decelerates and rises smoothly across a 1.56 m bar, and crosses a flanked elevated step within 30 s.',
+        title='Stage 9 · Full Obstacle Course (Corridor Curb -> Pillar -> Low Bar -> Guarded Step)',
+        reason='End-to-end S->L_pre->U->H->L_post->M: crosses a corridor-flanked floor curb, sidesteps a 0.45 m pillar, pre-decelerates and rises cleanly across a 1.56 m bar, and ascends a corridor-guarded 8 cm step within 30 s.',
         horizon_ticks=1500,
-        pace_mode=1.10,
+        pace_mode=1.05,
         waypoints=[(7.4, 0.0), (11.2, 0.0), (14.8, 0.0)],
         low_bars=[dict(x=9.6, y=0.0, height=0.76, bar_bottom_z=1.56, width_y=2.8, depth_x=0.22)],
         pillars=[
+            dict(x=2.3, y=-1.45, radius=0.45),
+            dict(x=2.3, y=1.45, radius=0.45),
             dict(x=4.2, y=0.08, radius=0.45),
+            dict(x=11.8, y=-1.35, radius=0.45),
+            dict(x=11.8, y=1.35, radius=0.45),
             dict(x=12.4, y=-1.35, radius=0.45),
             dict(x=12.4, y=1.35, radius=0.45),
         ],
-        steps=[dict(x=12.4, y=0.0, z_top=0.08, size_x=1.10, size_y=2.00, size_z=0.08)],
-        debris=[dict(x=2.3, y=0.0, size_x=0.22, size_y=1.20, size_z=0.07)],
+        steps=[dict(x=12.4, y=0.0, z_top=0.08, size_x=1.10, size_y=2.20, size_z=0.08)],
+        debris=[dict(x=2.3, y=0.0, size_x=0.22, size_y=2.60, size_z=0.07)],
         banana_peels=[dict(x=6.2, y=-0.38, radius=0.18, avoid=True)],
         rollers=[dict(x=11.0, y=-0.25, radius=0.055, length=0.84)],
-        landmines=[
-            dict(x=11.7, y=-1.05, radius=0.15, avoid=True),
-            dict(x=11.7, y=1.05, radius=0.15, avoid=True),
-        ],
+        landmines=[],
         pulses=[],
     ),
     'vis-05-stairs-up-down': dict(
@@ -362,6 +366,32 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
             dict(x=7.7, y=0.06, radius=0.15, avoid=True),
             dict(x=5.6, y=0.0, radius=0.15, avoid=False),
         ],
+        pulses=[],
+    ),
+    'vis-06b-corridor-debris': dict(
+        slug='vis-06b-corridor-debris',
+        title='Stage 9 · Corridor-Walled Debris Gauntlet (Forced Curb & Step Traversal)',
+        reason='Corridor pillars at y=+-1.25 m block bypass routes, forcing vision S->L_pre->U->H->L_post->M to detect and step cleanly over full-width floor curbs and a final 8 cm step.',
+        horizon_ticks=1000,
+        pace_mode=0.95,
+        waypoints=[(5.5, 0.0), (10.5, 0.0), (15.0, 0.0)],
+        low_bars=[],
+        pillars=[
+            dict(x=2.6, y=-1.25, radius=0.42), dict(x=2.6, y=1.25, radius=0.42),
+            dict(x=5.2, y=-1.25, radius=0.42), dict(x=5.2, y=1.25, radius=0.42),
+            dict(x=7.8, y=-1.25, radius=0.42), dict(x=7.8, y=1.25, radius=0.42),
+            dict(x=10.4, y=-1.25, radius=0.42), dict(x=10.4, y=1.25, radius=0.42),
+            dict(x=13.0, y=-1.25, radius=0.42), dict(x=13.0, y=1.25, radius=0.42),
+        ],
+        steps=[dict(x=13.0, y=0.0, z_top=0.08, size_x=1.10, size_y=2.20, size_z=0.08)],
+        debris=[
+            dict(x=2.6, y=0.0, size_x=0.22, size_y=2.20, size_z=0.075),
+            dict(x=6.4, y=0.0, size_x=0.22, size_y=2.20, size_z=0.075),
+            dict(x=10.2, y=0.0, size_x=0.22, size_y=2.20, size_z=0.075),
+        ],
+        banana_peels=[],
+        rollers=[],
+        landmines=[],
         pulses=[],
     ),
     'vis-07-knockdown-getup': dict(
@@ -437,7 +467,7 @@ def eval_vision_scenario_step(
     bar_bot_z, bar_low_z, bar_loc_x = 1.56, 0.0, 0.0
     for bar in scenario.get('low_bars', ()):
         ex, ey = _loc_to_ego(float(bar['x']), float(bar['y']))
-        if -1.0 <= ex <= 6.0 and (not bar_act or abs(ex) < abs(bdx)):
+        if -1.95 <= ex <= 6.0 and (not bar_act or abs(ex) < abs(bdx)):
             bar_act, bdx, bdy, bh = 1.0, ex, ey, float(bar['height'])
             bar_half_w = 0.5 * float(bar.get('width_y', 2.4))
             bar_roll_gate = bool(bar.get('is_roll_gate', False) or bar.get('lower_bar_top_z', 0.0) > 0.0)
@@ -451,8 +481,10 @@ def eval_vision_scenario_step(
                 half_x = 0.5 * float(it.get('size_x', 0.30))
                 ex_front = ex - half_x
                 ex_back = ex + half_x
-                if ex_back >= -0.45 and ex_front <= 2.35 and abs(ey) < 1.65:
-                    # Feed leading-edge distance while approaching, 0.35 while traversing/descending
+                wide_step = (obj_key == 'steps') and (float(it.get('size_y', 1.2)) >= 1.8)
+                # For wide platforms (e.g. stairs/corridor steps), trigger step-over only near the rising edge
+                in_win = (-0.35 <= ex_front <= 1.35) if wide_step else (ex_back >= -0.25 and ex_front <= 2.35)
+                if in_win and abs(ey) < 1.65:
                     ex_eff = max(0.25, ex_front) if ex_front > 0.0 else max(-0.20, ex_front)
                     if (not bar_act) or abs(ex_eff) < abs(bdx):
                         bar_act, bdx, bdy, bh = 1.0, ex_eff, ey, 1.08
@@ -472,10 +504,13 @@ def eval_vision_scenario_step(
             if -0.5 <= ex <= 5.5 and (not obs_act or abs(ex) < abs(odx)):
                 obs_act, odx, ody, orad = 1.0, ex, ey, rad_base
 
-    pace = float(scenario.get('pace_mode', 1.0))
+    real_goal_dist = math.hypot(gdx, gdy)
+    at_finish = (wp_idx == len(wps) - 1) and (real_goal_dist < 0.85 or loc_x >= wx_loc - 0.35)
+    pace = 0.0 if at_finish else float(scenario.get('pace_mode', 1.0))
+    vis_gdx, vis_gdy = (0.15, 0.0) if at_finish else (gdx, gdy)
     kw = dict(
-        goal_dx=torch.tensor([gdx], dtype=torch.float32),
-        goal_dy=torch.tensor([gdy], dtype=torch.float32),
+        goal_dx=torch.tensor([vis_gdx], dtype=torch.float32),
+        goal_dy=torch.tensor([vis_gdy], dtype=torch.float32),
         pace_mode=torch.tensor([pace], dtype=torch.float32),
         bar_active=torch.tensor([bar_act], dtype=torch.float32),
         bar_dx=torch.tensor([bdx], dtype=torch.float32),
@@ -492,7 +527,7 @@ def eval_vision_scenario_step(
     in_roll_zone = bool(bar_act > 0.5 and bar_roll_gate and -1.50 <= bdx <= 1.80 and abs(bdy) < bar_half_w)
     min_pil_clear = float(math.hypot(odx, ody) - orad) if obs_act > 0.5 else 9.9
     info = dict(
-        loc_x=loc_x, loc_y=loc_y, wp_idx=wp_idx, goal_dist=math.hypot(gdx, gdy),
+        loc_x=loc_x, loc_y=loc_y, wp_idx=wp_idx, goal_dist=real_goal_dist,
         under_bar=under_bar_now, in_roll_zone=in_roll_zone,
         bar_bottom_z=bar_bot_z, lower_bar_top_z=bar_low_z, bar_loc_x=bar_loc_x,
         min_pil_clear=min_pil_clear,

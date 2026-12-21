@@ -15,6 +15,7 @@ from human_fly.terrain_arena import (
     ARENA_BODY,
     DEFAULT_MS_HUMAN_XML,
     LandmineController,
+    StanceSupportTracker,
     apply_arena_layout,
     build_or_load_arena_model,
     local_ground_z,
@@ -146,6 +147,36 @@ class TestTerrainArena(unittest.TestCase):
         sample = sampler.sample(desired_velocity=(1.0, 0.0), include_contacts=True)
         serialized = json.dumps(sample, allow_nan=False)
         self.assertGreater(len(serialized), 100)
+
+    def test_stance_support_tracker_flat_and_stairs(self) -> None:
+        # Scalar CPU mode: flat ground stays identically floor_z
+        tr_cpu = StanceSupportTracker(floor_z=0.0)
+        for _ in range(10):
+            sz = tr_cpu.update(pelvis_z=0.92, foot_z4=[0.014, 0.018, 0.10, 0.12], foot_vz4=[0.01, 0.01, 0.5, 0.5])
+            self.assertEqual(sz, 0.0)
+        # Stepping up onto an 8 cm and 16 cm stair converges smoothly
+        for _ in range(15):
+            sz8 = tr_cpu.update(pelvis_z=1.00, foot_z4=[0.10, 0.10, 0.02, 0.02], foot_vz4=[0.02, 0.02, 0.6, 0.6])
+        self.assertAlmostEqual(sz8, 0.08, delta=0.005)
+        for _ in range(15):
+            sz16 = tr_cpu.update(pelvis_z=1.08, foot_z4=[0.18, 0.18, 0.10, 0.10], foot_vz4=[0.01, 0.01, 0.6, 0.6])
+        self.assertAlmostEqual(sz16, 0.16, delta=0.005)
+        # Stepping back down onto flat floor restores exact floor_z=0.0
+        for _ in range(5):
+            sz0 = tr_cpu.update(pelvis_z=0.92, foot_z4=[0.015, 0.019, 0.20, 0.22], foot_vz4=[0.0, 0.0, -0.5, -0.5])
+        self.assertEqual(sz0, 0.0)
+
+        # Batched PyTorch mode
+        tr_gpu = StanceSupportTracker(nworld=2, floor_z=0.0, device=torch.device('cpu'))
+        pz = torch.tensor([0.92, 1.00])
+        fz4 = torch.tensor([[0.015, 0.020, 0.12, 0.15], [0.10, 0.10, 0.20, 0.22]])
+        vz4 = torch.tensor([[0.0, 0.0, 0.4, 0.4], [0.0, 0.0, 0.4, 0.4]])
+        for _ in range(15):
+            out = tr_gpu.update(pz, fz4, vz4)
+        self.assertEqual(float(out[0]), 0.0)
+        self.assertAlmostEqual(float(out[1]), 0.08, delta=0.005)
+        tr_gpu.reset(torch.tensor([1]))
+        self.assertEqual(float(tr_gpu.support_z[1]), 0.0)
 
 
 if __name__ == '__main__':

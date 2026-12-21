@@ -59,6 +59,7 @@ def _sanitize_json(obj):
 from human_fly.terrain_arena import (
     ARENA_BODY,
     LandmineController,
+    StanceSupportTracker,
     apply_arena_layout,
     build_or_load_arena_model,
     local_ground_z,
@@ -460,10 +461,18 @@ def record_dac_viewer_episode(
         roller_poses_flat.extend(read_roller_poses(d, roller_body_ids))
     first_fall_tick = None
     tick = 0
+    support_tr = StanceSupportTracker(floor_z=floor_z)
 
     while should_continue(tick, first_fall_tick, horizon_ticks):
         t_s = tick * DT
         raw = raw_input(world)
+        sup_z = support_tr.update(
+            float(d.xpos[pelvis_id, 2]),
+            [float(d.xpos[tr_id, 2]), float(d.xpos[cr_id, 2]), float(d.xpos[tl_id, 2]), float(d.xpos[cl_id, 2])],
+            floor_z=floor_z,
+        )
+        raw_adj = raw.copy()
+        raw_adj[0] -= (sup_z - floor_z)
         in_roll_zone_now = bool(roll_win is not None and roll_win[0] <= t_s <= roll_win[1])
         if scenario is not None:
             pel_xy = world.data.xpos[pelvis_id, :2].astype(np.float64)
@@ -486,7 +495,7 @@ def record_dac_viewer_episode(
             seg_lbl = f'vis_win_{int(t_s // 5.0) * 5:02d}s'
             with torch.inference_mode():
                 act, mem_state = policy.step(
-                    torch.from_numpy(raw)[None], mem_state,
+                    torch.from_numpy(raw_adj)[None], mem_state,
                     vision_obs=vis_128, optogenetic_clamp=False, binary_ste=True,
                 )
                 u_bin = policy._last_u_act
@@ -506,7 +515,7 @@ def record_dac_viewer_episode(
             u_bin, _, cmd4_q = policy.codec.encode_cmd4(cmd4_t)
             with torch.inference_mode():
                 act, mem_state = policy.step(
-                    torch.from_numpy(raw)[None], mem_state, u_binary=u_bin, optogenetic_clamp=True,
+                    torch.from_numpy(raw_adj)[None], mem_state, u_binary=u_bin, optogenetic_clamp=True,
                 )
                 h_act = policy._last_h_act[0].cpu().numpy().tolist()
         action = act[0].cpu().numpy().copy()

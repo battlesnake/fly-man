@@ -8,7 +8,6 @@ from pathlib import Path
 import time
 
 import numpy as np
-import pyarrow.parquet as pq
 from scipy import sparse
 
 from human_fly.runtime import ROOT
@@ -63,6 +62,7 @@ def validate_and_build(source=SOURCE, output=PROCESSED):
     ids = np.asarray([int(row[0]) for row in rows], dtype=np.int64)
     if len(np.unique(ids)) != len(ids):
         raise ValueError("Duplicate neuron IDs")
+    import pyarrow.parquet as pq
     table = pq.ParquetFile(source / "Connectivity_783.parquet")
     n = table.metadata.num_rows
     pre = np.empty(n, dtype=np.int32)

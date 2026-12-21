@@ -491,3 +491,82 @@ class ArenaWarpCurriculum:
         valid = k_idx < self.hazard_count.unsqueeze(1)
         near = valid & (ego_x > -0.45) & (ego_x < 1.35) & (ego_y.abs() < 1.35)
         return active & near.any(dim=1)
+
+
+class StanceSupportTracker:
+    """Causal stance-foot elevation tracker (exact zero shift on flat ground)."""
+
+    def __init__(self, nworld: int = 1, floor_z: float = 0.0, device=None) -> None:
+        self.nworld = int(nworld)
+        self.floor_z = float(floor_z)
+        self.device = device
+        self.prev_foot_z = None
+        if device is not None:
+            import torch
+            self.support_z = torch.full((self.nworld,), self.floor_z, device=device, dtype=torch.float32)
+        else:
+            self.support_z = self.floor_z
+
+    def reset(self, idx=None) -> None:
+        if self.device is not None:
+            if idx is None:
+                self.support_z.fill_(self.floor_z)
+                if self.prev_foot_z is not None:
+                    self.prev_foot_z.zero_()
+            else:
+                self.support_z[idx] = self.floor_z
+                if self.prev_foot_z is not None:
+                    self.prev_foot_z[idx] = 0.0
+        else:
+            self.support_z = self.floor_z
+            self.prev_foot_z = None
+
+    def update(self, pelvis_z, foot_z4, foot_vz4=None, floor_z: float | None = None):
+        """Update and return causal support elevation `(n,)` tensor or scalar float."""
+        fz = self.floor_z if floor_z is None else float(floor_z)
+        if self.device is not None:
+            import torch
+            if foot_vz4 is None:
+                if self.prev_foot_z is None:
+                    self.prev_foot_z = foot_z4.clone()
+                    foot_vz4 = torch.zeros_like(foot_z4)
+                else:
+                    foot_vz4 = (foot_z4 - self.prev_foot_z) * 50.0
+                    self.prev_foot_z.copy_(foot_z4)
+            planted = (
+                (foot_vz4.abs() < 0.22)
+                & ((pelvis_z.unsqueeze(-1) - foot_z4) > 0.58)
+                & ((foot_z4 - fz) < 0.35)
+                & (foot_z4 >= fz - 0.05)
+            )
+            any_p = planted.any(dim=-1)
+            z_masked = torch.where(planted, foot_z4, torch.full_like(foot_z4, fz + 10.0))
+            min_z = z_masked.min(dim=-1).values
+            z_cand = (min_z - 0.020).clamp(fz, fz + 0.35)
+            z_cand = torch.where(z_cand <= fz + 0.005, torch.full_like(z_cand, fz), z_cand)
+            nxt = torch.where(
+                any_p,
+                torch.where(z_cand <= fz + 0.002, torch.full_like(self.support_z, fz), 0.70 * self.support_z + 0.30 * z_cand),
+                self.support_z,
+            )
+            self.support_z.copy_(nxt)
+            return self.support_z
+        z4 = np.asarray(foot_z4, dtype=np.float64).reshape(-1)
+        if foot_vz4 is None:
+            if self.prev_foot_z is None:
+                self.prev_foot_z = z4.copy()
+                vz4 = np.zeros_like(z4)
+            else:
+                vz4 = (z4 - self.prev_foot_z) * 50.0
+                self.prev_foot_z = z4.copy()
+        else:
+            vz4 = np.asarray(foot_vz4, dtype=np.float64).reshape(-1)
+        planted = (np.abs(vz4) < 0.22) & ((float(pelvis_z) - z4) > 0.58) & ((z4 - fz) < 0.35) & (z4 >= fz - 0.05)
+        if np.any(planted):
+            min_z = float(np.min(z4[planted]))
+            z_cand = float(np.clip(min_z - 0.020, fz, fz + 0.35))
+            if z_cand <= fz + 0.005:
+                self.support_z = fz
+            else:
+                self.support_z = 0.70 * float(self.support_z) + 0.30 * z_cand
+        return float(self.support_z)

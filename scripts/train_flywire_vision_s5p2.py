@@ -32,15 +32,6 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from human_fly.common_evaluation import RecoverableFallTracker, RollTolerantFallTracker
-from human_fly.free_mocap import BODY
-from human_fly.terrain_arena import (
-    ARENA_BODY,
-    LandmineController,
-    apply_arena_layout,
-    local_ground_z,
-    transform_layout_to_world,
-)
 from human_fly.flywire_dac_policy import (
     cmd4_to_hub_targets,
     load_flywire_dac_policy,
@@ -53,13 +44,9 @@ from human_fly.flywire_dac_vision import (
     scene_target_cmd4,
 )
 from human_fly.runtime import ROOT
-from scripts.train_hier_omni_teacher import pelvis_heading_cs
-from scripts.build_bal4_viewer import raw_input
-from scripts.build_flywire_s4_viewer import (
-    DEFAULT_INIT_STATES_NPZ,
-    DEFAULT_SELECTION_REPORT,
-    InitStateReviewWorld,
-)
+
+DEFAULT_INIT_STATES_NPZ = Path('/home/mark/tmp/human-fly/agy/v2_selection_init_states.npz')
+DEFAULT_SELECTION_REPORT = ROOT / 'artifacts/claude/eval/l4-v3-i090-v2-selection/report.json'
 
 
 def sample_vision_dataset(
@@ -70,15 +57,16 @@ def sample_vision_dataset(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Generate diverse ego-centric visual scenes and corresponding target `[u_bin, h_des, cmd4]`."""
     cats = rng.choice(
-        ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'combo_course'],
+        ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'combo_course', 'combo_step'],
         size=n_samples,
-        p=[0.13, 0.07, 0.18, 0.12, 0.18, 0.16, 0.16],
+        p=[0.13, 0.07, 0.16, 0.10, 0.15, 0.13, 0.13, 0.13],
     )
-    # Mix full bearings [-pi, pi] and fine centered bearings [-0.6, 0.6]
+    # 3-way bearing mix: 35% tight straight [-0.14, 0.14], 35% medium [-0.65, 0.65], 30% full [-pi, pi]
+    u_ang = rng.random(n_samples)
     ang = np.where(
-        rng.random(n_samples) < 0.65,
-        rng.uniform(-math.pi, math.pi, size=n_samples),
-        rng.uniform(-0.45, 0.45, size=n_samples),
+        u_ang < 0.35,
+        rng.uniform(-0.14, 0.14, size=n_samples),
+        np.where(u_ang < 0.70, rng.uniform(-0.65, 0.65, size=n_samples), rng.uniform(-math.pi, math.pi, size=n_samples)),
     ).astype(np.float32)
     dist = np.where(
         cats == 'stop_goal',
@@ -92,23 +80,28 @@ def sample_vision_dataset(
     pace_choices = np.where(cats == 'stop_goal', np.float32(0.0), pace_choices)
     pace_choices = np.where((cats != 'stop_goal') & (pace_choices == 0.0), np.float32(1.0), pace_choices)
 
-    bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | (cats == 'step_over') | (cats == 'combo_course')).astype(np.float32)
+    is_step_cat = (cats == 'step_over') | (cats == 'combo_step')
+    bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | is_step_cat | (cats == 'combo_course')).astype(np.float32)
     bar_dx = np.where(
         bar_active > 0.5,
-        np.where(cats == 'step_over', rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-2.1, 5.2, size=n_samples)),
+        np.where(is_step_cat, rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-2.1, 5.2, size=n_samples)),
         12.0,
     ).astype(np.float32)
-    bar_dy = np.where(bar_active > 0.5, rng.uniform(-3.2, 3.2, size=n_samples), 0.0).astype(np.float32)
+    bar_dy = np.where(
+        bar_active > 0.5,
+        np.where(rng.random(n_samples) < 0.60, rng.uniform(-0.45, 0.45, size=n_samples), rng.uniform(-3.2, 3.2, size=n_samples)),
+        0.0,
+    ).astype(np.float32)
     bar_h_duck = rng.uniform(0.70, 0.86, size=n_samples)
     bar_h_step = rng.uniform(1.02, 1.18, size=n_samples)
     bar_h_roll = rng.uniform(0.40, 0.52, size=n_samples)
     bar_h = np.where(
         bar_active > 0.5,
-        np.where(cats == 'double_bar_roll', bar_h_roll, np.where(cats == 'step_over', bar_h_step, bar_h_duck)),
+        np.where(cats == 'double_bar_roll', bar_h_roll, np.where(is_step_cat, bar_h_step, bar_h_duck)),
         2.0,
     ).astype(np.float32)
 
-    obs_active = ((cats == 'pillar') | (cats == 'combo_course')).astype(np.float32)
+    obs_active = ((cats == 'pillar') | (cats == 'combo_course') | (cats == 'combo_step')).astype(np.float32)
     obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 5.2, size=n_samples), 12.0).astype(np.float32)
     obs_dy = np.where(obs_active > 0.5, rng.uniform(-1.05, 1.05, size=n_samples), 0.0).astype(np.float32)
     obs_r = np.where(obs_active > 0.5, rng.uniform(0.24, 0.62, size=n_samples), 0.0).astype(np.float32)
@@ -148,7 +141,20 @@ def eval_closed_loop_vision_scenarios(
 ) -> dict[str, dict]:
     """Run closed-loop 20 s MuJoCo scenarios strictly via autonomous 128-D vision."""
     from human_fly.axis_symmetry import build_symmetric_stand_qpos
+    from human_fly.common_evaluation import RecoverableFallTracker, RollTolerantFallTracker
     from human_fly.disturbances import FallMonitor
+    from human_fly.free_mocap import BODY
+    from human_fly.terrain_arena import (
+        ARENA_BODY,
+        LandmineController,
+        StanceSupportTracker,
+        apply_arena_layout,
+        local_ground_z,
+        transform_layout_to_world,
+    )
+    from scripts.build_bal4_viewer import raw_input
+    from scripts.build_flywire_s4_viewer import InitStateReviewWorld
+    from scripts.train_hier_omni_teacher import pelvis_heading_cs
     from types import SimpleNamespace
     import mujoco
 
@@ -225,10 +231,18 @@ def eval_closed_loop_vision_scenarios(
         last_info = dict(loc_x=0.0, loc_y=0.0, wp_idx=0, goal_dist=99.0, in_roll_zone=False)
         max_ticks = int(sc.get('horizon_ticks', 1000))
         survived_ticks = 0
+        support_tr = StanceSupportTracker(floor_z=floor_z_v)
 
         for tick in range(max_ticks):
             t_next = round((tick + 1) * 0.02, 4)
             raw = raw_input(world)
+            sup_z = support_tr.update(
+                float(world.data.xpos[pelvis_id, 2]),
+                world.data.xpos[foot_bids, 2],
+                floor_z=floor_z_v,
+            )
+            raw_adj = raw.copy()
+            raw_adj[0] -= (sup_z - floor_z_v)
             pel_xy = world.data.xpos[pelvis_id, :2].astype(np.float64)
             ch_t, sh_t = pelvis_heading_cs(torch.from_numpy(raw).float())
             c_h, s_h = float(ch_t), float(sh_t)
@@ -245,7 +259,7 @@ def eval_closed_loop_vision_scenarios(
             last_info = info
             with torch.inference_mode():
                 act, mem_state = policy.step(
-                    torch.from_numpy(raw)[None],
+                    torch.from_numpy(raw_adj)[None],
                     mem_state,
                     vision_obs=vis_128,
                     optogenetic_clamp=False,
@@ -346,86 +360,97 @@ def _train_vision_main(a):
     dev = torch.device(a.device)
     rng = np.random.default_rng(a.seed)
     torch.manual_seed(int(rng.integers(2**62)))
-
-    policy = load_flywire_dac_policy(a.dac_ckpt, arithmetic=('dense' if a.device.startswith('cuda') else 'sparse')).to(dev)
-    policy.codec.to(dev)
-
-    upstream_prefixes = ('vision_encoder.', 'raw_gain_lpre', 'bias_lpre', 'raw_gain_u', 'bias_u')
-    for nm, prm in policy.named_parameters():
-        prm.requires_grad_(nm.startswith(upstream_prefixes))
-    trainable = [p for p in policy.parameters() if p.requires_grad]
-    n_train_params = sum(p.numel() for p in trainable)
-    n_frozen_params = sum(p.numel() for p in policy.parameters() if not p.requires_grad)
-    print(f'[Phase 2 Vision Init] Trainable upstream params={n_train_params}, frozen downstream params={n_frozen_params}', flush=True)
-
-    vis_tr, ub_tr, _, h_tr = sample_vision_dataset(a.train_samples, rng, policy.codec, dev)
-    vis_va, ub_va, _, h_va = sample_vision_dataset(a.val_samples, rng, policy.codec, dev)
-    raw_dummy_tr = torch.zeros((a.batch, 2304), dtype=torch.float32, device=dev)
-    raw_dummy_va = torch.zeros((len(vis_va), 2304), dtype=torch.float32, device=dev)
-
-    opt = torch.optim.AdamW(trainable, lr=a.lr, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.steps, eta_min=3e-5)
-
     best_val_mae = 999.0
-    best_w_mae = 999.0
     best_path = a.out / 'vision-s5p2-best.pt'
-    log_path = a.out / 'metrics_vision.jsonl'
-    log = log_path.open('w')
 
-    axis_w = torch.tensor([1.0, 1.2, 2.5, 1.8], device=dev, dtype=torch.float32)
+    if a.eval_only:
+        ck_prev = torch.load(best_path, map_location='cpu', weights_only=False)
+        best_val_mae = float(ck_prev.get('val_hub_mae', ck_prev.get('extra', {}).get('val_hub_mae', 0.0)))
+    else:
+        policy = load_flywire_dac_policy(a.dac_ckpt, arithmetic=('dense' if a.device.startswith('cuda') else 'sparse')).to(dev)
+        policy.codec.to(dev)
 
-    for step in range(1, a.steps + 1):
-        policy.train()
-        idx = torch.randint(0, len(vis_tr), (a.batch,), device=dev)
-        xb, u_tgt, h_tgt = vis_tr[idx], ub_tr[idx], h_tr[idx]
+        upstream_prefixes = ('vision_encoder.', 'raw_gain_lpre', 'bias_lpre', 'raw_gain_u', 'bias_u')
+        for nm, prm in policy.named_parameters():
+            prm.requires_grad_(nm.startswith(upstream_prefixes))
+        trainable = [p for p in policy.parameters() if p.requires_grad]
+        n_train_params = sum(p.numel() for p in trainable)
+        n_frozen_params = sum(p.numel() for p in policy.parameters() if not p.requires_grad)
+        print(f'[Phase 2 Vision Init] Trainable upstream params={n_train_params}, frozen downstream params={n_frozen_params}', flush=True)
 
-        _, _, h_ste = policy.forward_pre_tanh(
-            raw_dummy_tr, vision_obs=xb, optogenetic_clamp=False, binary_ste=True, x_norm=raw_dummy_tr,
-        )
-        u_prob = policy._last_u_prob
-        h_soft = torch.tanh(policy.hub_gains.unsqueeze(0) * (u_prob @ policy.W_uh.T))
+        vis_tr, ub_tr, _, h_tr = sample_vision_dataset(a.train_samples, rng, policy.codec, dev)
+        vis_va, ub_va, _, h_va = sample_vision_dataset(a.val_samples, rng, policy.codec, dev)
+        raw_dummy_tr = torch.zeros((a.batch, 2304), dtype=torch.float32, device=dev)
+        raw_dummy_va = torch.zeros((len(vis_va), 2304), dtype=torch.float32, device=dev)
 
-        loss_ste = ((h_ste - h_tgt).square() * axis_w).mean()
-        loss_soft = ((h_soft - h_tgt).square() * axis_w).mean()
-        loss_bce = F.binary_cross_entropy(u_prob.clamp(1e-5, 1.0 - 1e-5), u_tgt)
-        loss = 4.0 * loss_ste + 1.5 * loss_soft + 0.80 * loss_bce
+        opt = torch.optim.AdamW(trainable, lr=a.lr, weight_decay=1e-4)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.steps, eta_min=3e-5)
 
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        nn.utils.clip_grad_norm_(trainable, 1.0)
-        opt.step()
-        sched.step()
+        best_w_mae = 999.0
+        log_path = a.out / 'metrics_vision.jsonl'
+        log = log_path.open('w')
 
-        if step == 1 or step % 100 == 0 or step == a.steps:
-            policy.eval()
-            with torch.no_grad():
-                _, _, hv_ste = policy.forward_pre_tanh(
-                    raw_dummy_va, vision_obs=vis_va, optogenetic_clamp=False, binary_ste=True, x_norm=raw_dummy_va,
-                )
-                u_val = policy._last_u_act
-                is_strict_bin = bool(torch.all((u_val == 0.0) | (u_val == 1.0)))
-                axis_mae = (hv_ste - h_va).abs().mean(dim=0).cpu().numpy().tolist()
-                mean_mae = float(np.mean(axis_mae))
-                w_mae = float(np.dot(axis_mae, [1.0, 1.2, 2.5, 1.8]) / 6.5)
-            row = dict(
-                step=step,
-                loss=round(float(loss.detach()), 5),
-                val_hub_mae=round(mean_mae, 4),
-                val_weighted_mae=round(w_mae, 4),
-                axis_mae=[round(float(x), 4) for x in axis_mae],
-                strict_binary=is_strict_bin,
-                wall=round(time.monotonic() - started, 1),
+        axis_w = torch.tensor([1.0, 1.2, 4.0, 2.0], device=dev, dtype=torch.float32)
+
+        for step in range(1, a.steps + 1):
+            policy.train()
+            idx = torch.randint(0, len(vis_tr), (a.batch,), device=dev)
+            xb, u_tgt, h_tgt = vis_tr[idx], ub_tr[idx], h_tr[idx]
+
+            _, _, h_ste = policy.forward_pre_tanh(
+                raw_dummy_tr, vision_obs=xb, optogenetic_clamp=False, binary_ste=True, x_norm=raw_dummy_tr,
             )
-            log.write(json.dumps(row) + '\n'); log.flush()
-            print(json.dumps(row), flush=True)
-            if is_strict_bin and w_mae < best_w_mae:
-                best_w_mae = w_mae
-                best_val_mae = mean_mae
-                save_flywire_dac_checkpoint(
-                    policy, best_path, phase='vision_s5p2', iteration=step, steps=step * a.batch,
-                    extra=dict(val_hub_mae=mean_mae, val_weighted_mae=w_mae, val_axis_mae=axis_mae),
+            u_prob = policy._last_u_prob
+            h_soft = torch.tanh(policy.hub_gains.unsqueeze(0) * (u_prob @ policy.W_uh.T))
+
+            loss_ste = ((h_ste - h_tgt).square() * axis_w).mean()
+            loss_soft = ((h_soft - h_tgt).square() * axis_w).mean()
+            loss_bce = F.binary_cross_entropy(u_prob.clamp(1e-5, 1.0 - 1e-5), u_tgt)
+            loss_no_back = F.relu(-h_ste[:, 0]).square().mean() + F.relu(-h_soft[:, 0]).square().mean()
+            loss = 4.0 * loss_ste + 1.5 * loss_soft + 0.80 * loss_bce + 2.0 * loss_no_back
+
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            nn.utils.clip_grad_norm_(trainable, 1.0)
+            opt.step()
+            sched.step()
+            if dev.type == 'cuda' and float(a.gentle_pause_ms) > 0.0:
+                torch.cuda.synchronize()
+                time.sleep(float(a.gentle_pause_ms) * 1e-3)
+
+            if step == 1 or step % 100 == 0 or step == a.steps:
+                policy.eval()
+                with torch.no_grad():
+                    _, _, hv_ste = policy.forward_pre_tanh(
+                        raw_dummy_va, vision_obs=vis_va, optogenetic_clamp=False, binary_ste=True, x_norm=raw_dummy_va,
+                    )
+                    u_val = policy._last_u_act
+                    is_strict_bin = bool(torch.all((u_val == 0.0) | (u_val == 1.0)))
+                    axis_mae = (hv_ste - h_va).abs().mean(dim=0).cpu().numpy().tolist()
+                    mean_mae = float(np.mean(axis_mae))
+                    w_mae = float(np.dot(axis_mae, [1.0, 1.2, 4.0, 2.0]) / 8.2)
+                row = dict(
+                    step=step,
+                    loss=round(float(loss.detach()), 5),
+                    val_hub_mae=round(mean_mae, 4),
+                    val_weighted_mae=round(w_mae, 4),
+                    axis_mae=[round(float(x), 4) for x in axis_mae],
+                    strict_binary=is_strict_bin,
+                    wall=round(time.monotonic() - started, 1),
                 )
-    log.close()
+                log.write(json.dumps(row) + '\n'); log.flush()
+                print(json.dumps(row), flush=True)
+                if is_strict_bin and w_mae < best_w_mae:
+                    best_w_mae = w_mae
+                    best_val_mae = mean_mae
+                    save_flywire_dac_checkpoint(
+                        policy, best_path, phase='vision_s5p2', iteration=step, steps=step * a.batch,
+                        extra=dict(val_hub_mae=mean_mae, val_weighted_mae=w_mae, val_axis_mae=axis_mae),
+                    )
+        log.close()
+        if a.train_only:
+            print(f'[Phase 2a Train Only Complete] best_val_mae={best_val_mae:.4f} -> {best_path}', flush=True)
+            return
 
     # Load best checkpoint onto CPU sparse mode for exact closed-loop native MuJoCo verification
     pol_cpu = load_flywire_dac_policy(best_path, arithmetic='sparse').eval()
@@ -480,6 +505,9 @@ def parse_args():
     p.add_argument('--include-roll', action='store_true')
     p.add_argument('--arena-model', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--recoverable-falls', action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument('--gentle-pause-ms', type=float, default=0.0)
+    p.add_argument('--train-only', action='store_true')
+    p.add_argument('--eval-only', action='store_true')
     return p.parse_args()
 
 

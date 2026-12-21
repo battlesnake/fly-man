@@ -206,33 +206,35 @@ def scene_target_cmd4(
     bar_entry = ((2.35 - bar_dx) / 1.00).clamp(0.0, 1.0)
     bar_exit = ((bar_dx + 1.35) / 0.80).clamp(0.0, 1.0)
     duck_w = torch.where(is_duck_bar, torch.minimum(bar_entry, bar_exit), torch.zeros_like(vf_base))
+    bar_step_exit = ((bar_dx + 0.60) / 0.35).clamp(0.0, 1.0)
+    bar_step_entry = ((2.25 - bar_dx) / 0.85).clamp(0.0, 1.0)
     step_w = torch.where(
         is_step_over,
-        torch.minimum(((1.65 - bar_dx) / 0.80).clamp(0.0, 1.0), ((bar_dx + 0.55) / 0.35).clamp(0.0, 1.0)),
+        torch.minimum(bar_step_entry, bar_step_exit),
         torch.zeros_like(vf_base),
     )
     roll_in_win = is_roll_bar & (bar_dx > -0.35) & (bar_dx < 1.35)
     roll_approach = is_roll_bar & (bar_dx >= -0.35) & (bar_dx < 3.80)
-    height_cmd = torch.where(roll_in_win, torch.full_like(vf_base, -0.23), -0.16 * duck_w + 0.05 * step_w)
+    height_cmd = torch.where(roll_in_win, torch.full_like(vf_base, -0.23), -0.16 * duck_w + 0.054 * step_w)
     vf_base = torch.where(roll_approach, torch.full_like(vf_base, 1.35), vf_base)
     vf_base = torch.where(bar_pre_w > 0.05, torch.minimum(vf_base, 1.05 - 0.37 * bar_pre_w), vf_base)
-    vf_base = torch.where(step_w > 0.05, torch.minimum(vf_base, 0.86 - 0.12 * step_w), vf_base)
+    vf_base = torch.where(step_w > 0.05, torch.minimum(vf_base, 0.82 - 0.14 * step_w), vf_base)
 
-    obs_in_y = (obs_active > 0.5) & (obs_dy.abs() < (obs_r + 0.55))
-    block_depth = ((obs_r + 0.55 - obs_dy.abs()) / (obs_r + 0.55)).clamp(0.0, 1.0)
+    obs_in_y = (obs_active > 0.5) & (obs_dy.abs() < (obs_r + 0.62))
+    block_depth = ((obs_r + 0.62 - obs_dy.abs()) / (obs_r + 0.62)).clamp(0.0, 1.0)
     decel_w = torch.where(
-        obs_in_y & (obs_dx > -0.35) & (obs_dx < 3.60),
-        ((3.60 - obs_dx) / 1.80).clamp(0.0, 1.0) * block_depth,
+        obs_in_y & (obs_dx > -0.40) & (obs_dx < 4.00),
+        ((4.00 - obs_dx) / 1.90).clamp(0.0, 1.0) * block_depth,
         torch.zeros_like(vf_base),
     )
-    vf_approach = torch.minimum(vf_base, 0.72 + (vf_base - 0.72) * (1.0 - decel_w))
+    vf_approach = torch.minimum(vf_base, 0.68 + (vf_base - 0.68) * (1.0 - decel_w))
 
-    lat_entry = ((2.40 - obs_dx) / 1.40).clamp(0.0, 1.0)
-    lat_exit = ((obs_dx + 0.40) / 0.60).clamp(0.0, 1.0)
+    lat_entry = ((3.10 - obs_dx) / 1.50).clamp(0.0, 1.0)
+    lat_exit = ((obs_dx + 0.45) / 0.60).clamp(0.0, 1.0)
     lat_w = torch.where(obs_in_y, torch.minimum(lat_entry, lat_exit) * block_depth, torch.zeros_like(obs_dy))
     pass_sign = torch.where(obs_dy <= 0.02, torch.ones_like(obs_dy), -torch.ones_like(obs_dy))
-    v_lat = pass_sign * (0.45 * lat_w + 0.25 * block_depth * (lat_w > 0.05).float())
-    vf_cmd = torch.where(lat_w > 0.15, vf_approach.clamp_max(0.75), vf_approach)
+    v_lat = pass_sign * (0.55 * lat_w + 0.30 * block_depth * (lat_w > 0.05).float())
+    vf_cmd = torch.where(lat_w > 0.15, vf_approach.clamp_max(0.72), vf_approach)
 
     bar_align = (bar_active > 0.5) & (bar_h < 0.90) & (bar_dx > 1.80) & (bar_dx < 5.20) & (bar_dy.abs() < 3.50)
     bar_theta = torch.atan2(bar_dy, bar_dx.clamp_min(0.60))
@@ -436,25 +438,26 @@ def eval_vision_scenario_step(
             bar_low_z = float(bar.get('lower_bar_top_z', 0.0))
             bar_loc_x = float(bar['x'])
     if bar_act < 0.5:
-        for obj_key in ('steps', 'debris', 'rollers'):
+        for obj_key in ('steps', 'debris'):
             for it in scenario.get(obj_key, ()):
                 ex, ey = _loc_to_ego(float(it['x']), float(it['y']))
-                if -0.55 <= ex <= 2.0 and abs(ey) < 1.5 and (not bar_act or abs(ex) < abs(bdx)):
+                if -0.55 <= ex <= 2.55 and abs(ey) < 1.55 and (not bar_act or abs(ex) < abs(bdx)):
                     bar_act, bdx, bdy, bh = 1.0, ex, ey, 1.08
 
-    # Nearest blocking pillar or avoidable floor hazard (banana peel / landmine)
+    # Nearest blocking pillar or avoidable floor hazard (banana peel / landmine / roller)
     obs_act, odx, ody, orad = 0.0, 12.0, 0.0, 0.0
     for pil in scenario.get('pillars', ()):
         ex, ey = _loc_to_ego(float(pil['x']), float(pil['y']))
         if -0.8 <= ex <= 6.0 and (not obs_act or abs(ex) < abs(odx)):
             obs_act, odx, ody, orad = 1.0, ex, ey, float(pil['radius'])
-    for haz_key in ('banana_peels', 'landmines'):
+    for haz_key in ('banana_peels', 'landmines', 'rollers'):
         for hz in scenario.get(haz_key, ()):
             if not hz.get('avoid', True):
                 continue
             ex, ey = _loc_to_ego(float(hz['x']), float(hz['y']))
-            if -0.5 <= ex <= 5.0 and (not obs_act or abs(ex) < abs(odx)):
-                obs_act, odx, ody, orad = 1.0, ex, ey, max(0.28, float(hz.get('radius', 0.18)))
+            rad_base = 0.45 if haz_key == 'rollers' else max(0.42, float(hz.get('radius', 0.18)) + 0.24)
+            if -0.5 <= ex <= 5.5 and (not obs_act or abs(ex) < abs(odx)):
+                obs_act, odx, ody, orad = 1.0, ex, ey, rad_base
 
     pace = float(scenario.get('pace_mode', 1.0))
     kw = dict(

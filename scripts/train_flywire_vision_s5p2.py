@@ -72,7 +72,7 @@ def sample_vision_dataset(
     cats = rng.choice(
         ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'combo_course'],
         size=n_samples,
-        p=[0.16, 0.08, 0.20, 0.14, 0.16, 0.12, 0.14],
+        p=[0.13, 0.07, 0.18, 0.12, 0.18, 0.16, 0.16],
     )
     # Mix full bearings [-pi, pi] and fine centered bearings [-0.6, 0.6]
     ang = np.where(
@@ -95,7 +95,7 @@ def sample_vision_dataset(
     bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | (cats == 'step_over') | (cats == 'combo_course')).astype(np.float32)
     bar_dx = np.where(
         bar_active > 0.5,
-        np.where(cats == 'step_over', rng.uniform(-0.55, 2.1, size=n_samples), rng.uniform(-0.9, 5.2, size=n_samples)),
+        np.where(cats == 'step_over', rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-0.9, 5.2, size=n_samples)),
         12.0,
     ).astype(np.float32)
     bar_dy = np.where(bar_active > 0.5, rng.uniform(-3.2, 3.2, size=n_samples), 0.0).astype(np.float32)
@@ -109,9 +109,9 @@ def sample_vision_dataset(
     ).astype(np.float32)
 
     obs_active = ((cats == 'pillar') | (cats == 'combo_course')).astype(np.float32)
-    obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 4.8, size=n_samples), 12.0).astype(np.float32)
-    obs_dy = np.where(obs_active > 0.5, rng.uniform(-0.95, 0.95, size=n_samples), 0.0).astype(np.float32)
-    obs_r = np.where(obs_active > 0.5, rng.uniform(0.22, 0.55, size=n_samples), 0.0).astype(np.float32)
+    obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 5.2, size=n_samples), 12.0).astype(np.float32)
+    obs_dy = np.where(obs_active > 0.5, rng.uniform(-1.05, 1.05, size=n_samples), 0.0).astype(np.float32)
+    obs_r = np.where(obs_active > 0.5, rng.uniform(0.24, 0.62, size=n_samples), 0.0).astype(np.float32)
 
     kw = dict(
         goal_dx=torch.from_numpy(goal_dx).to(dev),

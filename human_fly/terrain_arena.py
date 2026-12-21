@@ -342,3 +342,152 @@ class LandmineController:
             self._remaining -= 1
             return self._force_pelvis.copy()
         return None
+
+
+class ArenaWarpCurriculum:
+    """Vectorized GPU helper placing Stage 6/7 mocap steps, curbs & slicks for subsets of Warp worlds."""
+
+    def __init__(self, model: mujoco.MjModel, nworld: int, device, floor_z: float = 0.0):
+        import torch
+
+        self.device = device
+        self.floor_z = float(floor_z)
+        self.nworld = int(nworld)
+        self.world_kind = torch.zeros((nworld,), device=device, dtype=torch.int64)
+        self.hazard_xy = torch.zeros((nworld, 4, 2), device=device, dtype=torch.float32)
+        self.hazard_count = torch.zeros((nworld,), device=device, dtype=torch.int64)
+        self.step_mids = [
+            int(model.body_mocapid[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f'arena_step_{i}')])
+            for i in range(3)
+        ]
+        self.debris_mids = [
+            int(model.body_mocapid[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f'arena_debris_{i}')])
+            for i in range(2)
+        ]
+        ban_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, 'arena_banana_0')
+        self.banana_mid = int(model.body_mocapid[ban_bid]) if ban_bid >= 0 else -1
+
+    def configure_worlds(self, wp, mjw, wm, wd, idx, kinds, rng: np.random.Generator) -> None:
+        """Assign per-world mocap obstacles on GPU relative to current reset pelvis pose."""
+        import torch
+
+        if len(idx) == 0:
+            return
+        mpos = wp.to_torch(wd.mocap_pos)
+        mquat = wp.to_torch(wd.mocap_quat)
+        if mpos.ndim < 3 or mpos.shape[1] == 0:
+            return
+        kinds_t = kinds.to(device=self.device, dtype=torch.int64)
+        self.world_kind[idx] = kinds_t
+        mpos[idx, :, 0] = 0.0
+        mpos[idx, :, 1] = 0.0
+        mpos[idx, :, 2] = self.floor_z - 5.0
+        mquat[idx, :, 0] = 1.0
+        mquat[idx, :, 1:] = 0.0
+        self.hazard_xy[idx] = 0.0
+        self.hazard_count[idx] = 0
+
+        act_local = torch.nonzero(kinds_t > 0, as_tuple=False).flatten()
+        if len(act_local) == 0:
+            return
+
+        qpos = wp.to_torch(wd.qpos)
+        act_idx = idx[act_local]
+        act_kinds = kinds_t[act_local]
+        px = qpos[act_idx, 0].float()
+        py = qpos[act_idx, 1].float()
+        qw = qpos[act_idx, 3].float()
+        qx = qpos[act_idx, 4].float()
+        qy = qpos[act_idx, 5].float()
+        qz = qpos[act_idx, 6].float()
+        c_h = 1.0 - 2.0 * (qy * qy + qz * qz)
+        s_h = 2.0 * (qx * qy + qw * qz)
+        nrm = torch.hypot(c_h, s_h).clamp_min(1e-6)
+        c_h = c_h / nrm
+        s_h = s_h / nrm
+        half_yaw = 0.5 * torch.atan2(s_h, c_h)
+        q_w = torch.cos(half_yaw)
+        q_z = torch.sin(half_yaw)
+
+        st_mask = act_kinds == 1
+        if bool(st_mask.any()):
+            w_st = act_idx[st_mask]
+            cx, cy = c_h[st_mask], s_h[st_mask]
+            px_s, py_s = px[st_mask], py[st_mask]
+            qw_s, qz_s = q_w[st_mask], q_z[st_mask]
+            s_dists = (1.55, 2.70, 4.05)
+            z_tops = (0.072, 0.140, 0.072)
+            for k_s, (dist_s, z_top) in enumerate(zip(s_dists, z_tops)):
+                mid = self.step_mids[k_s]
+                if mid < 0:
+                    continue
+                wx = px_s + cx * dist_s
+                wy = py_s + cy * dist_s
+                mpos[w_st, mid, 0] = wx
+                mpos[w_st, mid, 1] = wy
+                mpos[w_st, mid, 2] = self.floor_z + z_top - STEP_HALF[2]
+                mquat[w_st, mid, 0] = qw_s
+                mquat[w_st, mid, 3] = qz_s
+                self.hazard_xy[w_st, k_s, 0] = wx
+                self.hazard_xy[w_st, k_s, 1] = wy
+            self.hazard_count[w_st] = 3
+
+        db_mask = act_kinds == 2
+        if bool(db_mask.any()):
+            w_db = act_idx[db_mask]
+            cx, cy = c_h[db_mask], s_h[db_mask]
+            px_d, py_d = px[db_mask], py[db_mask]
+            qw_d, qz_d = q_w[db_mask], q_z[db_mask]
+            n_db = len(w_db)
+            d1 = torch.from_numpy(rng.uniform(1.25, 1.75, size=n_db).astype(np.float32)).to(self.device)
+            d2 = d1 + torch.from_numpy(rng.uniform(1.55, 2.15, size=n_db).astype(np.float32)).to(self.device)
+            for k_d, dist_d in enumerate((d1, d2)):
+                mid = self.debris_mids[k_d]
+                if mid < 0:
+                    continue
+                wx = px_d + cx * dist_d
+                wy = py_d + cy * dist_d
+                mpos[w_db, mid, 0] = wx
+                mpos[w_db, mid, 1] = wy
+                mpos[w_db, mid, 2] = self.floor_z + DEBRIS_HALF[2] - 0.008
+                mquat[w_db, mid, 0] = qw_d
+                mquat[w_db, mid, 3] = qz_d
+                self.hazard_xy[w_db, k_d, 0] = wx
+                self.hazard_xy[w_db, k_d, 1] = wy
+            self.hazard_count[w_db] = 2
+            if self.banana_mid >= 0:
+                dban = d1 + 0.85
+                lat_b = torch.from_numpy((rng.choice([-1.0, 1.0], size=n_db) * rng.uniform(0.18, 0.36, size=n_db)).astype(np.float32)).to(self.device)
+                mpos[w_db, self.banana_mid, 0] = px_d + cx * dban - cy * lat_b
+                mpos[w_db, self.banana_mid, 1] = py_d + cy * dban + cx * lat_b
+                mpos[w_db, self.banana_mid, 2] = self.floor_z + BANANA_HALF_H
+        wp.synchronize()
+        mjw.fwd_position(wm, wd)
+        wp.synchronize()
+
+    def active_step_mask(self, qpos_live):
+        """Return `(n,)` boolean mask when world pelvis is approaching/stepping onto a placed step or curb."""
+        import torch
+
+        active = self.world_kind > 0
+        if not bool(active.any()):
+            return torch.zeros((self.nworld,), device=self.device, dtype=torch.bool)
+        px = qpos_live[:, 0:1].float()
+        py = qpos_live[:, 1:2].float()
+        qw = qpos_live[:, 3].float()
+        qx = qpos_live[:, 4].float()
+        qy = qpos_live[:, 5].float()
+        qz = qpos_live[:, 6].float()
+        c_h = (1.0 - 2.0 * (qy * qy + qz * qz)).unsqueeze(1)
+        s_h = (2.0 * (qx * qy + qw * qz)).unsqueeze(1)
+        nrm = torch.hypot(c_h, s_h).clamp_min(1e-6)
+        c_h = c_h / nrm
+        s_h = s_h / nrm
+        dx = self.hazard_xy[:, :, 0] - px
+        dy = self.hazard_xy[:, :, 1] - py
+        ego_x = c_h * dx + s_h * dy
+        ego_y = -s_h * dx + c_h * dy
+        k_idx = torch.arange(4, device=self.device).unsqueeze(0)
+        valid = k_idx < self.hazard_count.unsqueeze(1)
+        near = valid & (ego_x > -0.45) & (ego_x < 1.35) & (ego_y.abs() < 1.35)
+        return active & near.any(dim=1)

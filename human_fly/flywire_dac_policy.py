@@ -170,16 +170,24 @@ class FlyWireDACPolicy(nn.Module):
         arithmetic: str = 'dense',
         vision_dim: int = 128,
         decoder_hidden: int = 384,
+        decoder_layers: int = 1,
+        prop_hidden: int = 0,
         seed: int = 20261217,
+        norm_mode: str = 'clamp',
     ):
         super().__init__()
         if arithmetic not in ('sparse', 'dense'):
             raise ValueError(f'Unknown arithmetic mode: {arithmetic}')
+        if norm_mode not in ('clamp', 'soft_tail'):
+            raise ValueError(f'Unknown norm_mode: {norm_mode}')
         self.arithmetic = arithmetic
+        self.norm_mode = str(norm_mode)
         self.dac_cfg = dac_cfg
         self.axis_names = list(dac_cfg['axis_names'])
         self.vision_dim = int(vision_dim)
         self.decoder_hidden = int(decoder_hidden)
+        self.decoder_layers = int(decoder_layers)
+        self.prop_hidden = int(prop_hidden)
         self.seed = int(seed)
         self.obs_clamp = 10.0
 
@@ -240,11 +248,27 @@ class FlyWireDACPolicy(nn.Module):
             nn.init.zeros_(self.vision_encoder.bias)
 
             # Fast proprioceptive reflex encoder (`0` command inputs ever enter P)
-            self.prop_encoder = nn.Linear(2304, len(p_nodes))
-            self.temporal_encoder = nn.Linear(TEMPORAL_DIM, len(p_nodes), bias=False)
-            nn.init.orthogonal_(self.prop_encoder.weight, gain=0.5)
-            nn.init.zeros_(self.prop_encoder.bias)
-            nn.init.zeros_(self.temporal_encoder.weight)
+            if self.prop_hidden > 0:
+                self.prop_encoder = nn.Linear(2304, self.prop_hidden)
+                self.temporal_encoder = nn.Linear(TEMPORAL_DIM, self.prop_hidden, bias=False)
+                self.prop_head = nn.Sequential(
+                    nn.LayerNorm(self.prop_hidden),
+                    nn.SiLU(),
+                    nn.Linear(self.prop_hidden, len(p_nodes)),
+                    nn.LayerNorm(len(p_nodes)),
+                )
+                nn.init.orthogonal_(self.prop_encoder.weight, gain=1.0)
+                nn.init.zeros_(self.prop_encoder.bias)
+                nn.init.orthogonal_(self.temporal_encoder.weight, gain=0.25)
+                nn.init.orthogonal_(self.prop_head[2].weight, gain=0.7)
+                nn.init.zeros_(self.prop_head[2].bias)
+            else:
+                self.prop_encoder = nn.Linear(2304, len(p_nodes))
+                self.temporal_encoder = nn.Linear(TEMPORAL_DIM, len(p_nodes), bias=False)
+                self.prop_head = None
+                nn.init.orthogonal_(self.prop_encoder.weight, gain=0.5)
+                nn.init.zeros_(self.prop_encoder.bias)
+                nn.init.zeros_(self.temporal_encoder.weight)
 
             # Learned node gains and biases (anatomical synapses stay strictly frozen)
             g0 = math.log(math.expm1(0.9))
@@ -264,15 +288,32 @@ class FlyWireDACPolicy(nn.Module):
             self.raw_gain_m = nn.Parameter(torch.full((len(m_nodes), 1), g0))
             self.bias_m = nn.Parameter(torch.zeros(len(m_nodes), 1))
 
-            self.motor_decoder_700 = nn.Sequential(
-                nn.Linear(len(m_nodes), decoder_hidden),
-                nn.SiLU(),
-                nn.Linear(decoder_hidden, 700),
-            )
-            nn.init.orthogonal_(self.motor_decoder_700[0].weight, gain=1.0)
-            nn.init.zeros_(self.motor_decoder_700[0].bias)
-            nn.init.orthogonal_(self.motor_decoder_700[-1].weight, gain=0.05)
-            nn.init.zeros_(self.motor_decoder_700[-1].bias)
+            if self.decoder_layers >= 2:
+                self.motor_decoder_700 = nn.Sequential(
+                    nn.Linear(len(m_nodes), decoder_hidden),
+                    nn.LayerNorm(decoder_hidden),
+                    nn.SiLU(),
+                    nn.Linear(decoder_hidden, decoder_hidden),
+                    nn.LayerNorm(decoder_hidden),
+                    nn.SiLU(),
+                    nn.Linear(decoder_hidden, 700),
+                )
+                nn.init.orthogonal_(self.motor_decoder_700[0].weight, gain=1.0)
+                nn.init.zeros_(self.motor_decoder_700[0].bias)
+                nn.init.orthogonal_(self.motor_decoder_700[3].weight, gain=1.0)
+                nn.init.zeros_(self.motor_decoder_700[3].bias)
+                nn.init.orthogonal_(self.motor_decoder_700[-1].weight, gain=0.05)
+                nn.init.zeros_(self.motor_decoder_700[-1].bias)
+            else:
+                self.motor_decoder_700 = nn.Sequential(
+                    nn.Linear(len(m_nodes), decoder_hidden),
+                    nn.SiLU(),
+                    nn.Linear(decoder_hidden, 700),
+                )
+                nn.init.orthogonal_(self.motor_decoder_700[0].weight, gain=1.0)
+                nn.init.zeros_(self.motor_decoder_700[0].bias)
+                nn.init.orthogonal_(self.motor_decoder_700[-1].weight, gain=0.05)
+                nn.init.zeros_(self.motor_decoder_700[-1].bias)
 
         self._last_h_act = None
         self._last_u_act = None
@@ -281,8 +322,11 @@ class FlyWireDACPolicy(nn.Module):
         self.config = dict(
             version='flywire-dac-v1',
             arithmetic=arithmetic,
+            norm_mode=self.norm_mode,
             vision_dim=self.vision_dim,
             decoder_hidden=self.decoder_hidden,
+            decoder_layers=self.decoder_layers,
+            prop_hidden=self.prop_hidden,
             seed=self.seed,
             axis_names=self.axis_names,
             shapes=dict(
@@ -292,10 +336,14 @@ class FlyWireDACPolicy(nn.Module):
         )
 
     def normalize(self, raw_2304: torch.Tensor) -> torch.Tensor:
-        return torch.cat((
-            torch.clamp((raw_2304[..., :2289] - self.mean) / self.scale, -self.obs_clamp, self.obs_clamp),
-            raw_2304[..., 2289:],
-        ), dim=-1)
+        z = (raw_2304[..., :2289] - self.mean) / self.scale
+        if self.norm_mode == 'soft_tail':
+            az = z.abs()
+            z = torch.where(az <= 4.0, z, torch.sign(z) * (4.0 + 2.0 * torch.log1p((az - 4.0).clamp_min(0.0))))
+            z = z.clamp(-16.0, 16.0)
+        else:
+            z = z.clamp(-self.obs_clamp, self.obs_clamp)
+        return torch.cat((z, raw_2304[..., 2289:]), dim=-1)
 
     def forward_pre_tanh(
         self,
@@ -359,6 +407,8 @@ class FlyWireDACPolicy(nn.Module):
 
         # 4. Fast Proprioceptive Reflexes -> Motor Readout (P -> L_prop -> M)
         p_sig = self.prop_encoder(x_norm) + self.temporal_encoder(d_feat)
+        if self.prop_head is not None:
+            p_sig = self.prop_head(p_sig)
         p_act = torch.tanh(p_sig).T
         prop_msg0 = _mm_op(self.pm_op0, self.pm_op0_t, self.pm_d0, p_act)
         lprop_act = torch.tanh((F.softplus(self.raw_gain_lprop) + 0.1) * prop_msg0 + self.bias_lprop)
@@ -411,7 +461,10 @@ def build_flywire_dac_policy(
     arithmetic: str = 'dense',
     vision_dim: int = 128,
     decoder_hidden: int = 384,
+    decoder_layers: int = 1,
+    prop_hidden: int = 0,
     seed: int = 20261217,
+    norm_mode: str = 'clamp',
 ) -> FlyWireDACPolicy:
     """Construct a fresh `FlyWireDACPolicy` reusing physical obs normalization from `ref_ckpt` or args."""
     if mean is None or scale is None:
@@ -426,7 +479,9 @@ def build_flywire_dac_policy(
     matrix = sparse.load_npz(op_path)
     return FlyWireDACPolicy(
         matrix, dac_cfg, mean, scale,
-        arithmetic=arithmetic, vision_dim=vision_dim, decoder_hidden=decoder_hidden, seed=seed,
+        arithmetic=arithmetic, vision_dim=vision_dim, decoder_hidden=decoder_hidden,
+        decoder_layers=decoder_layers, prop_hidden=prop_hidden, seed=seed,
+        norm_mode=norm_mode,
     )
 
 
@@ -471,7 +526,10 @@ def load_flywire_dac_policy(
         arithmetic=arithmetic,
         vision_dim=int(pc.get('vision_dim', 128)),
         decoder_hidden=int(pc.get('decoder_hidden', 384)),
+        decoder_layers=int(pc.get('decoder_layers', 1)),
+        prop_hidden=int(pc.get('prop_hidden', 0)),
         seed=int(pc.get('seed', 20261217)),
+        norm_mode=str(pc.get('norm_mode', 'clamp')),
     )
     if 'hub_m_mod' not in sd:
         sd = dict(sd)

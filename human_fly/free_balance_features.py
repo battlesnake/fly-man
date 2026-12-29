@@ -40,10 +40,17 @@ class BalanceFeatures:
         mujoco.mj_kinematics(m,d);mujoco.mj_comPos(m,d);mujoco.mj_comVel(m,d);mujoco.mj_subtreeVel(m,d)
         np.testing.assert_allclose(d.geom_xmat[self.floor].reshape(3,3)[:,2],[0,0,1],rtol=0,atol=1e-10)
         com=d.subtree_com[self.root];floor=float(d.geom_xpos[self.floor,2]);axis=d.xpos[self.upper]-d.xpos[self.root]
-        raw=np.r_[d.subtree_linvel[self.root],d.subtree_angmom[self.root]/self.angular_scale,
-            *(d.xpos[self.heel[side]]-com for side in ('r','l')),
-            *(min(capsule_floor_clearance(d.geom_xpos[g],d.geom_xmat[g],m.geom_size[g,0],m.geom_size[g,1],floor)
-                  for g in self.geoms[side])/.1 for side in ('r','l')),
-            axis[2]/max(np.linalg.norm(axis),1e-12),d.xpos[self.root,2]-floor]
+        raw=np.r_[
+            d.subtree_linvel[self.root],
+            d.subtree_angmom[self.root]/self.angular_scale,
+            d.xpos[self.heel['r']]-com,
+            d.xpos[self.heel['l']]-com,
+            min(capsule_floor_clearance(d.geom_xpos[g],d.geom_xmat[g],m.geom_size[g,0],m.geom_size[g,1],floor)
+                for g in self.geoms['r'])/.1,
+            min(capsule_floor_clearance(d.geom_xpos[g],d.geom_xmat[g],m.geom_size[g,0],m.geom_size[g,1],floor)
+                for g in self.geoms['l'])/.1,
+            axis[2]/max(np.linalg.norm(axis),1e-12),
+            d.xpos[self.root,2]-floor,
+        ]
         assert raw.shape==(16,) and np.isfinite(raw).all()
         return raw.astype(np.float32)

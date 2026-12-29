@@ -163,8 +163,16 @@ completed since resumption.
 
 ## Heavy job execution
 
-Prefix potentially heavy commands with `aira confine --` (adding supported
-resource and timeout options before `--`) so they run under `aira.slice`.
+Run all heavy local commands (unit tests, CPU MuJoCo evaluations, viewer bundle builds, Playwright browser checks, and Gentle GPU training) through `Makefile` targets or `scripts/run_confined.sh <profile> -- <cmd>`, OR pass explicit resource flags directly to `aira confine`. Never omit RAM/VRAM quotas or use `--priority high` for long jobs, and periodically check `make confine-stats` / `make confine-budget` to right-size limits.
+
+Profile quotas (overridable via `MEM_RESERVE`, `MEM_MAX`, `VRAM`, `CPUS`, `TIMEOUT`, `JOB_NAME`):
+- `compile`: `--memory-reserve 1G --memory-max 2G --cpus 2 --timeout 5m` (`make py-compile`)
+- `test`: `--memory-reserve 2G --memory-max 4G --cpus 4 --timeout 20m` (`make test`, `make test-core`)
+- `eval-cpu`: `--memory-reserve 4G --memory-max 6G --cpus 4 --timeout 35m` (`make eval-cpu CMD='...'`)
+- `viewer`: `--memory-reserve 6G --memory-max 9G --cpus 4 --timeout 45m` (`make viewer ARGS='...'`)
+- `playwright`: `--memory-reserve 2G --memory-max 4G --cpus 4 --timeout 10m` (`make playwright ARGS='...'`)
+- `vision-gpu`: `--memory-reserve 4G --memory-max 6G --vram 4G --cpus 4 --timeout 60m` (`make vision-gpu ARGS='...'`)
+- `train-gpu`: `--memory-reserve 6G --memory-max 10G --vram 4500M --cpus 4 --timeout 60m` (`make train-gpu SCRIPT=... ARGS='...'`)
 
 ## Temporary files
 

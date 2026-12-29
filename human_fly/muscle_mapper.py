@@ -276,6 +276,7 @@ class MuscleMapper(nn.Module):
         compensate_passive: bool = True,
         arm_kp_scale: float = 1.0,
         arm_kd_scale: float = 1.0,
+        elv_kp_scale: float = 1.0,
     ):
         super().__init__()
         self.struct = struct
@@ -284,6 +285,7 @@ class MuscleMapper(nn.Module):
         self.compensate_passive = bool(compensate_passive)
         self.arm_kp_scale = float(arm_kp_scale)
         self.arm_kd_scale = float(arm_kd_scale)
+        self.elv_kp_scale = float(elv_kp_scale)
 
         kp_arr = struct.kp_default.copy()
         kd_arr = struct.kd_default.copy()
@@ -292,6 +294,11 @@ class MuscleMapper(nn.Module):
                 if nm in _ARM_DOFS:
                     kp_arr[k] *= self.arm_kp_scale
                     kd_arr[k] *= self.arm_kd_scale
+        if self.elv_kp_scale != 1.0:
+            for k, nm in enumerate(struct.indep_names):
+                if nm in ('elv_angle_r', 'elv_angle_l'):
+                    kp_arr[k] *= self.elv_kp_scale
+                    kd_arr[k] *= self.elv_kp_scale
 
         self.register_buffer('indep_qpos_idx', torch.from_numpy(struct.indep_qpos_idx))
         self.register_buffer('indep_dof_idx', torch.from_numpy(struct.indep_dof_idx))

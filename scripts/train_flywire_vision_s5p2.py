@@ -57,9 +57,9 @@ def sample_vision_dataset(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Generate diverse ego-centric visual scenes and corresponding target `[u_bin, h_des, cmd4]`."""
     cats = rng.choice(
-        ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'combo_course', 'combo_step'],
+        ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'rough_ground', 'combo_course', 'combo_step', 'combo_rough'],
         size=n_samples,
-        p=[0.13, 0.07, 0.16, 0.10, 0.15, 0.13, 0.13, 0.13],
+        p=[0.11, 0.06, 0.14, 0.10, 0.13, 0.12, 0.08, 0.10, 0.09, 0.07],
     )
     # 3-way bearing mix: 35% tight straight [-0.14, 0.14], 35% medium [-0.65, 0.65], 30% full [-pi, pi]
     u_ang = rng.random(n_samples)
@@ -81,10 +81,11 @@ def sample_vision_dataset(
     pace_choices = np.where((cats != 'stop_goal') & (pace_choices == 0.0), np.float32(1.0), pace_choices)
 
     is_step_cat = (cats == 'step_over') | (cats == 'combo_step')
-    bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | is_step_cat | (cats == 'combo_course')).astype(np.float32)
+    is_rough_cat = (cats == 'rough_ground') | (cats == 'combo_rough')
+    bar_active = ((cats == 'low_bar') | (cats == 'double_bar_roll') | is_step_cat | is_rough_cat | (cats == 'combo_course')).astype(np.float32)
     bar_dx = np.where(
         bar_active > 0.5,
-        np.where(is_step_cat, rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-2.1, 5.2, size=n_samples)),
+        np.where(is_step_cat | is_rough_cat, rng.uniform(-0.65, 2.7, size=n_samples), rng.uniform(-2.1, 5.2, size=n_samples)),
         12.0,
     ).astype(np.float32)
     bar_dy = np.where(
@@ -93,15 +94,20 @@ def sample_vision_dataset(
         0.0,
     ).astype(np.float32)
     bar_h_duck = rng.uniform(0.70, 0.86, size=n_samples)
+    bar_h_rough = rng.uniform(0.905, 0.965, size=n_samples)
     bar_h_step = rng.uniform(1.02, 1.18, size=n_samples)
     bar_h_roll = rng.uniform(0.40, 0.52, size=n_samples)
     bar_h = np.where(
         bar_active > 0.5,
-        np.where(cats == 'double_bar_roll', bar_h_roll, np.where(is_step_cat, bar_h_step, bar_h_duck)),
+        np.where(
+            cats == 'double_bar_roll',
+            bar_h_roll,
+            np.where(is_step_cat, bar_h_step, np.where(is_rough_cat, bar_h_rough, bar_h_duck)),
+        ),
         2.0,
     ).astype(np.float32)
 
-    obs_active = ((cats == 'pillar') | (cats == 'combo_course') | (cats == 'combo_step')).astype(np.float32)
+    obs_active = ((cats == 'pillar') | (cats == 'combo_course') | (cats == 'combo_step') | (cats == 'combo_rough')).astype(np.float32)
     obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 5.2, size=n_samples), 12.0).astype(np.float32)
     obs_dy = np.where(obs_active > 0.5, rng.uniform(-1.05, 1.05, size=n_samples), 0.0).astype(np.float32)
     obs_r = np.where(obs_active > 0.5, rng.uniform(0.24, 0.62, size=n_samples), 0.0).astype(np.float32)
@@ -171,7 +177,7 @@ def eval_closed_loop_vision_scenarios(
     results = {}
 
     for slug, sc in VISION_SCENARIO_SPECS.items():
-        if not include_roll and slug == 'vis-05-double-bar-roll':
+        if not include_roll and slug in ('vis-05-double-bar-roll', 'vis-10-corridor-double-bar-roll'):
             continue
         case = dict(calm0)
         case['pulses'] = list(sc.get('pulses', []))
@@ -325,6 +331,11 @@ def eval_closed_loop_vision_scenarios(
         end_pz = float(world.data.xpos[pelvis_id, 2])
         end_up = float(world.data.xmat[pelvis_id, 7])
         mines_trig = [float(lm['triggered_time']) for lm in layout_world.get('landmines', []) if lm.get('triggered_time') is not None]
+        has_roll_gate = any(bool(b.get('is_roll_gate', False) or b.get('lower_bar_top_z', 0.0) > 0.0) for b in sc.get('low_bars', ()))
+        bar_clear_pass = None
+        if has_roll_gate:
+            bar_x0 = float(sc['low_bars'][0]['x'])
+            bar_clear_pass = bool((fell_t is None) and (float(last_info['loc_x']) >= bar_x0 + 0.60) and (end_pz >= 0.72) and (end_up >= 0.78))
         results[slug] = dict(
             survived_s=round(survived_ticks * 0.02, 2),
             fell_at=None if fell_t is None else round(float(fell_t), 2),
@@ -334,6 +345,7 @@ def eval_closed_loop_vision_scenarios(
             score_penalty=float(rec_sum['score_penalty']),
             fall_events=rec_sum['events'],
             landmines_triggered=mines_trig,
+            bar_clear_pass=bar_clear_pass,
             disp_loc_x=round(float(last_info['loc_x']), 2),
             disp_loc_y=round(float(last_info['loc_y']), 2),
             waypoints_reached=int(wp_idx + (1 if last_info['goal_dist'] < 0.85 else 0)),

@@ -320,6 +320,7 @@ class LatticeActor(nn.Module):
         self.log_std_h = nn.Parameter(torch.full((latent_dim,), math.log(0.30)))
         self.log_std_a = nn.Parameter(torch.full((act_dim,), math.log(0.22)))
         self._mirror_enabled = False
+        self._asym_low_enabled = False
 
     def set_mirror_maps(
         self,
@@ -327,6 +328,7 @@ class LatticeActor(nn.Module):
         obs_sign: torch.Tensor,
         act_perm: torch.Tensor,
         act_sign: torch.Tensor,
+        asym_low_gate: tuple[float, float, float, float] | list[float] | None = None,
     ) -> None:
         """Enable exact L/R mirror-equivariant policy evaluation `0.5*(pi(o) + M(pi(M(o))))`."""
         dev = self.mean_head.weight.device
@@ -335,6 +337,15 @@ class LatticeActor(nn.Module):
         self.register_buffer('m_act_perm', act_perm.to(dev, dtype=torch.long), persistent=False)
         self.register_buffer('m_act_sign', act_sign.to(dev, dtype=torch.float32), persistent=False)
         self._mirror_enabled = True
+        if asym_low_gate is not None:
+            m0, s0, m3, s3 = [float(v) for v in asym_low_gate]
+            self._asym_m0 = m0
+            self._asym_s0 = s0
+            self._asym_m3 = m3
+            self._asym_s3 = s3
+            self._asym_low_enabled = True
+        else:
+            self._asym_low_enabled = False
 
     def _raw_mean(self, norm_obs: torch.Tensor) -> torch.Tensor:
         return torch.tanh(self.mean_head(self.trunk(norm_obs)))
@@ -345,7 +356,12 @@ class LatticeActor(nn.Module):
         m1 = self._raw_mean(norm_obs)
         obs_m = norm_obs[..., self.m_obs_perm] * self.m_obs_sign
         m2 = self._raw_mean(obs_m)[..., self.m_act_perm] * self.m_act_sign
-        return 0.5 * (m1 + m2)
+        if not self._asym_low_enabled:
+            return 0.5 * (m1 + m2)
+        pz = norm_obs[..., 0] * self._asym_s0 + self._asym_m0
+        up = norm_obs[..., 3] * self._asym_s3 + self._asym_m3
+        w_sym = ((pz - 0.58) / 0.14).clamp(0.0, 1.0) * ((up - 0.62) / 0.16).clamp(0.0, 1.0)
+        return m1 + 0.5 * w_sym.unsqueeze(-1) * (m2 - m1)
 
     def dist(self, norm_obs: torch.Tensor) -> torch.distributions.MultivariateNormal:
         loc = self.mean_only(norm_obs)
@@ -561,6 +577,10 @@ def ppo_lattice_update(
     lr_mult: float = 1.0,
     base_lr: float = 3.0e-4,
     ent_coef: float = 0.0002,
+    bc_obs: torch.Tensor | None = None,
+    bc_act: torch.Tensor | None = None,
+    bc_coef: float = 0.0,
+    bc_batch: int = 256,
 ) -> dict:
     """Decision-tick PPO update using exact Lattice multivariate Gaussian."""
     dev = nobs_flat.device
@@ -604,6 +624,9 @@ def ppo_lattice_update(
             ratio = (lp - old_lp_d[idx]).clamp(-10.0, 10.0).exp()
             surr = torch.min(ratio * nadv[idx], ratio.clamp(1.0 - clip, 1.0 + clip) * nadv[idx]).mean()
             loss = -surr - ent_coef * dist.entropy().mean()
+            if bc_obs is not None and bc_act is not None and bc_coef > 0.0 and len(bc_obs) > 0:
+                ib = torch.randint(0, len(bc_obs), (min(int(bc_batch), len(bc_obs)),), device=dev)
+                loss = loss + float(bc_coef) * F.mse_loss(actor.mean_only(bc_obs[ib]), bc_act[ib])
             a_opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(params, 1.0)

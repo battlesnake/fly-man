@@ -18,7 +18,9 @@ from human_fly.terrain_arena import (
     StanceSupportTracker,
     apply_arena_layout,
     build_or_load_arena_model,
+    get_loose_rock_body_ids,
     local_ground_z,
+    read_loose_poses,
     read_roller_poses,
     transform_layout_to_world,
 )
@@ -31,13 +33,19 @@ class TestTerrainArena(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.base_model = mujoco.MjModel.from_binary_path(str(BODY))
         cls.arena_model = build_or_load_arena_model(
-            source_xml=DEFAULT_MS_HUMAN_XML, out_mjb=ARENA_BODY, force=True,
+            source_xml=DEFAULT_MS_HUMAN_XML, out_mjb=ARENA_BODY, force=(not ARENA_BODY.exists()),
         )
         cls.key_ids = list(json.loads((PREPARED / 'report.json').read_text())['key_body_ids'])
 
     def test_human_body_indices_and_observations_preserved(self) -> None:
-        self.assertGreater(self.arena_model.nq, 86)
+        self.assertEqual(self.arena_model.nq, 156)
+        self.assertEqual(self.arena_model.nv, 145)
         self.assertEqual(self.arena_model.nu, 700)
+        for gid_name in ('getup_humerus_r', 'getup_humerus_l', 'getup_ulna_r', 'getup_ulna_l', 'getup_hand_r', 'getup_hand_l', 'getup_thorax'):
+            gid = mujoco.mj_name2id(self.arena_model, mujoco.mjtObj.mjOBJ_GEOM, gid_name)
+            self.assertGreaterEqual(gid, 0)
+            self.assertEqual(int(self.arena_model.geom_contype[gid]), 2)
+            self.assertEqual(int(self.arena_model.geom_conaffinity[gid]), 4)
         for i in range(self.base_model.nbody):
             self.assertEqual(self.base_model.body(i).name, self.arena_model.body(i).name)
 
@@ -123,6 +131,42 @@ class TestTerrainArena(unittest.TestCase):
         self.assertGreater(float(blast[2]), 500.0)
         self.assertAlmostEqual(layout['landmines'][0]['triggered_time'], 1.24)
 
+    def test_solid_pillar_double_bar_and_loose_rock_contacts(self) -> None:
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        floor_z = float(self.arena_model.geom_pos[self.arena_model.geom('floor').id, 2])
+        layout = transform_layout_to_world(
+            {
+                'pillars': [{'x': 0.0, 'y': 0.0, 'radius': 0.42}],
+                'low_bars': [{'x': 2.0, 'y': 0.0, 'bar_bottom_z': 1.25, 'lower_bar_top_z': 0.32}],
+                'rocks': [{'x': 3.5, 'y': 0.0, 'z_top': 0.11, 'roll': 0.10, 'pitch': -0.08}],
+                'loose_rocks': [{'x': 5.0, 'y': 0.0}],
+            },
+            origin_xy=np.array([0.0, 0.0]),
+            origin_ch=1.0,
+            origin_sh=0.0,
+            floor_z=floor_z,
+        )
+        apply_arena_layout(self.arena_model, d, layout, floor_z=floor_z)
+        # Pelvis overlapped with pillar at (0,0) generates real MuJoCo contact
+        hit_bodies = set()
+        for ci in range(int(d.ncon)):
+            g1, g2 = int(d.contact[ci].geom1), int(d.contact[ci].geom2)
+            hit_bodies.add(self.arena_model.body(self.arena_model.geom_bodyid[g1]).name)
+            hit_bodies.add(self.arena_model.body(self.arena_model.geom_bodyid[g2]).name)
+        self.assertIn('arena_pillar_0', hit_bodies)
+        self.assertGreater(local_ground_z(layout, 3.5, 0.0, floor_z=floor_z), floor_z + 0.08)
+
+        # Dynamic loose rock moves under horizontal kick
+        loose_ids = get_loose_rock_body_ids(self.arena_model, 1)
+        self.assertEqual(len(loose_ids), 1)
+        lp0 = read_loose_poses(d, loose_ids)
+        d.xfrc_applied[loose_ids[0], 0] = 28.0
+        for _ in range(80):
+            mujoco.mj_step(self.arena_model, d)
+        lp1 = read_loose_poses(d, loose_ids)
+        self.assertGreater(lp1[0] - lp0[0], 0.04)
+
     def test_arena_sampler_emits_strict_json(self) -> None:
         d = mujoco.MjData(self.arena_model)
         d.qpos[:86] = self.base_model.qpos0[:86]
@@ -161,6 +205,9 @@ class TestTerrainArena(unittest.TestCase):
         for _ in range(15):
             sz16 = tr_cpu.update(pelvis_z=1.08, foot_z4=[0.18, 0.18, 0.10, 0.10], foot_vz4=[0.01, 0.01, 0.6, 0.6])
         self.assertAlmostEqual(sz16, 0.16, delta=0.005)
+        for _ in range(15):
+            sz38 = tr_cpu.update(pelvis_z=1.30, foot_z4=[0.40, 0.40, 0.30, 0.30], foot_vz4=[0.01, 0.01, 0.6, 0.6])
+        self.assertAlmostEqual(sz38, 0.38, delta=0.005)
         # Stepping back down onto flat floor restores exact floor_z=0.0
         for _ in range(5):
             sz0 = tr_cpu.update(pelvis_z=0.92, foot_z4=[0.015, 0.019, 0.20, 0.22], foot_vz4=[0.0, 0.0, -0.5, -0.5])

@@ -91,7 +91,16 @@ class WarpFastBackend(WarpTrainingBackend):
     def _fall_sample(self, indices=None):
         fallen = super()._fall_sample(indices)
         if self.roll_grace_mask is not None:
-            fallen = fallen & (~self.roll_grace_mask)
+            grace = self.roll_grace_mask
+            if indices is not None:
+                g_idx = indices[grace[indices]]
+                if len(g_idx):
+                    self.falls.fallen[g_idx] = False
+                    self.falls.low_since[g_idx] = -1
+            else:
+                self.falls.fallen.masked_fill_(grace, False)
+                self.falls.low_since.masked_fill_(grace, -1)
+            fallen = fallen & (~grace)
         return fallen
 
     @torch.no_grad()

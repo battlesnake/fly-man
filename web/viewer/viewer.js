@@ -166,11 +166,11 @@ async function main(){
   const forceArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.9,0xffc875,.17,.09);scene.add(forceArrow);
   const windArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.5,0x69d9ee,.1,.05);scene.add(windArrow);
   const obstacleGroup=new THREE.Group();scene.add(obstacleGroup);
-  let dynamicRollers=[],mineFlashes=[];
+  let dynamicRollers=[],dynamicLooseRocks=[],mineFlashes=[];
   function clearObstacles(){
     const mats=new Set();
     obstacleGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)}});
-    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];mineFlashes=[];
+    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];dynamicLooseRocks=[];mineFlashes=[];
   }
   function populateObstacles(obs){
     clearObstacles();if(!obs)return;
@@ -204,7 +204,7 @@ async function main(){
       const strip=new THREE.Mesh(new THREE.BoxGeometry(dx+.02,w+.16,.025),new THREE.MeshStandardMaterial({color:0xeb4438,emissive:0x661111,roughness:.3}));
       strip.position.set(0,0,bz+.012);g.add(strip);
       if(b.lower_bar_top_z!=null&&b.lower_bar_top_z>0){
-        const lz=b.lower_bar_top_z,lh=Math.min(.10,lz),lCenter=lz-lh/2;
+        const lz=b.lower_bar_top_z,lh=lz,lCenter=lz/2;
         const lbar=new THREE.Mesh(new THREE.BoxGeometry(dx,w+.14,lh),new THREE.MeshStandardMaterial({color:0xf27c38,roughness:.35,metalness:.15}));
         lbar.position.set(0,0,lCenter);lbar.castShadow=true;g.add(lbar);
         const lstrip=new THREE.Mesh(new THREE.BoxGeometry(dx+.02,w+.16,.025),new THREE.MeshStandardMaterial({color:0xeb4438,emissive:0x661111,roughness:.3}));
@@ -252,6 +252,25 @@ async function main(){
       const stripe=new THREE.Mesh(new THREE.CylinderGeometry(r*1.02,r*1.02,len*.18,20),new THREE.MeshStandardMaterial({color:0xe86b42,roughness:.4}));
       g.add(stripe);
       obstacleGroup.add(g);dynamicRollers.push(g);
+    }
+    for(const rk of obs.rocks||[]){
+      const sx=rk.size_x||.36,sy=rk.size_y||.34,sz=rk.size_z||.10,zt=rk.z_top!=null?rk.z_top:sz;
+      const geom=rk.ellipsoid?new THREE.DodecahedronGeometry(.5,1):new THREE.BoxGeometry(sx,sy,sz);
+      if(rk.ellipsoid)geom.scale(sx,sy,sz);
+      const mat=new THREE.MeshStandardMaterial({color:0x58626b,roughness:.92,metalness:.05,flatShading:true});
+      const mesh=new THREE.Mesh(geom,mat);
+      mesh.position.set(rk.x,rk.y,zt-sz*.5);
+      mesh.rotation.order='ZYX';mesh.rotation.set(rk.roll||0,rk.pitch||0,rk.yaw||0);
+      mesh.castShadow=true;mesh.receiveShadow=true;obstacleGroup.add(mesh);
+    }
+    for(const lr of obs.loose_rocks||[]){
+      const sx=lr.size_x||.24,sy=lr.size_y||.20,sz=lr.size_z||.08;
+      const g=new THREE.Group();g.position.set(lr.x,lr.y,lr.z!=null?lr.z:sz*.5);g.rotation.z=lr.yaw||0;
+      const geom=lr.ellipsoid?new THREE.DodecahedronGeometry(.5,0):new THREE.BoxGeometry(sx,sy,sz);
+      if(lr.ellipsoid)geom.scale(sx,sy,sz);
+      const mesh=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({color:0xb58d63,roughness:.85,metalness:.08,flatShading:true}));
+      mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
+      obstacleGroup.add(g);dynamicLooseRocks.push(g);
     }
     for(const lm of obs.landmines||[]){
       const r=lm.radius||.15;
@@ -480,6 +499,16 @@ async function main(){
         }
       }
     }
+    if(dynamicLooseRocks.length&&Array.isArray(run().loose_poses)){
+      const lp=run().loose_poses,stride=dynamicLooseRocks.length*7,base=frame*stride;
+      for(let k=0;k<dynamicLooseRocks.length;k++){
+        const off=base+k*7,g=dynamicLooseRocks[k];
+        if(off+6<lp.length){
+          const x=lp[off],y=lp[off+1],z=lp[off+2],qw=lp[off+3],qx=lp[off+4],qy=lp[off+5],qz=lp[off+6];
+          g.position.set(x,y,z);g.quaternion.set(qx,qy,qz,qw).normalize();g.visible=z>-1.0;
+        }
+      }
+    }
     for(const mf of mineFlashes){
       if(mf.t0!=null&&time>=mf.t0-1e-8&&time<=mf.t0+.48){
         const u=THREE.MathUtils.clamp((time-mf.t0)/.48,0,1);
@@ -545,7 +574,7 @@ async function main(){
       const unrec=(m.unrecovered_falls!=null)?m.unrecovered_falls:(m.physical_fall?1:0);
       $('#status').textContent=unrec>0?'Unrecovered physical fall':(m.fall_count>0?`Recovered ${m.recovered_falls}/${m.fall_count} fall(s)`:'Continuation · no fall detected');
       $('#status').classList.toggle('failed',unrec>0);
-      $('#footnote').textContent=`Diagnostic continuation. The original tracking failure ${m.first_tracking_failure_seconds===null?'was not reached':`occurred at ${m.first_tracking_failure_seconds.toFixed(2)} s`}. The controller kept acting; this run is excluded from original benchmark completion rates. ${data.body_variant==='full'?'Articulated torso and arms; hand/arm floor collisions are absent.':'Upper body is rigid.'} Force arrows show direction/location; lengths are illustrative.`;
+      $('#footnote').textContent=`Diagnostic continuation. The original tracking failure ${m.first_tracking_failure_seconds===null?'was not reached':`occurred at ${m.first_tracking_failure_seconds.toFixed(2)} s`}. The controller kept acting; this run is excluded from original benchmark completion rates. ${data.body_variant==='full'?'Articulated torso, arms, and upper-body floor contacts.':'Upper body is rigid.'} Force arrows show direction/location; lengths are illustrative.`;
       if(m.invalid_transition){$('#status').textContent='Simulator stopped · invalid transition';$('#footnote').textContent+=' Only the valid prefix is shown; the simulator reset/invalid transition was discarded.'}
     }
     if(data.tendons_hidden){$('#muscles').checked=false;$('#muscles').disabled=true;$('#footnote').textContent+=' Tendon graphics omitted; recorded muscle control is unchanged.'}

@@ -14,14 +14,19 @@ from human_fly.measurements import AlignedBalanceSampler
 from human_fly.terrain_arena import (
     ARENA_BODY,
     DEFAULT_MS_HUMAN_XML,
+    EXTRA_SENSORY_DIM,
+    TERRAIN_SCAN_DIM,
     LandmineController,
     StanceSupportTracker,
     apply_arena_layout,
     build_or_load_arena_model,
+    compute_hazard_gaze_cue,
     get_loose_rock_body_ids,
     local_ground_z,
+    lookdown_fovea_clarity,
     read_loose_poses,
     read_roller_poses,
+    sample_lookdown_heightmap_cpu,
     transform_layout_to_world,
 )
 from human_fly.warp_observations import physical_batch
@@ -224,6 +229,35 @@ class TestTerrainArena(unittest.TestCase):
         self.assertAlmostEqual(float(out[1]), 0.08, delta=0.005)
         tr_gpu.reset(torch.tensor([1]))
         self.assertEqual(float(tr_gpu.support_z[1]), 0.0)
+
+    def test_foveated_lookdown_heightmap_and_hazard_gaze_cue(self) -> None:
+        # Pitching neck down (T1_head_neck_FE < 0) sharpens look-down fovea clarity to 1.0 vs ~0.26 level
+        c_down = lookdown_fovea_clarity(-0.35)
+        c_level = lookdown_fovea_clarity(0.0)
+        self.assertAlmostEqual(c_down, 1.0, places=4)
+        self.assertLess(c_level, 0.35)
+        self.assertGreater(c_down, 2.5 * c_level)
+
+        layout = transform_layout_to_world(
+            {
+                'steps': [{'x': 0.90, 'y': 0.0, 'z_top': 0.18, 'size_x': 0.80, 'size_y': 2.0}],
+                'rocks': [{'x': 1.60, 'y': 0.30, 'z_top': 0.10}],
+            },
+            origin_xy=np.array([0.0, 0.0]), origin_ch=1.0, origin_sh=0.0, floor_z=0.0,
+        )
+        hm_down = sample_lookdown_heightmap_cpu(layout, (0.0, 0.0), 1.0, 0.0, 0.0, head_pitch_rad=-0.35)
+        hm_level = sample_lookdown_heightmap_cpu(layout, (0.0, 0.0), 1.0, 0.0, 0.0, head_pitch_rad=0.0)
+        self.assertEqual(hm_down.shape, (TERRAIN_SCAN_DIM,))
+        self.assertAlmostEqual(float(hm_down.max()), 0.18, delta=0.01)
+        self.assertLess(float(hm_level.max()), 0.07)
+
+        g_haz = compute_hazard_gaze_cue(target_dx=1.2, target_dy=0.35, target_z_rel=-0.75, hazard_alert=1.0)
+        self.assertEqual(g_haz.shape, (EXTRA_SENSORY_DIM - TERRAIN_SCAN_DIM,))
+        self.assertLess(float(g_haz[0]), -0.35)  # pitches head down
+        self.assertGreater(float(g_haz[1]), 0.15)  # turns head left toward +Y hazard
+        g_roll = compute_hazard_gaze_cue(target_dx=1.2, target_dy=0.35, hazard_alert=1.0, is_roll_or_down=True)
+        self.assertAlmostEqual(float(g_roll[0]), -0.40, places=4)
+        self.assertEqual(float(g_roll[1]), 0.0)
 
 
 if __name__ == '__main__':

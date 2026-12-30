@@ -59,7 +59,7 @@ def sample_vision_dataset(
     cats = rng.choice(
         ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'rough_ground', 'combo_course', 'combo_step', 'combo_rough'],
         size=n_samples,
-        p=[0.11, 0.06, 0.14, 0.10, 0.13, 0.12, 0.08, 0.10, 0.09, 0.07],
+        p=[0.10, 0.08, 0.13, 0.11, 0.12, 0.11, 0.08, 0.09, 0.11, 0.07],
     )
     # 3-way bearing mix: 35% tight straight [-0.14, 0.14], 35% medium [-0.65, 0.65], 30% full [-pi, pi]
     u_ang = rng.random(n_samples)
@@ -152,10 +152,14 @@ def eval_closed_loop_vision_scenarios(
     from human_fly.free_mocap import BODY
     from human_fly.terrain_arena import (
         ARENA_BODY,
+        EXTRA_SENSORY_DIM,
+        ROLLER_RADIUS,
         LandmineController,
         StanceSupportTracker,
         apply_arena_layout,
+        get_loose_rock_body_ids,
         local_ground_z,
+        sample_lookdown_heightmap_cpu,
         transform_layout_to_world,
     )
     from scripts.build_bal4_viewer import raw_input
@@ -171,9 +175,13 @@ def eval_closed_loop_vision_scenarios(
     world = InitStateReviewWorld(init_states_npz, model_path=m_path)
     pelvis_id = int(world.model.body('pelvis').id)
     head_id = int(world.model.body('head_neck').id)
+    neck_fe_qadr = int(world.model.jnt_qposadr[world.model.joint('T1_head_neck_FE').id])
     foot_bids = [int(world.model.body(k).id) for k in ('calcn_r', 'toes_r', 'calcn_l', 'toes_l')]
     floor_z_v = float(world.model.geom_pos[world.model.geom('floor').id, 2])
     stand_q, stand_v = build_symmetric_stand_qpos(world.model, floor_z=floor_z_v)
+    terr_neutral = torch.zeros((1, int(getattr(policy, 'terrain_dim', 0))), dtype=torch.float32)
+    if terr_neutral.shape[1] >= EXTRA_SENSORY_DIM:
+        terr_neutral[0, 24] = -0.05
     results = {}
 
     for slug, sc in VISION_SCENARIO_SPECS.items():
@@ -205,7 +213,9 @@ def eval_closed_loop_vision_scenarios(
             raw_pre = raw_input(world)
             with torch.inference_mode():
                 act_pre, mem_pre = policy.step(
-                    torch.from_numpy(raw_pre)[None], mem_pre, u_binary=u_pre, optogenetic_clamp=True,
+                    torch.from_numpy(raw_pre)[None], mem_pre, u_binary=u_pre,
+                    terrain_obs=(terr_neutral if int(getattr(policy, 'terrain_dim', 0)) > 0 else None),
+                    optogenetic_clamp=True,
                 )
             world.step(act_pre[0].cpu().numpy())
             if world.first_failure is not None:
@@ -222,8 +232,11 @@ def eval_closed_loop_vision_scenarios(
         ch0_t, sh0_t = pelvis_heading_cs(torch.from_numpy(raw0).float())
         origin_ch, origin_sh = float(ch0_t), float(sh0_t)
         layout_world = transform_layout_to_world(sc, origin_xy, origin_ch, origin_sh, floor_z=floor_z_v)
+        roller_bids: list[int] = []
+        loose_bids: list[int] = []
         if m_path != BODY:
-            apply_arena_layout(world.model, world.data, layout_world, floor_z=floor_z_v)
+            roller_bids = apply_arena_layout(world.model, world.data, layout_world, floor_z=floor_z_v)
+            loose_bids = get_loose_rock_body_ids(world.model, len(layout_world.get('loose_rocks', ())))
             world.refresh()
         landmine_ctrl = LandmineController(layout_world.get('landmines', []), floor_z=floor_z_v)
 
@@ -234,9 +247,11 @@ def eval_closed_loop_vision_scenarios(
         wp_idx = 0
         pz_all, under_bar_pz, pil_clears, vl_near_pil, u_codes = [], [], [], [], []
         roll_min_up, roll_min_pz, bar_head_z = [], [], []
-        last_info = dict(loc_x=0.0, loc_y=0.0, wp_idx=0, goal_dist=99.0, in_roll_zone=False)
+        last_info = dict(loc_x=0.0, loc_y=0.0, wp_idx=0, goal_dist=99.0, in_roll_zone=False, at_finish=False)
         max_ticks = int(sc.get('horizon_ticks', 1000))
         survived_ticks = 0
+        finish_dwell = 0
+        completed_finish = False
         support_tr = StanceSupportTracker(floor_z=floor_z_v)
 
         for tick in range(max_ticks):
@@ -252,6 +267,8 @@ def eval_closed_loop_vision_scenarios(
             pel_xy = world.data.xpos[pelvis_id, :2].astype(np.float64)
             ch_t, sh_t = pelvis_heading_cs(torch.from_numpy(raw).float())
             c_h, s_h = float(ch_t), float(sh_t)
+            live_rollers_xy = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1])) for bid in roller_bids]
+            is_fallen_now = bool((float(world.data.xpos[pelvis_id, 2]) - sup_z) < 0.50 or float(world.data.xmat[pelvis_id, 7]) < 0.65)
             vis_128, _, info, wp_idx = eval_vision_scenario_step(
                 sc,
                 pelvis_xy=pel_xy,
@@ -261,13 +278,30 @@ def eval_closed_loop_vision_scenarios(
                 origin_ch=origin_ch,
                 origin_sh=origin_sh,
                 wp_idx=wp_idx,
+                support_z_rel=(sup_z - floor_z_v),
+                live_rollers_xy=live_rollers_xy,
+                sim_tick=tick,
+                is_fallen=is_fallen_now,
             )
             last_info = info
+            terr_in = None
+            if int(getattr(policy, 'terrain_dim', 0)) >= EXTRA_SENSORY_DIM:
+                live_rollers_xyz = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1]), float(world.data.xpos[bid, 2]) + ROLLER_RADIUS) for bid in roller_bids]
+                live_loose_xyz = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1]), float(world.data.xpos[bid, 2]) + 0.04) for bid in loose_bids]
+                t24 = sample_lookdown_heightmap_cpu(
+                    layout_world, pel_xy, c_h, s_h, sup_z,
+                    head_pitch_rad=float(world.data.qpos[neck_fe_qadr]),
+                    floor_z=floor_z_v,
+                    live_rollers_xy=live_rollers_xyz,
+                    live_loose_xy=live_loose_xyz,
+                )
+                terr_in = torch.from_numpy(np.concatenate((t24, info['gaze_cue']), axis=0))[None]
             with torch.inference_mode():
                 act, mem_state = policy.step(
                     torch.from_numpy(raw_adj)[None],
                     mem_state,
                     vision_obs=vis_128,
+                    terrain_obs=terr_in,
                     optogenetic_clamp=False,
                     binary_ste=True,
                     silence_hubs=silence_hubs,
@@ -318,6 +352,13 @@ def eval_closed_loop_vision_scenarios(
                     break
             elif world.first_failure is not None:
                 break
+            if info.get('at_finish', False) and (pz_post - gz_post >= 0.72) and (up_post >= 0.80):
+                finish_dwell += 1
+                if finish_dwell >= 100:
+                    completed_finish = True
+                    break
+            else:
+                finish_dwell = 0
 
         if roll_grace_s > 0.0:
             fell_t = tracker.finalize()
@@ -338,6 +379,7 @@ def eval_closed_loop_vision_scenarios(
             bar_clear_pass = bool((fell_t is None) and (float(last_info['loc_x']) >= bar_x0 + 0.60) and (end_pz >= 0.72) and (end_up >= 0.78))
         results[slug] = dict(
             survived_s=round(survived_ticks * 0.02, 2),
+            completed_finish=bool(completed_finish),
             fell_at=None if fell_t is None else round(float(fell_t), 2),
             fall_count=int(rec_sum['fall_count']),
             recovered_falls=int(rec_sum['recovered_falls']),

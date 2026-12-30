@@ -172,6 +172,7 @@ class FlyWireDACPolicy(nn.Module):
         decoder_hidden: int = 384,
         decoder_layers: int = 1,
         prop_hidden: int = 0,
+        terrain_dim: int = 0,
         seed: int = 20261217,
         norm_mode: str = 'clamp',
     ):
@@ -188,6 +189,7 @@ class FlyWireDACPolicy(nn.Module):
         self.decoder_hidden = int(decoder_hidden)
         self.decoder_layers = int(decoder_layers)
         self.prop_hidden = int(prop_hidden)
+        self.terrain_dim = int(terrain_dim)
         self.seed = int(seed)
         self.obs_clamp = 10.0
 
@@ -270,6 +272,14 @@ class FlyWireDACPolicy(nn.Module):
                 nn.init.zeros_(self.prop_encoder.bias)
                 nn.init.zeros_(self.temporal_encoder.weight)
 
+            # Optional Stage 11 egocentric look-down terrain heightmap + gaze cue encoder (routes through unmodified P->L_prop->M)
+            if self.terrain_dim > 0:
+                t_out = self.prop_hidden if self.prop_hidden > 0 else len(p_nodes)
+                self.terrain_encoder = nn.Linear(self.terrain_dim, t_out, bias=False)
+                nn.init.orthogonal_(self.terrain_encoder.weight, gain=0.25)
+            else:
+                self.terrain_encoder = None
+
             # Learned node gains and biases (anatomical synapses stay strictly frozen)
             g0 = math.log(math.expm1(0.9))
             self.raw_gain_lpre = nn.Parameter(torch.full((len(lpre_nodes), 1), g0))
@@ -327,6 +337,7 @@ class FlyWireDACPolicy(nn.Module):
             decoder_hidden=self.decoder_hidden,
             decoder_layers=self.decoder_layers,
             prop_hidden=self.prop_hidden,
+            terrain_dim=self.terrain_dim,
             seed=self.seed,
             axis_names=self.axis_names,
             shapes=dict(
@@ -351,6 +362,7 @@ class FlyWireDACPolicy(nn.Module):
         *,
         u_binary: torch.Tensor | None = None,
         vision_obs: torch.Tensor | None = None,
+        terrain_obs: torch.Tensor | None = None,
         optogenetic_clamp: bool = True,
         binary_ste: bool = False,
         mem_state: torch.Tensor | None = None,
@@ -407,6 +419,12 @@ class FlyWireDACPolicy(nn.Module):
 
         # 4. Fast Proprioceptive Reflexes -> Motor Readout (P -> L_prop -> M)
         p_sig = self.prop_encoder(x_norm) + self.temporal_encoder(d_feat)
+        if self.terrain_encoder is not None:
+            if terrain_obs is None:
+                t_in = x_norm.new_zeros((bsz, self.terrain_dim))
+            else:
+                t_in = terrain_obs.to(device=x_norm.device, dtype=x_norm.dtype).clamp(-2.0, 2.0)
+            p_sig = p_sig + self.terrain_encoder(t_in)
         if self.prop_head is not None:
             p_sig = self.prop_head(p_sig)
         p_act = torch.tanh(p_sig).T
@@ -433,6 +451,7 @@ class FlyWireDACPolicy(nn.Module):
         *,
         u_binary: torch.Tensor | None = None,
         vision_obs: torch.Tensor | None = None,
+        terrain_obs: torch.Tensor | None = None,
         optogenetic_clamp: bool = True,
         binary_ste: bool = False,
         silence_hubs: bool = False,
@@ -442,6 +461,7 @@ class FlyWireDACPolicy(nn.Module):
             raw_2304,
             u_binary=u_binary,
             vision_obs=vision_obs,
+            terrain_obs=terrain_obs,
             optogenetic_clamp=optogenetic_clamp,
             binary_ste=binary_ste,
             mem_state=mem_state,
@@ -463,6 +483,7 @@ def build_flywire_dac_policy(
     decoder_hidden: int = 384,
     decoder_layers: int = 1,
     prop_hidden: int = 0,
+    terrain_dim: int = 0,
     seed: int = 20261217,
     norm_mode: str = 'clamp',
 ) -> FlyWireDACPolicy:
@@ -480,7 +501,7 @@ def build_flywire_dac_policy(
     return FlyWireDACPolicy(
         matrix, dac_cfg, mean, scale,
         arithmetic=arithmetic, vision_dim=vision_dim, decoder_hidden=decoder_hidden,
-        decoder_layers=decoder_layers, prop_hidden=prop_hidden, seed=seed,
+        decoder_layers=decoder_layers, prop_hidden=prop_hidden, terrain_dim=terrain_dim, seed=seed,
         norm_mode=norm_mode,
     )
 
@@ -528,6 +549,7 @@ def load_flywire_dac_policy(
         decoder_hidden=int(pc.get('decoder_hidden', 384)),
         decoder_layers=int(pc.get('decoder_layers', 1)),
         prop_hidden=int(pc.get('prop_hidden', 0)),
+        terrain_dim=int(pc.get('terrain_dim', 0)),
         seed=int(pc.get('seed', 20261217)),
         norm_mode=str(pc.get('norm_mode', 'clamp')),
     )

@@ -59,14 +59,18 @@ def _sanitize_json(obj):
     return obj
 from human_fly.terrain_arena import (
     ARENA_BODY,
+    EXTRA_SENSORY_DIM,
+    ROLLER_RADIUS,
     LandmineController,
     StanceSupportTracker,
     apply_arena_layout,
     build_or_load_arena_model,
+    compute_hazard_gaze_cue,
     get_loose_rock_body_ids,
     local_ground_z,
     read_loose_poses,
     read_roller_poses,
+    sample_lookdown_heightmap_cpu,
     transform_layout_to_world,
 )
 from human_fly.three_export import PackedArrays, geometry
@@ -121,8 +125,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Continuous Turning (Left -> Straight -> Right)',
             reason='Binary stimulation on U_fwd + U_turn: steers +0.85 rad/s left, straightens cleanly, then steers -0.85 rad/s right.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 3.0, 'normal_walk', [1.05, 0.0, 0.00, 0.0]),
                 (3.0, 8.0, 'turn_left (+0.85)', [0.95, 0.0, 0.85, 0.0]),
@@ -143,8 +147,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Lateral Strafing (Walk -> Strafe Left -> Strafe Right)',
             reason='Binary stimulation on U_lat: transitions seamlessly from forward walk into crisp left (+0.75 m/s) and right (-0.75 m/s) pure sideways strafing.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 3.0, 'normal_walk', [1.00, 0.00, 0.0, 0.0]),
                 (3.0, 8.5, 'strafe_left (+0.75)', [0.05, 0.75, 0.0, 0.0]),
@@ -165,8 +169,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 6 DAC · High/Low Posture (Normal -> Decel -> Crouch -> Tall -> Normal)',
             reason='Binary stimulation on U_height with pre-crouch deceleration: slows cleanly to 0.45 m/s before crouching (-0.15 m), steps tall (+0.05 m), then returns to walk.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 2.5, 'normal_height', [1.00, 0.0, 0.0, 0.00]),
                 (2.5, 4.0, 'pre_crouch_decel', [0.45, 0.0, 0.0, 0.00]),
@@ -187,8 +191,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Combined 4-Axis Choreography',
             reason='Simultaneous binary combinations across U_fwd, U_lat, U_turn, and U_height: jog -> deep crouch left turn -> strafe right -> relaxed walk.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 3.0, 'normal_walk', [1.05, 0.00, 0.00, 0.00]),
                 (3.0, 7.0, 'jog', [1.80, 0.00, 0.00, 0.00]),
@@ -209,8 +213,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Normal Walk + 145 N Torso Swatter Strike',
             reason='Sustained normal-walk binary trigger on U_fwd through a 145 N diagonal torso fly-swatter hit at t=4.0 s: fast reflex catches without losing the walk command.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 20.0, 'normal_walk', [1.05, 0.0, 0.0, 0.0]),
             ],
@@ -229,8 +233,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Jog Command + 130 N Shoulder Swatter Strike',
             reason='Jogging under binary U_fwd trigger when struck on humerus_r at t=4.0 s: recovers balance and resumes jogging.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 20.0, 'jog_run', [1.65, 0.0, 0.0, 0.0]),
             ],
@@ -249,8 +253,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Walk + 165 N Frontal Head Swatter Strike',
             reason='High head_neck swatter strike (-165 N) during normal-walk binary trigger: P->L_prop->M reflexes arrest stagger and return to commanded walk.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             schedule=[
                 (0.0, 20.0, 'normal_walk', [1.05, 0.0, 0.0, 0.0]),
             ],
@@ -271,8 +275,8 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             base_label='Stage 5 DAC · Extreme U_height Dive Roll & Walk Recovery',
             reason='Binary stimulation on U_height=-0.23 m (h_height=-0.90) at t=4.0-5.1 s triggers forward dive roll before returning to upright walk.',
             horizon_ticks=1000,
-            quiet_start=True,
-            preroll_ticks=0,
+            quiet_start=False,
+            preroll_ticks=40,
             roll_grace_s=6.0,
             roll_zone_window=(3.8, 10.5),
             schedule=[
@@ -347,7 +351,11 @@ def record_dac_viewer_episode(
     uln_r_id, uln_l_id = int(m.body('ulna_r').id), int(m.body('ulna_l').id)
     elb_r_q = int(m.jnt_qposadr[m.joint('elbow_flexion_r').id])
     elb_l_q = int(m.jnt_qposadr[m.joint('elbow_flexion_l').id])
+    neck_fe_qadr = int(m.jnt_qposadr[m.joint('T1_head_neck_FE').id])
     floor_z = float(m.geom_pos[m.geom('floor').id, 2])
+    terr_neutral = torch.zeros((1, int(getattr(policy, 'terrain_dim', 0))), dtype=torch.float32)
+    if terr_neutral.shape[1] >= EXTRA_SENSORY_DIM:
+        terr_neutral[0, 24] = -0.05
     case = dict(base_case)
     case['pulses'] = list(spec.get('pulses', []))
     world.set_case(case)
@@ -375,7 +383,9 @@ def record_dac_viewer_episode(
             raw_pre = raw_input(world)
             with torch.inference_mode():
                 act_pre, mem_state = policy.step(
-                    torch.from_numpy(raw_pre)[None], mem_state, u_binary=u_pre, optogenetic_clamp=True,
+                    torch.from_numpy(raw_pre)[None], mem_state, u_binary=u_pre,
+                    terrain_obs=(terr_neutral if int(getattr(policy, 'terrain_dim', 0)) > 0 else None),
+                    optogenetic_clamp=True,
                 )
             world.step(act_pre[0].cpu().numpy())
             if world.first_failure is not None:
@@ -470,6 +480,8 @@ def record_dac_viewer_episode(
         loose_poses_flat.extend(read_loose_poses(d, loose_body_ids))
     first_fall_tick = None
     tick = 0
+    finish_dwell = 0
+    completed_finish = False
     support_tr = StanceSupportTracker(floor_z=floor_z)
 
     while should_continue(tick, first_fall_tick, horizon_ticks):
@@ -483,10 +495,12 @@ def record_dac_viewer_episode(
         raw_adj = raw.copy()
         raw_adj[0] -= (sup_z - floor_z)
         in_roll_zone_now = bool(roll_win is not None and roll_win[0] <= t_s <= roll_win[1])
+        is_fallen_now = bool((float(d.xpos[pelvis_id, 2]) - sup_z) < 0.50 or float(d.xmat[pelvis_id, 7]) < 0.65)
         if scenario is not None:
             pel_xy = world.data.xpos[pelvis_id, :2].astype(np.float64)
             chv_t, shv_t = pelvis_heading_cs(torch.from_numpy(raw).float())
             c_hv, s_hv = float(chv_t), float(shv_t)
+            live_rollers_xy = [(float(d.xpos[bid, 0]), float(d.xpos[bid, 1])) for bid in roller_body_ids]
             vis_128, cmd4_t, info_v, wp_idx = eval_vision_scenario_step(
                 scenario,
                 pelvis_xy=pel_xy,
@@ -496,16 +510,32 @@ def record_dac_viewer_episode(
                 origin_ch=origin_ch,
                 origin_sh=origin_sh,
                 wp_idx=wp_idx,
+                support_z_rel=(sup_z - floor_z),
+                live_rollers_xy=live_rollers_xy,
+                sim_tick=tick,
+                is_fallen=is_fallen_now,
             )
             vis_last_info = info_v
             in_roll_zone_now = bool(info_v.get('in_roll_zone', False))
             cmd4_list = [round(float(x), 3) for x in cmd4_t[0].tolist()]
             cmd4_q = cmd4_t
             seg_lbl = f'vis_win_{int(t_s // 5.0) * 5:02d}s'
+            terr_in = None
+            if int(getattr(policy, 'terrain_dim', 0)) >= EXTRA_SENSORY_DIM and layout_world is not None:
+                live_rollers_xyz = [(float(d.xpos[bid, 0]), float(d.xpos[bid, 1]), float(d.xpos[bid, 2]) + ROLLER_RADIUS) for bid in roller_body_ids]
+                live_loose_xyz = [(float(d.xpos[bid, 0]), float(d.xpos[bid, 1]), float(d.xpos[bid, 2]) + 0.04) for bid in loose_body_ids]
+                t24 = sample_lookdown_heightmap_cpu(
+                    layout_world, pel_xy, c_hv, s_hv, sup_z,
+                    head_pitch_rad=float(d.qpos[neck_fe_qadr]),
+                    floor_z=floor_z,
+                    live_rollers_xy=live_rollers_xyz,
+                    live_loose_xy=live_loose_xyz,
+                )
+                terr_in = torch.from_numpy(np.concatenate((t24, info_v['gaze_cue']), axis=0))[None]
             with torch.inference_mode():
                 act, mem_state = policy.step(
                     torch.from_numpy(raw_adj)[None], mem_state,
-                    vision_obs=vis_128, optogenetic_clamp=False, binary_ste=True,
+                    vision_obs=vis_128, terrain_obs=terr_in, optogenetic_clamp=False, binary_ste=True,
                 )
                 u_bin = policy._last_u_act
                 h_act = policy._last_h_act[0].cpu().numpy().tolist()
@@ -522,9 +552,31 @@ def record_dac_viewer_episode(
             seg_lbl, cmd4_list = _seg_for_time(schedule, t_s)
             cmd4_t = torch.tensor([cmd4_list], dtype=torch.float32)
             u_bin, _, cmd4_q = policy.codec.encode_cmd4(cmd4_t)
+            terr_in = None
+            if int(getattr(policy, 'terrain_dim', 0)) >= EXTRA_SENSORY_DIM:
+                chd_t, shd_t = pelvis_heading_cs(torch.from_numpy(raw).float())
+                c_hd, s_hd = float(chd_t), float(shd_t)
+                sw_alert, g_dx, g_dy = 0.0, 4.0, 0.0
+                for p_it in case.get('pulses', ()):
+                    st_tk = int(p_it.get('start_tick', -999))
+                    if (st_tk - 18) <= tick <= (st_tk + int(p_it.get('duration_ticks', 8))):
+                        frc_p = p_it.get('force', [0.0, 0.0, 0.0])
+                        a_ex = c_hd * (-float(frc_p[0])) + s_hd * (-float(frc_p[1]))
+                        a_ey = -s_hd * (-float(frc_p[0])) + c_hd * (-float(frc_p[1]))
+                        f_n = max(1.0, math.hypot(a_ex, a_ey))
+                        if a_ex > -0.35 * f_n:
+                            sw_alert, g_dx, g_dy = 1.0, max(0.6, a_ex / f_n), a_ey / f_n
+                            break
+                g4_dac = compute_hazard_gaze_cue(
+                    target_dx=g_dx, target_dy=g_dy, target_z_rel=0.0,
+                    hazard_alert=0.0, swatter_alert=sw_alert,
+                    is_roll_or_down=bool(is_fallen_now or float(cmd4_list[3]) < -0.20),
+                )
+                terr_in = torch.from_numpy(np.concatenate((np.zeros(24, dtype=np.float32), g4_dac), axis=0))[None]
             with torch.inference_mode():
                 act, mem_state = policy.step(
-                    torch.from_numpy(raw_adj)[None], mem_state, u_binary=u_bin, optogenetic_clamp=True,
+                    torch.from_numpy(raw_adj)[None], mem_state, u_binary=u_bin,
+                    terrain_obs=terr_in, optogenetic_clamp=True,
                 )
                 h_act = policy._last_h_act[0].cpu().numpy().tolist()
         action = act[0].cpu().numpy().copy()
@@ -583,6 +635,14 @@ def record_dac_viewer_episode(
                 first_fall_tick = tick
         elif first_fall_tick is None and world.first_failure is not None:
             first_fall_tick = tick
+
+        if scenario is not None and first_fall_tick is None:
+            pz_chk = float(world.data.xpos[pelvis_id, 2]) - gz_cur
+            up_chk = float(world.data.xmat[pelvis_id, 7])
+            if vis_last_info.get('at_finish', False) and pz_chk >= 0.72 and up_chk >= 0.80:
+                finish_dwell += 1
+            else:
+                finish_dwell = 0
 
         # Accumulate segment velocity/height stats (skip first 0.4 s transition per segment)
         t_next = tick * DT
@@ -658,6 +718,9 @@ def record_dac_viewer_episode(
             )
             d_com = world.view.subtree_com[pelvis_id] - f_mid
             st['com_lat'].append(-sh * float(d_com[0]) + ch * float(d_com[1]))
+        if scenario is not None and finish_dwell >= 100 and first_fall_tick is None:
+            completed_finish = True
+            break
 
     forces.append(np.zeros((2, 3), dtype=np.float32))
     points.append(np.zeros((2, 3), dtype=np.float32))
@@ -708,7 +771,8 @@ def record_dac_viewer_episode(
             first_fall_time=None, first_unrecovered_time=None, score_penalty=0.0, events=[],
         )
 
-    outcome = failure_outcome(world.first_failure, None, float(times[-1]), horizon_ticks * DT)
+    eff_horizon = float(times[-1]) if completed_finish else (horizon_ticks * DT)
+    outcome = failure_outcome(world.first_failure, None, float(times[-1]), eff_horizon)
     end_pz = float(bodies[-1][pelvis_id, 2])
     end_up = float(telemetry[-1]['balance']['upright_cosine'])
     falling_at_horizon = bool(world.first_failure is None and (end_pz < 0.65 or end_up < 0.80))
@@ -844,7 +908,8 @@ def record_dac_viewer_episode(
         end_pz=round(end_pz, 3),
         end_up=round(end_up, 3),
         falling_at_horizon=falling_at_horizon,
-        termination_reason='horizon' if not outcome['event'] else 'fall',
+        completed_finish=bool(completed_finish),
+        termination_reason=('completed' if completed_finish else ('horizon' if not outcome['event'] else 'fall')),
         diagnostic_continuation=True,
         first_tracking_failure_seconds=None,
         physical_fall=None if world.first_failure is None else dict(time=float(world.first_failure)),
@@ -876,7 +941,7 @@ def record_dac_viewer_episode(
             roll_min_pz=round(float(np.min(vis_roll_min_pz)), 3) if vis_roll_min_pz else None,
             bar_clear_pass=bool(
                 roll_grace_s > 0.0 and world.first_failure is None
-                and float(vis_last_info.get('pelvis_xy', [0.0])[0]) > float(max((b['x'] for b in scenario.get('low_bars', [])), default=0.0)) + 0.55
+                and float(vis_last_info.get('loc_x', 0.0)) > float(max((b['x'] for b in scenario.get('low_bars', [])), default=0.0)) + 0.55
             ) if roll_grace_s > 0.0 else None,
             min_pillar_clearance=round(float(np.min(vis_pil_clears)), 3) if vis_pil_clears else None,
             unique_binary_trigger_codes=len(set(vis_u_codes)),
@@ -1001,9 +1066,9 @@ def build_dac_review_html(
         )
 
     review_path.write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Human Fly · Stage 10 Flat-Floor Get-Up, Terrain &amp; Corridor Roll — FlyWire Binary-DAC Circuit</title>
+<title>Human Fly · Stage 11 Active Hazard Gaze, Quiet Standing, Tucked Roll &amp; Terrain — FlyWire Binary-DAC Circuit</title>
 <style>body{{font:16px/1.6 system-ui,sans-serif;max-width:1360px;margin:2.5rem auto;padding:0 1.2rem;background:#0d141b;color:#e1ecf2}}a{{color:#7be1ca}}h1,h2{{letter-spacing:-.02em}}table{{border-collapse:collapse;width:100%;margin:1rem 0 2rem;font-size:.90rem}}th,td{{text-align:left;padding:.55rem .7rem;border-bottom:1px solid #2a3c49;vertical-align:top}}.cta{{display:inline-block;padding:.65rem 1.1rem;background:#234e49;border:1px solid #5cc9b4;border-radius:8px;color:#ddfff7;text-decoration:none;font-weight:600;margin:.25rem 0}}</style>
-<h1>Human Fly · Stage 10 Flat-Floor Get-Up, Steeper Stairs, Rock Fields &amp; Corridor Double-Bar Dive/Roll</h1>
+<h1>Human Fly · Stage 11 Active Hazard Gaze, Quiet Standing, Tucked Forward Roll &amp; Obstacle Courses</h1>
 <p><a class="cta" href="{viewer_rel}">▶ Open {len(runs)}-Run Interactive 3D Binary-Neuron Replay Viewer</a></p>
 <p>Unmodified FlyWire v783 4-axis binary-to-continuous hub architecture: binary stimulation on 24 interior trigger neurons <code>U</code> flows through frozen FlyWire synapses (<code>0</code> inter-axis cross-talk) into axis integrators <code>H = [h_fwd, h_lat, h_turn, h_height]</code> and 2 hops downstream to motor readout <code>M</code>, while <code>S = 512</code> sensory/vision nodes drive all 24 triggers autonomously in 2 hops.</p>
 <h2>Mined FlyWire v783 Interior Trigger -> Axis Hub Circuit (<code>unmodified signed_counts.npz</code>)</h2>
@@ -1226,8 +1291,8 @@ def main():
     template = (ROOT / 'web/viewer/index.html').read_text()
     template = template.replace(
         '<h1>Walking lab</h1><p class="intro">Watch the gait. Follow the push. Inspect where tracking breaks.</p>',
-        '<h1>Walking lab · Stage 10 Flat-Floor Get-Up, Terrain &amp; Corridor Roll — FlyWire Binary-DAC</h1>'
-        '<p class="intro">Strictly binary {0,1}^24 stimulation on unmodified FlyWire v783 interior trigger neurons with strict 0.0 N flat-floor get-up, steeper stairs, rough/loose rock fields, solid obstacles, and corridor double-bar dive/roll.</p>',
+        '<h1>Walking lab · Stage 11 Active Hazard Gaze, Quiet Standing &amp; Tucked Roll — FlyWire Binary-DAC</h1>'
+        '<p class="intro">Strictly binary {0,1}^24 stimulation on unmodified FlyWire v783 interior trigger neurons with active head/eye hazard tracking, foveated look-down terrain heightmap, quiet standing, tucked forward dive-roll, and strict 0.0 N flat-floor get-up.</p>',
     )
     template = template.replace('<option value="load">Foot loads</option>', '<option value="load" selected>Foot loads</option>')
     template = template.replace('../review/index.html', html.escape(os.path.relpath(args.review, args.output), quote=True))

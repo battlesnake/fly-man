@@ -542,6 +542,11 @@ async function main(){
     if(!loaded){loaded=await unpack(entry.packed);cache.set(next,loaded);if(cache.size>2)cache.delete([...cache.keys()].find(k=>k!==next))}
     if(generation!==loadingGeneration)return;
     selected=next;arrays=loaded;$('#run').value=selected;
+    if($('#run-counter'))$('#run-counter').textContent=`${selected+1} / ${data.runs.length}`;
+    if($('#prev-run'))$('#prev-run').disabled=selected<=0;
+    if($('#next-run'))$('#next-run').disabled=selected>=data.runs.length-1;
+    if(entry.slug&&history.replaceState){const u=new URL(location.href);u.searchParams.set('ep',entry.slug);u.searchParams.delete('run');history.replaceState(null,'',u)}
+    updateRunGridActive();
     const r=run(),m=r.metrics;
     const hasBalance=r.telemetry.every(row=>row.balance?.feet&&row.balance?.com_velocity_world&&Number.isFinite(row.balance.upright_cosine));
     const hasCentroidal=r.telemetry.every(row=>['aligned-centroidal-v1','gpu-state-cpu-kinematics-v1'].includes(row.aligned_balance?.measurement_version)&&row.aligned_balance.angular_by_region_kg_m2_s&&row.aligned_balance.targets?.horizontal_momentum_error_kg_m_s);
@@ -602,6 +607,68 @@ async function main(){
     if(!$('#events').children.length){const text=document.createElement('small');text.textContent=m.disturbances?.config.wind?'Gentle changing wind throughout the run':'No perturbation · completed horizon';$('#events').append(text)}
     $('#loading').hidden=true;seek(0,true);
   }
+  function runOutcomeInfo(r){
+    const m=r.metrics||{},pf=m.physical_fall,nf=Number(m.falls_count??m.fall_count??0),nr=Number(m.falls_recovered??m.recovered_falls??0),unrec=Number(m.unrecovered_falls??(pf?1:0));
+    const dur=r.duration_s!=null?r.duration_s:(Array.isArray(r.times)?r.times.at(-1):null);
+    const durStr=dur!=null?`${Number(dur).toFixed(0)}s`:'';
+    if(pf||unrec>0)return {kind:'fail',badge:`✗ ${pf?`${pf.time.toFixed(1)}s`:'fall'}`};
+    if(nf>0)return {kind:'rec',badge:`↻ ${nr}/${nf} rec · ${durStr}`};
+    return {kind:'ok',badge:`✓ 0 falls · ${durStr}`};
+  }
+  let gridFilter='all',gridQuery='';
+  function updateRunGridActive(){
+    document.querySelectorAll('#run-grid-body .run-card').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.idx)===selected));
+  }
+  function renderRunGrid(){
+    const body=$('#run-grid-body');if(!body)return;
+    body.replaceChildren();
+    const q=gridQuery.trim().toLowerCase();
+    const grouped=new Map();
+    data.runs.forEach((r,i)=>{
+      const info=runOutcomeInfo(r);
+      if(gridFilter!=='all'&&info.kind!==gridFilter)return;
+      const hay=`${r.slug||''} ${r.label||''} ${r.group||''} ${r.reason||''}`.toLowerCase();
+      if(q&&!hay.includes(q))return;
+      const gName=r.group||'Runs';
+      if(!grouped.has(gName))grouped.set(gName,[]);
+      grouped.get(gName).push({r,i,info});
+    });
+    if(!grouped.size){const p=document.createElement('p');p.className='reason';p.textContent='No recorded runs match this filter.';body.append(p);return}
+    for(const [gName,items] of grouped){
+      const h=document.createElement('div');h.className='run-group-title';h.textContent=`${gName} (${items.length})`;body.append(h);
+      const grid=document.createElement('div');grid.className='run-grid';
+      for(const {r,i,info} of items){
+        const card=document.createElement('button');card.type='button';card.className='run-card'+(i===selected?' active':'');card.dataset.idx=String(i);
+        const top=document.createElement('div');top.className='run-card-top';
+        const slugEl=document.createElement('span');slugEl.textContent=`#${i+1} · ${r.slug||`run-${i+1}`}`;
+        const badge=document.createElement('span');badge.className=`run-badge ${info.kind}`;badge.textContent=info.badge;
+        top.append(slugEl,badge);
+        const title=document.createElement('div');title.className='run-card-title';title.textContent=(r.label||'').replace(/\s*\([^)]*\)\s*$/,'');
+        const meta=document.createElement('div');meta.className='run-card-meta';
+        const dx=r.metrics?.pelvis_displacement?.[0];
+        meta.innerHTML=`<span>${dx!=null?`dx ${dx>=0?'+':''}${Number(dx).toFixed(2)} m`:''}</span><span>${r.frame_count||r.times?.length||0} frames</span>`;
+        card.append(top,title,meta);
+        card.onclick=()=>{closeRunGrid();selectRun(i).catch(showError)};
+        grid.append(card);
+      }
+      body.append(grid);
+    }
+  }
+  function openRunGrid(){const m=$('#run-grid-modal');if(!m)return;renderRunGrid();m.hidden=false;if($('#run-grid-search'))$('#run-grid-search').focus()}
+  function closeRunGrid(){const m=$('#run-grid-modal');if(m)m.hidden=true}
+  if($('#prev-run'))$('#prev-run').onclick=()=>{if(selected>0)selectRun(selected-1).catch(showError)};
+  if($('#next-run'))$('#next-run').onclick=()=>{if(selected<data.runs.length-1)selectRun(selected+1).catch(showError)};
+  if($('#open-run-grid'))$('#open-run-grid').onclick=openRunGrid;
+  if($('#close-run-grid'))$('#close-run-grid').onclick=closeRunGrid;
+  if($('#run-grid-modal'))$('#run-grid-modal').onclick=e=>{if(e.target===$('#run-grid-modal'))closeRunGrid()};
+  if($('#run-grid-search'))$('#run-grid-search').oninput=e=>{gridQuery=e.target.value;renderRunGrid()};
+  document.querySelectorAll('#run-grid-filters button').forEach(btn=>{
+    btn.onclick=()=>{
+      gridFilter=btn.dataset.filter;
+      document.querySelectorAll('#run-grid-filters button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      renderRunGrid();
+    };
+  });
   const groups=new Map();
   data.runs.forEach((r,i)=>{if(!groups.has(r.group)){const group=document.createElement('optgroup');group.label=r.group;groups.set(r.group,group);$('#run').append(group)}const option=document.createElement('option');option.value=i;option.textContent=r.label;groups.get(r.group).append(option)});
   $('#run').onchange=()=>selectRun($('#run').value).catch(showError);
@@ -627,7 +694,16 @@ async function main(){
     oldTarget.copy(current);dirty=true;
   };
   $('#chart').onclick=event=>{const rect=$('#chart').getBoundingClientRect();pause();seek((event.clientX-rect.left)/rect.width*(run().times.length-1))};
-  document.addEventListener('keydown',event=>{if(['INPUT','SELECT','BUTTON'].includes(event.target.tagName))return;if(event.code==='Space'){event.preventDefault();$('#play').click()}if(event.code==='ArrowRight')$('#next').click();if(event.code==='ArrowLeft')$('#previous').click()});
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&$('#run-grid-modal')&&!$('#run-grid-modal').hidden){closeRunGrid();return}
+    if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(event.target.tagName))return;
+    if(event.code==='Space'){event.preventDefault();$('#play').click()}
+    if(event.code==='ArrowRight')$('#next').click();
+    if(event.code==='ArrowLeft')$('#previous').click();
+    if(event.key==='['&&selected>0)selectRun(selected-1).catch(showError);
+    if(event.key===']'&&selected<data.runs.length-1)selectRun(selected+1).catch(showError);
+    if(event.key==='g'||event.key==='G'){event.preventDefault();if($('#run-grid-modal')?.hidden)openRunGrid();else closeRunGrid()}
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   function resize(){const stage=$('#stage');renderer.setSize(stage.clientWidth,stage.clientHeight,false);camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();if(arrays){updateCamera(cameraMode==='wide');drawChart()}dirty=true}
   new ResizeObserver(resize).observe($('#stage'));resize();
@@ -635,7 +711,7 @@ async function main(){
   if(['1','true','yes'].includes(qp.get('flyhead')||''))$('#fly-head').checked=true;
   if(['1','true','yes'].includes(qp.get('swatter')||''))$('#fly-swatter').checked=true;
   let initialRun=0;
-  const qRun=qp.get('run');
+  const qRun=qp.get('ep')||qp.get('run');
   if(qRun){
     const match=data.runs.findIndex((r,idx)=>String(idx)===qRun||r.slug===qRun||r.path?.split('/').at(-1)===qRun||r.metrics?.case_id===qRun);
     if(match>=0)initialRun=match;

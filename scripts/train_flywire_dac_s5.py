@@ -50,7 +50,12 @@ from human_fly.flywire_dac_policy import (
     save_flywire_dac_checkpoint,
 )
 from human_fly.muscle_mapper import MuscleMapper, extract_skeleton_structure, extract_warp_moment
-from human_fly.terrain_arena import StanceSupportTracker
+from human_fly.terrain_arena import (
+    EXTRA_SENSORY_DIM,
+    GAZE_DIM,
+    TERRAIN_SCAN_DIM,
+    StanceSupportTracker,
+)
 from scripts.train_axis_loco_teacher import (
     DET_EVAL_PROFILES,
     GETUP_EVAL_PROFILES,
@@ -80,20 +85,32 @@ from scripts.train_standalone_teacher import _schedule_aux_v3
 
 
 class BinaryDACRing:
-    """GPU fp16 replay ring `(x_norm_2304, d_feat_378, u_bin_24, targ_700)`."""
+    """GPU fp16 replay ring `(x_norm_2304, d_feat_378, u_bin_24, targ_700[, terrain_obs])`."""
 
-    def __init__(self, capacity: int, device: torch.device):
+    def __init__(self, capacity: int, device: torch.device, terrain_dim: int = 0):
         self.capacity = int(capacity)
         self.device = device
+        self.terrain_dim = int(terrain_dim)
         self.x_norm = torch.empty((capacity, 2304), dtype=torch.float16, device=device)
         self.d_feat = torch.empty((capacity, TEMPORAL_DIM), dtype=torch.float16, device=device)
         self.u_bin = torch.empty((capacity, 24), dtype=torch.float16, device=device)
         self.targ_700 = torch.empty((capacity, 700), dtype=torch.float16, device=device)
+        self.terrain_obs = (
+            torch.empty((capacity, self.terrain_dim), dtype=torch.float16, device=device)
+            if self.terrain_dim > 0 else None
+        )
         self.ptr = 0
         self.size = 0
 
     @torch.no_grad()
-    def add_batch(self, x_n: torch.Tensor, d_f: torch.Tensor, u_b: torch.Tensor, t_700: torch.Tensor) -> None:
+    def add_batch(
+        self,
+        x_n: torch.Tensor,
+        d_f: torch.Tensor,
+        u_b: torch.Tensor,
+        t_700: torch.Tensor,
+        terr: torch.Tensor | None = None,
+    ) -> None:
         n = len(x_n)
         if n == 0:
             return
@@ -102,6 +119,11 @@ class BinaryDACRing:
             self.d_feat.copy_(d_f[-self.capacity:].half())
             self.u_bin.copy_(u_b[-self.capacity:].half())
             self.targ_700.copy_(t_700[-self.capacity:].half())
+            if self.terrain_obs is not None:
+                if terr is not None:
+                    self.terrain_obs.copy_(terr[-self.capacity:].half())
+                else:
+                    self.terrain_obs.zero_()
             self.ptr = 0
             self.size = self.capacity
             return
@@ -111,6 +133,11 @@ class BinaryDACRing:
             self.d_feat[sl].copy_(d_f.half())
             self.u_bin[sl].copy_(u_b.half())
             self.targ_700[sl].copy_(t_700.half())
+            if self.terrain_obs is not None:
+                if terr is not None:
+                    self.terrain_obs[sl].copy_(terr.half())
+                else:
+                    self.terrain_obs[sl].zero_()
         else:
             first = self.capacity - self.ptr
             rem = n - first
@@ -122,12 +149,20 @@ class BinaryDACRing:
             self.d_feat[:rem].copy_(d_f[first:].half())
             self.u_bin[:rem].copy_(u_b[first:].half())
             self.targ_700[:rem].copy_(t_700[first:].half())
+            if self.terrain_obs is not None:
+                if terr is not None:
+                    self.terrain_obs[self.ptr:].copy_(terr[:first].half())
+                    self.terrain_obs[:rem].copy_(terr[first:].half())
+                else:
+                    self.terrain_obs[self.ptr:].zero_()
+                    self.terrain_obs[:rem].zero_()
         self.ptr = (self.ptr + n) % self.capacity
         self.size = min(self.capacity, self.size + n)
 
-    def sample(self, batch_size: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    def sample(self, batch_size: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
         idx = torch.randint(0, self.size, (batch_size,), device=self.device)
-        return self.x_norm[idx].float(), self.d_feat[idx].float(), self.u_bin[idx].float(), self.targ_700[idx].float()
+        tb = self.terrain_obs[idx].float() if self.terrain_obs is not None else None
+        return self.x_norm[idx].float(), self.d_feat[idx].float(), self.u_bin[idx].float(), self.targ_700[idx].float(), tb
 
 
 def _train_dac_main(a):
@@ -171,39 +206,83 @@ def _train_dac_main(a):
     cmd_vec = rate_command('walk_forward', (1.0, 0.0), 1.0)
     helper = BalanceFeatures(model)
 
-    _m_maps = build_obs164_act37_mirror_maps(struct)
-    _obs_p_t = torch.from_numpy(_m_maps['obs_perm']).to(dev)
-    _obs_s_t = torch.from_numpy(_m_maps['obs_sign']).to(dev)
-    _act_p_t = torch.from_numpy(_m_maps['act_perm']).to(dev)
-    _act_s_t = torch.from_numpy(_m_maps['act_sign']).to(dev)
+    _m_maps_cache: dict[int, tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+
+    def _get_obs_mirror(extra_dim: int):
+        if extra_dim not in _m_maps_cache:
+            mm = build_obs164_act37_mirror_maps(struct, extra_obs_dim=extra_dim)
+            _m_maps_cache[extra_dim] = (
+                torch.from_numpy(mm['obs_perm']).to(dev),
+                torch.from_numpy(mm['obs_sign']).to(dev),
+                torch.from_numpy(mm['act_perm']).to(dev),
+                torch.from_numpy(mm['act_sign']).to(dev),
+            )
+        return _m_maps_cache[extra_dim]
 
     def _load_axis_teacher(ckpt_path: Path, tag: str):
         ck_loc = torch.load(ckpt_path, map_location='cpu', weights_only=False)
-        norm_loc = RunningObsNorm(OBS_DIM_AXIS).to(dev).eval()
+        obs_dim_loc = int(ck_loc.get('obs_dim', OBS_DIM_AXIS))
+        norm_loc = RunningObsNorm(obs_dim_loc).to(dev).eval()
         norm_loc.load_state_dict(ck_loc['obs_norm_state_dict'])
-        actor_loc = LatticeActor(obs_dim=OBS_DIM_AXIS, act_dim=ACT_DIM).to(dev).eval()
+        actor_loc = LatticeActor(obs_dim=obs_dim_loc, act_dim=ACT_DIM).to(dev).eval()
         actor_loc.load_state_dict(ck_loc['actor_state_dict'])
         for p in list(actor_loc.parameters()) + list(norm_loc.parameters()):
             p.requires_grad_(False)
         if ck_loc.get('mirror_equivariant', False):
+            op_l, os_l, ap_l, as_l = _get_obs_mirror(max(0, obs_dim_loc - OBS_DIM_AXIS))
             actor_loc.set_mirror_maps(
-                _obs_p_t, _obs_s_t, _act_p_t, _act_s_t,
+                op_l, os_l, ap_l, as_l,
                 asym_low_gate=ck_loc.get('asym_low_gate'),
             )
         print(
-            f'[DAC Teacher:{tag}] path={ckpt_path.name} mirror={bool(ck_loc.get("mirror_equivariant", False))} asym_low_gate={ck_loc.get("asym_low_gate")}',
+            f'[DAC Teacher:{tag}] path={ckpt_path.name} obs_dim={obs_dim_loc} mirror={bool(ck_loc.get("mirror_equivariant", False))} asym_low_gate={ck_loc.get("asym_low_gate")}',
             flush=True,
         )
-        return actor_loc, norm_loc, ck_loc
+        return actor_loc, norm_loc, ck_loc, obs_dim_loc
 
-    t_actor, t_norm, _ = _load_axis_teacher(a.teacher_ckpt, 'walk')
+    def _teacher_obs(obs164: torch.Tensor, terr: torch.Tensor | None, obs_dim_loc: int) -> torch.Tensor:
+        extra = int(obs_dim_loc) - OBS_DIM_AXIS
+        if extra <= 0:
+            return obs164
+        if terr is not None and terr.shape[-1] == extra:
+            return torch.cat((obs164, terr), dim=-1)
+        if terr is not None and terr.shape[-1] > extra:
+            return torch.cat((obs164, terr[:, :extra]), dim=-1)
+        pad = obs164.new_zeros((obs164.shape[0], extra))
+        if terr is not None and terr.shape[-1] > 0:
+            pad[:, :terr.shape[-1]] = terr
+        return torch.cat((obs164, pad), dim=-1)
+
+    t_actor, t_norm, _, t_obs_dim = _load_axis_teacher(a.teacher_ckpt, 'walk')
     t_alpha = float(ck_t.get('alpha_smooth', 0.65))
     roll_t_actor = roll_t_norm = None
+    roll_t_obs_dim = OBS_DIM_AXIS
+    roll_mapper = None
     if a.roll_teacher_ckpt is not None and a.roll_teacher_ckpt.exists():
-        roll_t_actor, roll_t_norm, _ = _load_axis_teacher(a.roll_teacher_ckpt, 'roll')
+        roll_t_actor, roll_t_norm, ck_rl, roll_t_obs_dim = _load_axis_teacher(a.roll_teacher_ckpt, 'roll')
+        rl_kp = float(ck_rl.get('arm_kp_scale', arm_kp_scale))
+        rl_kd = float(ck_rl.get('arm_kd_scale', arm_kd_scale))
+        rl_elv = float(ck_rl.get('elv_kp_scale', elv_kp_scale))
+        if (rl_kp, rl_kd, rl_elv) != (arm_kp_scale, arm_kd_scale, elv_kp_scale):
+            roll_mapper = MuscleMapper(
+                struct, reg=1e-3, n_iters=a.mapper_iters, compensate_passive=True,
+                arm_kp_scale=rl_kp, arm_kd_scale=rl_kd, elv_kp_scale=rl_elv,
+            ).to(dev)
+            print(f'[DAC RollMapper] arm_kp_scale={rl_kp}, arm_kd_scale={rl_kd}, elv_kp_scale={rl_elv}', flush=True)
     gt_t_actor = gt_t_norm = None
+    gt_t_obs_dim = OBS_DIM_AXIS
+    gt_mapper = None
     if a.getup_teacher_ckpt is not None and a.getup_teacher_ckpt.exists():
-        gt_t_actor, gt_t_norm, _ = _load_axis_teacher(a.getup_teacher_ckpt, 'getup')
+        gt_t_actor, gt_t_norm, ck_gt, gt_t_obs_dim = _load_axis_teacher(a.getup_teacher_ckpt, 'getup')
+        gt_kp = float(ck_gt.get('arm_kp_scale', arm_kp_scale))
+        gt_kd = float(ck_gt.get('arm_kd_scale', arm_kd_scale))
+        gt_elv = float(ck_gt.get('elv_kp_scale', elv_kp_scale))
+        if (gt_kp, gt_kd, gt_elv) != (arm_kp_scale, arm_kd_scale, elv_kp_scale):
+            gt_mapper = MuscleMapper(
+                struct, reg=1e-3, n_iters=a.mapper_iters, compensate_passive=True,
+                arm_kp_scale=gt_kp, arm_kd_scale=gt_kd, elv_kp_scale=gt_elv,
+            ).to(dev)
+            print(f'[DAC GetupMapper] arm_kp_scale={gt_kp}, arm_kd_scale={gt_kd}, elv_kp_scale={gt_elv}', flush=True)
     roll_enabled = bool(a.enable_roll or ck_t.get('supports_roll', False) or (roll_t_actor is not None))
     roll_prob_eff = float(a.roll_prob) if roll_enabled else 0.0
     print(f'[DAC Teacher] arm_kp_scale={arm_kp_scale}, arm_kd_scale={arm_kd_scale}, elv_kp_scale={elv_kp_scale}, roll_enabled={roll_enabled}', flush=True)
@@ -216,6 +295,7 @@ def _train_dac_main(a):
         decoder_hidden=a.decoder_hidden,
         decoder_layers=a.decoder_layers,
         prop_hidden=a.prop_hidden,
+        terrain_dim=int(a.terrain_dim),
         seed=a.seed,
         norm_mode=a.norm_mode,
     ).to(dev)
@@ -224,8 +304,28 @@ def _train_dac_main(a):
         sd_res = dict(ck_res['state_dict'])
         if 'hub_m_mod' not in sd_res:
             sd_res['hub_m_mod'] = torch.zeros((len(policy.m_nodes), 1), dtype=torch.float32)
+        if policy.terrain_encoder is not None and 'terrain_encoder.weight' not in sd_res:
+            # Zero-drift warm start when adding Stage 11 terrain+gaze input channel onto a Stage 10 checkpoint
+            sd_res['terrain_encoder.weight'] = torch.zeros_like(policy.terrain_encoder.weight, device='cpu')
+            print(f'[DAC Phase 1 Resume] Zero-initialized terrain_encoder ({policy.terrain_dim}-D) onto {a.resume.name}', flush=True)
         policy.load_state_dict({k: v.to(dev) for k, v in sd_res.items()}, strict=True)
         print(f'[DAC Phase 1 Resume] Loaded weights from {a.resume}', flush=True)
+    need_terr_sensory = bool(
+        policy.terrain_dim > 0
+        or t_obs_dim > OBS_DIM_AXIS
+        or roll_t_obs_dim > OBS_DIM_AXIS
+        or gt_t_obs_dim > OBS_DIM_AXIS
+    )
+    terr_p_t = terr_s_t = None
+    if policy.terrain_dim == EXTRA_SENSORY_DIM:
+        tp = np.arange(EXTRA_SENSORY_DIM, dtype=np.int64)
+        ts = np.ones(EXTRA_SENSORY_DIM, dtype=np.float32)
+        for r_i in range(6):
+            base_r = 4 * r_i
+            tp[base_r:base_r + 4] = [base_r + 3, base_r + 2, base_r + 1, base_r]
+        ts[TERRAIN_SCAN_DIM + 1] = -1.0  # flip gaze_yaw
+        terr_p_t = torch.from_numpy(tp).to(dev)
+        terr_s_t = torch.from_numpy(ts).to(dev)
     policy.codec.to(dev)
     rm_maps = build_raw2304_act700_mirror_maps(model, key_ids)
     raw_p_t = torch.from_numpy(rm_maps['raw2304_perm']).to(dev)
@@ -490,8 +590,50 @@ def _train_dac_main(a):
     floor_z = float(first.geom_xpos[model.geom('floor').id, 2])
     tr_id, cr_id, tl_id, cl_id = body_id['toes_r'], body_id['calcn_r'], body_id['toes_l'], body_id['calcn_l']
     pel_bid = body_id['pelvis']
+    neck_fe_qadr = int(model.jnt_qposadr[model.joint('T1_head_neck_FE').id])
     support_tr = StanceSupportTracker(nworld=n, floor_z=floor_z, device=dev)
     g_idx = natural_gait_indices(struct, helper, body_id)
+
+    def _sample_terrain_gaze(raw_adj_t: torch.Tensor, is_roll_or_down: torch.Tensor | None = None) -> torch.Tensor | None:
+        if not need_terr_sensory:
+            return None
+        if arena_curr is not None:
+            t24 = arena_curr.sample_lookdown_heightmap_gpu(
+                wp, wd, qpos_live, support_tr.support_z, qpos_live[:, neck_fe_qadr].float(),
+            )
+        else:
+            t24 = torch.zeros((n, TERRAIN_SCAN_DIM), device=dev, dtype=torch.float32)
+        t_now = backend.ticks.clamp_max(backend.force.shape[1] - 1)
+        t_ahead = (backend.ticks + 12).clamp_max(backend.force.shape[1] - 1)
+        f_now = backend.force[backend.rows, t_now]
+        f_ahead = backend.force[backend.rows, t_ahead]
+        f_vec = torch.where(f_now.norm(dim=-1, keepdim=True) > 10.0, f_now, f_ahead)
+        f_mag = torch.hypot(f_vec[:, 0], f_vec[:, 1])
+        hn = torch.hypot(raw_adj_t[:, 1], raw_adj_t[:, 3]).clamp_min(1e-6)
+        ch, sh = raw_adj_t[:, 1] / hn, raw_adj_t[:, 3] / hn
+        # Swatter approaches from opposite of applied push force; visible only in front/side FOV
+        a_ex = ch * (-f_vec[:, 0]) + sh * (-f_vec[:, 1])
+        a_ey = -sh * (-f_vec[:, 0]) + ch * (-f_vec[:, 1])
+        sw_vis = (f_mag > 15.0) & (a_ex > -0.35 * f_mag)
+        sw_alert = torch.stack((
+            sw_vis.float(),
+            (a_ex / f_mag.clamp_min(1.0)).clamp_min(0.45),
+            a_ey / f_mag.clamp_min(1.0),
+        ), dim=-1)
+        if arena_curr is not None:
+            g4 = arena_curr.sample_gaze_cue_gpu(
+                qpos_live, support_tr.support_z, t24,
+                is_roll_or_down=is_roll_or_down, swatter_xy_alert=sw_alert,
+            )
+        else:
+            g4 = torch.zeros((n, GAZE_DIM), device=dev, dtype=torch.float32)
+            g4[:, 0] = -0.05
+            g4[:, 1] = torch.where(sw_vis, torch.atan2(sw_alert[:, 2], sw_alert[:, 1]).clamp(-0.28, 0.28), g4[:, 1])
+            g4[:, 3] = sw_vis.float()
+            if is_roll_or_down is not None:
+                g4[:, 0] = torch.where(is_roll_or_down, torch.full_like(g4[:, 0], -0.40), g4[:, 0])
+                g4[:, 1] = torch.where(is_roll_or_down, torch.zeros_like(g4[:, 1]), g4[:, 1])
+        return torch.cat((t24, g4), dim=-1)
 
     a_filt_t = torch.zeros((n, ACT_DIM), device=dev, dtype=torch.float32)
     mem_state = torch.zeros((n, TEMPORAL_MEM_DIM), device=dev, dtype=torch.float32)
@@ -704,6 +846,8 @@ def _train_dac_main(a):
         per_prof_pz = {i: [] for i in range(n_prof)}
         tr_w, tl_w, hr_w, hl_w, hz_w, elb_w, shr_w, shl_w, rst_w, lst_w, rh_w, lh_w, hdf_w = [], [], [], [], [], [], [], [], [], [], [], [], []
         hlat_w, hrout_w, hlout_w, shabdr_w, shabdl_w, tw_w, jfl_w, rh28_w, lh28_w, shpr_w, shpl_w, comlat_w, pz_w, r20_w = [], [], [], [], [], [], [], [], [], [], [], [], [], []
+        stand_quiet_w = []
+        stand_ev_mask = torch.as_tensor(prof_id == 0, device=dev, dtype=torch.bool)
         walk_mask = torch.as_tensor((prof_id == 1) | (prof_id == 2), device=dev, dtype=torch.bool)
         turn_mask = torch.as_tensor((prof_id == 6) | (prof_id == 7), device=dev, dtype=torch.bool)
         jog_mask = torch.as_tensor((prof_id == 3) | (prof_id == 4), device=dev, dtype=torch.bool)
@@ -758,8 +902,13 @@ def _train_dac_main(a):
                     ev_down_ticks = torch.where(now_down_ev, ev_down_ticks + 1, torch.where(getup_rec_ev >= 10, torch.zeros_like(ev_down_ticks), ev_down_ticks))
                     ev_was_down = now_down_ev | (ev_was_down & (getup_rec_ev < 10))
                     roll_grace_buf.logical_or_(((~getup_mask) & (ev_down_ticks < 300)) | (getup_mask & (tk < n_ticks - 20) & (getup_rec_ev < 15)))
+                raw_ev_adj = _adj_raw(raw_ev)
+                ev_down_or_roll = (raw_ev_adj[:, 0] < 0.50) | (raw_ev_adj[:, 6] < 0.65) | (roll_mask & roll_grace_buf)
+                terr_ev = _sample_terrain_gaze(raw_ev_adj, is_roll_or_down=ev_down_or_roll)
                 act_700, nxt_mem = policy.step(
-                    _adj_raw(raw_ev), mem_state, u_binary=u_bin_cur, optogenetic_clamp=True, silence_hubs=silence_hubs,
+                    raw_ev_adj, mem_state, u_binary=u_bin_cur,
+                    terrain_obs=(terr_ev if policy.terrain_dim > 0 else None),
+                    optogenetic_clamp=True, silence_hubs=silence_hubs,
                 )
                 mem_state.copy_(nxt_mem)
                 obs_nx, _, term_e, trunc_e = backend.step(act_700)
@@ -826,6 +975,9 @@ def _train_dac_main(a):
                     r_off_e = torch.minimum(kin_ev['hr_toe'], kin_ev['hc_r']) > 0.042
                     l_off_e = torch.minimum(kin_ev['hl_toe'], kin_ev['hc_l']) > 0.042
                     jfl_w.append(r_off_e & l_off_e)
+                    st_both_on = (torch.minimum(kin_ev['hr_toe'], kin_ev['hc_r']) < 0.040) & (torch.minimum(kin_ev['hl_toe'], kin_ev['hc_l']) < 0.040)
+                    st_calm = (vf.abs() < 0.12) & (vl.abs() < 0.12) & (kin_ev['hr_toe'] < 0.045) & (kin_ev['hl_toe'] < 0.045)
+                    stand_quiet_w.append(st_both_on & st_calm)
                     foot_mid_e = 0.25 * (
                         xpos_live[:, tr_id] + xpos_live[:, cr_id] + xpos_live[:, tl_id] + xpos_live[:, cl_id]
                     )
@@ -966,6 +1118,8 @@ def _train_dac_main(a):
         crouch_pz_val = per_profile.get('crouch_walk', {}).get('meas', {}).get('pz')
         crouch_err = abs(float(crouch_pz_val) - 0.76) if crouch_pz_val is not None else 0.20
         det_jog_vf = round(float(per_profile.get('jog', {}).get('meas', {}).get('vf') or 0.0), 3)
+        stand_surv_m = (~ever_fell) & stand_ev_mask
+        det_stand_quiet_frac = round(float(torch.stack(stand_quiet_w, dim=0)[:, stand_surv_m].float().mean().item()), 3) if (stand_quiet_w and bool(stand_surv_m.any())) else 0.0
         slow_w_surv = float(per_profile.get('slow_walk', {}).get('surv') or 0.0)
         turn_l_surv = float(per_profile.get('turn_left', {}).get('surv') or 0.0)
         turn_r_surv = float(per_profile.get('turn_right', {}).get('surv') or 0.0)
@@ -1004,6 +1158,7 @@ def _train_dac_main(a):
             + 5.0 * min(det_jog_hand_amp, 0.55) - 6.0 * max(0.0, det_jog_hand_fwd - 0.08)
             + 1.8 * min(det_jog_elb, 1.55) - 8.0 * max(0.0, det_jog_hand_lat - 0.26)
             + 8.0 * min(det_step_over_toe_z, 0.22) - 18.0 * max(0.0, 0.16 - det_step_over_toe_z) - 3.0 * max(0.0, 0.85 - det_step_over_surv)
+            + 4.0 * det_stand_quiet_frac - 5.0 * max(0.0, 0.65 - det_stand_quiet_frac)
             - 1.8 * abs(det_jog_vf - 1.80) + roll_score_term + getup_score_term,
             4,
         )
@@ -1035,7 +1190,7 @@ def _train_dac_main(a):
             err_fwd=err_fwd, err_lat=err_lat, err_yaw=err_yaw, err_h=err_h,
             det_crouch_surv=det_crouch_surv,
             det_crouch_pz=per_profile.get('crouch_walk', {}).get('meas', {}).get('pz'),
-            det_jog_vf=det_jog_vf,
+            det_jog_vf=det_jog_vf, det_stand_quiet_frac=det_stand_quiet_frac,
             det_strafe_l=per_profile.get('strafe_left', {}).get('meas', {}).get('vl'),
             det_strafe_r=per_profile.get('strafe_right', {}).get('meas', {}).get('vl'),
             det_strafe_l_surv=round(strafe_l_surv, 3), det_strafe_r_surv=round(strafe_r_surv, 3),
@@ -1068,7 +1223,7 @@ def _train_dac_main(a):
             det_dac_score=score, per_profile=per_profile, raw_cur=raw_reset,
         )
 
-    ring = BinaryDACRing(a.dagger_ring_size, dev)
+    ring = BinaryDACRing(a.dagger_ring_size, dev, terrain_dim=int(policy.terrain_dim))
     opt = torch.optim.AdamW(trainable, lr=a.dagger_lr, weight_decay=1e-4)
     log = (a.out / 'metrics.jsonl').open('a')
     best_score = -999.0
@@ -1113,10 +1268,12 @@ def _train_dac_main(a):
                     _raw2314(raw_adj_c), qpos_live, qvel_live, indep_q_t, indep_d_t,
                     q_def_t, half_rng_t, _fc4(), a_filt_t, cmd4_q_cur,
                 )
-                ac_c = t_actor.mean_only(t_norm(obs164_c)).clamp(-1.0, 1.0)
                 ur_c = (cmd4_q_cur[:, 3] < -0.20) if roll_t_actor is not None else torch.zeros((n,), device=dev, dtype=torch.bool)
+                terr_c = _sample_terrain_gaze(raw_adj_c, is_roll_or_down=(ur_c | (raw_adj_c[:, 0] < 0.50) | (raw_adj_c[:, 6] < 0.65)))
+                ac_c = t_actor.mean_only(t_norm(_teacher_obs(obs164_c, terr_c, t_obs_dim))).clamp(-1.0, 1.0)
                 if roll_t_actor is not None and bool(ur_c.any()):
-                    ac_c[ur_c] = roll_t_actor.mean_only(roll_t_norm(obs164_c[ur_c])).clamp(-1.0, 1.0)
+                    obs_rc = _teacher_obs(obs164_c[ur_c], (terr_c[ur_c] if terr_c is not None else None), roll_t_obs_dim)
+                    ac_c[ur_c] = roll_t_actor.mean_only(roll_t_norm(obs_rc)).clamp(-1.0, 1.0)
                 if gt_t_actor is not None:
                     is_cr_c = cmd4_q_cur[:, 3] <= -0.12
                     low_c = torch.where(is_cr_c, (raw_adj_c[:, 0] < 0.50) | (raw_adj_c[:, 6] < 0.62), (raw_adj_c[:, 0] < 0.68) | (raw_adj_c[:, 6] < 0.78))
@@ -1124,11 +1281,16 @@ def _train_dac_main(a):
                     if bool(ug_c.any()):
                         og_c = obs164_c[ug_c].clone()
                         og_c[:, 148] = 0.65; og_c[:, 149:151] = 0.0; og_c[:, 163] = 0.0
-                        ac_c[ug_c] = gt_t_actor.mean_only(gt_t_norm(og_c)).clamp(-1.0, 1.0)
+                        obs_gc = _teacher_obs(og_c, (terr_c[ug_c] if terr_c is not None else None), gt_t_obs_dim)
+                        ac_c[ug_c] = gt_t_actor.mean_only(gt_t_norm(obs_gc)).clamp(-1.0, 1.0)
                 a_filt_t.copy_((1.0 - t_alpha) * a_filt_t + t_alpha * ac_c)
                 qd_c = actions_to_qdes(a_filt_t, q_def_t, pos_span_t, neg_span_t, jnt_lo_t, jnt_hi_t)
                 jm_c = extract_warp_moment(wd, wp, nu=struct.nu, nv=struct.nv)
                 t700_c = mapper.pd_targets_to_actions(qpos_live, qvel_live, actlen_live, actvel_live, jm_c, qd_c).clamp(-1.0, 1.0)
+                if roll_mapper is not None and bool(ur_c.any()):
+                    t700_c[ur_c] = roll_mapper.pd_targets_to_actions(qpos_live[ur_c], qvel_live[ur_c], actlen_live[ur_c], actvel_live[ur_c], jm_c[ur_c], qd_c[ur_c]).clamp(-1.0, 1.0)
+                if gt_mapper is not None and gt_t_actor is not None and bool(ug_c.any()):
+                    t700_c[ug_c] = gt_mapper.pd_targets_to_actions(qpos_live[ug_c], qvel_live[ug_c], actlen_live[ug_c], actvel_live[ug_c], jm_c[ug_c], qd_c[ug_c]).clamp(-1.0, 1.0)
                 raw_cur, _, term_c, trunc_c = backend.step(t700_c)
                 support_tr.update(xpos_live[:, pel_bid, 2], _foot_z4(), floor_z=floor_z)
                 done_c = torch.nonzero(term_c | trunc_c, as_tuple=False).flatten()
@@ -1287,13 +1449,13 @@ def _train_dac_main(a):
                         raw2314, qpos_live, qvel_live, indep_q_t, indep_d_t,
                         q_def_t, half_rng_t, fc4, a_filt_t, cmd4_q_cur,
                     )
-                    a_cmd = t_actor.mean_only(t_norm(obs164)).clamp(-1.0, 1.0)
+                    use_roll_t = (cmd4_q_cur[:, 3] < -0.20) if roll_t_actor is not None else torch.zeros((n,), device=dev, dtype=torch.bool)
+                    terr_cur = _sample_terrain_gaze(raw_adj, is_roll_or_down=(use_roll_t | in_getup_mode | (raw_adj[:, 0] < 0.50) | (raw_adj[:, 6] < 0.65)))
+                    a_cmd = t_actor.mean_only(t_norm(_teacher_obs(obs164, terr_cur, t_obs_dim))).clamp(-1.0, 1.0)
                     if roll_t_actor is not None:
-                        use_roll_t = cmd4_q_cur[:, 3] < -0.20
                         if bool(use_roll_t.any()):
-                            a_cmd[use_roll_t] = roll_t_actor.mean_only(roll_t_norm(obs164[use_roll_t])).clamp(-1.0, 1.0)
-                    else:
-                        use_roll_t = torch.zeros((n,), device=dev, dtype=torch.bool)
+                            obs_rt = _teacher_obs(obs164[use_roll_t], (terr_cur[use_roll_t] if terr_cur is not None else None), roll_t_obs_dim)
+                            a_cmd[use_roll_t] = roll_t_actor.mean_only(roll_t_norm(obs_rt)).clamp(-1.0, 1.0)
                     if gt_t_actor is not None:
                         pz_e = raw_adj[:, 0]
                         up_e = raw_adj[:, 6]
@@ -1311,18 +1473,25 @@ def _train_dac_main(a):
                             obs164_gt[:, 148] = 0.65
                             obs164_gt[:, 149:151] = 0.0
                             obs164_gt[:, 163] = 0.0
-                            a_cmd[use_gt_t] = gt_t_actor.mean_only(gt_t_norm(obs164_gt)).clamp(-1.0, 1.0)
+                            obs_gt = _teacher_obs(obs164_gt, (terr_cur[use_gt_t] if terr_cur is not None else None), gt_t_obs_dim)
+                            a_cmd[use_gt_t] = gt_t_actor.mean_only(gt_t_norm(obs_gt)).clamp(-1.0, 1.0)
                     else:
                         use_gt_t = torch.zeros((n,), device=dev, dtype=torch.bool)
                     a_filt_t.copy_((1.0 - t_alpha) * a_filt_t + t_alpha * a_cmd)
                     qd = actions_to_qdes(a_filt_t, q_def_t, pos_span_t, neg_span_t, jnt_lo_t, jnt_hi_t)
                     targ_700 = mapper.pd_targets_to_actions(qpos_live, qvel_live, actlen_live, actvel_live, jm, qd).clamp(-1.0, 1.0)
+                    if roll_mapper is not None and bool(use_roll_t.any()):
+                        targ_700[use_roll_t] = roll_mapper.pd_targets_to_actions(qpos_live[use_roll_t], qvel_live[use_roll_t], actlen_live[use_roll_t], actvel_live[use_roll_t], jm[use_roll_t], qd[use_roll_t]).clamp(-1.0, 1.0)
+                    if gt_mapper is not None and bool(use_gt_t.any()):
+                        targ_700[use_gt_t] = gt_mapper.pd_targets_to_actions(qpos_live[use_gt_t], qvel_live[use_gt_t], actlen_live[use_gt_t], actvel_live[use_gt_t], jm[use_gt_t], qd[use_gt_t]).clamp(-1.0, 1.0)
 
                     x_n = policy.normalize(raw_adj)
                     d_f, nxt_mem = causal_delta_step(x_n, mem_state)
                     mem_state.copy_(nxt_mem)
                     pre_s, _, _ = policy.forward_pre_tanh(
-                        raw_adj, u_binary=u_bin_cur, optogenetic_clamp=True, x_norm=x_n, d_feat=d_f,
+                        raw_adj, u_binary=u_bin_cur,
+                        terrain_obs=(terr_cur if policy.terrain_dim > 0 else None),
+                        optogenetic_clamp=True, x_norm=x_n, d_feat=d_f,
                     )
                     s_700 = torch.tanh(pre_s).clamp(-1.0, 1.0)
 
@@ -1336,12 +1505,18 @@ def _train_dac_main(a):
                 else:
                     ok_add = ((roll_seq_tick >= 45) & roll_grace_buf & (raw_adj[:, 0] > 0.06)) | ((raw_adj[:, 6] > 0.72) & (raw_adj[:, 0] > 0.58) & (down_ticks_buf == 0))
                 if bool(ok_add.any()):
-                    ring.add_batch(x_n[ok_add], d_f[ok_add], u_bin_cur[ok_add], targ_700[ok_add])
+                    ring.add_batch(
+                        x_n[ok_add], d_f[ok_add], u_bin_cur[ok_add], targ_700[ok_add],
+                        terr=(terr_cur[ok_add] if (policy.terrain_dim > 0 and terr_cur is not None) else None),
+                    )
                     if roll_t_actor is not None:
                         add_rl = ok_add & use_roll_t & use_t_1d & (roll_seq_tick < 115)
                         if bool(add_rl.any()):
                             for _ in range(2):
-                                ring.add_batch(x_n[add_rl], d_f[add_rl], u_bin_cur[add_rl], targ_700[add_rl])
+                                ring.add_batch(
+                                    x_n[add_rl], d_f[add_rl], u_bin_cur[add_rl], targ_700[add_rl],
+                                    terr=(terr_cur[add_rl] if (policy.terrain_dim > 0 and terr_cur is not None) else None),
+                                )
                 use_t = use_t_1d.unsqueeze(-1)
                 exec_700 = torch.where(use_t, targ_700, s_700).clamp(-1.0, 1.0)
                 obs_nx, _, term, trunc = backend.step(exec_700)
@@ -1373,9 +1548,9 @@ def _train_dac_main(a):
                     return e_act + 0.5 * e_exc + 0.05 * e_pre, e_act
 
                 for _ in range(a.dagger_updates):
-                    xb, db, ub, yb = ring.sample(a.dagger_batch)
+                    xb, db, ub, yb, tb = ring.sample(a.dagger_batch)
                     pre_700, _, _ = policy.forward_pre_tanh(
-                        xb, u_binary=ub, optogenetic_clamp=True, x_norm=xb, d_feat=db,
+                        xb, u_binary=ub, terrain_obs=tb, optogenetic_clamp=True, x_norm=xb, d_feat=db,
                     )
                     pred_700 = torch.tanh(pre_700)
                     loss_orig, err_act = _bc_loss(pre_700, pred_700, yb)
@@ -1384,8 +1559,9 @@ def _train_dac_main(a):
                         db_m = db[:, d_p_t] * d_s_t
                         ub_m = mirror_u_binary(ub, u_lut_lat, u_lut_turn)
                         yb_m = yb[:, act700_p_t]
+                        tb_m = (tb[:, terr_p_t] * terr_s_t) if (tb is not None and terr_p_t is not None) else tb
                         pre_700_m, _, _ = policy.forward_pre_tanh(
-                            xb_m, u_binary=ub_m, optogenetic_clamp=True, x_norm=xb_m, d_feat=db_m,
+                            xb_m, u_binary=ub_m, terrain_obs=tb_m, optogenetic_clamp=True, x_norm=xb_m, d_feat=db_m,
                         )
                         pred_700_m = torch.tanh(pre_700_m)
                         loss_mir, _ = _bc_loss(pre_700_m, pred_700_m, yb_m)
@@ -1472,6 +1648,7 @@ def parse_args():
     p.add_argument('--decoder-hidden', type=int, default=384)
     p.add_argument('--decoder-layers', type=int, default=1)
     p.add_argument('--prop-hidden', type=int, default=0)
+    p.add_argument('--terrain-dim', type=int, default=0)
     p.add_argument('--norm-mode', choices=('clamp', 'soft_tail'), default='clamp')
     p.add_argument('--recalibrate-obs-norm', action='store_true')
     # Off by default: L/R mirrored templates + commands already balance MuJoCo physics cleanly, whereas

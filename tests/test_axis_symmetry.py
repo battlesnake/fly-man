@@ -360,6 +360,21 @@ class TestAxisSymmetry(unittest.TestCase):
                 self.assertAlmostEqual(vm, -v0, delta=0.05)
                 self.assertAlmostEqual(vmm, v0, delta=0.05)
 
+    def test_obs192_terrain_gaze_mirror_involution(self):
+        m192 = build_obs164_act37_mirror_maps(self.struct, extra_obs_dim=28)
+        op, osgn = m192['obs_perm'], m192['obs_sign']
+        self.assertEqual(len(op), 192)
+        self.assertEqual(np.max(np.abs(op[op] - np.arange(192))), 0)
+        self.assertEqual(np.max(np.abs(osgn[op] * osgn - 1.0)), 0.0)
+        # Verify 6x4 look-down heightmap swaps columns [0,1,2,3] <-> [3,2,1,0] per row
+        for row_i in range(6):
+            b = 164 + 4 * row_i
+            self.assertEqual(op[b:b + 4].tolist(), [b + 3, b + 2, b + 1, b])
+            self.assertTrue(np.allclose(osgn[b:b + 4], 1.0))
+        # Verify 4-D gaze cue negates only gaze_yaw at index 164+25
+        self.assertEqual(op[188:192].tolist(), [188, 189, 190, 191])
+        self.assertEqual(osgn[188:192].tolist(), [1.0, -1.0, 1.0, 1.0])
+
 
 if __name__ == '__main__':
     unittest.main()

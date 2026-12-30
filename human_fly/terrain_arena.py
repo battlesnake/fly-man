@@ -35,6 +35,13 @@ BANANA_RADIUS, BANANA_HALF_H = 0.18, 0.006
 MINE_RADIUS, MINE_HALF_H = 0.15, 0.012
 ROLLER_RADIUS, ROLLER_HALF_LEN = 0.055, 0.42
 
+# Stage 11 egocentric look-down local surface heightmap & active hazard gaze constants
+TERRAIN_X_OFFSETS = (0.12, 0.32, 0.55, 0.80, 1.10, 1.45)
+TERRAIN_Y_OFFSETS = (-0.36, -0.12, 0.12, 0.36)
+TERRAIN_SCAN_DIM = len(TERRAIN_X_OFFSETS) * len(TERRAIN_Y_OFFSETS)  # 24
+GAZE_DIM = 4  # [gaze_pitch_cmd, gaze_yaw_cmd, hazard_alert, swatter_alert]
+EXTRA_SENSORY_DIM = TERRAIN_SCAN_DIM + GAZE_DIM  # 28
+
 _ROCK_SIZE_BANK = [
     (0.16 + 0.02 * (i % 4), 0.15 + 0.02 * ((i // 2) % 4), 0.044 + 0.006 * (i % 3))
     for i in range(ROCK_COUNT)
@@ -498,6 +505,103 @@ def local_ground_z(layout_world: dict[str, list[dict[str, Any]]], x: float, y: f
     return z_best
 
 
+def lookdown_fovea_clarity(head_pitch_rad):
+    """Foveated gaze clarity from `T1_head_neck_FE` (`< 0` looks down -> `1.0`, `0` level -> `0.26`)."""
+    if hasattr(head_pitch_rad, 'clamp'):
+        return ((0.10 - head_pitch_rad) / 0.38).clamp(0.25, 1.0)
+    return float(np.clip((0.10 - float(head_pitch_rad)) / 0.38, 0.25, 1.0))
+
+
+def sample_lookdown_heightmap_cpu(
+    layout_world: dict[str, list[dict[str, Any]]],
+    pelvis_xy: np.ndarray | tuple[float, float],
+    c_h: float,
+    s_h: float,
+    support_z: float,
+    head_pitch_rad: float = -0.05,
+    *,
+    floor_z: float = 0.0,
+    live_rollers_xy: list[tuple[float, float, float]] | None = None,
+    live_loose_xy: list[tuple[float, float, float]] | None = None,
+) -> np.ndarray:
+    """Sample 24-D egocentric look-down visible surface elevation `(z_surface - support_z)` ahead of feet."""
+    px, py = float(pelvis_xy[0]), float(pelvis_xy[1])
+    clarity = lookdown_fovea_clarity(head_pitch_rad)
+    out = np.zeros((TERRAIN_SCAN_DIM,), dtype=np.float32)
+    steps = layout_world.get('steps', ())
+    debris = layout_world.get('debris', ())
+    rocks = layout_world.get('rocks', ())
+    rollers = live_rollers_xy if live_rollers_xy is not None else [
+        (float(rl['x']), float(rl['y']), float(floor_z) + 2.0 * float(rl.get('radius', ROLLER_RADIUS)))
+        for rl in layout_world.get('rollers', ())
+    ]
+    loose = live_loose_xy if live_loose_xy is not None else [
+        (float(lr['x']), float(lr['y']), float(lr.get('z', float(floor_z) + 0.06)) + 0.5 * float(lr.get('size_z', 0.08)))
+        for lr in layout_world.get('loose_rocks', ())
+    ]
+    idx = 0
+    for ox in TERRAIN_X_OFFSETS:
+        for oy in TERRAIN_Y_OFFSETS:
+            wx = px + c_h * ox - s_h * oy
+            wy = py + s_h * ox + c_h * oy
+            zb = float(floor_z)
+            for st in steps:
+                yaw = float(st.get('yaw', 0.0))
+                cy, sy = math.cos(yaw), math.sin(yaw)
+                dx, dy = wx - float(st['x']), wy - float(st['y'])
+                if abs(cy * dx + sy * dy) <= 0.5 * float(st.get('size_x', 2.0 * STEP_HALF[0])) + 0.03 and abs(-sy * dx + cy * dy) <= 0.5 * float(st.get('size_y', 2.0 * STEP_HALF[1])) + 0.03:
+                    zb = max(zb, float(st['z_top']))
+            for db in debris:
+                yaw = float(db.get('yaw', 0.0))
+                cy, sy = math.cos(yaw), math.sin(yaw)
+                dx, dy = wx - float(db['x']), wy - float(db['y'])
+                if abs(cy * dx + sy * dy) <= 0.5 * float(db.get('size_x', 2.0 * DEBRIS_HALF[0])) + 0.05 and abs(-sy * dx + cy * dy) <= 0.5 * float(db.get('size_y', 2.0 * DEBRIS_HALF[1])) + 0.04:
+                    zb = max(zb, float(floor_z) + float(db.get('size_z', 2.0 * DEBRIS_HALF[2])))
+            for rk in rocks:
+                yaw = float(rk.get('yaw', 0.0))
+                cy, sy = math.cos(yaw), math.sin(yaw)
+                dx, dy = wx - float(rk['x']), wy - float(rk['y'])
+                if abs(cy * dx + sy * dy) <= 0.5 * float(rk.get('size_x', 0.36)) + 0.04 and abs(-sy * dx + cy * dy) <= 0.5 * float(rk.get('size_y', 0.36)) + 0.04:
+                    zb = max(zb, float(rk['z_top']))
+            for rx, ry, rz in rollers:
+                if abs(wx - rx) <= 0.16 and abs(wy - ry) <= 0.46:
+                    zb = max(zb, float(rz))
+            for lx, ly, lz in loose:
+                if (wx - lx) * (wx - lx) + (wy - ly) * (wy - ly) <= 0.16 * 0.16:
+                    zb = max(zb, float(lz))
+            dz = float(np.clip(zb - float(support_z), -0.35, 0.45))
+            out[idx] = np.float32(dz * clarity)
+            idx += 1
+    return out
+
+
+def compute_hazard_gaze_cue(
+    *,
+    target_dx: float = 4.0,
+    target_dy: float = 0.0,
+    target_z_rel: float = 0.0,
+    hazard_alert: float = 0.0,
+    swatter_alert: float = 0.0,
+    is_roll_or_down: bool = False,
+) -> np.ndarray:
+    """Compute 4-D active gaze target `[gaze_pitch_cmd, gaze_yaw_cmd, hazard_alert, swatter_alert]`.
+
+    `T1_head_neck_FE < 0` pitches the head DOWN toward the ground/feet/obstacles;
+    `T1_head_neck_AR > 0` rotates the head LEFT (`+Y`).
+    """
+    if is_roll_or_down:
+        return np.array([-0.40, 0.0, float(hazard_alert), float(swatter_alert)], dtype=np.float32)
+    dist_x = max(0.45, float(target_dx))
+    yaw = float(np.clip(math.atan2(float(target_dy), dist_x), -0.28, 0.28))
+    if swatter_alert > 0.5:
+        pitch = float(np.clip(math.atan2(float(target_z_rel), dist_x), -0.35, 0.30))
+    elif hazard_alert > 0.5:
+        pitch = float(np.clip(math.atan2(float(target_z_rel), dist_x), -0.44, 0.28))
+    else:
+        pitch = -0.05
+    return np.array([pitch, yaw, float(np.clip(hazard_alert, 0.0, 1.0)), float(np.clip(swatter_alert, 0.0, 1.0))], dtype=np.float32)
+
+
 class LandmineController:
     """Checks foot contacts with placed landmines and emits a real MuJoCo upward+lateral blast impulse."""
 
@@ -553,7 +657,8 @@ class ArenaWarpCurriculum:
         self.nworld = int(nworld)
         self.has_free_arena = int(model.nq) >= (86 + 7 * (ROLLER_COUNT + LOOSE_COUNT))
         self.world_kind = torch.zeros((nworld,), device=device, dtype=torch.int64)
-        self.hazard_xy = torch.zeros((nworld, 6, 2), device=device, dtype=torch.float32)
+        self.hazard_xy = torch.zeros((nworld, 8, 2), device=device, dtype=torch.float32)
+        self.hazard_z = torch.zeros((nworld, 8), device=device, dtype=torch.float32)
         self.hazard_count = torch.zeros((nworld,), device=device, dtype=torch.int64)
         self.rough_span = torch.zeros((nworld, 4), device=device, dtype=torch.float32)  # origin_x, origin_y, c_h, s_h
 
@@ -563,7 +668,7 @@ class ArenaWarpCurriculum:
                 for i in range(count)
             ]
 
-        self.step_mids = _mids('arena_step', 6)
+        self.step_mids = _mids('arena_step', 7)
         self.debris_mids = _mids('arena_debris', 3)
         self.rock_mids = _mids('arena_rock', min(16, ROCK_COUNT))
         self.bar_up_mid = _mids('arena_bar_up', 1)[0]
@@ -571,6 +676,17 @@ class ArenaWarpCurriculum:
         self.pillar_mids = _mids('arena_pillar', 4)
         ban_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, 'arena_banana_0')
         self.banana_mid = int(model.body_mocapid[ban_bid]) if ban_bid >= 0 else -1
+        gx, gy = torch.meshgrid(
+            torch.tensor(TERRAIN_X_OFFSETS, device=device, dtype=torch.float32),
+            torch.tensor(TERRAIN_Y_OFFSETS, device=device, dtype=torch.float32),
+            indexing='ij',
+        )
+        self.grid_ox = gx.reshape(1, TERRAIN_SCAN_DIM)
+        self.grid_oy = gy.reshape(1, TERRAIN_SCAN_DIM)
+        self.rock_half_x = torch.tensor([_ROCK_SIZE_BANK[i % ROCK_COUNT][0] + 0.04 for i in range(len(self.rock_mids))], device=device, dtype=torch.float32)
+        self.rock_half_y = torch.tensor([_ROCK_SIZE_BANK[i % ROCK_COUNT][1] + 0.04 for i in range(len(self.rock_mids))], device=device, dtype=torch.float32)
+        self.rock_half_z = torch.tensor([_ROCK_SIZE_BANK[i % ROCK_COUNT][2] for i in range(len(self.rock_mids))], device=device, dtype=torch.float32)
+        self.loose_half_z = torch.tensor([_LOOSE_SIZE_BANK[i % LOOSE_COUNT][2] for i in range(LOOSE_COUNT)], device=device, dtype=torch.float32)
 
     def configure_worlds(self, wp, mjw, wm, wd, idx, kinds, rng: np.random.Generator) -> None:
         """Assign per-world Stage 10 obstacles (`1=steeper steps, 2=curbs, 3=rough rocks, 4=loose rocks`)."""
@@ -590,6 +706,7 @@ class ArenaWarpCurriculum:
         mquat[idx, :, 0] = 1.0
         mquat[idx, :, 1:] = 0.0
         self.hazard_xy[idx] = 0.0
+        self.hazard_z[idx] = 0.0
         self.hazard_count[idx] = 0
         self.rough_span[idx] = 0.0
 
@@ -657,6 +774,7 @@ class ArenaWarpCurriculum:
                     mquat[w_st, mid, 3] = qz_s
                     self.hazard_xy[w_st, k_s, 0] = wx
                     self.hazard_xy[w_st, k_s, 1] = wy
+                    self.hazard_z[w_st, k_s] = z_top
                 self.hazard_count[w_st] = 7
 
             # Mode 2: Corridor curbs + banana slick + dynamic roller
@@ -682,6 +800,7 @@ class ArenaWarpCurriculum:
                     mquat[w_db, mid, 3] = qz_d
                     self.hazard_xy[w_db, k_d, 0] = wx
                     self.hazard_xy[w_db, k_d, 1] = wy
+                    self.hazard_z[w_db, k_d] = 2.0 * DEBRIS_HALF[2]
                 self.hazard_count[w_db] = 2
                 if self.banana_mid >= 0:
                     dban = d1 + 0.85
@@ -868,6 +987,124 @@ class ArenaWarpCurriculum:
         dy = qpos_live[:, 1].float() - self.rough_span[:, 1]
         prog = self.rough_span[:, 2] * dx + self.rough_span[:, 3] * dy
         return active & (prog >= 0.80) & (prog <= 8.80)
+
+    def sample_lookdown_heightmap_gpu(self, wp, wd, qpos_live, support_z, head_pitch_rad):
+        """Vectorized GPU 24-D foveated look-down heightmap `(nworld, 24)` matching `sample_lookdown_heightmap_cpu`."""
+        import torch
+
+        n = qpos_live.shape[0]
+        out = torch.zeros((n, TERRAIN_SCAN_DIM), device=self.device, dtype=torch.float32)
+        active = self.world_kind > 0
+        if not bool(active.any()):
+            return out
+        mpos = wp.to_torch(wd.mocap_pos)
+        mquat = wp.to_torch(wd.mocap_quat)
+        if mpos.ndim < 3 or mpos.shape[1] == 0:
+            return out
+
+        px = qpos_live[:, 0:1].float()
+        py = qpos_live[:, 1:2].float()
+        qw = qpos_live[:, 3:4].float()
+        qx = qpos_live[:, 4:5].float()
+        qy = qpos_live[:, 5:6].float()
+        qz = qpos_live[:, 6:7].float()
+        c_h = 1.0 - 2.0 * (qy * qy + qz * qz)
+        s_h = 2.0 * (qx * qy + qw * qz)
+        nrm = torch.hypot(c_h, s_h).clamp_min(1e-6)
+        c_h = c_h / nrm
+        s_h = s_h / nrm
+
+        wx = px + c_h * self.grid_ox - s_h * self.grid_oy  # (N, 24)
+        wy = py + s_h * self.grid_ox + c_h * self.grid_oy  # (N, 24)
+        z_best = torch.full((n, TERRAIN_SCAN_DIM), self.floor_z, device=self.device, dtype=torch.float32)
+
+        def _accum_boxes(mids: list[int], hx_t, hy_t, hz_t) -> None:
+            valid_mids = [m for m in mids if m >= 0]
+            if not valid_mids:
+                return
+            pos = mpos[:, valid_mids, :].float()
+            quat = mquat[:, valid_mids, :].float()
+            present = pos[:, :, 2] > (self.floor_z - 5.0)
+            if not bool(present.any()):
+                return
+            q0, qx_b, qy_b, qz_b = quat[:, :, 0], quat[:, :, 1], quat[:, :, 2], quat[:, :, 3]
+            cy_b = 1.0 - 2.0 * (qy_b * qy_b + qz_b * qz_b)
+            sy_b = 2.0 * (qx_b * qy_b + q0 * qz_b)
+            bn = torch.hypot(cy_b, sy_b).clamp_min(1e-6)
+            cy_b = (cy_b / bn).unsqueeze(2)
+            sy_b = (sy_b / bn).unsqueeze(2)
+            dx = wx.unsqueeze(1) - pos[:, :, 0:1]
+            dy = wy.unsqueeze(1) - pos[:, :, 1:2]
+            lx = cy_b * dx + sy_b * dy
+            ly = -sy_b * dx + cy_b * dy
+            inside = present.unsqueeze(2) & (lx.abs() <= hx_t.view(1, -1, 1)) & (ly.abs() <= hy_t.view(1, -1, 1))
+            z_top = (pos[:, :, 2] + hz_t.view(1, -1)).unsqueeze(2)
+            cand = torch.where(inside, z_top, torch.full_like(z_top, self.floor_z - 10.0)).max(dim=1).values
+            z_best.copy_(torch.maximum(z_best, cand))
+
+        _accum_boxes(
+            self.step_mids,
+            torch.full((len(self.step_mids),), STEP_HALF[0] + 0.03, device=self.device),
+            torch.full((len(self.step_mids),), STEP_HALF[1] + 0.03, device=self.device),
+            torch.full((len(self.step_mids),), STEP_HALF[2], device=self.device),
+        )
+        _accum_boxes(
+            self.debris_mids,
+            torch.full((len(self.debris_mids),), DEBRIS_HALF[0] + 0.05, device=self.device),
+            torch.full((len(self.debris_mids),), DEBRIS_HALF[1] + 0.04, device=self.device),
+            torch.full((len(self.debris_mids),), DEBRIS_HALF[2], device=self.device),
+        )
+        _accum_boxes(self.rock_mids, self.rock_half_x, self.rock_half_y, self.rock_half_z)
+
+        if self.has_free_arena:
+            for i in range(ROLLER_COUNT):
+                qa = 86 + 7 * i
+                rx = qpos_live[:, qa:qa + 1].float()
+                ry = qpos_live[:, qa + 1:qa + 2].float()
+                rz = qpos_live[:, qa + 2:qa + 3].float() + ROLLER_RADIUS
+                near = ((wx - rx).abs() <= 0.16) & ((wy - ry).abs() <= 0.46) & (rx.abs() < 50.0)
+                z_best = torch.where(near, torch.maximum(z_best, rz.expand_as(z_best)), z_best)
+            for i in range(LOOSE_COUNT):
+                qa = 86 + 7 * (ROLLER_COUNT + i)
+                lx = qpos_live[:, qa:qa + 1].float()
+                ly = qpos_live[:, qa + 1:qa + 2].float()
+                lz = qpos_live[:, qa + 2:qa + 3].float() + self.loose_half_z[i]
+                near = ((wx - lx).square() + (wy - ly).square() <= 0.16 * 0.16) & (lx.abs() < 50.0)
+                z_best = torch.where(near, torch.maximum(z_best, lz.expand_as(z_best)), z_best)
+
+        clarity = lookdown_fovea_clarity(head_pitch_rad).unsqueeze(-1)
+        dz = (z_best - support_z.unsqueeze(-1)).clamp(-0.35, 0.45) * clarity
+        return torch.where(active.unsqueeze(-1), dz, out)
+
+    def sample_gaze_cue_gpu(self, qpos_live, support_z, terrain_24, *, is_roll_or_down=None, swatter_xy_alert=None):
+        """Compute `(nworld, 4)` active hazard gaze cue on GPU matching `compute_hazard_gaze_cue`."""
+        import torch
+
+        n = qpos_live.shape[0]
+        gaze = torch.zeros((n, GAZE_DIM), device=self.device, dtype=torch.float32)
+        gaze[:, 0] = -0.05
+        haz_max = terrain_24.abs().max(dim=-1).values
+        active_terr = (self.world_kind > 0) & ((haz_max > 0.015) | self.active_rough_mask(qpos_live) | self.active_step_mask(qpos_live))
+        score_grid = terrain_24.abs() / (0.35 + self.grid_ox)
+        best_idx = score_grid.argmax(dim=-1)
+        bx = self.grid_ox[0, best_idx].clamp_min(0.45)
+        by = self.grid_oy[0, best_idx]
+        haz_pitch = torch.atan2(torch.full_like(bx, -0.50), bx).clamp(-0.42, -0.18)
+        haz_yaw = torch.atan2(by, bx).clamp(-0.28, 0.28)
+        gaze[:, 0] = torch.where(active_terr, haz_pitch, gaze[:, 0])
+        gaze[:, 1] = torch.where(active_terr, haz_yaw, gaze[:, 1])
+        gaze[:, 2] = active_terr.float()
+        if swatter_xy_alert is not None:
+            sw_on = swatter_xy_alert[:, 0] > 0.5
+            sw_dx = swatter_xy_alert[:, 1].clamp_min(0.45)
+            sw_dy = swatter_xy_alert[:, 2]
+            gaze[:, 0] = torch.where(sw_on, torch.full_like(sw_dx, -0.05), gaze[:, 0])
+            gaze[:, 1] = torch.where(sw_on, torch.atan2(sw_dy, sw_dx).clamp(-0.28, 0.28), gaze[:, 1])
+            gaze[:, 3] = sw_on.float()
+        if is_roll_or_down is not None:
+            gaze[:, 0] = torch.where(is_roll_or_down, torch.full_like(gaze[:, 0], -0.40), gaze[:, 0])
+            gaze[:, 1] = torch.where(is_roll_or_down, torch.zeros_like(gaze[:, 1]), gaze[:, 1])
+        return gaze
 
 
 class StanceSupportTracker:

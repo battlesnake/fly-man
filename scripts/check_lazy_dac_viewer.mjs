@@ -127,10 +127,12 @@ try {
       canvases: document.querySelectorAll('canvas').length,
       loadingHidden: getComputedStyle(document.querySelector('#loading')).display === 'none' || document.querySelector('#loading').hidden,
       title: document.querySelector('#run-title')?.textContent || '',
+      hasNavUi: Boolean(document.querySelector('#prev-run') && document.querySelector('#next-run') && document.querySelector('#open-run-grid') && document.querySelector('#run-grid-modal')),
       state: window.__viewer.state(),
     }))()`);
     assert(check.canvases >= 3, `Expected >=3 canvases, got ${check.canvases}`);
     assert.equal(check.loadingHidden, true, `#loading still visible on ${epQuery}`);
+    assert.equal(check.hasNavUi, true, `Missing Prev/Next/Grid navigation controls on ${epQuery}`);
     assert(check.state.geometryCount > 0, 'Missing geometry in WebGL scene');
   }
 

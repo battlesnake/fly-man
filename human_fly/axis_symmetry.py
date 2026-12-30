@@ -116,8 +116,8 @@ def mirror_qpos_qvel(
     return qm.astype(qpos.dtype), vm.astype(qvel.dtype)
 
 
-def build_obs164_act37_mirror_maps(struct) -> dict[str, np.ndarray]:
-    """Build exact involution maps `(perm, sign)` for 164-D `axis_loco` obs and 37-D actions."""
+def build_obs164_act37_mirror_maps(struct, extra_obs_dim: int = 0) -> dict[str, np.ndarray]:
+    """Build exact involution maps `(perm, sign)` for `164 + extra_obs_dim` `axis_loco` obs and 37-D actions."""
     n_indep = int(struct.n_indep)
     if n_indep != 37:
         raise ValueError(f'Expected 37 independent DOFs, got {n_indep}')
@@ -131,8 +131,9 @@ def build_obs164_act37_mirror_maps(struct) -> dict[str, np.ndarray]:
         elif nm.endswith('_LB') or nm.endswith('_AR'):
             act_sign[i] = -1.0
 
-    obs_perm = np.arange(164, dtype=np.int64)
-    obs_sign = np.ones(164, dtype=np.float32)
+    obs_dim = 164 + int(extra_obs_dim)
+    obs_perm = np.arange(obs_dim, dtype=np.int64)
+    obs_sign = np.ones(obs_dim, dtype=np.float32)
     obs_sign[2] = -1.0   # orient c_r11
     obs_sign[6] = -1.0   # v_lat
     obs_sign[8] = -1.0   # w_roll
@@ -158,6 +159,14 @@ def build_obs164_act37_mirror_maps(struct) -> dict[str, np.ndarray]:
     obs_sign[150] = -1.0  # yaw_rate_cmd
     obs_sign[152] = -1.0  # yaw_cue s
     obs_sign[154] = -1.0  # f_body lat
+    if int(extra_obs_dim) >= 24:
+        # Mirror 6x4 terrain heightmap columns [0,1,2,3] -> [3,2,1,0] per longitudinal row
+        for row in range(6):
+            base = 164 + 4 * row
+            obs_perm[base:base + 4] = [base + 3, base + 2, base + 1, base]
+    if int(extra_obs_dim) >= 28:
+        # gaze_cue = [gaze_pitch, gaze_yaw, hazard_alert, swatter_alert]: negate gaze_yaw
+        obs_sign[164 + 25] = -1.0
     obs_sign[157] = -1.0  # i_body lat
     obs_perm[160], obs_perm[161] = 161, 160  # boh humerus_l <-> humerus_r
 

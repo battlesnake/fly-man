@@ -2193,22 +2193,34 @@ def _train_main(a):
                 else:
                     p_ar = float(a.arena_prob)
                     r_ar = rng.random(len(idx))
-                    kinds_np = np.where(
-                        r_ar < 0.25 * p_ar, 1,
-                        np.where(r_ar < 0.50 * p_ar, 2, np.where(r_ar < 0.75 * p_ar, 3, np.where(r_ar < p_ar, 4, 0))),
-                    )
+                    if a.step_over_specialist:
+                        # Stage 12 step-over specialist: 45% stairs, 30% unavoidable curbs/rollers, 15% curved hills, 10% flat
+                        kinds_np = np.where(
+                            r_ar < 0.45 * p_ar, 1,
+                            np.where(r_ar < 0.75 * p_ar, 2, np.where(r_ar < 0.90 * p_ar, 5, 0)),
+                        )
+                    else:
+                        kinds_np = np.where(
+                            r_ar < 0.28 * p_ar, 1,
+                            np.where(r_ar < 0.50 * p_ar, 2, np.where(r_ar < 0.68 * p_ar, 3, np.where(r_ar < 0.82 * p_ar, 4, np.where(r_ar < p_ar, 5, 0)))),
+                        )
                     kinds = torch.from_numpy(kinds_np.astype(np.int64)).to(dev)
                     ar_mask = kinds > 0
                     if bool(ar_mask.any()) and not resample_cmd:
                         ar_idx = idx[ar_mask]
                         ar_k = kinds[ar_mask]
-                        is_rgh = (ar_k == 3) | (ar_k == 4)
+                        is_rgh = (ar_k == 3) | (ar_k == 4) | (ar_k == 5)
+                        is_stp = (ar_k == 1) | (ar_k == 2)
                         vf_ar = torch.where(
                             is_rgh,
-                            torch.from_numpy(rng.uniform(0.64, 0.76, size=len(ar_idx)).astype(np.float32)).to(dev),
-                            torch.from_numpy(rng.uniform(0.72, 0.92, size=len(ar_idx)).astype(np.float32)).to(dev),
+                            torch.from_numpy(rng.uniform(0.64, 0.80, size=len(ar_idx)).astype(np.float32)).to(dev),
+                            torch.from_numpy(rng.uniform(0.62, 0.88, size=len(ar_idx)).astype(np.float32)).to(dev),
                         )
-                        hc_ar = torch.where(is_rgh, torch.full_like(vf_ar, -0.095), torch.zeros_like(vf_ar))
+                        hc_ar = torch.where(
+                            is_rgh,
+                            torch.full_like(vf_ar, -0.095),
+                            torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
+                        )
                         cmd4_tgt[ar_idx] = torch.stack((vf_ar, torch.zeros_like(vf_ar), torch.zeros_like(vf_ar), hc_ar), dim=-1)
                         cmd4_cur[ar_idx] = cmd4_tgt[ar_idx]
                 arena_curr.configure_worlds(wp, mjw, wm, wd, idx, kinds, rng)
@@ -2219,13 +2231,18 @@ def _train_main(a):
                 if bool(ar_mask.any()):
                     n_ar = int(ar_mask.sum())
                     ar_k = arena_curr.world_kind[idx[ar_mask]]
-                    is_rgh = (ar_k == 3) | (ar_k == 4)
+                    is_rgh = (ar_k == 3) | (ar_k == 4) | (ar_k == 5)
+                    is_stp = (ar_k == 1) | (ar_k == 2)
                     vf_ar = torch.where(
                         is_rgh,
-                        torch.from_numpy(rng.uniform(0.64, 0.76, size=n_ar).astype(np.float32)).to(dev),
-                        torch.from_numpy(rng.uniform(0.72, 0.92, size=n_ar).astype(np.float32)).to(dev),
+                        torch.from_numpy(rng.uniform(0.64, 0.80, size=n_ar).astype(np.float32)).to(dev),
+                        torch.from_numpy(rng.uniform(0.62, 0.88, size=n_ar).astype(np.float32)).to(dev),
                     )
-                    hc_ar = torch.where(is_rgh, torch.full_like(vf_ar, -0.095), torch.zeros_like(vf_ar))
+                    hc_ar = torch.where(
+                        is_rgh,
+                        torch.full_like(vf_ar, -0.095),
+                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
+                    )
                     new_c[ar_mask] = torch.stack((vf_ar, torch.zeros_like(vf_ar), torch.zeros_like(vf_ar), hc_ar), dim=-1)
             _init_cmd_rows(idx, new_c, snap_all=True)
             cmd_switch_ticks[idx] = torch.from_numpy(rng.integers(140, 240, size=len(idx))).to(dev)
@@ -4356,26 +4373,33 @@ def _train_main(a):
                         + 1.00 * torch.exp(-((q_ar_cur - g4_nxt[:, 1]) / 0.12).square())
                         - 2.0 * (q_fe_cur - g4_nxt[:, 0]).abs().clamp_max(0.5)
                     )
-                # Stage 11: Look-down terrain clearance reward (clear risers/rocks/curbs detected in front 2 rows of heightmap)
+                # Stage 11/12: Look-down terrain clearance & riser-bump foot-retraction recovery reward
                 r_terrain_clear = torch.zeros_like(r_amp)
                 if t24_nxt is not None:
-                    h_ahead_max = t24_nxt[:, :12].max(dim=-1).values.clamp(0.0, 0.25)
-                    has_bump = (h_ahead_max > 0.035) & (~roll_phase_m) & (cmd4_cur[:, 0] > 0.20)
-                    tgt_clr = (h_ahead_max + 0.09).clamp(0.14, 0.30)
-                    r_terrain_clear = has_bump.float() * swing_air * (
-                        6.0 * (max_toe_z / tgt_clr).clamp(0.0, 1.15)
-                        - 12.0 * (tgt_clr - max_toe_z).clamp_min(0.0)
+                    h_ahead_max = t24_nxt[:, :12].max(dim=-1).values.clamp(0.0, 0.28)
+                    has_bump = (h_ahead_max > 0.030) & (~roll_phase_m) & (cmd4_cur[:, 0] > 0.20)
+                    tgt_clr = (h_ahead_max + 0.12).clamp(0.16, 0.34)
+                    # Riser-bump recovery: if forward speed stalls against a riser, stay upright & lift swing foot cleanly over
+                    riser_stall = has_bump & (v_fwd < 0.36)
+                    r_riser_rec = riser_stall.float() * (
+                        8.0 * (up_r - 0.86).clamp(0.0, 0.14) / 0.14
+                        + 10.0 * swing_air * (max_toe_z / tgt_clr).clamp(0.0, 1.15)
+                        - 8.0 * (r20_live + 0.06).clamp_min(0.0)
                     )
+                    r_terrain_clear = has_bump.float() * swing_air * (
+                        8.0 * (max_toe_z / tgt_clr).clamp(0.0, 1.15)
+                        - 14.0 * (tgt_clr - max_toe_z).clamp_min(0.0)
+                    ) + r_riser_rec
                 r_step_over = step_over_m.float() * (
-                    16.00 * (max_toe_z / 0.25).clamp(0.0, 1.10)
-                    + 14.00 * torch.exp(-((max_toe_z - 0.25) / 0.065).square()) * swing_air
-                    - 8.00 * (max_toe_z - 0.36).clamp_min(0.0)
-                    + 18.00 * ticks_ok * (lift_pk_min / 0.24).clamp(0.0, 1.10)
-                    - 16.00 * ticks_ok * (lift_pk_asym - 0.04).clamp_min(0.0)
-                    + 6.00 * ((k_max_s - 0.45) / 1.10).clamp(0.0, 1.0)
-                    + 5.00 * ((h_max_s - 0.35) / 0.90).clamp(0.0, 1.0)
+                    18.00 * (max_toe_z / 0.30).clamp(0.0, 1.12)
+                    + 16.00 * torch.exp(-((max_toe_z - 0.30) / 0.070).square()) * swing_air
+                    - 8.00 * (max_toe_z - 0.42).clamp_min(0.0)
+                    + 20.00 * ticks_ok * (lift_pk_min / 0.28).clamp(0.0, 1.12)
+                    - 16.00 * ticks_ok * (lift_pk_asym - 0.045).clamp_min(0.0)
+                    + 6.00 * ((k_max_s - 0.50) / 1.15).clamp(0.0, 1.0)
+                    + 5.00 * ((h_max_s - 0.40) / 0.95).clamp(0.0, 1.0)
                     - 6.00 * (v_fwd - (cmd4_cur[:, 0] + 0.35)).clamp_min(0.0)
-                    - 4.00 * (0.35 - v_fwd).clamp_min(0.0)
+                    - 3.00 * (0.30 - v_fwd).clamp_min(0.0)
                 )
                 brake_m = (~crouch_m) & (~roll_phase_m) & (cmd4_cur[:, 0] <= 0.15) & (cmd4_cur[:, 0] >= -0.45)
                 rising_m = (~crouch_m) & (~roll_phase_m) & (cmd4_cur[:, 3].abs() < 0.05) & (pz < 0.85) & (pz > 0.62)
@@ -5091,7 +5115,7 @@ def _train_main(a):
                     st_s = float(det_m.get('det_step_over_surv') or 0.0)
                     st_z = float(det_m.get('det_step_over_toe_z') or 0.0)
                     st_vf = float(pp['step_over']['meas']['vf']) if (pp and 'step_over' in pp) else 0.72
-                    step_over_score = round(12.0 * st_s + 40.0 * min(st_z, 0.28) - 8.0 * abs(st_vf - 0.72), 4)
+                    step_over_score = round(14.0 * st_s + 45.0 * min(st_z, 0.34) - 8.0 * abs(st_vf - 0.72), 4)
                     det_m['det_step_over_score'] = step_over_score
                     cand_score = step_over_score
                     save_ok = (cand_score > best_score) and (st_s >= 0.85)

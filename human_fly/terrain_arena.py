@@ -5,28 +5,35 @@ import math
 from pathlib import Path
 from typing import Any
 
-import mujoco
+try:
+    import mujoco
+except ImportError:  # pragma: no cover - pure-tensor helpers work without mujoco
+    mujoco = None  # type: ignore[assignment]
 import numpy as np
 
-ARENA_BODY = Path('artifacts/verification/stage10-arena-20261222/model_arena_s10.mjb')
+ARENA_BODY = Path('artifacts/verification/stage12-arena-20261230/model_arena_s12.mjb')
 DEFAULT_MS_HUMAN_XML = Path('/home/mark/tmp/human-fly/sources/msgym/msgym/MS-Human-700/MS-Human-700.xml')
 
 STEP_COUNT = 10
-DEBRIS_COUNT = 4
+DEBRIS_COUNT = 6
 NDEBRIS_COUNT = 2
 PILLAR_COUNT = 12
+WALL_COUNT = 28
+RAMP_COUNT = 24
 BAR_UP_COUNT = 2
 BAR_LO_COUNT = 2
 ROCK_COUNT = 20
 LOOSE_COUNT = 8
-BANANA_COUNT = 2
-MINE_COUNT = 2
-ROLLER_COUNT = 2
+BANANA_COUNT = 3
+MINE_COUNT = 6
+ROLLER_COUNT = 3
 
 STEP_HALF = (0.55, 1.40, 0.22)     # 1.10m x 2.80m x 0.44m solid base down to floor
 DEBRIS_HALF = (0.11, 1.15, 0.045)  # 0.22m x 2.30m x 0.09m corridor-width curb
 NDEBRIS_HALF = (0.11, 0.60, 0.045) # 0.22m x 1.20m x 0.09m open-field curb
 PILLAR_HALF = (0.42, 1.00)         # r=0.42m, height=2.00m solid vertical cylinder
+WALL_HALF = (1.50, 0.13, 0.90)     # 3.00m x 0.26m x 1.80m smooth solid wall segment
+RAMP_HALF = (0.72, 1.65, 0.20)     # 1.44m x 3.30m x 0.40m smooth curved/sloped ground slab
 BAR_UP_HALF = (0.11, 1.40, 0.06)   # 0.22m x 2.80m x 0.12m solid upper bar
 BAR_LO_HALF = (0.11, 1.40, 0.16)   # 0.22m x 2.80m x 0.32m solid lower bar
 ROCK_HALF = (0.19, 0.18, 0.055)    # nominal rock half-extents (varied per slot)
@@ -153,6 +160,20 @@ def build_or_load_arena_model(
             size=[PILLAR_HALF[0], PILLAR_HALF[1], 0.0], contype=5, conaffinity=3,
             friction=[1.0, 0.02, 0.01], rgba=[0.88, 0.35, 0.24, 0.0],
         )
+    for i in range(WALL_COUNT):
+        b = wb.add_body(name=f'arena_wall_{i}', mocap=True, pos=[0.0, 0.0, -20.0])
+        b.add_geom(
+            name=f'arena_wall_{i}_g', type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=list(WALL_HALF), contype=5, conaffinity=3,
+            friction=[0.22, 0.005, 0.001], rgba=[0.42, 0.48, 0.56, 0.0],
+        )
+    for i in range(RAMP_COUNT):
+        b = wb.add_body(name=f'arena_ramp_{i}', mocap=True, pos=[0.0, 0.0, -20.0])
+        b.add_geom(
+            name=f'arena_ramp_{i}_g', type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=list(RAMP_HALF), contype=5, conaffinity=3,
+            friction=[1.0, 0.02, 0.01], rgba=[0.44, 0.56, 0.46, 0.0],
+        )
     for i in range(BAR_UP_COUNT):
         b = wb.add_body(name=f'arena_bar_up_{i}', mocap=True, pos=[0.0, 0.0, -20.0])
         b.add_geom(
@@ -254,6 +275,8 @@ def transform_layout_to_world(
     out: dict[str, list[dict[str, Any]]] = {
         'waypoints': [],
         'pillars': [],
+        'walls': [],
+        'ramps': [],
         'low_bars': [],
         'steps': [],
         'debris': [],
@@ -272,6 +295,27 @@ def transform_layout_to_world(
         out['pillars'].append({
             'x': round(px, 3), 'y': round(py, 3),
             'radius': float(p.get('radius', 0.42)), 'height': 2.0,
+        })
+    for wl in scenario.get('walls', ()):
+        wx, wy = _loc_to_world(wl['x'], wl['y'], origin_xy, origin_ch, origin_sh)
+        out['walls'].append({
+            'x': round(wx, 3), 'y': round(wy, 3),
+            'size_x': float(wl.get('size_x', 2.0 * WALL_HALF[0])),
+            'size_y': float(wl.get('size_y', 2.0 * WALL_HALF[1])),
+            'size_z': float(wl.get('size_z', 2.0 * WALL_HALF[2])),
+            'yaw': round(yaw0 + float(wl.get('yaw', 0.0)), 4),
+        })
+    for rp in scenario.get('ramps', ()):
+        rx, ry = _loc_to_world(rp['x'], rp['y'], origin_xy, origin_ch, origin_sh)
+        out['ramps'].append({
+            'x': round(rx, 3), 'y': round(ry, 3),
+            'z_top': round(float(floor_z) + float(rp.get('z_top', 0.10)), 4),
+            'size_x': float(rp.get('size_x', 2.0 * RAMP_HALF[0])),
+            'size_y': float(rp.get('size_y', 2.0 * RAMP_HALF[1])),
+            'size_z': float(rp.get('size_z', 2.0 * RAMP_HALF[2])),
+            'roll': float(rp.get('roll', 0.0)),
+            'pitch': float(rp.get('pitch', 0.0)),
+            'yaw': round(yaw0 + float(rp.get('yaw', 0.0)), 4),
         })
     for b in scenario.get('low_bars', ()):
         bx, by = _loc_to_world(b['x'], b['y'], origin_xy, origin_ch, origin_sh)
@@ -407,6 +451,14 @@ def apply_arena_layout(
         _set_mocap('arena_ndebris', NDEBRIS_COUNT, [], lambda _i, it: float(floor_z))
 
     _set_mocap('arena_pillar', PILLAR_COUNT, layout_world.get('pillars', []), lambda _i, _it: float(floor_z) + PILLAR_HALF[1])
+    _set_mocap('arena_wall', WALL_COUNT, layout_world.get('walls', []), lambda _i, _it: float(floor_z) + WALL_HALF[2])
+    _set_mocap(
+        'arena_ramp',
+        RAMP_COUNT,
+        layout_world.get('ramps', []),
+        lambda _i, it: float(it['z_top']) - RAMP_HALF[2] / max(0.5, math.cos(float(it.get('pitch', 0.0))) * math.cos(float(it.get('roll', 0.0)))),
+        quat_fn=lambda it: _euler_zyx_quat(float(it.get('roll', 0.0)), float(it.get('pitch', 0.0)), float(it.get('yaw', 0.0))),
+    )
 
     bars_up = layout_world.get('low_bars', [])
     bars_lo = [b for b in bars_up if float(b.get('lower_bar_top_z', 0.0)) > 0.0]
@@ -479,8 +531,24 @@ def read_roller_poses(data: mujoco.MjData, roller_body_ids: list[int]) -> list[f
 read_loose_poses = read_roller_poses
 
 
+def _ramp_surface_z(rp: dict[str, Any], x: float, y: float) -> float | None:
+    """Exact world top-surface elevation of a pitched/rolled/yawed ground ramp slab at `(x, y)`."""
+    yaw = float(rp.get('yaw', 0.0))
+    pitch = float(rp.get('pitch', 0.0))
+    roll = float(rp.get('roll', 0.0))
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    dx, dy = float(x) - float(rp['x']), float(y) - float(rp['y'])
+    lx = cy * dx + sy * dy
+    ly = -sy * dx + cy * dy
+    hx = 0.5 * float(rp.get('size_x', 2.0 * RAMP_HALF[0])) + 0.04
+    hy = 0.5 * float(rp.get('size_y', 2.0 * RAMP_HALF[1])) + 0.04
+    if abs(lx) <= hx and abs(ly) <= hy:
+        return float(rp['z_top']) - lx * math.tan(pitch) + ly * math.tan(roll)
+    return None
+
+
 def local_ground_z(layout_world: dict[str, list[dict[str, Any]]], x: float, y: float, floor_z: float = 0.0) -> float:
-    """Return support surface elevation beneath `(x, y)` (floor, step, or fixed rock top)."""
+    """Return support surface elevation beneath `(x, y)` (floor, step, curved ramp, or fixed rock top)."""
     z_best = float(floor_z)
     for st in layout_world.get('steps', ()):
         yaw = float(st.get('yaw', 0.0))
@@ -492,6 +560,10 @@ def local_ground_z(layout_world: dict[str, list[dict[str, Any]]], x: float, y: f
         hy = 0.5 * float(st.get('size_y', 2.0 * STEP_HALF[1])) + 0.04
         if abs(lx) <= hx and abs(ly) <= hy:
             z_best = max(z_best, float(st['z_top']))
+    for rp in layout_world.get('ramps', ()):
+        zr = _ramp_surface_z(rp, x, y)
+        if zr is not None:
+            z_best = max(z_best, zr)
     for rk in layout_world.get('rocks', ()):
         yaw = float(rk.get('yaw', 0.0))
         cy, sy = math.cos(yaw), math.sin(yaw)
@@ -529,8 +601,10 @@ def sample_lookdown_heightmap_cpu(
     clarity = lookdown_fovea_clarity(head_pitch_rad)
     out = np.zeros((TERRAIN_SCAN_DIM,), dtype=np.float32)
     steps = layout_world.get('steps', ())
+    ramps = layout_world.get('ramps', ())
     debris = layout_world.get('debris', ())
     rocks = layout_world.get('rocks', ())
+    mines = layout_world.get('landmines', ())
     rollers = live_rollers_xy if live_rollers_xy is not None else [
         (float(rl['x']), float(rl['y']), float(floor_z) + 2.0 * float(rl.get('radius', ROLLER_RADIUS)))
         for rl in layout_world.get('rollers', ())
@@ -551,6 +625,16 @@ def sample_lookdown_heightmap_cpu(
                 dx, dy = wx - float(st['x']), wy - float(st['y'])
                 if abs(cy * dx + sy * dy) <= 0.5 * float(st.get('size_x', 2.0 * STEP_HALF[0])) + 0.03 and abs(-sy * dx + cy * dy) <= 0.5 * float(st.get('size_y', 2.0 * STEP_HALF[1])) + 0.03:
                     zb = max(zb, float(st['z_top']))
+            for rp in ramps:
+                zr = _ramp_surface_z(rp, wx, wy)
+                if zr is not None:
+                    zb = max(zb, zr)
+            for lm in mines:
+                if lm.get('triggered_time') is None:
+                    dx, dy = wx - float(lm['x']), wy - float(lm['y'])
+                    if dx * dx + dy * dy <= (float(lm.get('radius', MINE_RADIUS)) + 0.08) ** 2:
+                        # Mark armed mine as an elevated step-over hazard in the foveated look-down heightmap
+                        zb = max(zb, float(floor_z) + 0.14)
             for db in debris:
                 yaw = float(db.get('yaw', 0.0))
                 cy, sy = math.cos(yaw), math.sin(yaw)
@@ -603,14 +687,54 @@ def compute_hazard_gaze_cue(
 
 
 class LandmineController:
-    """Checks foot contacts with placed landmines and emits a real MuJoCo upward+lateral blast impulse."""
+    """Checks foot contacts with armed landmines and emits a real foot-kicking + body-throwing MuJoCo blast."""
 
-    def __init__(self, mines_world: list[dict[str, Any]], *, floor_z: float = 0.0, blast_ticks: int = 4):
+    def __init__(self, mines_world: list[dict[str, Any]], *, floor_z: float = 0.0, blast_ticks: int = 5):
         self.mines = mines_world
         self.floor_z = float(floor_z)
         self.blast_ticks = max(1, int(blast_ticks))
         self._remaining = 0
         self._force_pelvis = np.zeros(3, dtype=np.float64)
+        self._force_foot = np.zeros(3, dtype=np.float64)
+        self._foot_idx = -1
+
+    def step_multibody(
+        self,
+        *,
+        sim_time: float,
+        foot_positions: np.ndarray,
+        pelvis_xy: np.ndarray,
+        foot_body_ids: list[int] | None = None,
+    ) -> tuple[np.ndarray | None, int | None, np.ndarray | None]:
+        """Return `(pelvis_force, foot_body_id, foot_force)` during an active landmine blast."""
+        if self._remaining <= 0:
+            for lm in self.mines:
+                if lm.get('triggered_time') is not None:
+                    continue
+                mx, my = float(lm['x']), float(lm['y'])
+                rad = float(lm.get('radius', MINE_RADIUS)) + 0.06
+                for fi, fp in enumerate(foot_positions):
+                    if (fp[2] - self.floor_z) < 0.070 and math.hypot(float(fp[0]) - mx, float(fp[1]) - my) <= rad:
+                        lm['triggered_time'] = round(float(sim_time), 4)
+                        dx = float(pelvis_xy[0]) - mx
+                        dy = float(pelvis_xy[1]) - my
+                        nrm = math.hypot(dx, dy)
+                        if nrm < 1e-4:
+                            dx, dy, nrm = -1.0, 0.25, math.hypot(1.0, 0.25)
+                        ux, uy = dx / nrm, dy / nrm
+                        # Strong upward + radial kick directly on the triggering foot + throw impulse on pelvis
+                        self._force_foot = np.array([320.0 * ux, 320.0 * uy, 980.0], dtype=np.float64)
+                        self._force_pelvis = np.array([340.0 * ux, 340.0 * uy, 560.0], dtype=np.float64)
+                        self._foot_idx = int(fi)
+                        self._remaining = self.blast_ticks
+                        break
+                if self._remaining > 0:
+                    break
+        if self._remaining > 0:
+            self._remaining -= 1
+            fbid = int(foot_body_ids[self._foot_idx]) if (foot_body_ids and 0 <= self._foot_idx < len(foot_body_ids)) else None
+            return self._force_pelvis.copy(), fbid, self._force_foot.copy()
+        return None, None, None
 
     def step(
         self,
@@ -619,31 +743,9 @@ class LandmineController:
         foot_positions: np.ndarray,
         pelvis_xy: np.ndarray,
     ) -> np.ndarray | None:
-        """Check armed mines against foot XYZ positions and return 3D blast force on `pelvis` if detonating."""
-        if self._remaining <= 0:
-            for lm in self.mines:
-                if lm.get('triggered_time') is not None:
-                    continue
-                mx, my = float(lm['x']), float(lm['y'])
-                rad = float(lm.get('radius', MINE_RADIUS)) + 0.06
-                for fp in foot_positions:
-                    if (fp[2] - self.floor_z) < 0.065 and math.hypot(float(fp[0]) - mx, float(fp[1]) - my) <= rad:
-                        lm['triggered_time'] = round(float(sim_time), 4)
-                        dx = float(pelvis_xy[0]) - mx
-                        dy = float(pelvis_xy[1]) - my
-                        nrm = math.hypot(dx, dy)
-                        if nrm < 1e-4:
-                            dx, dy, nrm = -1.0, 0.25, math.hypot(1.0, 0.25)
-                        ux, uy = dx / nrm, dy / nrm
-                        self._force_pelvis = np.array([260.0 * ux, 260.0 * uy, 780.0], dtype=np.float64)
-                        self._remaining = self.blast_ticks
-                        break
-                if self._remaining > 0:
-                    break
-        if self._remaining > 0:
-            self._remaining -= 1
-            return self._force_pelvis.copy()
-        return None
+        """Backward-compatible wrapper returning the 3D blast force on `pelvis`."""
+        pf, _, _ = self.step_multibody(sim_time=sim_time, foot_positions=foot_positions, pelvis_xy=pelvis_xy)
+        return pf
 
 
 class ArenaWarpCurriculum:
@@ -674,6 +776,16 @@ class ArenaWarpCurriculum:
         self.bar_up_mid = _mids('arena_bar_up', 1)[0]
         self.bar_lo_mid = _mids('arena_bar_lo', 1)[0]
         self.pillar_mids = _mids('arena_pillar', 4)
+        self.wall_mids = [
+            int(model.body_mocapid[bid])
+            for i in range(4)
+            if (bid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f'arena_wall_{i}')) >= 0
+        ]
+        self.ramp_mids = [
+            int(model.body_mocapid[bid])
+            for i in range(8)
+            if (bid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f'arena_ramp_{i}')) >= 0
+        ]
         ban_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, 'arena_banana_0')
         self.banana_mid = int(model.body_mocapid[ban_bid]) if ban_bid >= 0 else -1
         gx, gy = torch.meshgrid(
@@ -875,6 +987,44 @@ class ArenaWarpCurriculum:
                         qpos[w_ls, qa + 3] = qw_l
                         qpos[w_ls, qa + 6] = qz_l
 
+            # Mode 5: Smooth curved hills & cambered/banked terrain using tilted arena_ramp slabs
+            rm_mask = (act_kinds == 5)
+            if bool(rm_mask.any()) and len(self.ramp_mids) >= 6:
+                w_rm = act_idx[rm_mask]
+                cx, cy = c_h[rm_mask], s_h[rm_mask]
+                px_m, py_m = px[rm_mask], py[rm_mask]
+                qw_m, qz_m = q_w[rm_mask], q_z[rm_mask]
+                self.rough_span[w_rm] = torch.stack((px_m, py_m, cx, cy), dim=-1)
+                camber = float(rng.uniform(-0.10, 0.10))
+                # 6-slab smooth arched hill: up -> steeper up -> crest -> down -> steeper down -> transition
+                ramp_cfg = (
+                    (1.55, 0.08, -0.11, camber * 0.5),
+                    (2.85, 0.24, -0.13, camber),
+                    (4.15, 0.34, -0.02, camber),
+                    (5.45, 0.28, +0.10, camber * 0.5),
+                    (6.75, 0.14, +0.12, -camber * 0.5),
+                    (8.05, 0.03, +0.05, 0.0),
+                )
+                for k_m, (dist_m, zt_m, pt_m, rl_m) in enumerate(ramp_cfg):
+                    mid = self.ramp_mids[k_m]
+                    if mid < 0:
+                        continue
+                    wx = px_m + cx * dist_m
+                    wy = py_m + cy * dist_m
+                    zc_m = self.floor_z + zt_m - RAMP_HALF[2] / max(0.5, math.cos(pt_m) * math.cos(rl_m))
+                    mpos[w_rm, mid, 0] = wx
+                    mpos[w_rm, mid, 1] = wy
+                    mpos[w_rm, mid, 2] = zc_m
+                    tq0, tqx, tqy, tqz = _euler_zyx_quat(rl_m, pt_m, 0.0)
+                    mquat[w_rm, mid, 0] = qw_m * tq0 - qz_m * tqz
+                    mquat[w_rm, mid, 1] = qw_m * tqx - qz_m * tqy
+                    mquat[w_rm, mid, 2] = qw_m * tqy + qz_m * tqx
+                    mquat[w_rm, mid, 3] = qw_m * tqz + qz_m * tq0
+                    self.hazard_xy[w_rm, k_m, 0] = wx
+                    self.hazard_xy[w_rm, k_m, 1] = wy
+                    self.hazard_z[w_rm, k_m] = zt_m
+                self.hazard_count[w_rm] = 6
+
         wp.synchronize()
         mjw.fwd_position(wm, wd)
         wp.synchronize()
@@ -936,7 +1086,16 @@ class ArenaWarpCurriculum:
         mquat[idx, self.bar_lo_mid, 0] = q_w
         mquat[idx, self.bar_lo_mid, 3] = q_z
 
-        if with_corridor_walls and len(self.pillar_mids) >= 4:
+        if with_corridor_walls and len(self.wall_mids) >= 4:
+            for wi, (wdx, wdy) in enumerate(((dist_ahead + 0.5, -1.45), (dist_ahead + 0.5, 1.45), (dist_ahead + 3.4, -1.45), (dist_ahead + 3.4, 1.45))):
+                wmid = self.wall_mids[wi]
+                if wmid >= 0:
+                    mpos[idx, wmid, 0] = px + c_h * wdx - s_h * wdy
+                    mpos[idx, wmid, 1] = py + s_h * wdx + c_h * wdy
+                    mpos[idx, wmid, 2] = self.floor_z + WALL_HALF[2]
+                    mquat[idx, wmid, 0] = q_w
+                    mquat[idx, wmid, 3] = q_z
+        elif with_corridor_walls and len(self.pillar_mids) >= 4:
             for pi, (pdx, pdy) in enumerate(((dist_ahead, -1.35), (dist_ahead, 1.35), (dist_ahead + 2.2, -1.35), (dist_ahead + 2.2, 1.35))):
                 pmid = self.pillar_mids[pi]
                 if pmid >= 0:
@@ -980,7 +1139,7 @@ class ArenaWarpCurriculum:
         """Return `(n,)` boolean mask when world pelvis is approaching/traversing rough or loose rocks."""
         import torch
 
-        active = (self.world_kind == 3) | (self.world_kind == 4)
+        active = (self.world_kind == 3) | (self.world_kind == 4) | (self.world_kind == 5)
         if not bool(active.any()):
             return torch.zeros((self.nworld,), device=self.device, dtype=torch.bool)
         dx = qpos_live[:, 0].float() - self.rough_span[:, 0]
@@ -1038,7 +1197,10 @@ class ArenaWarpCurriculum:
             lx = cy_b * dx + sy_b * dy
             ly = -sy_b * dx + cy_b * dy
             inside = present.unsqueeze(2) & (lx.abs() <= hx_t.view(1, -1, 1)) & (ly.abs() <= hy_t.view(1, -1, 1))
-            z_top = (pos[:, :, 2] + hz_t.view(1, -1)).unsqueeze(2)
+            r02 = (2.0 * (qx_b * qz_b + q0 * qy_b)).unsqueeze(2)
+            r12 = (2.0 * (qy_b * qz_b - q0 * qx_b)).unsqueeze(2)
+            r22 = (1.0 - 2.0 * (qx_b * qx_b + qy_b * qy_b)).clamp_min(0.5).unsqueeze(2)
+            z_top = pos[:, :, 2:3] + (hz_t.view(1, -1, 1) - dx * r02 - dy * r12) / r22
             cand = torch.where(inside, z_top, torch.full_like(z_top, self.floor_z - 10.0)).max(dim=1).values
             z_best.copy_(torch.maximum(z_best, cand))
 
@@ -1048,6 +1210,13 @@ class ArenaWarpCurriculum:
             torch.full((len(self.step_mids),), STEP_HALF[1] + 0.03, device=self.device),
             torch.full((len(self.step_mids),), STEP_HALF[2], device=self.device),
         )
+        if self.ramp_mids:
+            _accum_boxes(
+                self.ramp_mids,
+                torch.full((len(self.ramp_mids),), RAMP_HALF[0] + 0.04, device=self.device),
+                torch.full((len(self.ramp_mids),), RAMP_HALF[1] + 0.04, device=self.device),
+                torch.full((len(self.ramp_mids),), RAMP_HALF[2], device=self.device),
+            )
         _accum_boxes(
             self.debris_mids,
             torch.full((len(self.debris_mids),), DEBRIS_HALF[0] + 0.05, device=self.device),

@@ -255,6 +255,20 @@ def _train_dac_main(a):
 
     t_actor, t_norm, _, t_obs_dim = _load_axis_teacher(a.teacher_ckpt, 'walk')
     t_alpha = float(ck_t.get('alpha_smooth', 0.65))
+    so_t_actor = so_t_norm = None
+    so_t_obs_dim = OBS_DIM_AXIS
+    so_mapper = None
+    if getattr(a, 'step_over_teacher_ckpt', None) is not None and a.step_over_teacher_ckpt.exists():
+        so_t_actor, so_t_norm, ck_so, so_t_obs_dim = _load_axis_teacher(a.step_over_teacher_ckpt, 'step_over')
+        so_kp = float(ck_so.get('arm_kp_scale', arm_kp_scale))
+        so_kd = float(ck_so.get('arm_kd_scale', arm_kd_scale))
+        so_elv = float(ck_so.get('elv_kp_scale', elv_kp_scale))
+        if (so_kp, so_kd, so_elv) != (arm_kp_scale, arm_kd_scale, elv_kp_scale):
+            so_mapper = MuscleMapper(
+                struct, reg=1e-3, n_iters=a.mapper_iters, compensate_passive=True,
+                arm_kp_scale=so_kp, arm_kd_scale=so_kd, elv_kp_scale=so_elv,
+            ).to(dev)
+            print(f'[DAC StepOverMapper] arm_kp_scale={so_kp}, arm_kd_scale={so_kd}, elv_kp_scale={so_elv}', flush=True)
     roll_t_actor = roll_t_norm = None
     roll_t_obs_dim = OBS_DIM_AXIS
     roll_mapper = None
@@ -706,9 +720,13 @@ def _train_dac_main(a):
             elif a.arena_curriculum:
                 p_ar = float(a.arena_prob)
                 r_ar = rng.random(len(idx))
+                # Stage 12 arena mix: 30% stairs, 22% unavoidable curbs/rollers, 16% rough rocks, 12% loose scree, 20% curved hills
                 kinds_np = np.where(
-                    r_ar < 0.25 * p_ar, 1,
-                    np.where(r_ar < 0.50 * p_ar, 2, np.where(r_ar < 0.75 * p_ar, 3, np.where(r_ar < p_ar, 4, 0))),
+                    r_ar < 0.30 * p_ar, 1,
+                    np.where(
+                        r_ar < 0.52 * p_ar, 2,
+                        np.where(r_ar < 0.68 * p_ar, 3, np.where(r_ar < 0.80 * p_ar, 4, np.where(r_ar < p_ar, 5, 0))),
+                    ),
                 )
                 kinds = torch.from_numpy(kinds_np.astype(np.int64)).to(dev)
                 kinds = torch.where(world_is_fallen[idx], torch.zeros_like(kinds), kinds)
@@ -721,12 +739,22 @@ def _train_dac_main(a):
                     n_ar = int(ar_mask.sum())
                     ar_k = arena_curr.world_kind[idx[ar_mask]]
                     is_rgh = (ar_k == 3) | (ar_k == 4)
+                    is_stp = (ar_k == 1) | (ar_k == 2)
+                    is_hill = (ar_k == 5)
                     vf_ar = torch.where(
                         is_rgh,
-                        torch.from_numpy(rng.uniform(0.62, 0.76, size=n_ar).astype(np.float32)).to(dev),
-                        torch.from_numpy(rng.uniform(0.70, 0.88, size=n_ar).astype(np.float32)).to(dev),
+                        torch.from_numpy(rng.uniform(0.62, 0.78, size=n_ar).astype(np.float32)).to(dev),
+                        torch.where(
+                            is_hill,
+                            torch.from_numpy(rng.uniform(0.86, 1.12, size=n_ar).astype(np.float32)).to(dev),
+                            torch.from_numpy(rng.uniform(0.66, 0.86, size=n_ar).astype(np.float32)).to(dev),
+                        ),
                     )
-                    hc_ar = torch.where(is_rgh, torch.full_like(vf_ar, -0.095), torch.zeros_like(vf_ar))
+                    hc_ar = torch.where(
+                        is_rgh,
+                        torch.full_like(vf_ar, -0.095),
+                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
+                    )
                     c_new[ar_mask] = torch.stack((vf_ar, torch.zeros_like(vf_ar), torch.zeros_like(vf_ar), hc_ar), dim=-1)
             if bool(world_is_fallen[idx].any()):
                 n_fl_c = int(world_is_fallen[idx].sum())
@@ -1456,6 +1484,13 @@ def _train_dac_main(a):
                         if bool(use_roll_t.any()):
                             obs_rt = _teacher_obs(obs164[use_roll_t], (terr_cur[use_roll_t] if terr_cur is not None else None), roll_t_obs_dim)
                             a_cmd[use_roll_t] = roll_t_actor.mean_only(roll_t_norm(obs_rt)).clamp(-1.0, 1.0)
+                    use_so_t = torch.zeros((n,), device=dev, dtype=torch.bool)
+                    if so_t_actor is not None:
+                        st_near = arena_curr.active_step_mask(qpos_live) if arena_curr is not None else torch.zeros((n,), device=dev, dtype=torch.bool)
+                        use_so_t = (~use_roll_t) & (~in_getup_mode) & ((cmd4_q_cur[:, 3] >= 0.038) | (st_near & (cmd4_q_cur[:, 3] >= -0.02)))
+                        if bool(use_so_t.any()):
+                            obs_so = _teacher_obs(obs164[use_so_t], (terr_cur[use_so_t] if terr_cur is not None else None), so_t_obs_dim)
+                            a_cmd[use_so_t] = so_t_actor.mean_only(so_t_norm(obs_so)).clamp(-1.0, 1.0)
                     if gt_t_actor is not None:
                         pz_e = raw_adj[:, 0]
                         up_e = raw_adj[:, 6]
@@ -1482,6 +1517,8 @@ def _train_dac_main(a):
                     targ_700 = mapper.pd_targets_to_actions(qpos_live, qvel_live, actlen_live, actvel_live, jm, qd).clamp(-1.0, 1.0)
                     if roll_mapper is not None and bool(use_roll_t.any()):
                         targ_700[use_roll_t] = roll_mapper.pd_targets_to_actions(qpos_live[use_roll_t], qvel_live[use_roll_t], actlen_live[use_roll_t], actvel_live[use_roll_t], jm[use_roll_t], qd[use_roll_t]).clamp(-1.0, 1.0)
+                    if so_mapper is not None and bool(use_so_t.any()):
+                        targ_700[use_so_t] = so_mapper.pd_targets_to_actions(qpos_live[use_so_t], qvel_live[use_so_t], actlen_live[use_so_t], actvel_live[use_so_t], jm[use_so_t], qd[use_so_t]).clamp(-1.0, 1.0)
                     if gt_mapper is not None and bool(use_gt_t.any()):
                         targ_700[use_gt_t] = gt_mapper.pd_targets_to_actions(qpos_live[use_gt_t], qvel_live[use_gt_t], actlen_live[use_gt_t], actvel_live[use_gt_t], jm[use_gt_t], qd[use_gt_t]).clamp(-1.0, 1.0)
 
@@ -1633,6 +1670,7 @@ def parse_args():
     p.add_argument('--cloud-unthrottled', action='store_true')
     p.add_argument('--teacher-ckpt', type=Path, required=True)
     p.add_argument('--roll-teacher-ckpt', type=Path, default=None)
+    p.add_argument('--step-over-teacher-ckpt', type=Path, default=None)
     p.add_argument('--getup-teacher-ckpt', type=Path, default=None)
     p.add_argument('--ref-ckpt', type=Path, required=True)
     p.add_argument('--templates-npz', type=Path, required=True)

@@ -191,6 +191,24 @@ async function main(){
       const ring=new THREE.Mesh(new THREE.RingGeometry(r,r+.14,32),new THREE.MeshBasicMaterial({color:0xff9a62,side:THREE.DoubleSide,transparent:true,opacity:.82}));
       ring.position.set(p.x,p.y,.014);obstacleGroup.add(ring);
     }
+    for(const wl of obs.walls||[]){
+      const sx=wl.size_x||3.0,sy=wl.size_y||.26,sz=wl.size_z||1.8;
+      const g=new THREE.Group();g.position.set(wl.x,wl.y,0);g.rotation.z=wl.yaw||0;
+      const body=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color:0x4b5c6b,roughness:.72,metalness:.14}));
+      body.position.set(0,0,sz/2);body.castShadow=true;body.receiveShadow=true;g.add(body);
+      const cap=new THREE.Mesh(new THREE.BoxGeometry(sx+.03,sy+.04,.07),new THREE.MeshStandardMaterial({color:0x27353f,roughness:.55,metalness:.25}));
+      cap.position.set(0,0,sz+.03);g.add(cap);
+      obstacleGroup.add(g);
+    }
+    for(const rp of obs.ramps||[]){
+      const sx=rp.size_x||1.44,sy=rp.size_y||3.30,sz=rp.size_z||.40;
+      const pt=rp.pitch||0,rl=rp.roll||0,zt=rp.z_top!=null?rp.z_top:.10;
+      const denom=Math.max(.5,Math.cos(pt)*Math.cos(rl));
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color:0x557b64,roughness:.84,metalness:.06}));
+      mesh.position.set(rp.x,rp.y,zt-(sz*.5)/denom);
+      mesh.rotation.order='ZYX';mesh.rotation.set(rl,pt,rp.yaw||0);
+      mesh.castShadow=true;mesh.receiveShadow=true;obstacleGroup.add(mesh);
+    }
     for(const b of obs.low_bars||[]){
       const g=new THREE.Group();g.position.set(b.x,b.y,0);g.rotation.z=b.yaw||0;
       const bz=b.bar_bottom_z||1.56,w=b.width_y||2.4,dx=b.depth_x||.22,postH=bz+.22,halfW=w/2+.06;

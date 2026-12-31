@@ -59,7 +59,7 @@ def sample_vision_dataset(
     cats = rng.choice(
         ['slalom', 'stop_goal', 'low_bar', 'double_bar_roll', 'pillar', 'step_over', 'rough_ground', 'combo_course', 'combo_step', 'combo_rough'],
         size=n_samples,
-        p=[0.10, 0.08, 0.13, 0.11, 0.12, 0.11, 0.08, 0.09, 0.11, 0.07],
+        p=[0.09, 0.07, 0.12, 0.14, 0.11, 0.14, 0.07, 0.08, 0.12, 0.06],
     )
     # 3-way bearing mix: 35% tight straight [-0.14, 0.14], 35% medium [-0.65, 0.65], 30% full [-pi, pi]
     u_ang = rng.random(n_samples)
@@ -323,8 +323,14 @@ def eval_closed_loop_vision_scenarios(
                     vl_near_pil.append(abs(-s_h * float(world.data.qvel[0]) + c_h * float(world.data.qvel[1])))
 
             foot_xyz = world.data.xpos[foot_bids].copy()
-            blast_frc = landmine_ctrl.step(sim_time=round(tick * 0.02, 4), foot_positions=foot_xyz, pelvis_xy=pel_xy)
-            world.step(act[0].cpu().numpy().copy(), extra_pelvis_force=blast_frc)
+            blast_pf, blast_fbid, blast_ff = landmine_ctrl.step_multibody(
+                sim_time=round(tick * 0.02, 4),
+                foot_positions=foot_xyz,
+                pelvis_xy=pel_xy,
+                foot_body_ids=foot_bids,
+            )
+            extra_bf = [(blast_fbid, blast_ff)] if (blast_fbid is not None and blast_ff is not None) else None
+            world.step(act[0].cpu().numpy().copy(), extra_pelvis_force=blast_pf, extra_body_forces=extra_bf)
             survived_ticks = tick + 1
             pz_post = float(world.data.xpos[pelvis_id, 2])
             up_post = float(world.data.xmat[pelvis_id, 7])
@@ -372,19 +378,21 @@ def eval_closed_loop_vision_scenarios(
         end_pz = float(world.data.xpos[pelvis_id, 2])
         end_up = float(world.data.xmat[pelvis_id, 7])
         mines_trig = [float(lm['triggered_time']) for lm in layout_world.get('landmines', []) if lm.get('triggered_time') is not None]
+        mine_penalty = 6.0 * float(len(mines_trig))
         has_roll_gate = any(bool(b.get('is_roll_gate', False) or b.get('lower_bar_top_z', 0.0) > 0.0) for b in sc.get('low_bars', ()))
         bar_clear_pass = None
         if has_roll_gate:
             bar_x0 = float(sc['low_bars'][0]['x'])
             bar_clear_pass = bool((fell_t is None) and (float(last_info['loc_x']) >= bar_x0 + 0.60) and (end_pz >= 0.72) and (end_up >= 0.78))
         results[slug] = dict(
+            short_id=str(sc.get('short_id', '')),
             survived_s=round(survived_ticks * 0.02, 2),
             completed_finish=bool(completed_finish),
             fell_at=None if fell_t is None else round(float(fell_t), 2),
             fall_count=int(rec_sum['fall_count']),
             recovered_falls=int(rec_sum['recovered_falls']),
             unrecovered_falls=int(rec_sum['unrecovered_falls']),
-            score_penalty=float(rec_sum['score_penalty']),
+            score_penalty=round(float(rec_sum['score_penalty']) + mine_penalty, 3),
             fall_events=rec_sum['events'],
             landmines_triggered=mines_trig,
             bar_clear_pass=bar_clear_pass,
@@ -444,7 +452,7 @@ def _train_vision_main(a):
         log_path = a.out / 'metrics_vision.jsonl'
         log = log_path.open('w')
 
-        axis_w = torch.tensor([1.0, 1.2, 4.0, 2.0], device=dev, dtype=torch.float32)
+        axis_w = torch.tensor([1.0, 1.2, 4.0, 2.8], device=dev, dtype=torch.float32)
 
         for step in range(1, a.steps + 1):
             policy.train()
@@ -482,7 +490,7 @@ def _train_vision_main(a):
                     is_strict_bin = bool(torch.all((u_val == 0.0) | (u_val == 1.0)))
                     axis_mae = (hv_ste - h_va).abs().mean(dim=0).cpu().numpy().tolist()
                     mean_mae = float(np.mean(axis_mae))
-                    w_mae = float(np.dot(axis_mae, [1.0, 1.2, 4.0, 2.0]) / 8.2)
+                    w_mae = float(np.dot(axis_mae, [1.0, 1.2, 4.0, 2.8]) / 9.0)
                 row = dict(
                     step=step,
                     loss=round(float(loss.detach()), 5),

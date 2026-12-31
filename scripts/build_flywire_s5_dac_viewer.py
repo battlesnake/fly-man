@@ -87,20 +87,40 @@ DEFAULT_DAC_EVAL = Path('/home/mark/tmp/human-fly/agy/s5_flywire_dac/out_flywire
 
 
 def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = False) -> list[dict]:
-    """Curated scripted binary-DAC + autonomous vision Stage 5 runs covering all 4 axes, swatter hits & obstacle courses."""
-    g1 = '1 · Binary Trigger Axes (U_fwd, U_turn, U_lat, U_height)'
-    g2 = '2 · Combined 4-Axis Choreography & Mid-Motion Swatter Hits'
+    """Curated Stage 12 autonomous vision sections (A1–A3, B1–B4, C1–C4, G1–G3) + compact DAC reference (D1–D4)."""
+    g_dac = '5 · Scripted Binary-DAC Reference (D1–D4)'
+    specs_v = [
+        dict(
+            slug=slug,
+            short_id=str(sc.get('short_id', '')),
+            case_id='calm-000',
+            ckpt=ckpt,
+            controller_type='flywire-dac-s5-vision',
+            algo='upstream_vision_ste',
+            steps=steps,
+            group=str(sc.get('section', '1 · Autonomous Vision -> FlyWire Triggers')),
+            base_label=sc['title'],
+            reason=sc['reason'],
+            horizon_ticks=int(sc.get('horizon_ticks', 1000)),
+            preroll_ticks=40,
+            scenario=sc,
+            pulses=list(sc.get('pulses', [])),
+        )
+        for slug, sc in VISION_SCENARIO_SPECS.items()
+        if include_dac_roll or slug not in ('vis-05-double-bar-roll', 'vis-10-corridor-double-bar-roll')
+    ]
     specs_dac = [
         dict(
             slug='dac-01-speed-ramp',
+            short_id='D1',
             case_id='calm-000',
             ckpt=ckpt,
             controller_type='flywire-dac-s5',
             algo='interior_binary_dac',
             steps=steps,
-            group=g1,
-            base_label='Stage 5 DAC · Speed Ramp (Stand -> Walk -> Jog -> Walk -> Stand)',
-            reason='Binary stimulation on U_fwd only: neutral 000000 stand -> slow 0.6 m/s -> normal 1.05 m/s -> jog 1.65 m/s -> walk -> stand.',
+            group=g_dac,
+            base_label='[D1] Scripted DAC · Quiet Stand & Speed Ramp (Stand -> Walk -> Jog -> Stand)',
+            reason='Binary stimulation on U_fwd only: neutral 000000 quiet stand -> slow 0.6 m/s -> normal 1.05 m/s -> jog 1.80 m/s -> walk -> quiet stand.',
             horizon_ticks=1000,
             quiet_start=True,
             preroll_ticks=0,
@@ -115,80 +135,15 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             pulses=[],
         ),
         dict(
-            slug='dac-02-turn-slalom',
-            case_id='calm-000',
-            ckpt=ckpt,
-            controller_type='flywire-dac-s5',
-            algo='interior_binary_dac',
-            steps=steps,
-            group=g1,
-            base_label='Stage 5 DAC · Continuous Turning (Left -> Straight -> Right)',
-            reason='Binary stimulation on U_fwd + U_turn: steers +0.85 rad/s left, straightens cleanly, then steers -0.85 rad/s right.',
-            horizon_ticks=1000,
-            quiet_start=False,
-            preroll_ticks=40,
-            schedule=[
-                (0.0, 3.0, 'normal_walk', [1.05, 0.0, 0.00, 0.0]),
-                (3.0, 8.0, 'turn_left (+0.85)', [0.95, 0.0, 0.85, 0.0]),
-                (8.0, 11.5, 'straight', [1.05, 0.0, 0.00, 0.0]),
-                (11.5, 16.5, 'turn_right (-0.85)', [0.95, 0.0, -0.85, 0.0]),
-                (16.5, 20.0, 'straight', [1.05, 0.0, 0.00, 0.0]),
-            ],
-            pulses=[],
-        ),
-        dict(
-            slug='dac-03-lateral-strafe',
-            case_id='calm-000',
-            ckpt=ckpt,
-            controller_type='flywire-dac-s5',
-            algo='interior_binary_dac',
-            steps=steps,
-            group=g1,
-            base_label='Stage 5 DAC · Lateral Strafing (Walk -> Strafe Left -> Strafe Right)',
-            reason='Binary stimulation on U_lat: transitions seamlessly from forward walk into crisp left (+0.75 m/s) and right (-0.75 m/s) pure sideways strafing.',
-            horizon_ticks=1000,
-            quiet_start=False,
-            preroll_ticks=40,
-            schedule=[
-                (0.0, 3.0, 'normal_walk', [1.00, 0.00, 0.0, 0.0]),
-                (3.0, 8.5, 'strafe_left (+0.75)', [0.05, 0.75, 0.0, 0.0]),
-                (8.5, 11.5, 'straight_walk', [1.00, 0.00, 0.0, 0.0]),
-                (11.5, 17.0, 'strafe_right (-0.75)', [0.05, -0.75, 0.0, 0.0]),
-                (17.0, 20.0, 'straight_walk', [1.00, 0.00, 0.0, 0.0]),
-            ],
-            pulses=[],
-        ),
-        dict(
-            slug='dac-04-crouch-tall',
-            case_id='calm-000',
-            ckpt=ckpt,
-            controller_type='flywire-dac-s5',
-            algo='interior_binary_dac',
-            steps=steps,
-            group=g1,
-            base_label='Stage 6 DAC · High/Low Posture (Normal -> Decel -> Crouch -> Tall -> Normal)',
-            reason='Binary stimulation on U_height with pre-crouch deceleration: slows cleanly to 0.45 m/s before crouching (-0.15 m), steps tall (+0.05 m), then returns to walk.',
-            horizon_ticks=1000,
-            quiet_start=False,
-            preroll_ticks=40,
-            schedule=[
-                (0.0, 2.5, 'normal_height', [1.00, 0.0, 0.0, 0.00]),
-                (2.5, 4.0, 'pre_crouch_decel', [0.45, 0.0, 0.0, 0.00]),
-                (4.0, 9.5, 'crouch_low (-0.15m)', [0.45, 0.0, 0.0, -0.15]),
-                (9.5, 14.5, 'tall_step (+0.05m)', [0.95, 0.0, 0.0, 0.05]),
-                (14.5, 20.0, 'normal_height', [1.05, 0.0, 0.0, 0.00]),
-            ],
-            pulses=[],
-        ),
-        dict(
             slug='dac-05-4axis-choreo',
+            short_id='D2',
             case_id='calm-000',
             ckpt=ckpt,
             controller_type='flywire-dac-s5',
             algo='interior_binary_dac',
             steps=steps,
-            group=g2,
-            base_label='Stage 5 DAC · Combined 4-Axis Choreography',
+            group=g_dac,
+            base_label='[D2] Scripted DAC · Combined 4-Axis Choreography',
             reason='Simultaneous binary combinations across U_fwd, U_lat, U_turn, and U_height: jog -> deep crouch left turn -> strafe right -> relaxed walk.',
             horizon_ticks=1000,
             quiet_start=False,
@@ -203,54 +158,15 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             pulses=[],
         ),
         dict(
-            slug='dac-06-walk-swatter-hit',
-            case_id='calm-000',
-            ckpt=ckpt,
-            controller_type='flywire-dac-s5',
-            algo='interior_binary_dac',
-            steps=steps,
-            group=g2,
-            base_label='Stage 5 DAC · Normal Walk + 145 N Torso Swatter Strike',
-            reason='Sustained normal-walk binary trigger on U_fwd through a 145 N diagonal torso fly-swatter hit at t=4.0 s: fast reflex catches without losing the walk command.',
-            horizon_ticks=1000,
-            quiet_start=False,
-            preroll_ticks=40,
-            schedule=[
-                (0.0, 20.0, 'normal_walk', [1.05, 0.0, 0.0, 0.0]),
-            ],
-            pulses=[
-                dict(start_tick=200, duration_ticks=8, body='thoracic1', force=[140.0, 45.0, 0.0]),
-            ],
-        ),
-        dict(
-            slug='dac-07-jog-swatter-hit',
-            case_id='calm-000',
-            ckpt=ckpt,
-            controller_type='flywire-dac-s5',
-            algo='interior_binary_dac',
-            steps=steps,
-            group=g2,
-            base_label='Stage 5 DAC · Jog Command + 130 N Shoulder Swatter Strike',
-            reason='Jogging under binary U_fwd trigger when struck on humerus_r at t=4.0 s: recovers balance and resumes jogging.',
-            horizon_ticks=1000,
-            quiet_start=False,
-            preroll_ticks=40,
-            schedule=[
-                (0.0, 20.0, 'jog_run', [1.65, 0.0, 0.0, 0.0]),
-            ],
-            pulses=[
-                dict(start_tick=200, duration_ticks=10, body='humerus_r', force=[-90.0, -95.0, 0.0]),
-            ],
-        ),
-        dict(
             slug='dac-08-head-jab-recovery',
+            short_id='D3',
             case_id='calm-000',
             ckpt=ckpt,
             controller_type='flywire-dac-s5',
             algo='interior_binary_dac',
             steps=steps,
-            group=g2,
-            base_label='Stage 5 DAC · Walk + 165 N Frontal Head Swatter Strike',
+            group=g_dac,
+            base_label='[D3] Scripted DAC · Walk + 165 N Frontal Head Swatter Strike',
             reason='High head_neck swatter strike (-165 N) during normal-walk binary trigger: P->L_prop->M reflexes arrest stagger and return to commanded walk.',
             horizon_ticks=1000,
             quiet_start=False,
@@ -266,13 +182,14 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
     if include_dac_roll:
         specs_dac.append(dict(
             slug='dac-09-double-bar-roll',
+            short_id='D4',
             case_id='calm-000',
             ckpt=ckpt,
             controller_type='flywire-dac-s5',
             algo='interior_binary_dac',
             steps=steps,
-            group=g2,
-            base_label='Stage 5 DAC · Extreme U_height Dive Roll & Walk Recovery',
+            group=g_dac,
+            base_label='[D4] Scripted DAC · Extreme U_height Dive Roll & Walk Recovery',
             reason='Binary stimulation on U_height=-0.23 m (h_height=-0.90) at t=4.0-5.1 s triggers forward dive roll before returning to upright walk.',
             horizon_ticks=1000,
             quiet_start=False,
@@ -287,31 +204,9 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             ],
             pulses=[],
         ))
-    g3 = '3 · Autonomous Vision -> FlyWire Triggers (S -> L_pre -> U -> H -> M)'
-    specs_v = [
-        dict(
-            slug=slug,
-            case_id='calm-000',
-            ckpt=ckpt,
-            controller_type='flywire-dac-s5-vision',
-            algo='upstream_vision_ste',
-            steps=steps,
-            group=g3,
-            base_label=sc['title'],
-            reason=sc['reason'],
-            horizon_ticks=int(sc.get('horizon_ticks', 1000)),
-            preroll_ticks=40,
-            scenario=sc,
-            pulses=list(sc.get('pulses', [])),
-        )
-        for slug, sc in VISION_SCENARIO_SPECS.items()
-        if include_dac_roll or slug not in ('vis-05-double-bar-roll', 'vis-10-corridor-double-bar-roll')
-    ]
-    for sd in specs_dac:
-        sd.setdefault('preroll_ticks', 0 if sd.get('quiet_start') else 40)
     return [
-        *specs_dac,
         *specs_v,
+        *specs_dac,
     ]
 
 
@@ -583,12 +478,21 @@ def record_dac_viewer_episode(
 
         expected_body, expected_force = world.force()
         blast_f = None
+        extra_bf = None
         if mine_ctrl is not None:
-            foot_xyz = np.asarray([d.xpos[tr_id], d.xpos[cr_id], d.xpos[tl_id], d.xpos[cl_id]], dtype=np.float64)
-            blast_f = mine_ctrl.step(sim_time=t_s, foot_positions=foot_xyz, pelvis_xy=d.xpos[pelvis_id, :2])
+            f_bids_v = [tr_id, cr_id, tl_id, cl_id]
+            foot_xyz = np.asarray([d.xpos[b] for b in f_bids_v], dtype=np.float64)
+            blast_f, blast_fbid, blast_ff = mine_ctrl.step_multibody(
+                sim_time=t_s,
+                foot_positions=foot_xyz,
+                pelvis_xy=d.xpos[pelvis_id, :2],
+                foot_body_ids=f_bids_v,
+            )
+            if blast_fbid is not None and blast_ff is not None:
+                extra_bf = [(blast_fbid, blast_ff)]
             if blast_f is not None and float(np.linalg.norm(expected_force)) <= 0.05:
-                expected_force = blast_f
-                expected_body = pelvis_id
+                expected_force = blast_ff if blast_ff is not None else blast_f
+                expected_body = blast_fbid if blast_fbid is not None else pelvis_id
         anchor_pos = world.view.xipos[expected_body].astype(np.float32).copy()
         f_pair = np.zeros((2, 3), dtype=np.float32)
         p_pair = np.zeros((2, 3), dtype=np.float32)
@@ -597,7 +501,7 @@ def record_dac_viewer_episode(
         forces.append(f_pair)
         points.append(p_pair)
 
-        world.step(action, extra_pelvis_force=blast_f)
+        world.step(action, extra_pelvis_force=blast_f, extra_body_forces=extra_bf)
         tick += 1
         aligned = capture_state()
         if roller_body_ids:

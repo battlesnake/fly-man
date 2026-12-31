@@ -108,13 +108,22 @@ class InitStateReviewWorld:
             return self.thoracic_id, np.zeros(3)
         return self.body_id[self.scheduled_bodies[tick]], self.scheduled_force[tick].copy()
 
-    def step(self, action, extra_pelvis_force: np.ndarray | None = None):
+    def step(
+        self,
+        action,
+        extra_pelvis_force: np.ndarray | None = None,
+        extra_body_forces: list[tuple[int, np.ndarray]] | None = None,
+    ):
         action = np.asarray(action, dtype=np.float32)
         bid, frc = self.force()
         self.data.xfrc_applied[:] = 0.0
         self.data.xfrc_applied[bid, :3] = frc
         if extra_pelvis_force is not None:
             self.data.xfrc_applied[self.pelvis_id, :3] += np.asarray(extra_pelvis_force, dtype=np.float64)
+        if extra_body_forces:
+            for ebid, efrc in extra_body_forces:
+                if 0 <= int(ebid) < self.model.nbody:
+                    self.data.xfrc_applied[int(ebid), :3] += np.asarray(efrc, dtype=np.float64)
         self.data.ctrl[:] = 1.0 / (1.0 + np.exp(-5.0 * (np.clip(action, -1.0, 1.0) - 0.5)))
         mujoco.mj_step(self.model, self.data, nstep=10)
         self.refresh()

@@ -43,8 +43,8 @@ class TestTerrainArena(unittest.TestCase):
         cls.key_ids = list(json.loads((PREPARED / 'report.json').read_text())['key_body_ids'])
 
     def test_human_body_indices_and_observations_preserved(self) -> None:
-        self.assertEqual(self.arena_model.nq, 156)
-        self.assertEqual(self.arena_model.nv, 145)
+        self.assertEqual(self.arena_model.nq, 163)
+        self.assertEqual(self.arena_model.nv, 151)
         self.assertEqual(self.arena_model.nu, 700)
         for gid_name in ('getup_humerus_r', 'getup_humerus_l', 'getup_ulna_r', 'getup_ulna_l', 'getup_hand_r', 'getup_hand_l', 'getup_thorax'):
             gid = mujoco.mj_name2id(self.arena_model, mujoco.mjtObj.mjOBJ_GEOM, gid_name)
@@ -258,6 +258,48 @@ class TestTerrainArena(unittest.TestCase):
         g_roll = compute_hazard_gaze_cue(target_dx=1.2, target_dy=0.35, hazard_alert=1.0, is_roll_or_down=True)
         self.assertAlmostEqual(float(g_roll[0]), -0.40, places=4)
         self.assertEqual(float(g_roll[1]), 0.0)
+
+    def test_stage12_walls_curved_ramps_and_foot_blasting_landmine(self) -> None:
+        from human_fly.flywire_dac_vision import VISION_SCENARIO_SPECS, eval_vision_scenario_step
+
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        floor_z = float(self.arena_model.geom_pos[self.arena_model.geom('floor').id, 2])
+        # Curved hills ramp elevation & look-down heightmap
+        sc_hills = VISION_SCENARIO_SPECS['vis-11-curved-hills']
+        lw_hills = transform_layout_to_world(sc_hills, np.array([0.0, 0.0]), 1.0, 0.0, floor_z=floor_z)
+        apply_arena_layout(self.arena_model, d, lw_hills, floor_z=floor_z)
+        self.assertGreater(local_ground_z(lw_hills, 5.2, 0.0, floor_z=floor_z), floor_z + 0.25)
+        hm_hill = sample_lookdown_heightmap_cpu(lw_hills, (3.8, 0.0), 1.0, 0.0, floor_z, head_pitch_rad=-0.35)
+        self.assertGreater(float(hm_hill.max()), 0.20)
+
+        # Solid-walled unavoidable hazard chute triggers high step-over without sideways strafe
+        sc_b3 = VISION_SCENARIO_SPECS['vis-06b-corridor-debris']
+        self.assertGreaterEqual(len(sc_b3['walls']), 4)
+        _, cmd_b3, info_b3, _ = eval_vision_scenario_step(
+            sc_b3, pelvis_xy=np.array([6.0, 0.0]), c_h=1.0, s_h=0.0,
+            origin_xy=np.array([0.0, 0.0]), origin_ch=1.0, origin_sh=0.0, wp_idx=1,
+        )
+        self.assertGreater(float(cmd_b3[0, 3]), 0.03)
+        self.assertLess(abs(float(cmd_b3[0, 1])), 0.05)
+
+        # Rough rock field has 2 armed landmines and LandmineController blasts foot + pelvis
+        sc_c1 = VISION_SCENARIO_SPECS['vis-08-rough-rock-field']
+        self.assertEqual(len(sc_c1['landmines']), 2)
+        lc = LandmineController([{'x': 5.2, 'y': 0.12, 'radius': 0.15, 'triggered_time': None}], floor_z=floor_z)
+        pf, fbid, ff = lc.step_multibody(
+            sim_time=2.5,
+            foot_positions=np.array([[5.21, 0.11, floor_z + 0.02], [4.8, -0.2, floor_z + 0.02]]),
+            pelvis_xy=np.array([5.0, 0.10]),
+            foot_body_ids=[11, 12],
+        )
+        self.assertEqual(fbid, 11)
+        self.assertGreater(float(ff[2]), 800.0)
+        self.assertGreater(float(pf[2]), 450.0)
+
+        # Non-linear gauntlets exist with short IDs
+        self.assertEqual(VISION_SCENARIO_SPECS['vis-12-turn-gauntlet']['short_id'], 'G2')
+        self.assertEqual(VISION_SCENARIO_SPECS['vis-13-scurve-marathon']['short_id'], 'G3')
 
 
 if __name__ == '__main__':

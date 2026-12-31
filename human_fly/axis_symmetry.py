@@ -167,6 +167,20 @@ def build_obs164_act37_mirror_maps(struct, extra_obs_dim: int = 0) -> dict[str, 
     if int(extra_obs_dim) >= 28:
         # gaze_cue = [gaze_pitch, gaze_yaw, hazard_alert, swatter_alert]: negate gaze_yaw
         obs_sign[164 + 25] = -1.0
+    if int(extra_obs_dim) >= 40:
+        # Stage 13 ego-frame foot tactile forces: [28:34] right (calcn_r fz,fx,fy, toes_r fz,fx,fy) <-> [34:40] left
+        for k in range(6):
+            obs_perm[164 + 28 + k] = 164 + 34 + k
+            obs_perm[164 + 34 + k] = 164 + 28 + k
+        for k_lat in (30, 33, 36, 39):
+            obs_sign[164 + k_lat] = -1.0
+    if int(extra_obs_dim) >= 44:
+        # [40:44]: [hand_r_load, hand_l_load, leg_r_tension, leg_l_tension]
+        obs_perm[164 + 40], obs_perm[164 + 41] = 164 + 41, 164 + 40
+        obs_perm[164 + 42], obs_perm[164 + 43] = 164 + 43, 164 + 42
+    if int(extra_obs_dim) >= 48:
+        # [44:48]: Central-Complex short-term hazard memory [ahead, drop_pit, left_haz, right_haz]
+        obs_perm[164 + 46], obs_perm[164 + 47] = 164 + 47, 164 + 46
     obs_sign[157] = -1.0  # i_body lat
     obs_perm[160], obs_perm[161] = 161, 160  # boh humerus_l <-> humerus_r
 

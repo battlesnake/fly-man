@@ -324,7 +324,8 @@ def _curved_hill(x0: float, y0: float, yaw: float = 0.0, *, scale_z: float = 1.0
 SEC_A = '1 · Vision Core · Slalom, Low Bar & Pillar Detour (A1–A3)'
 SEC_B = '2 · Vision Terrain · Stairs, Curved Hills & Step-Over Chutes (B1–B4)'
 SEC_C = '3 · Vision Extreme · Rough Rocks, Knockdown & Double-Bar Roll (C1–C4)'
-SEC_G = '4 · Vision Gauntlets · Non-Linear Multi-Turn Courses (G1–G3)'
+SEC_G = '4 · Vision Gauntlets · Non-Linear Multi-Turn & Wall-Mine Courses (G1–G3)'
+SEC_P = '5 · Vision Pits & Maze · Bottomless Chasms, Sarlacc Tentacles & Wall Mines (P1–P3)'
 
 VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
     'vis-01-waypoint-slalom': dict(
@@ -649,6 +650,9 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
             dict(x=10.35, y=6.8, radius=0.15, avoid=False, unavoidable=True),
             dict(x=10.80, y=6.8, radius=0.15, avoid=False, unavoidable=True),
             dict(x=11.25, y=6.8, radius=0.15, avoid=False, unavoidable=True),
+            # Wall-mounted corner mines on the outer 90-degree corner wall (anti-wall-bouncing!)
+            dict(x=12.04, y=0.45, z=0.92, wall_normal=[-1.0, 0.0, 0.0], radius=0.16, avoid=False),
+            dict(x=12.04, y=2.10, z=0.92, wall_normal=[-1.0, 0.0, 0.0], radius=0.16, avoid=False),
         ],
         rollers=[
             dict(x=10.8, y=8.8, yaw=1.5708, radius=0.055, length=0.84, avoid=False, unavoidable=True),
@@ -701,6 +705,118 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         pulses=[
             dict(start_tick=1450, duration_ticks=8, body='thoracic1', force=[120.0, 55.0, 0.0]),
         ],
+    ),
+    'vis-14-bottomless-pit-ledge': dict(
+        slug='vis-14-bottomless-pit-ledge',
+        short_id='P1',
+        section=SEC_P,
+        pace_tier='careful',
+        time_target_s=26.0,
+        title='[P1] Bottomless Pit Walkway (Fall In = Instant Death)',
+        reason='Elevated deck panels frame two real bottomless chasm cutouts (zero floor beneath); Fly-Man must curve cleanly around each rim without stepping off the ledge.',
+        horizon_ticks=1800,
+        pace_mode=0.88,
+        waypoints=[(4.2, 0.6), (8.2, -0.7), (12.6, 0.0), (16.5, 0.0)],
+        low_bars=[],
+        pillars=[],
+        walls=[],
+        # Solid deck slabs at z_top=0.0 surrounding two real open chasm cutouts at (4.4,-0.8) and (9.6,0.5)
+        ramps=[
+            dict(x=0.6, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=2.0, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=3.4, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=4.8, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=6.2, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=7.6, y=-0.4, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=9.0, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=10.4, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=11.8, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=13.2, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=14.6, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=16.0, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=17.4, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+        ],
+        pits=[
+            dict(x=4.1, y=-1.20, size_x=2.6, size_y=1.9, yaw=0.0),
+            dict(x=9.7, y=1.15, size_x=2.6, size_y=1.9, yaw=0.0),
+        ],
+        steps=[],
+        debris=[],
+        rocks=[],
+        landmines=[],
+        banana_peels=[],
+        rollers=[],
+        pulses=[],
+    ),
+    'vis-15-sarlacc-pit-gauntlet': dict(
+        slug='vis-15-sarlacc-pit-gauntlet',
+        short_id='P2',
+        section=SEC_P,
+        pace_tier='casual',
+        time_target_s=28.0,
+        title='[P2] Sarlacc Pit Gauntlet (Tentacle Grabs + Cobblestones + Swatter)',
+        reason='Two tooth-lined Sarlacc pits flank a cobblestone path; straying near the rim triggers a real physical tentacle grab pulling Fly-Man toward the maw unless he fights free.',
+        horizon_ticks=1900,
+        pace_mode=0.95,
+        waypoints=[(5.5, 0.8), (10.5, -0.7), (16.0, 0.0)],
+        low_bars=[],
+        pillars=[],
+        walls=[],
+        ramps=[],
+        sarlaccs=[
+            dict(x=5.0, y=-0.95, radius=1.35, maw_radius=0.50, grab_prob=0.75),
+            dict(x=10.2, y=0.85, radius=1.35, maw_radius=0.50, grab_prob=0.75),
+        ],
+        rocks=[
+            dict(x=2.8, y=0.1, z_top=0.048, roll=0.06, pitch=-0.05, yaw=0.3),
+            dict(x=7.6, y=0.0, z_top=0.055, roll=-0.07, pitch=0.06, yaw=0.8),
+            dict(x=12.8, y=-0.1, z_top=0.052, roll=0.05, pitch=0.07, yaw=1.2),
+        ],
+        steps=[],
+        debris=[],
+        landmines=[],
+        banana_peels=[],
+        rollers=[],
+        pulses=[dict(start_tick=760, duration_ticks=8, body='thoracic1', force=[115.0, -45.0, 0.0])],
+    ),
+    'vis-16-wallmine-maze-sprint': dict(
+        slug='vis-16-wallmine-maze-sprint',
+        short_id='P3',
+        section=SEC_P,
+        pace_tier='reckless',
+        time_target_s=26.0,
+        title='[P3] Tight Wall-Mine S-Maze Sprint (100% Yaw-Invariant Cornering)',
+        reason='Fast tight 90-degree left-then-right walled maze lined with 4 wall-mounted corner mines (anti-wall-bouncing) and rough cobblestones under a reckless time target.',
+        horizon_ticks=2000,
+        pace_mode=1.18,
+        waypoints=[(5.4, 0.0), (5.8, 4.6), (11.2, 5.0), (15.5, 5.0)],
+        low_bars=[],
+        pillars=[],
+        walls=[
+            # Corridor 1 (x=1.4..7.2, y=+-1.45), Turn 1 north (x=4.3..7.2, y=0..6.45), Corridor 2 east (x=4.3..14.6, y=3.55..6.45)
+            *_wall_run(1.4, -1.45, 7.2, -1.45),
+            *_wall_run(1.4, 1.45, 4.3, 1.45),
+            *_wall_run(7.2, -1.45, 7.2, 3.55),
+            *_wall_run(4.3, 1.45, 4.3, 6.45),
+            *_wall_run(4.3, 6.45, 14.6, 6.45),
+            *_wall_run(7.2, 3.55, 14.6, 3.55),
+        ],
+        ramps=[],
+        landmines=[
+            dict(x=7.04, y=-0.25, z=0.92, wall_normal=[-1.0, 0.0, 0.0], radius=0.16, avoid=False),
+            dict(x=7.04, y=1.35, z=0.92, wall_normal=[-1.0, 0.0, 0.0], radius=0.16, avoid=False),
+            dict(x=5.45, y=6.29, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
+            dict(x=7.05, y=6.29, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
+        ],
+        rocks=[
+            dict(x=3.0, y=0.15, z_top=0.048, roll=0.05, pitch=-0.05, yaw=0.2),
+            dict(x=10.5, y=5.05, z_top=0.052, roll=-0.06, pitch=0.06, yaw=0.9),
+        ],
+        steps=[],
+        debris=[],
+        banana_peels=[],
+        rollers=[],
+        pulses=[],
     ),
 }
 
@@ -871,7 +987,7 @@ def eval_vision_scenario_step(
     for haz_key in ('banana_peels', 'landmines', 'rollers'):
         items = scenario.get(haz_key, ())
         for hi, hz in enumerate(items):
-            if not hz.get('avoid', True) or bool(hz.get('unavoidable', False)):
+            if not hz.get('avoid', True) or bool(hz.get('unavoidable', False)) or hz.get('wall_normal') is not None:
                 continue
             if haz_key == 'rollers' and live_rollers_xy is not None and hi < len(live_rollers_xy):
                 rx_w, ry_w = float(live_rollers_xy[hi][0]), float(live_rollers_xy[hi][1])
@@ -884,6 +1000,28 @@ def eval_vision_scenario_step(
                 better = (not obs_act) or (is_blk and not obs_blocking) or ((is_blk == obs_blocking) and (abs(ex), abs(ey)) < (abs(odx), abs(ody)))
                 if better:
                     obs_act, odx, ody, orad, obs_blocking, obs_is_floor_haz = 1.0, ex, ey, rad_base, is_blk, True
+    # Treat Bottomless Pits and Sarlacc Pits as high-priority wide floor hazards to arc smoothly around
+    pit_or_sarlacc_near = False
+    for pt in scenario.get('pits', ()):
+        ex, ey = _loc_to_ego(float(pt['x']), float(pt['y']))
+        rad_base = 0.5 * max(float(pt.get('size_x', 2.2)), float(pt.get('size_y', 2.2))) + 0.18
+        if -0.8 <= ex <= 6.2:
+            if abs(ey) < rad_base + 1.2:
+                pit_or_sarlacc_near = True
+            is_blk = abs(ey) < (rad_base + 0.55)
+            better = (not obs_act) or (is_blk and not obs_blocking) or ((is_blk == obs_blocking) and (abs(ex), abs(ey)) < (abs(odx), abs(ody)))
+            if better:
+                obs_act, odx, ody, orad, obs_blocking, obs_is_floor_haz = 1.0, ex, ey, rad_base, is_blk, True
+    for sl in scenario.get('sarlaccs', ()):
+        ex, ey = _loc_to_ego(float(sl['x']), float(sl['y']))
+        rad_base = float(sl.get('radius', 1.32)) + 0.12
+        if -0.8 <= ex <= 6.2:
+            if abs(ey) < rad_base + 1.2:
+                pit_or_sarlacc_near = True
+            is_blk = abs(ey) < (rad_base + 0.55)
+            better = (not obs_act) or (is_blk and not obs_blocking) or ((is_blk == obs_blocking) and (abs(ex), abs(ey)) < (abs(odx), abs(ody)))
+            if better:
+                obs_act, odx, ody, orad, obs_blocking, obs_is_floor_haz = 1.0, ex, ey, rad_base, is_blk, True
 
     # Active hazard gaze target (swatter in front/side FOV during 0.36 s windup -> imminent obstacle -> waypoint)
     swatter_alert = 0.0
@@ -908,10 +1046,10 @@ def eval_vision_scenario_step(
             haz_alert = 1.0
             gaze_dx, gaze_dy = max(0.45, bdx), bdy
             gaze_z_rel = -0.50
-        elif ramp_near:
-            # Smooth undulating curved hills: look down with active heightmap while striding briskly upright
+        elif ramp_near or pit_or_sarlacc_near:
+            # Smooth undulating curved hills or pit/Sarlacc rim: look down with active heightmap while striding upright
             haz_alert = 1.0
-            gaze_dx, gaze_dy = ramp_dx, ramp_dy
+            gaze_dx, gaze_dy = (ramp_dx, ramp_dy) if ramp_near else (max(0.50, odx), ody)
             gaze_z_rel = -0.45
         elif obs_act > 0.5 and obs_is_floor_haz and -0.2 <= odx <= 2.4:
             # Imminent floor hazard (roller/landmine/banana peel): look down toward it without over-pitching

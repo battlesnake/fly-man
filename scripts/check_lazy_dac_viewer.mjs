@@ -112,7 +112,14 @@ try {
   for (const d of ['Runtime', 'Page', 'Log']) await send(`${d}.enable`, {}, s);
   await send('Emulation.setDeviceMetricsOverride', {width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false}, s);
 
-  for (const epQuery of ['', '?ep=vis-07-knockdown-getup', '?ep=vis-10-corridor-double-bar-roll']) {
+  for (const epQuery of [
+    '',
+    '?ep=vis-07-knockdown-getup',
+    '?ep=vis-10-corridor-double-bar-roll',
+    '?ep=vis-14-bottomless-pit-ledge',
+    '?ep=vis-15-sarlacc-pit-gauntlet',
+    '?ep=vis-16-wallmine-maze-sprint',
+  ]) {
     if (epQuery && !epSlugs.includes(epQuery.slice(4))) continue;
     await send('Page.navigate', {url: `${baseUrl}/${viewerDir}/index.html${epQuery}`}, s);
     let ready = false;
@@ -134,6 +141,31 @@ try {
     assert.equal(check.loadingHidden, true, `#loading still visible on ${epQuery}`);
     assert.equal(check.hasNavUi, true, `Missing Prev/Next/Grid navigation controls on ${epQuery}`);
     assert(check.state.geometryCount > 0, 'Missing geometry in WebGL scene');
+    if (epQuery === '') {
+      // Verify Stage 13 UX: Close Chase left-click+drag auto-switches to Mouse Orbit, and +/- keys adjust speed.
+      const ux = await evaluate(s, `(() => {
+        const cvs = document.querySelector('#stage canvas') || document.querySelector('canvas');
+        const activeCam = () => document.querySelector('[data-camera][aria-pressed="true"]')?.dataset?.camera || '';
+        const activeSpeed = () => parseFloat((document.querySelector('#speed-pills button[aria-pressed="true"]')?.textContent || '1').replace('x', ''));
+        document.querySelector('[data-camera="chase"]')?.click();
+        const beforeCam = activeCam();
+        if (cvs) {
+          cvs.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, clientX: 400, clientY: 300, pointerId: 1}));
+          cvs.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, button: 0, clientX: 400, clientY: 300, pointerId: 1}));
+        }
+        const afterCam = activeCam();
+        const s0 = activeSpeed();
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: '+', code: 'Equal', bubbles: true}));
+        const sUp = activeSpeed();
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: '-', code: 'Minus', bubbles: true}));
+        const sBack = activeSpeed();
+        return {beforeCam, afterCam, s0, sUp, sBack};
+      })()`);
+      assert.equal(ux.beforeCam, 'chase', `Expected chase camera before drag, got ${ux.beforeCam}`);
+      assert.equal(ux.afterCam, 'orbit', `Close Chase pointerdown did not auto-switch to orbit: ${JSON.stringify(ux)}`);
+      assert(ux.sUp > ux.s0, `+ hotkey did not increase speed: ${JSON.stringify(ux)}`);
+      assert(Math.abs(ux.sBack - ux.s0) < 1e-6, `- hotkey did not step speed back: ${JSON.stringify(ux)}`);
+    }
   }
 
   // 3. Verify review HTML renders all slugs.

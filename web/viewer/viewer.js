@@ -166,11 +166,11 @@ async function main(){
   const forceArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.9,0xffc875,.17,.09);scene.add(forceArrow);
   const windArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.5,0x69d9ee,.1,.05);scene.add(windArrow);
   const obstacleGroup=new THREE.Group();scene.add(obstacleGroup);
-  let dynamicRollers=[],dynamicLooseRocks=[],mineFlashes=[];
+  let dynamicRollers=[],dynamicLooseRocks=[],mineFlashes=[],sarlaccVisuals=[];
   function clearObstacles(){
     const mats=new Set();
     obstacleGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)}});
-    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];dynamicLooseRocks=[];mineFlashes=[];
+    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];dynamicLooseRocks=[];mineFlashes=[];sarlaccVisuals=[];
   }
   function populateObstacles(obs){
     clearObstacles();if(!obs)return;
@@ -291,8 +291,12 @@ async function main(){
       obstacleGroup.add(g);dynamicLooseRocks.push(g);
     }
     for(const lm of obs.landmines||[]){
-      const r=lm.radius||.15;
-      const g=new THREE.Group();g.position.set(lm.x,lm.y,0);
+      const r=lm.radius||.15,lz=lm.z!=null?Number(lm.z):0;
+      const g=new THREE.Group();g.position.set(lm.x,lm.y,lz);
+      if(Array.isArray(lm.wall_normal)&&lm.wall_normal.length>=3){
+        const nrm=new THREE.Vector3(Number(lm.wall_normal[0]),Number(lm.wall_normal[1]),Number(lm.wall_normal[2])).normalize();
+        g.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nrm);
+      }
       const body=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.05,.024,20),new THREE.MeshStandardMaterial({color:0x2b3036,roughness:.6,metalness:.4}));
       body.rotation.x=Math.PI/2;body.position.set(0,0,.012);g.add(body);
       const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.45,.012,16),new THREE.MeshStandardMaterial({color:0xe83b2e,emissive:0x771108,roughness:.35}));
@@ -302,6 +306,49 @@ async function main(){
       flash.position.set(0,0,.08);flash.visible=false;g.add(flash);
       mineFlashes.push({mesh:flash,mat:flashMat,t0:lm.triggered_time!=null?Number(lm.triggered_time):null});
       obstacleGroup.add(g);
+    }
+    for(const pt of obs.pits||[]){
+      const sx=pt.size_x||2.2,sy=pt.size_y||2.2,zTop=pt.z_top!=null?Number(pt.z_top):0;
+      const g=new THREE.Group();g.position.set(pt.x,pt.y,zTop);g.rotation.z=pt.yaw||0;
+      const voidMesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,.06),new THREE.MeshBasicMaterial({color:0x04070b}));
+      voidMesh.position.set(0,0,-.022);g.add(voidMesh);
+      const glow=new THREE.Mesh(new THREE.PlaneGeometry(sx*.92,sy*.92),new THREE.MeshBasicMaterial({color:0x1b0b24,side:THREE.DoubleSide,transparent:true,opacity:.85}));
+      glow.position.set(0,0,-.35);g.add(glow);
+      const rimMat=new THREE.MeshStandardMaterial({color:0xf5b731,emissive:0x4a3106,roughness:.55});
+      const bThick=.08;
+      for(const [bx,by,bsx,bsy] of [[0,sy/2+bThick/2,sx+2*bThick,bThick],[0,-sy/2-bThick/2,sx+2*bThick,bThick],[sx/2+bThick/2,0,bThick,sy],[-sx/2-bThick/2,0,bThick,sy]]){
+        const bar=new THREE.Mesh(new THREE.BoxGeometry(bsx,bsy,.04),rimMat);
+        bar.position.set(bx,by,.01);g.add(bar);
+      }
+      obstacleGroup.add(g);
+    }
+    for(const sl of obs.sarlaccs||[]){
+      const rOuter=sl.radius||1.25,rMaw=sl.maw_radius||.50,zTop=sl.z_top!=null?Number(sl.z_top):0;
+      const g=new THREE.Group();g.position.set(sl.x,sl.y,zTop);
+      const sand=new THREE.Mesh(new THREE.RingGeometry(rMaw*.85,rOuter*1.12,32),new THREE.MeshStandardMaterial({color:0xb88b52,roughness:.95,side:THREE.DoubleSide}));
+      sand.position.set(0,0,.012);g.add(sand);
+      const maw=new THREE.Mesh(new THREE.CircleGeometry(rMaw*.95,28),new THREE.MeshBasicMaterial({color:0x2b120e,side:THREE.DoubleSide}));
+      maw.position.set(0,0,.016);g.add(maw);
+      const toothMat=new THREE.MeshStandardMaterial({color:0xe8dcc2,roughness:.55});
+      for(let ti=0;ti<14;ti++){
+        const ang=(ti/14)*Math.PI*2;
+        const tooth=new THREE.Mesh(new THREE.ConeGeometry(.045,.18,6),toothMat);
+        tooth.position.set(Math.cos(ang)*rMaw*.92,Math.sin(ang)*rMaw*.92,.05);
+        tooth.rotation.z=ang+Math.PI/2;tooth.rotation.x=-.65;g.add(tooth);
+      }
+      const tentMat=new THREE.MeshStandardMaterial({color:0x8c3b2f,roughness:.55,metalness:.08});
+      const idleTents=[];
+      for(let ti=0;ti<4;ti++){
+        const tPivot=new THREE.Group();const ang=(ti/4)*Math.PI*2+.4;
+        tPivot.position.set(Math.cos(ang)*rMaw*.55,Math.sin(ang)*rMaw*.55,.04);
+        const tMesh=new THREE.Mesh(new THREE.CylinderGeometry(.016,.042,.85,8),tentMat);
+        tMesh.rotation.x=Math.PI/2;tMesh.position.set(0,0,.42);tPivot.add(tMesh);
+        g.add(tPivot);idleTents.push({pivot:tPivot,baseAng:ang,phase:ti*1.57});
+      }
+      const grabTent=new THREE.Mesh(new THREE.CylinderGeometry(.022,.048,1.0,10),new THREE.MeshStandardMaterial({color:0xc94232,emissive:0x3d0d08,roughness:.45}));
+      grabTent.visible=false;obstacleGroup.add(grabTent);
+      obstacleGroup.add(g);
+      sarlaccVisuals.push({x:sl.x,y:sl.y,z:zTop,idleTents,grabTent,events:sl.grab_events||[]});
     }
   }
   const transform=new THREE.Object3D(),a=new THREE.Vector3(),b=new THREE.Vector3(),direction=new THREE.Vector3(),zAxis=new THREE.Vector3(0,0,1);
@@ -355,12 +402,19 @@ async function main(){
     }
     oldTarget.copy(current);updateAtmosphere();dirty=true;
   }
-  function setCamera(mode){
+  function setCamera(mode,preservePose=false){
     cameraMode=mode;controls.enabled=mode==='orbit';$('#follow').disabled=mode!=='orbit';
     for(const button of document.querySelectorAll('[data-camera]'))button.setAttribute('aria-pressed',String(button.dataset.camera===mode));
-    $('#camera-hud').textContent={wide:'Fixed camera · full recorded path',chase:'Close chase · following body',orbit:'Drag to orbit · wheel to zoom · right-drag to pan'}[mode];
-    updateCamera(true);
+    $('#camera-hud').textContent={wide:'Fixed camera · full recorded path',chase:'Close chase · drag to switch to orbit',orbit:'Drag to orbit · wheel to zoom · right-drag to pan'}[mode];
+    if(preservePose&&mode==='orbit'){
+      $('#follow').checked=true;controls.update();oldTarget.copy(target());updateAtmosphere();dirty=true;
+    }else{
+      updateCamera(true);
+    }
   }
+  canvas.addEventListener('pointerdown',event=>{
+    if(cameraMode==='chase'&&event.button===0){setCamera('orbit',true)}
+  },{capture:true});
   function updateMuscles(){
     const start=arrays.muscle_offsets[frame],end=arrays.muscle_offsets[frame+1];
     cylinders.count=end-start;caps.count=2*(end-start);
@@ -532,6 +586,24 @@ async function main(){
         const u=THREE.MathUtils.clamp((time-mf.t0)/.48,0,1);
         mf.mesh.visible=true;mf.mesh.scale.setScalar(1.0+4.2*u);mf.mat.opacity=.92*(1-u);
       }else{mf.mesh.visible=false}
+    }
+    for(const sv of sarlaccVisuals){
+      for(const it of sv.idleTents){
+        it.pivot.rotation.y=.48+.30*Math.sin(time*3.2+it.phase);
+        it.pivot.rotation.z=it.baseAng+.35*Math.cos(time*2.5+it.phase);
+      }
+      const ev=(sv.events||[]).find(e=>time>=Number(e.start_time)-1e-8&&time<=Number(e.end_time)+1e-8);
+      if(ev){
+        const bid=ev.body_index!=null&&bodies[ev.body_index]?ev.body_index:run().pelvis;
+        a.set(sv.x,sv.y,sv.z+.04);b.copy(bodies[bid].position);
+        direction.copy(b).sub(a);const dist=direction.length();
+        if(dist>1e-3){
+          sv.grabTent.visible=true;
+          sv.grabTent.position.copy(a).add(b).multiplyScalar(.5);
+          sv.grabTent.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.divideScalar(dist));
+          sv.grabTent.scale.set(1,dist,1);
+        }else{sv.grabTent.visible=false}
+      }else{sv.grabTent.visible=false}
     }
     const fallEv=(run().metrics.fall_events||[]).find(fe=>time>=fe.fall_time-1e-8&&(fe.recovered_time==null||time<=fe.recovered_time+1.0));
     const fallen=fallEv?(fallEv.recovered_time==null||time<fallEv.recovered_time):!!(run().metrics.physical_fall&&time>=run().metrics.physical_fall.time-1e-8);
@@ -720,6 +792,8 @@ async function main(){
     if(event.code==='ArrowLeft')$('#previous').click();
     if(event.key==='['&&selected>0)selectRun(selected-1).catch(showError);
     if(event.key===']'&&selected<data.runs.length-1)selectRun(selected+1).catch(showError);
+    if(event.key==='+'||event.key==='='||event.code==='NumpadAdd'){event.preventDefault();setSpeedIdx(speedIdx+1)}
+    if(event.key==='-'||event.key==='_'||event.code==='NumpadSubtract'){event.preventDefault();setSpeedIdx(speedIdx-1)}
     if(event.key==='g'||event.key==='G'){event.preventDefault();if($('#run-grid-modal')?.hidden)openRunGrid();else closeRunGrid()}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});

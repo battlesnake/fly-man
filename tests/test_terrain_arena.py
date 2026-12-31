@@ -301,6 +301,90 @@ class TestTerrainArena(unittest.TestCase):
         self.assertEqual(VISION_SCENARIO_SPECS['vis-12-turn-gauntlet']['short_id'], 'G2')
         self.assertEqual(VISION_SCENARIO_SPECS['vis-13-scurve-marathon']['short_id'], 'G3')
 
+    def test_stage13_yaw_invariance_tactile_wall_mines_pits_and_sarlacc(self) -> None:
+        import math
+        import torch
+        from human_fly.flywire_dac_policy import to_yaw_invariant_raw
+        from human_fly.flywire_dac_vision import VISION_SCENARIO_SPECS
+        from human_fly.terrain_arena import (
+            CentralComplexHazardMemory,
+            SarlaccController,
+            get_leg_actuator_indices,
+            sample_tactile_and_golgi_cpu,
+        )
+
+        # 1. Exact 360-degree yaw invariance of proprioception transform
+        raw0 = torch.randn((4, 2304), dtype=torch.float32)
+        raw0[:, 1], raw0[:, 3], raw0[:, 2], raw0[:, 4] = 0.92, 0.18, -0.17, 0.94
+        inv0 = to_yaw_invariant_raw(raw0)
+        for theta in (0.7, 1.5708, -2.35, math.pi):
+            c, s = math.cos(theta), math.sin(theta)
+            rot = raw0.clone()
+            rot[:, 1] = c * raw0[:, 1] - s * raw0[:, 3]
+            rot[:, 3] = s * raw0[:, 1] + c * raw0[:, 3]
+            rot[:, 2] = c * raw0[:, 2] - s * raw0[:, 4]
+            rot[:, 4] = s * raw0[:, 2] + c * raw0[:, 4]
+            for b in (86, 89, 2271, 2274, 2277, 2280, 2283, 2286):
+                rot[:, b] = c * raw0[:, b] - s * raw0[:, b + 1]
+                rot[:, b + 1] = s * raw0[:, b] + c * raw0[:, b + 1]
+            inv_r = to_yaw_invariant_raw(rot)
+            self.assertLess(float((inv_r - inv0).abs().max()), 1e-4)
+
+        # 2. 16-D tactile/Golgi + 4-D Central-Complex hazard memory
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        mujoco.mj_forward(self.arena_model, d)
+        foot_bids = [int(self.arena_model.body(k).id) for k in ('calcn_r', 'toes_r', 'calcn_l', 'toes_l')]
+        hand_bids = [int(self.arena_model.body(k).id) for k in ('hand_r', 'hand_l')]
+        lr_idx, ll_idx = get_leg_actuator_indices(self.arena_model)
+        tac = sample_tactile_and_golgi_cpu(self.arena_model, d, 1.0, 0.0, foot_bids, hand_bids, lr_idx, ll_idx)
+        self.assertEqual(tac.shape, (16,))
+        self.assertTrue(np.all(np.isfinite(tac)))
+        cx = CentralComplexHazardMemory()
+        t24 = np.zeros(24, dtype=np.float32); t24[5] = -0.60
+        m4 = cx.step(t24, tac, dyaw=0.1)
+        self.assertEqual(m4.shape, (4,))
+        self.assertGreater(float(m4[1]), 0.9)
+
+        # 3. Wall-mounted corner mines blast radially along wall_normal on upper-body contact
+        lc = LandmineController([{'x': 7.0, 'y': 0.5, 'z': 0.92, 'wall_normal': [-1.0, 0.0, 0.0], 'radius': 0.16, 'triggered_time': None}])
+        pf, bid, bf = lc.step_multibody(
+            sim_time=3.0,
+            foot_positions=np.array([[6.2, 0.5, 0.02]]),
+            pelvis_xy=np.array([6.85, 0.5]),
+            foot_body_ids=[11],
+            extra_body_positions=np.array([[6.92, 0.52, 0.90]]),
+            extra_body_ids=[1],
+        )
+        self.assertEqual(bid, 1)
+        self.assertLess(float(bf[0]), -700.0)
+        self.assertLess(float(pf[0]), -400.0)
+
+        # 4. Bottomless pits drop floor & mark negative cliff in heightmap; Sarlacc grabs & logs events
+        sc_p1 = VISION_SCENARIO_SPECS['vis-14-bottomless-pit-ledge']
+        lw_p1 = transform_layout_to_world(sc_p1, np.zeros(2), 1.0, 0.0, floor_z=0.0)
+        apply_arena_layout(self.arena_model, d, lw_p1, floor_z=0.0)
+        hm_pit = sample_lookdown_heightmap_cpu(lw_p1, (3.2, -1.2), 1.0, 0.0, 0.0, head_pitch_rad=-0.40)
+        self.assertLess(float(hm_pit.min()), -0.40)
+        # Restore flat floor after pit test
+        apply_arena_layout(self.arena_model, d, {}, floor_z=0.0)
+
+        sl_list = [{'x': 5.0, 'y': 0.0, 'radius': 1.35, 'maw_radius': 0.50, 'grab_prob': 1.0, 'grab_events': []}]
+        sc_ctrl = SarlaccController(sl_list, seed=1)
+        # Tick 1 latches tentacle & logs event; Tick 2 applies sustained inward pull force
+        sc_ctrl.step(
+            sim_time=1.0, pelvis_xyz=np.array([5.75, 0.0, 0.90]),
+            foot_positions=np.array([[5.65, 0.0, 0.05]]), foot_body_ids=[11],
+        )
+        pf_s, bid_s, bf_s = sc_ctrl.step(
+            sim_time=1.02, pelvis_xyz=np.array([5.75, 0.0, 0.90]),
+            foot_positions=np.array([[5.65, 0.0, 0.05]]), foot_body_ids=[11],
+        )
+        self.assertIsNotNone(pf_s)
+        self.assertEqual(bid_s, 11)
+        self.assertLess(float(bf_s[0]), -100.0)
+        self.assertEqual(len(sl_list[0]['grab_events']), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -153,13 +153,18 @@ def eval_closed_loop_vision_scenarios(
     from human_fly.terrain_arena import (
         ARENA_BODY,
         EXTRA_SENSORY_DIM,
+        EXTRA_SENSORY_DIM_S13,
         ROLLER_RADIUS,
+        CentralComplexHazardMemory,
         LandmineController,
+        SarlaccController,
         StanceSupportTracker,
         apply_arena_layout,
+        get_leg_actuator_indices,
         get_loose_rock_body_ids,
         local_ground_z,
         sample_lookdown_heightmap_cpu,
+        sample_tactile_and_golgi_cpu,
         transform_layout_to_world,
     )
     from scripts.build_bal4_viewer import raw_input
@@ -177,6 +182,10 @@ def eval_closed_loop_vision_scenarios(
     head_id = int(world.model.body('head_neck').id)
     neck_fe_qadr = int(world.model.jnt_qposadr[world.model.joint('T1_head_neck_FE').id])
     foot_bids = [int(world.model.body(k).id) for k in ('calcn_r', 'toes_r', 'calcn_l', 'toes_l')]
+    hand_bids = [int(world.model.body(k).id) for k in ('hand_r', 'hand_l')]
+    thorax_id = int(world.model.body('thoracic1').id)
+    wall_mine_bids = [pelvis_id, thorax_id, hand_bids[0], hand_bids[1]]
+    leg_r_act_idx, leg_l_act_idx = get_leg_actuator_indices(world.model)
     floor_z_v = float(world.model.geom_pos[world.model.geom('floor').id, 2])
     stand_q, stand_v = build_symmetric_stand_qpos(world.model, floor_z=floor_z_v)
     terr_neutral = torch.zeros((1, int(getattr(policy, 'terrain_dim', 0))), dtype=torch.float32)
@@ -239,6 +248,11 @@ def eval_closed_loop_vision_scenarios(
             loose_bids = get_loose_rock_body_ids(world.model, len(layout_world.get('loose_rocks', ())))
             world.refresh()
         landmine_ctrl = LandmineController(layout_world.get('landmines', []), floor_z=floor_z_v)
+        sarlacc_ctrl = SarlaccController(layout_world.get('sarlaccs', []), floor_z=floor_z_v)
+        cx_mem = CentralComplexHazardMemory()
+        prev_yaw_val: float | None = None
+        pit_death = False
+        has_pits = bool(layout_world.get('pits'))
 
         roll_grace_s = float(sc.get('roll_grace_s', 0.0))
         tracker = RollTolerantFallTracker(roll_grace_s=roll_grace_s)
@@ -285,7 +299,8 @@ def eval_closed_loop_vision_scenarios(
             )
             last_info = info
             terr_in = None
-            if int(getattr(policy, 'terrain_dim', 0)) >= EXTRA_SENSORY_DIM:
+            t_dim = int(getattr(policy, 'terrain_dim', 0))
+            if t_dim >= EXTRA_SENSORY_DIM:
                 live_rollers_xyz = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1]), float(world.data.xpos[bid, 2]) + ROLLER_RADIUS) for bid in roller_bids]
                 live_loose_xyz = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1]), float(world.data.xpos[bid, 2]) + 0.04) for bid in loose_bids]
                 t24 = sample_lookdown_heightmap_cpu(
@@ -295,7 +310,18 @@ def eval_closed_loop_vision_scenarios(
                     live_rollers_xy=live_rollers_xyz,
                     live_loose_xy=live_loose_xyz,
                 )
-                terr_in = torch.from_numpy(np.concatenate((t24, info['gaze_cue']), axis=0))[None]
+                if t_dim >= EXTRA_SENSORY_DIM_S13:
+                    tac16 = sample_tactile_and_golgi_cpu(
+                        world.model, world.data, c_h, s_h, foot_bids, hand_bids,
+                        leg_r_act_idx=leg_r_act_idx, leg_l_act_idx=leg_l_act_idx,
+                    )
+                    cur_yaw = math.atan2(s_h, c_h)
+                    dyaw = 0.0 if prev_yaw_val is None else math.atan2(math.sin(cur_yaw - prev_yaw_val), math.cos(cur_yaw - prev_yaw_val))
+                    prev_yaw_val = cur_yaw
+                    mem4 = cx_mem.step(t24, tac16, dyaw=dyaw)
+                    terr_in = torch.from_numpy(np.concatenate((t24, info['gaze_cue'], tac16, mem4), axis=0))[None]
+                else:
+                    terr_in = torch.from_numpy(np.concatenate((t24, info['gaze_cue']), axis=0))[None]
             with torch.inference_mode():
                 act, mem_state = policy.step(
                     torch.from_numpy(raw_adj)[None],
@@ -323,17 +349,36 @@ def eval_closed_loop_vision_scenarios(
                     vl_near_pil.append(abs(-s_h * float(world.data.qvel[0]) + c_h * float(world.data.qvel[1])))
 
             foot_xyz = world.data.xpos[foot_bids].copy()
+            extra_wall_xyz = world.data.xpos[wall_mine_bids].copy()
             blast_pf, blast_fbid, blast_ff = landmine_ctrl.step_multibody(
                 sim_time=round(tick * 0.02, 4),
                 foot_positions=foot_xyz,
                 pelvis_xy=pel_xy,
                 foot_body_ids=foot_bids,
+                extra_body_positions=extra_wall_xyz,
+                extra_body_ids=wall_mine_bids,
             )
-            extra_bf = [(blast_fbid, blast_ff)] if (blast_fbid is not None and blast_ff is not None) else None
-            world.step(act[0].cpu().numpy().copy(), extra_pelvis_force=blast_pf, extra_body_forces=extra_bf)
+            sar_pf, sar_bid, sar_bf = sarlacc_ctrl.step(
+                sim_time=round(tick * 0.02, 4),
+                pelvis_xyz=world.data.xpos[pelvis_id].copy(),
+                foot_positions=foot_xyz,
+                foot_body_ids=foot_bids,
+            )
+            tot_pf = None
+            if blast_pf is not None or sar_pf is not None:
+                tot_pf = (blast_pf if blast_pf is not None else np.zeros(3)) + (sar_pf if sar_pf is not None else np.zeros(3))
+            extra_bf = []
+            if blast_fbid is not None and blast_ff is not None:
+                extra_bf.append((blast_fbid, blast_ff))
+            if sar_bid is not None and sar_bf is not None:
+                extra_bf.append((sar_bid, sar_bf))
+            world.step(act[0].cpu().numpy().copy(), extra_pelvis_force=tot_pf, extra_body_forces=(extra_bf or None))
             survived_ticks = tick + 1
             pz_post = float(world.data.xpos[pelvis_id, 2])
             up_post = float(world.data.xmat[pelvis_id, 7])
+            if (has_pits and pz_post < floor_z_v - 0.55) or sarlacc_ctrl.swallowed:
+                pit_death = True
+                break
             gz_post = local_ground_z(layout_world, float(world.data.xpos[pelvis_id, 0]), float(world.data.xpos[pelvis_id, 1]), floor_z=floor_z_v)
             if roll_grace_s > 0.0:
                 world.first_failure = None
@@ -379,20 +424,32 @@ def eval_closed_loop_vision_scenarios(
         end_up = float(world.data.xmat[pelvis_id, 7])
         mines_trig = [float(lm['triggered_time']) for lm in layout_world.get('landmines', []) if lm.get('triggered_time') is not None]
         mine_penalty = 6.0 * float(len(mines_trig))
+        pit_penalty = 12.0 if pit_death else 0.0
+        if pit_death and fell_t is None:
+            fell_t = round(survived_ticks * 0.02, 2)
         has_roll_gate = any(bool(b.get('is_roll_gate', False) or b.get('lower_bar_top_z', 0.0) > 0.0) for b in sc.get('low_bars', ()))
         bar_clear_pass = None
         if has_roll_gate:
             bar_x0 = float(sc['low_bars'][0]['x'])
             bar_clear_pass = bool((fell_t is None) and (float(last_info['loc_x']) >= bar_x0 + 0.60) and (end_pz >= 0.72) and (end_up >= 0.78))
+        t_tgt = float(sc.get('time_target_s', 30.0))
+        t_surv = round(survived_ticks * 0.02, 2)
+        time_bonus = max(-5.0, min(10.0, t_tgt - t_surv)) if completed_finish else 0.0
         results[slug] = dict(
             short_id=str(sc.get('short_id', '')),
-            survived_s=round(survived_ticks * 0.02, 2),
+            pace_tier=str(sc.get('pace_tier', 'casual')),
+            time_target_s=t_tgt,
+            survived_s=t_surv,
             completed_finish=bool(completed_finish),
             fell_at=None if fell_t is None else round(float(fell_t), 2),
-            fall_count=int(rec_sum['fall_count']),
+            fall_count=int(rec_sum['fall_count']) + (1 if pit_death else 0),
             recovered_falls=int(rec_sum['recovered_falls']),
-            unrecovered_falls=int(rec_sum['unrecovered_falls']),
-            score_penalty=round(float(rec_sum['score_penalty']) + mine_penalty, 3),
+            unrecovered_falls=int(rec_sum['unrecovered_falls']) + (1 if pit_death else 0),
+            pit_or_sarlacc_death=bool(pit_death),
+            sarlacc_grabs=int(sarlacc_ctrl.grab_count),
+            sarlacc_escapes=int(sarlacc_ctrl.escape_count),
+            score_penalty=round(float(rec_sum['score_penalty']) + mine_penalty + pit_penalty, 3),
+            course_score=round((20.0 if completed_finish else 0.0) + time_bonus - float(rec_sum['score_penalty']) - mine_penalty - pit_penalty, 2),
             fall_events=rec_sum['events'],
             landmines_triggered=mines_trig,
             bar_clear_pass=bar_clear_pass,

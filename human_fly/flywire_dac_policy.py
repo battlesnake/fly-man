@@ -157,6 +157,48 @@ def mirror_u_binary(
     return torch.cat((u_bin[:, 0:6], lut_lat[lat_idx], lut_turn[turn_idx], u_bin[:, 18:24]), dim=-1)
 
 
+def to_yaw_invariant_raw(raw_2304: torch.Tensor) -> torch.Tensor:
+    """Rotate world-space root orientation, velocities, and landmark offsets into heading-local ego frame.
+
+    Makes all 2289 physical proprioception channels strictly invariant to world compass heading (yaw),
+    so yaw sensitivity comes strictly from egocentric vision `S -> L_pre -> U -> H`.
+    At `yaw == 0` (facing +X), this transform is the exact identity so existing checkpoints warm-start cleanly.
+    """
+    r00 = raw_2304[..., 1]
+    r01 = raw_2304[..., 2]
+    r10 = raw_2304[..., 3]
+    r11 = raw_2304[..., 4]
+    # Primary heading from pelvis +X projected onto XY; smooth fallback to rotated pelvis +Y when pitched vertically mid-roll
+    n_x = torch.hypot(r00, r10)
+    use_x = n_x > 0.15
+    hx = torch.where(use_x, r00, r11)
+    hy = torch.where(use_x, r10, -r01)
+    hn = torch.hypot(hx, hy).clamp_min(1e-6)
+    ch = hx / hn
+    sh = hy / hn
+
+    out = raw_2304.clone()
+    # Pelvis X-axis (r00, r10) & Y-axis (r01, r11) in heading-local XY
+    out[..., 1] = ch * r00 + sh * r10
+    out[..., 3] = -sh * r00 + ch * r10
+    out[..., 2] = ch * r01 + sh * r11
+    out[..., 4] = -sh * r01 + ch * r11
+    # Pelvis linear velocity (86, 87) & angular velocity / gyro (89, 90) in heading-local XY
+    vx, vy = raw_2304[..., 86], raw_2304[..., 87]
+    out[..., 86] = ch * vx + sh * vy
+    out[..., 87] = -sh * vx + ch * vy
+    wx, wy = raw_2304[..., 89], raw_2304[..., 90]
+    out[..., 89] = ch * wx + sh * wy
+    out[..., 90] = -sh * wx + ch * wy
+    # 6 key-body landmark offsets (2271..2289, 6 x 3) in heading-local XY
+    for k in range(6):
+        b = 2271 + 3 * k
+        kx, ky = raw_2304[..., b], raw_2304[..., b + 1]
+        out[..., b] = ch * kx + sh * ky
+        out[..., b + 1] = -sh * kx + ch * ky
+    return out
+
+
 class FlyWireDACPolicy(nn.Module):
     """Interior-trigger multi-axis binary-DAC connectome policy built on unmodified FlyWire v783 edges."""
 
@@ -175,6 +217,7 @@ class FlyWireDACPolicy(nn.Module):
         terrain_dim: int = 0,
         seed: int = 20261217,
         norm_mode: str = 'clamp',
+        yaw_invariant_prop: bool = False,
     ):
         super().__init__()
         if arithmetic not in ('sparse', 'dense'):
@@ -183,6 +226,7 @@ class FlyWireDACPolicy(nn.Module):
             raise ValueError(f'Unknown norm_mode: {norm_mode}')
         self.arithmetic = arithmetic
         self.norm_mode = str(norm_mode)
+        self.yaw_invariant_prop = bool(yaw_invariant_prop)
         self.dac_cfg = dac_cfg
         self.axis_names = list(dac_cfg['axis_names'])
         self.vision_dim = int(vision_dim)
@@ -333,6 +377,7 @@ class FlyWireDACPolicy(nn.Module):
             version='flywire-dac-v1',
             arithmetic=arithmetic,
             norm_mode=self.norm_mode,
+            yaw_invariant_prop=self.yaw_invariant_prop,
             vision_dim=self.vision_dim,
             decoder_hidden=self.decoder_hidden,
             decoder_layers=self.decoder_layers,
@@ -347,6 +392,8 @@ class FlyWireDACPolicy(nn.Module):
         )
 
     def normalize(self, raw_2304: torch.Tensor) -> torch.Tensor:
+        if self.yaw_invariant_prop:
+            raw_2304 = to_yaw_invariant_raw(raw_2304)
         z = (raw_2304[..., :2289] - self.mean) / self.scale
         if self.norm_mode == 'soft_tail':
             az = z.abs()
@@ -486,6 +533,7 @@ def build_flywire_dac_policy(
     terrain_dim: int = 0,
     seed: int = 20261217,
     norm_mode: str = 'clamp',
+    yaw_invariant_prop: bool = False,
 ) -> FlyWireDACPolicy:
     """Construct a fresh `FlyWireDACPolicy` reusing physical obs normalization from `ref_ckpt` or args."""
     if mean is None or scale is None:
@@ -502,7 +550,7 @@ def build_flywire_dac_policy(
         matrix, dac_cfg, mean, scale,
         arithmetic=arithmetic, vision_dim=vision_dim, decoder_hidden=decoder_hidden,
         decoder_layers=decoder_layers, prop_hidden=prop_hidden, terrain_dim=terrain_dim, seed=seed,
-        norm_mode=norm_mode,
+        norm_mode=norm_mode, yaw_invariant_prop=yaw_invariant_prop,
     )
 
 
@@ -552,6 +600,7 @@ def load_flywire_dac_policy(
         terrain_dim=int(pc.get('terrain_dim', 0)),
         seed=int(pc.get('seed', 20261217)),
         norm_mode=str(pc.get('norm_mode', 'clamp')),
+        yaw_invariant_prop=bool(pc.get('yaw_invariant_prop', False)),
     )
     if 'hub_m_mod' not in sd:
         sd = dict(sd)

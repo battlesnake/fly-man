@@ -52,9 +52,13 @@ from human_fly.flywire_dac_policy import (
 from human_fly.muscle_mapper import MuscleMapper, extract_skeleton_structure, extract_warp_moment
 from human_fly.terrain_arena import (
     EXTRA_SENSORY_DIM,
+    EXTRA_SENSORY_DIM_S13,
     GAZE_DIM,
     TERRAIN_SCAN_DIM,
+    CentralComplexHazardMemoryGPU,
     StanceSupportTracker,
+    get_leg_actuator_indices,
+    sample_tactile_and_golgi_gpu,
 )
 from scripts.train_axis_loco_teacher import (
     DET_EVAL_PROFILES,
@@ -312,6 +316,7 @@ def _train_dac_main(a):
         terrain_dim=int(a.terrain_dim),
         seed=a.seed,
         norm_mode=a.norm_mode,
+        yaw_invariant_prop=bool(a.yaw_invariant_prop),
     ).to(dev)
     if a.resume is not None and a.resume.exists():
         ck_res = torch.load(a.resume, map_location='cpu', weights_only=False)
@@ -322,8 +327,15 @@ def _train_dac_main(a):
             # Zero-drift warm start when adding Stage 11 terrain+gaze input channel onto a Stage 10 checkpoint
             sd_res['terrain_encoder.weight'] = torch.zeros_like(policy.terrain_encoder.weight, device='cpu')
             print(f'[DAC Phase 1 Resume] Zero-initialized terrain_encoder ({policy.terrain_dim}-D) onto {a.resume.name}', flush=True)
+        elif policy.terrain_encoder is not None and sd_res['terrain_encoder.weight'].shape[1] < policy.terrain_encoder.weight.shape[1]:
+            # Zero-drift warm start when expanding 28-D -> 48-D Stage 13 tactile/Golgi/CX memory channels
+            w_old = sd_res['terrain_encoder.weight']
+            w_new = torch.zeros_like(policy.terrain_encoder.weight, device='cpu')
+            w_new[:, :w_old.shape[1]].copy_(w_old)
+            sd_res['terrain_encoder.weight'] = w_new
+            print(f'[DAC Phase 1 Resume] Expanded terrain_encoder {w_old.shape[1]} -> {w_new.shape[1]}-D onto {a.resume.name}', flush=True)
         policy.load_state_dict({k: v.to(dev) for k, v in sd_res.items()}, strict=True)
-        print(f'[DAC Phase 1 Resume] Loaded weights from {a.resume}', flush=True)
+        print(f'[DAC Phase 1 Resume] Loaded weights from {a.resume} (yaw_invariant_prop={policy.yaw_invariant_prop})', flush=True)
     need_terr_sensory = bool(
         policy.terrain_dim > 0
         or t_obs_dim > OBS_DIM_AXIS
@@ -331,13 +343,22 @@ def _train_dac_main(a):
         or gt_t_obs_dim > OBS_DIM_AXIS
     )
     terr_p_t = terr_s_t = None
-    if policy.terrain_dim == EXTRA_SENSORY_DIM:
-        tp = np.arange(EXTRA_SENSORY_DIM, dtype=np.int64)
-        ts = np.ones(EXTRA_SENSORY_DIM, dtype=np.float32)
+    if policy.terrain_dim in (EXTRA_SENSORY_DIM, EXTRA_SENSORY_DIM_S13):
+        tp = np.arange(policy.terrain_dim, dtype=np.int64)
+        ts = np.ones(policy.terrain_dim, dtype=np.float32)
         for r_i in range(6):
             base_r = 4 * r_i
             tp[base_r:base_r + 4] = [base_r + 3, base_r + 2, base_r + 1, base_r]
         ts[TERRAIN_SCAN_DIM + 1] = -1.0  # flip gaze_yaw
+        if policy.terrain_dim >= EXTRA_SENSORY_DIM_S13:
+            for k in range(6):
+                tp[28 + k] = 34 + k
+                tp[34 + k] = 28 + k
+            for k_lat in (30, 33, 36, 39):
+                ts[k_lat] = -1.0
+            tp[40], tp[41] = 41, 40
+            tp[42], tp[43] = 43, 42
+            tp[46], tp[47] = 47, 46
         terr_p_t = torch.from_numpy(tp).to(dev)
         terr_s_t = torch.from_numpy(ts).to(dev)
     policy.codec.to(dev)
@@ -489,16 +510,26 @@ def _train_dac_main(a):
             for _ in range(n_p):
                 if t_p >= a.horizon - 20:
                     break
-                if a.recoverable_falls and rng.random() < 0.22:
+                if rng.random() < 0.16:
+                    # Stage 13: Sarlacc tentacle tug-of-war (sustained 1.1-1.9 s ankle pull + downward drag)
+                    bname = str(rng.choice(('calcn_r', 'calcn_l')))
+                    dur = int(rng.integers(55, 96))
+                    strength = float(rng.uniform(170.0, 235.0))
+                    ang = float(rng.uniform(-math.pi, math.pi))
+                    force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
+                    force[t_p:t_p + dur, 2] = -65.0
+                elif a.recoverable_falls and rng.random() < 0.22:
                     bname, dur, strength = str(rng.choice(('head_neck', 'thoracic1'))), int(rng.integers(6, 13)), float(rng.uniform(210.0, 340.0))
                     ang = float(rng.uniform(-math.pi, math.pi))
+                    force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
                 elif rng.random() < 0.52:
                     bname, dur, strength = 'head_neck', int(rng.integers(4, 10)), float(rng.uniform(130.0, 220.0))
                     ang = float(rng.uniform(math.pi - 0.45, math.pi + 0.45)) if rng.random() < 0.55 else float(rng.uniform(-math.pi, math.pi))
+                    force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
                 else:
                     bname, dur, strength = str(rng.choice(('thoracic1', 'humerus_l', 'humerus_r'))), int(rng.integers(8, 22)), float(rng.uniform(70.0, 170.0))
                     ang = float(rng.uniform(-math.pi, math.pi))
-                force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
+                    force[t_p:t_p + dur, :2] = [strength * math.cos(ang), strength * math.sin(ang)]
                 bodies[t_p:t_p + dur] = [bname] * dur
                 t_p += dur + int(rng.integers(140, 260))
         rimp, _, boh = _schedule_aux_v3(force, bodies)
@@ -607,6 +638,15 @@ def _train_dac_main(a):
     neck_fe_qadr = int(model.jnt_qposadr[model.joint('T1_head_neck_FE').id])
     support_tr = StanceSupportTracker(nworld=n, floor_z=floor_z, device=dev)
     g_idx = natural_gait_indices(struct, helper, body_id)
+    foot_bids_dac = [body_id['calcn_r'], body_id['toes_r'], body_id['calcn_l'], body_id['toes_l']]
+    hand_bids_dac = [body_id['hand_r'], body_id['hand_l']]
+    leg_r_np_dac, leg_l_np_dac = get_leg_actuator_indices(model)
+    leg_r_t_dac = torch.from_numpy(leg_r_np_dac).to(dev)
+    leg_l_t_dac = torch.from_numpy(leg_l_np_dac).to(dev)
+    cx_mem_dac = CentralComplexHazardMemoryGPU(n, dev)
+    prev_fpos_dac = torch.zeros((n, 4, 3), device=dev, dtype=torch.float32)
+    prev_fvel_dac = torch.zeros((n, 4, 3), device=dev, dtype=torch.float32)
+    prev_yaw_dac = torch.zeros((n,), device=dev, dtype=torch.float32)
 
     def _sample_terrain_gaze(raw_adj_t: torch.Tensor, is_roll_or_down: torch.Tensor | None = None) -> torch.Tensor | None:
         if not need_terr_sensory:
@@ -647,6 +687,19 @@ def _train_dac_main(a):
             if is_roll_or_down is not None:
                 g4[:, 0] = torch.where(is_roll_or_down, torch.full_like(g4[:, 0], -0.40), g4[:, 0])
                 g4[:, 1] = torch.where(is_roll_or_down, torch.zeros_like(g4[:, 1]), g4[:, 1])
+        if max(policy.terrain_dim, t_obs_dim - OBS_DIM_AXIS, roll_t_obs_dim - OBS_DIM_AXIS, gt_t_obs_dim - OBS_DIM_AXIS) >= EXTRA_SENSORY_DIM_S13:
+            cur_fp = xpos_live[:, foot_bids_dac, :].float()
+            tac16 = sample_tactile_and_golgi_gpu(
+                wp, wd, ch, sh, foot_bids_dac, hand_bids_dac, leg_r_t_dac, leg_l_t_dac,
+                support_tr.support_z, prev_foot_pos=prev_fpos_dac, prev_foot_vel=prev_fvel_dac,
+            )
+            cur_fv = (cur_fp - prev_fpos_dac) * 50.0
+            prev_fpos_dac.copy_(cur_fp); prev_fvel_dac.copy_(cur_fv)
+            cur_yw = torch.atan2(sh, ch)
+            dyw = torch.atan2(torch.sin(cur_yw - prev_yaw_dac), torch.cos(cur_yw - prev_yaw_dac))
+            prev_yaw_dac.copy_(cur_yw)
+            mem4 = cx_mem_dac.step(t24, tac16, dyaw=dyw)
+            return torch.cat((t24, g4, tac16, mem4), dim=-1)
         return torch.cat((t24, g4), dim=-1)
 
     a_filt_t = torch.zeros((n, ACT_DIM), device=dev, dtype=torch.float32)
@@ -702,6 +755,9 @@ def _train_dac_main(a):
         up_streak_buf[idx] = 0
         in_getup_mode[idx] = world_is_fallen[idx]
         support_tr.reset(idx)
+        cx_mem_dac.reset(idx)
+        prev_fpos_dac[idx] = xpos_live[idx][:, foot_bids_dac, :].float()
+        prev_fvel_dac[idx] = 0.0
         roll_bar_xy[idx] = 0.0
         if arena_curr is not None:
             if is_eval_mode[0]:
@@ -720,17 +776,29 @@ def _train_dac_main(a):
             elif a.arena_curriculum:
                 p_ar = float(a.arena_prob)
                 r_ar = rng.random(len(idx))
-                # Stage 12 arena mix: 30% stairs, 22% unavoidable curbs/rollers, 16% rough rocks, 12% loose scree, 20% curved hills
+                # Stage 13 6-mode non-flat mix: 22% stairs up/down, 16% curbs/rollers, 16% roughness-scaled rocks, 12% loose scree, 16% curved hills, 18% stair descent
                 kinds_np = np.where(
-                    r_ar < 0.30 * p_ar, 1,
+                    r_ar < 0.22 * p_ar, 1,
                     np.where(
-                        r_ar < 0.52 * p_ar, 2,
-                        np.where(r_ar < 0.68 * p_ar, 3, np.where(r_ar < 0.80 * p_ar, 4, np.where(r_ar < p_ar, 5, 0))),
+                        r_ar < 0.38 * p_ar, 2,
+                        np.where(
+                            r_ar < 0.54 * p_ar, 3,
+                            np.where(
+                                r_ar < 0.66 * p_ar, 4,
+                                np.where(r_ar < 0.82 * p_ar, 5, np.where(r_ar < p_ar, 6, 0)),
+                            ),
+                        ),
                     ),
                 )
                 kinds = torch.from_numpy(kinds_np.astype(np.int64)).to(dev)
-                kinds = torch.where(world_is_fallen[idx], torch.zeros_like(kinds), kinds)
+                fl_m = world_is_fallen[idx]
+                kinds = torch.where(fl_m, torch.zeros_like(kinds), kinds)
                 arena_curr.configure_worlds(wp, mjw, wm, wd, idx, kinds, rng)
+                if bool(fl_m.any()):
+                    fl_idx = idx[fl_m]
+                    uneven_sel = fl_idx[torch.rand((len(fl_idx),), device=dev) < 0.55]
+                    if len(uneven_sel):
+                        arena_curr.configure_uneven_getup(wp, mjw, wm, wd, uneven_sel, rng)
         if resample_cmd:
             c_new = sample_axis_commands(len(idx), rng, dev, roll_prob=roll_prob_eff)
             if arena_curr is not None and a.arena_curriculum and not is_eval_mode[0]:
@@ -741,19 +809,18 @@ def _train_dac_main(a):
                     is_rgh = (ar_k == 3) | (ar_k == 4)
                     is_stp = (ar_k == 1) | (ar_k == 2)
                     is_hill = (ar_k == 5)
+                    is_desc = (ar_k == 6)
+                    tier_u = rng.choice([0.62, 0.95, 1.38], size=n_ar, p=[0.35, 0.45, 0.20]).astype(np.float32)
+                    vf_tier = torch.from_numpy(tier_u).to(dev)
                     vf_ar = torch.where(
-                        is_rgh,
-                        torch.from_numpy(rng.uniform(0.62, 0.78, size=n_ar).astype(np.float32)).to(dev),
-                        torch.where(
-                            is_hill,
-                            torch.from_numpy(rng.uniform(0.86, 1.12, size=n_ar).astype(np.float32)).to(dev),
-                            torch.from_numpy(rng.uniform(0.66, 0.86, size=n_ar).astype(np.float32)).to(dev),
-                        ),
+                        is_rgh | is_desc,
+                        torch.from_numpy(rng.uniform(0.56, 0.80, size=n_ar).astype(np.float32)).to(dev),
+                        torch.where(is_hill, vf_tier.clamp(0.76, 1.42), vf_tier.clamp(0.62, 1.15)),
                     )
                     hc_ar = torch.where(
                         is_rgh,
                         torch.full_like(vf_ar, -0.095),
-                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
+                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.where(is_desc, torch.full_like(vf_ar, -0.055), torch.zeros_like(vf_ar))),
                     )
                     c_new[ar_mask] = torch.stack((vf_ar, torch.zeros_like(vf_ar), torch.zeros_like(vf_ar), hc_ar), dim=-1)
             if bool(world_is_fallen[idx].any()):
@@ -1584,8 +1651,21 @@ def _train_dac_main(a):
                     e_pre = F.smooth_l1_loss(pre_l, p_targ)
                     return e_act + 0.5 * e_exc + 0.05 * e_pre, e_act
 
+                lv_drop_p = float(a.linvel_drop_prob) if float(a.linvel_drop_prob) >= 0.0 else (0.30 if a.yaw_invariant_prop else 0.0)
                 for _ in range(a.dagger_updates):
                     xb, db, ub, yb, tb = ring.sample(a.dagger_batch)
+                    if lv_drop_p > 0.0:
+                        # Progressive linear-velocity attenuation/dropout: gradually reduce reliance on pelvis linear velocity
+                        # so P->L_prop->M leans on gyro (89:92), gravity (1:7), muscles, and 48-D tactile/Golgi/CX memory
+                        m_lv = torch.rand((xb.shape[0], 1), device=dev) < lv_drop_p
+                        if bool(m_lv.any()):
+                            xb = xb.clone()
+                            lv_scale = torch.where(
+                                torch.rand((xb.shape[0], 1), device=dev) < 0.50,
+                                torch.zeros((xb.shape[0], 1), device=dev),
+                                torch.empty((xb.shape[0], 1), device=dev).uniform_(0.10, 0.45),
+                            )
+                            xb[:, 86:89] = torch.where(m_lv, xb[:, 86:89] * lv_scale, xb[:, 86:89])
                     pre_700, _, _ = policy.forward_pre_tanh(
                         xb, u_binary=ub, terrain_obs=tb, optogenetic_clamp=True, x_norm=xb, d_feat=db,
                     )
@@ -1688,6 +1768,8 @@ def parse_args():
     p.add_argument('--prop-hidden', type=int, default=0)
     p.add_argument('--terrain-dim', type=int, default=0)
     p.add_argument('--norm-mode', choices=('clamp', 'soft_tail'), default='clamp')
+    p.add_argument('--yaw-invariant-prop', action='store_true')
+    p.add_argument('--linvel-drop-prob', type=float, default=-1.0)
     p.add_argument('--recalibrate-obs-norm', action='store_true')
     # Off by default: L/R mirrored templates + commands already balance MuJoCo physics cleanly, whereas
     # synthetic 700-muscle target relabeling introduces RMSE ~0.124 label noise from tendon/QP asymmetries.

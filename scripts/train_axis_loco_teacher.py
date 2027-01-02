@@ -2265,16 +2265,16 @@ def _train_main(a):
                             np.where(r_ar < 0.75 * p_ar, 2, np.where(r_ar < 0.90 * p_ar, 5, 0)),
                         )
                     else:
-                        # Stage 13 6-mode non-flat mix: 22% stairs up/down, 16% curbs/rollers, 16% rough rocks, 12% loose scree, 16% curved hills, 18% controlled stair descent
+                        # Stage 15 6-mode non-flat mix: 50% straight stairs (26% up/down + 24% descent!), 14% curbs+mines, 14% rough rocks+mines, 12% loose scree+mines, 10% curved hills
                         kinds_np = np.where(
-                            r_ar < 0.22 * p_ar, 1,
+                            r_ar < 0.26 * p_ar, 1,
                             np.where(
-                                r_ar < 0.38 * p_ar, 2,
+                                r_ar < 0.40 * p_ar, 2,
                                 np.where(
                                     r_ar < 0.54 * p_ar, 3,
                                     np.where(
                                         r_ar < 0.66 * p_ar, 4,
-                                        np.where(r_ar < 0.82 * p_ar, 5, np.where(r_ar < p_ar, 6, 0)),
+                                        np.where(r_ar < 0.76 * p_ar, 5, np.where(r_ar < p_ar, 6, 0)),
                                     ),
                                 ),
                             ),
@@ -2292,14 +2292,15 @@ def _train_main(a):
                         tier_u = rng.choice([0.62, 0.95, 1.38], size=len(ar_idx), p=[0.35, 0.45, 0.20]).astype(np.float32)
                         vf_tier = torch.from_numpy(tier_u).to(dev)
                         vf_ar = torch.where(
-                            is_rgh | is_desc,
-                            torch.from_numpy(rng.uniform(0.56, 0.82, size=len(ar_idx)).astype(np.float32)).to(dev),
-                            torch.where(is_hill, vf_tier.clamp(0.75, 1.45), vf_tier.clamp(0.62, 1.15)),
+                            is_desc,
+                            torch.from_numpy(rng.uniform(0.56, 0.78, size=len(ar_idx)).astype(np.float32)).to(dev),
+                            torch.where(is_rgh, torch.from_numpy(rng.uniform(0.66, 0.92, size=len(ar_idx)).astype(np.float32)).to(dev), torch.where(is_hill, vf_tier.clamp(0.75, 1.45), vf_tier.clamp(0.62, 1.15))),
                         )
+                        # Stage 15: Confident step-over (+0.054) on rough+mine fields instead of micro-step crouch!
                         hc_ar = torch.where(
-                            is_rgh | is_desc,
+                            is_desc,
                             torch.full_like(vf_ar, -0.095),
-                            torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
+                            torch.where(is_stp | is_rgh, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
                         )
                         # Stage 14: train (step_over / rough / hill) x (turn + strafe) on 45% of arena worlds!
                         comb_m = torch.from_numpy((rng.random(len(ar_idx)) < 0.45)).to(dev) & (~is_desc)
@@ -3704,14 +3705,14 @@ def _train_main(a):
                         step_cue = arena_curr.active_step_mask(qpos_live) & ar_on & (~desc_cue)
                         rgh_cue = arena_curr.active_rough_mask(qpos_live) & ar_on & (~desc_cue)
                         h_ar = torch.where(
-                            rgh_cue | desc_cue,
+                            desc_cue,
                             torch.full_like(cmd4_tgt[:, 3], -0.095),
-                            torch.where(step_cue, torch.full_like(cmd4_tgt[:, 3], 0.054), torch.zeros_like(cmd4_tgt[:, 3])),
+                            torch.where(step_cue | rgh_cue, torch.full_like(cmd4_tgt[:, 3], 0.054), torch.zeros_like(cmd4_tgt[:, 3])),
                         )
                         vf_ar = torch.where(
                             desc_cue,
-                            cmd4_tgt[:, 0].clamp(0.55, 0.72),
-                            torch.where(rgh_cue, cmd4_tgt[:, 0].clamp(0.60, 0.80), torch.where(step_cue, cmd4_tgt[:, 0].clamp(0.58, 0.80), cmd4_tgt[:, 0].clamp(0.68, 1.38))),
+                            cmd4_tgt[:, 0].clamp(0.55, 0.75),
+                            torch.where(rgh_cue, cmd4_tgt[:, 0].clamp(0.66, 0.92), torch.where(step_cue, cmd4_tgt[:, 0].clamp(0.58, 0.82), cmd4_tgt[:, 0].clamp(0.68, 1.38))),
                         )
                         cmd4_tgt[ar_on, 3] = h_ar[ar_on]
                         cmd4_cur[ar_on, 3] = h_ar[ar_on]
@@ -4382,6 +4383,21 @@ def _train_main(a):
                     )
                     pz_r_norm = ((pz - 0.14) / 0.78).clamp(0.0, 1.05)
                     hz_r_norm = ((hz_live - floor_z - 0.15) / 1.35).clamp(0.0, 1.05)
+                    # Stage 15: Explicit roll-exit stand-up transition (rock forward onto tucked feet -> rise directly to walk!)
+                    foot_mid_rl = 0.25 * (
+                        xpos_live[:, tr_id, :2] + xpos_live[:, cr_id, :2]
+                        + xpos_live[:, tl_id, :2] + xpos_live[:, cl_id, :2]
+                    )
+                    d_pel_foot_rl = torch.linalg.vector_norm(xpos_live[:, g_idx['pelv_id'], :2] - foot_mid_rl, dim=-1)
+                    feet_plant_rl = 0.5 * (r_st_now.float() + l_st_now.float())
+                    roll_exit_stand = (
+                        roll_passed_bar.float()
+                        * (
+                            12.0 * torch.exp(-(d_pel_foot_rl / 0.30).square()) * (0.35 + 0.65 * feet_plant_rl)
+                            + 10.0 * feet_plant_rl * ((pz - 0.30) / 0.55).clamp(0.0, 1.0)
+                            + 12.0 * (v_com[:, 2].clamp(0.0, 1.2) / 0.80) * (pz < 0.82).float() * ((up_r + 0.15) / 1.15).clamp(0.0, 1.0)
+                        )
+                    )
                     # Continuous forward-momentum roll-through directly back to standing without floor stall!
                     roll_momentum_up = roll_passed_bar.float() * (v_fwd.clamp(0.0, 1.6) / 1.2) * (10.0 * pz_r_norm + 10.0 * ((up_r + 0.2) / 1.2).clamp(0.0, 1.0))
                     r_roll_rec = (
@@ -4391,6 +4407,7 @@ def _train_main(a):
                         + 14.0 * roll_passed_bar.float() * ((pz >= 0.76) & (up_r >= 0.82)).float()
                         + 6.0 * roll_passed_bar.float() * ((pz >= 0.76) & (up_r >= 0.82)).float() * torch.exp(-((v_fwd - 0.95) / 0.45).square())
                         + roll_momentum_up
+                        + roll_exit_stand
                     )
                     r_roll_rew = (
                         roll_trig_m.float() * r_roll_gate
@@ -4700,15 +4717,17 @@ def _train_main(a):
                             + 6.0 * ((k_stance - 0.35) / 0.55).clamp(0.0, 1.0)
                             + 6.0 * (up_r - 0.86).clamp(0.0, 0.14) / 0.14
                         )
-                        # Deliberate safe-foothold stepping on rough/loose rocks (Modes 3 & 4): reward medium stride onto low safe gaps instead of micro-shuffling!
+                        # Stage 15: Vision-driven safe-foothold stepping + explicit GPU landmine foot avoidance!
+                        mine_pen = arena_curr.active_mine_foot_penalty(xpos_live, foot_bids_s13)
+                        r_stair_desc = r_stair_desc - 10.0 * (~roll_phase_m).float() * mine_pen
                         rgh_world = ((arena_curr.world_kind == 3) | (arena_curr.world_kind == 4)) & (~roll_phase_m) & (cmd4_cur[:, 0] > 0.25)
                         if bool(rgh_world.any()):
                             r_safe_plant = r_st_now.float() * (kin_p['hc_r'] < 0.036).float() + l_st_now.float() * (kin_p['hc_l'] < 0.036).float()
                             stride_sp = (kin_p['tr_fwd'] - kin_p['tl_fwd']).abs()
                             r_stair_desc = r_stair_desc + rgh_world.float() * (
-                                3.0 * r_safe_plant
-                                + 4.0 * ((stride_sp - 0.14) / 0.28).clamp(0.0, 1.0)
-                                - 6.0 * (0.42 - v_fwd).clamp_min(0.0)
+                                4.5 * r_safe_plant
+                                + 6.0 * ((stride_sp - 0.16) / 0.28).clamp(0.0, 1.0)
+                                - 8.0 * (0.48 - v_fwd).clamp_min(0.0)
                             )
                     # Stage 14: Diagonal shoulder-roll (ukemi) head protection active from pz < 0.88
                     r_ukemi = torch.zeros_like(r_amp)

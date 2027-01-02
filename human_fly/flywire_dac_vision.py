@@ -503,8 +503,37 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         slug='vis-08-rough-rock-field',
         short_id='C1',
         section=SEC_C,
-        title='[C1] Solid-Walled Rough Rock Field + 2 Armed Landmines',
-        reason='Continuous solid corridor walls enclose 18 tilted irregular rock slabs plus 2 armed foot-throwing landmines; looks down via foveated heightmap with lowered CoM.',
+        title='[C1] Solid-Walled Rough Rock Field + 3 Early Armed Landmines',
+        reason='Continuous solid corridor walls enclose non-overlapping tilted rocks plus 3 armed foot-throwing landmines right near the entrance; requires active downward gaze & confident safe-foothold stepping.',
+        horizon_ticks=2000,
+        pace_mode=0.92,
+        waypoints=[(7.0, 0.0), (14.5, 0.0)],
+        low_bars=[],
+        pillars=[],
+        walls=[
+            *_wall_run(2.0, -1.35, 13.4, -1.35),
+            *_wall_run(2.0, 1.35, 13.4, 1.35),
+        ],
+        ramps=[],
+        # Non-overlapping rock field (verified zero clipping with rocks & early landmines!)
+        rocks=[
+            dict(x=2.95 + 0.56 * i, y=((-0.62 + 0.31 * ((i * 2) % 5))), z_top=(0.055 + 0.014 * (i % 4)), roll=(0.12 if i % 2 == 0 else -0.10), pitch=(0.10 if i % 3 == 0 else -0.12), yaw=(0.35 * i))
+            for i in range(16)
+        ],
+        landmines=[
+            dict(x=2.40, y=0.05, radius=0.15, avoid=True),
+            dict(x=3.55, y=-0.42, radius=0.15, avoid=True),
+            dict(x=6.15, y=0.45, radius=0.15, avoid=True),
+        ],
+        rough_zones=[dict(x_lo=2.2, x_hi=12.2)],
+        pulses=[],
+    ),
+    'vis-09-loose-rock-scree': dict(
+        slug='vis-09-loose-rock-scree',
+        short_id='C2',
+        section=SEC_C,
+        title='[C2] Solid-Walled Dynamic Loose-Rock Scree + 2 Early Landmines',
+        reason='Continuous solid walls enclose non-overlapping fixed rocks, 8 shifting free-joint loose rocks, 2 early armed landmines, banana peel, and roller; demands vision-driven safe foot placement.',
         horizon_ticks=2000,
         pace_mode=0.90,
         waypoints=[(7.0, 0.0), (14.5, 0.0)],
@@ -515,44 +544,22 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
             *_wall_run(2.0, 1.35, 13.4, 1.35),
         ],
         ramps=[],
+        # Strict non-overlapping spacing across rocks, loose rocks, landmines, banana peel, and roller!
         rocks=[
-            dict(x=2.7 + 0.48 * i, y=((-0.55 + 0.275 * ((i * 3) % 5))), z_top=(0.055 + 0.015 * (i % 4)), roll=(0.12 if i % 2 == 0 else -0.10), pitch=(0.10 if i % 3 == 0 else -0.12), yaw=(0.35 * i))
-            for i in range(18)
-        ],
-        landmines=[
-            dict(x=5.2, y=0.12, radius=0.15, avoid=True),
-            dict(x=9.4, y=-0.14, radius=0.15, avoid=True),
-        ],
-        rough_zones=[dict(x_lo=2.2, x_hi=11.6)],
-        pulses=[],
-    ),
-    'vis-09-loose-rock-scree': dict(
-        slug='vis-09-loose-rock-scree',
-        short_id='C2',
-        section=SEC_C,
-        title='[C2] Solid-Walled Dynamic Loose-Rock Scree',
-        reason='Continuous solid walls enclose fixed rocks, 8 shifting free-joint loose rocks, banana peel, and roller; relies on look-down heightmap and reactive proprioception.',
-        horizon_ticks=2000,
-        pace_mode=0.88,
-        waypoints=[(7.0, 0.0), (14.5, 0.0)],
-        low_bars=[],
-        pillars=[],
-        walls=[
-            *_wall_run(2.0, -1.35, 13.4, -1.35),
-            *_wall_run(2.0, 1.35, 13.4, 1.35),
-        ],
-        ramps=[],
-        rocks=[
-            dict(x=2.8 + 0.85 * i, y=(-0.44 if i % 2 == 0 else 0.44), z_top=(0.055 + 0.012 * (i % 3)), roll=(0.08 if i % 2 else -0.09), pitch=(-0.08 if i % 3 else 0.09), yaw=(0.4 * i))
+            dict(x=2.85 + 0.96 * i, y=(-0.72 if i % 2 == 0 else 0.72), z_top=(0.055 + 0.012 * (i % 3)), roll=(0.08 if i % 2 else -0.09), pitch=(-0.08 if i % 3 else 0.09), yaw=(0.4 * i))
             for i in range(10)
         ],
         loose_rocks=[
-            dict(x=3.2 + 0.90 * i, y=(-0.26 + 0.16 * (i % 4)), yaw=(0.45 * i))
+            dict(x=3.35 + 0.98 * i, y=(0.24 if i % 2 == 0 else -0.24), yaw=(0.45 * i))
             for i in range(8)
         ],
-        banana_peels=[dict(x=4.8, y=-0.38, radius=0.18, avoid=True)],
-        rollers=[dict(x=7.6, y=0.0, radius=0.055, length=0.84, avoid=True)],
-        rough_zones=[dict(x_lo=2.2, x_hi=11.6)],
+        landmines=[
+            dict(x=2.35, y=-0.06, radius=0.15, avoid=True),
+            dict(x=4.35, y=0.08, radius=0.15, avoid=True),
+        ],
+        banana_peels=[dict(x=5.35, y=-0.12, radius=0.18, avoid=True)],
+        rollers=[dict(x=7.78, y=0.0, radius=0.055, length=0.84, avoid=True)],
+        rough_zones=[dict(x_lo=2.2, x_hi=12.2)],
         pulses=[],
     ),
     'vis-07-knockdown-getup': dict(
@@ -672,6 +679,9 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         low_bars=[],
         pillars=[dict(x=19.2, y=0.8, radius=0.42)],
         walls=[
+            # Solid side walls enclosing the staircase (x=11.2..16.8, y=3.2 +- 1.50) so Fly-Man CANNOT walk around the stairs!
+            *_wall_run(11.1, 1.70, 16.9, 1.70),
+            *_wall_run(11.1, 4.70, 16.9, 4.70),
             # Solid walls enclosing the unavoidable step-over chute on the final straight (x=21.8..26.0, y=-1.2 +- 1.28)
             *_wall_run(21.6, -2.50, 26.2, -2.50),
             *_wall_run(21.6, 0.10, 26.2, 0.10),
@@ -696,6 +706,10 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
             dict(x=23.9, y=-0.75, z_top=0.065, roll=0.06, pitch=0.05, yaw=1.0, unavoidable=True),
         ],
         landmines=[
+            # Wall-mounted anti-wall-hugging mines lining the staircase walls (3 wall mines + 3 chute floor mines = 6 <= MINE_COUNT)
+            dict(x=12.4, y=1.86, z=0.92, wall_normal=[0.0, 1.0, 0.0], radius=0.16, avoid=False),
+            dict(x=15.6, y=1.86, z=0.92, wall_normal=[0.0, 1.0, 0.0], radius=0.16, avoid=False),
+            dict(x=14.0, y=4.54, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
             dict(x=25.2, y=-1.65, radius=0.15, avoid=False, unavoidable=True),
             dict(x=25.2, y=-1.20, radius=0.15, avoid=False, unavoidable=True),
             dict(x=25.2, y=-0.75, radius=0.15, avoid=False, unavoidable=True),
@@ -893,6 +907,187 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
             dict(start_tick=1100, duration_ticks=8, body='thoracic1', force=[0.0, -110.0, 0.0]),
         ],
     ),
+    'vis-18-hazard-combos-gauntlet': dict(
+        slug='vis-18-hazard-combos-gauntlet',
+        short_id='P5',
+        section=SEC_P,
+        pace_tier='careful',
+        time_target_s=38.0,
+        title='[P5] Devious Hazard Combos (Pit+Mine Channel -> Roller+Double-Pit Trap -> Wall-Mine->Sarlacc)',
+        reason='Three signature physics trap combos: (1) narrow channel between a "300" pit and lateral-blasting landmines, (2) roller bar beside a side pit and ahead of a front pit forcing a diagonal thread, and (3) wall-mounted landmines opposite a Sarlacc pit.',
+        horizon_ticks=2200,
+        pace_mode=0.84,
+        waypoints=[(4.3, 0.12), (8.2, 0.85), (10.8, -0.75), (14.8, 0.15), (18.5, 0.15)],
+        low_bars=[],
+        pillars=[],
+        walls=[
+            # Outer north wall opposite the Sarlacc pit (x=12.6..17.6, y=+1.65) armed with wall-mines!
+            *_wall_run(12.6, 1.65, 17.6, 1.65),
+        ],
+        # 18 solid deck slabs tiling the entire walkable channel (real open "300" pits at (4.3,-1.35), (8.3,-1.35), (10.8,1.35)!)
+        ramps=[
+            dict(x=-0.55, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=0.75, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=2.05, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            # Combo 1 deck (y=+1.35 spans y=-0.30..+3.00 -> pit sits at y=-1.35, mines at y=+0.88!)
+            dict(x=3.45, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=4.85, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=6.25, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            # Combo 2 deck: side pit on right (8.3, -1.35), roller on left-mid (8.2, 0.55), front pit ahead-left (10.8, +1.35)!
+            dict(x=7.65, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=9.05, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=9.55, y=-0.55, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=10.85, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=12.15, y=-0.85, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            # Combo 3 deck: full width past Wall-Mine -> Sarlacc trap to finish
+            dict(x=13.50, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=14.90, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=16.30, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=17.70, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=19.10, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+        ],
+        pits=[
+            # Pit 1: right side of Pit+Mine channel
+            dict(x=4.25, y=-1.35, size_x=2.4, size_y=1.8, yaw=0.0, shape='well'),
+            # Pit 2: side pit next to the roller bar
+            dict(x=8.25, y=-1.35, size_x=2.1, size_y=1.7, yaw=0.0, shape='well'),
+            # Pit 3: front-left pit right ahead of the roller bar!
+            dict(x=10.85, y=1.35, size_x=2.2, size_y=1.7, yaw=0.0, shape='well'),
+        ],
+        sarlaccs=[
+            # Positioned right across from the north wall-mines so bouncing off a wall mine launches Fly-Man into the Sarlacc!
+            dict(x=15.0, y=-1.15, radius=1.35, maw_radius=0.50, grab_prob=0.76),
+        ],
+        landmines=[
+            # Combo 1: left-edge mines with explicit sideways blast_dir toward the right-hand "300" pit!
+            dict(x=3.70, y=0.92, radius=0.15, avoid=True, blast_dir=[0.10, -1.0]),
+            dict(x=4.95, y=0.92, radius=0.15, avoid=True, blast_dir=[0.10, -1.0]),
+            # Combo 3: wall-mounted mines on north wall aimed straight south toward the Sarlacc pit!
+            dict(x=14.10, y=1.49, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
+            dict(x=15.60, y=1.49, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
+        ],
+        rollers=[
+            # Combo 2: roller right beside Pit 2 and directly in front of Pit 3 — step diagonally between them!
+            dict(x=8.45, y=0.62, yaw=0.0, radius=0.055, length=0.84, avoid=True),
+        ],
+        steps=[],
+        debris=[],
+        rocks=[
+            dict(x=6.45, y=0.25, z_top=0.048, roll=0.06, pitch=-0.05, yaw=0.3),
+        ],
+        banana_peels=[],
+        pulses=[],
+    ),
+    'vis-19-multipath-labyrinth-60s': dict(
+        slug='vis-19-multipath-labyrinth-60s',
+        short_id='G4',
+        section=SEC_G,
+        pace_tier='casual',
+        time_target_s=56.0,
+        title='[G4] 60s Multi-Path Labyrinth Marathon (Dual Routes -> Stairs -> Duck Bar -> Trap Combos -> Sarlacc)',
+        reason='Long ~1-minute branching walled labyrinth with alternate North (stairs + duck bar) and South (debris + mines) paths reconverging into a Pit+Mine channel, Roller+Double-Pit diagonal trap, and Wall-Mine->Sarlacc finale.',
+        horizon_ticks=3000,
+        pace_mode=0.96,
+        # Active guided route takes the dramatic North branch (stairs -> duck bar -> reconverge -> trap combos -> Sarlacc finish);
+        # South branch is fully built with solid walls, curbs, and mines as an open alternate lane!
+        waypoints=[
+            (3.4, 0.0), (5.5, 2.3), (13.8, 2.3), (15.4, 0.0),
+            (19.2, 0.15), (23.2, 0.75), (25.8, -0.75), (29.8, 0.15), (33.5, 0.15),
+        ],
+        low_bars=[
+            dict(x=11.6, y=2.3, yaw=0.0, height=0.76, bar_bottom_z=1.56, width_y=2.4, depth_x=0.22),
+        ],
+        pillars=[
+            # Central splitting pillar at the maze fork (x=4.6, y=0.0)
+            dict(x=4.6, y=0.0, radius=0.42),
+        ],
+        walls=[
+            # Outer North wall (x=2.2..16.2, y=+3.85) & South wall (x=2.2..16.2, y=-3.85)
+            *_wall_run(2.2, 3.85, 16.2, 3.85),
+            *_wall_run(2.2, -3.85, 16.2, -3.85),
+            # Central divider island creating two distinct branching routes between x=6.0..13.5!
+            *_wall_run(6.0, 0.85, 13.5, 0.85),
+            *_wall_run(6.0, -0.85, 13.5, -0.85),
+            # Finale north wall opposite the Sarlacc pit (armed with wall mines!)
+            *_wall_run(27.6, 1.65, 32.6, 1.65),
+        ],
+        # 24 solid deck slabs (yaw=pi/2 spans 3.30 m along X; zero deck gaps across BOTH branches + all 3 trap combos!)
+        ramps=[
+            # Start & fork plaza (x=-1.0..5.6, y=-2.8..+2.8)
+            dict(x=0.5, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=3.5, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=3.5, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=3.5, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # North route deck (x=4.95..14.65, y=+0.83..+3.67: full wall-to-wall coverage with zero side slit!)
+            dict(x=6.6, y=1.55, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.8, y=1.55, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=13.0, y=1.55, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=6.6, y=2.95, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.8, y=2.95, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=13.0, y=2.95, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # South alternate route deck (x=5.0..14.8, y=-2.3)
+            dict(x=6.6, y=-2.3, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.8, y=-2.3, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=13.0, y=-2.3, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # Reconvergence plaza (x=13.3..17.6, y=-3.2..+3.2)
+            dict(x=15.0, y=1.40, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=15.0, y=-1.40, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=15.6, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # Trap Combo 1: Pit+Mine channel (pit at (19.2,-1.35), walkway y=+0.55 spans y=-0.17..+1.27 + north buffer)
+            dict(x=18.8, y=0.45, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=18.8, y=1.65, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # Transition + Trap Combo 2: Roller+Double-Pit diagonal thread (side pit (23.2,-1.35), front pit (25.8,+1.35))
+            dict(x=21.9, y=0.55, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=23.4, y=0.68, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=25.4, y=-0.68, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # Finale: Wall-Mine -> Sarlacc pit -> Finish (x=26.8..34.8)
+            dict(x=28.2, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=31.3, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=33.8, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+        ],
+        pits=[
+            dict(x=19.1, y=-1.35, size_x=2.4, size_y=1.8, yaw=0.0, shape='well'),
+            dict(x=23.2, y=-1.35, size_x=2.1, size_y=1.7, yaw=0.0, shape='well'),
+            dict(x=25.8, y=1.35, size_x=2.2, size_y=1.7, yaw=0.0, shape='well'),
+        ],
+        sarlaccs=[
+            dict(x=30.0, y=-1.15, radius=1.35, maw_radius=0.50, grab_prob=0.76),
+        ],
+        steps=[
+            # North route mini-staircase (x=7.2..9.4, y=+2.3)
+            dict(x=7.2, y=2.3, z_top=0.08, size_x=1.10, size_y=2.40, size_z=0.08),
+            dict(x=8.3, y=2.3, z_top=0.16, size_x=1.10, size_y=2.40, size_z=0.16),
+            dict(x=9.4, y=2.3, z_top=0.08, size_x=1.10, size_y=2.40, size_z=0.08),
+        ],
+        debris=[
+            # South alternate route curbs
+            dict(x=7.8, y=-2.3, size_x=0.22, size_y=2.20, size_z=0.075, unavoidable=True),
+            dict(x=11.4, y=-2.3, size_x=0.22, size_y=2.20, size_z=0.075, unavoidable=True),
+        ],
+        rocks=[
+            dict(x=15.8, y=0.35, z_top=0.052, roll=0.06, pitch=-0.05, yaw=0.4),
+            dict(x=21.2, y=0.15, z_top=0.050, roll=-0.06, pitch=0.05, yaw=0.8),
+        ],
+        landmines=[
+            # South route floor mine
+            dict(x=9.6, y=-2.3, radius=0.15, avoid=True),
+            # Trap Combo 1: Pit+Mine channel left-edge mines blasting sideways into the pit!
+            dict(x=18.5, y=0.92, radius=0.15, avoid=True, blast_dir=[0.10, -1.0]),
+            dict(x=19.8, y=0.92, radius=0.15, avoid=True, blast_dir=[0.10, -1.0]),
+            # Finale Wall-Mines opposite the Sarlacc pit!
+            dict(x=29.1, y=1.49, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
+            dict(x=30.7, y=1.49, z=0.92, wall_normal=[0.0, -1.0, 0.0], radius=0.16, avoid=False),
+        ],
+        rollers=[
+            dict(x=23.4, y=0.58, yaw=0.0, radius=0.055, length=0.84, avoid=True),
+        ],
+        banana_peels=[
+            dict(x=13.4, y=2.35, radius=0.18, avoid=True),
+        ],
+        pulses=[
+            dict(start_tick=1350, duration_ticks=8, body='thoracic1', force=[115.0, -45.0, 0.0]),
+        ],
+    ),
 }
 
 
@@ -1082,7 +1277,8 @@ def eval_vision_scenario_step(
             x_hi = float(rz['x_hi'])
             if (x_lo - 1.50) <= loc_x <= (x_hi + 0.40):
                 bdx_r = max(0.35, x_lo - loc_x) if loc_x < x_lo else 0.50
-                bar_act, bdx, bdy, bh = 1.0, bdx_r, 0.0, 0.92
+                # Stage 15: Use confident step-over (bh=1.08) in rough+mine fields instead of micro-step crouch shuffle!
+                bar_act, bdx, bdy, bh = 1.0, bdx_r, 0.0, 1.08
                 break
 
     # Nearest blocking mid-path pillar or avoidable floor hazard (corridor walls & unavoidable step-overs excluded!)
@@ -1166,11 +1362,12 @@ def eval_vision_scenario_step(
             haz_alert = 1.0
             gaze_dx, gaze_dy = (ramp_dx, ramp_dy) if ramp_near else (max(0.50, odx), ody)
             gaze_z_rel = -0.45
-        elif obs_act > 0.5 and obs_is_floor_haz and -0.2 <= odx <= 2.4:
-            # Imminent floor hazard (roller/landmine/banana peel): look down toward it without over-pitching
-            haz_alert = 0.0
+        elif obs_act > 0.5 and obs_is_floor_haz and -0.2 <= odx <= 2.8:
+            # Stage 15: Imminent floor hazard (landmine/roller/banana peel): actively pitch head DOWN (haz_alert=1.0)
+            # so foveated heightmap clarity hits 1.0 and Fly-Man places feet cleanly on safe gaps!
+            haz_alert = 1.0
             gaze_dx, gaze_dy = max(0.45, odx), ody
-            gaze_z_rel = -0.35
+            gaze_z_rel = -0.45
         elif obs_act > 0.5 and -0.2 <= odx <= 3.5:
             # Solid vertical pillar: glance horizontally toward it, keep hazard_alert=0.0 (flat ground)
             haz_alert = 0.0

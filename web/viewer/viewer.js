@@ -166,11 +166,11 @@ async function main(){
   const forceArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.9,0xffc875,.17,.09);scene.add(forceArrow);
   const windArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.5,0x69d9ee,.1,.05);scene.add(windArrow);
   const obstacleGroup=new THREE.Group();scene.add(obstacleGroup);
-  let dynamicRollers=[],dynamicLooseRocks=[],mineFlashes=[],sarlaccVisuals=[],wallMeshes=[];
+  let dynamicRollers=[],dynamicLooseRocks=[],mineFlashes=[],sarlaccVisuals=[],surfaceVisuals=[],wallMeshes=[];
   function clearObstacles(){
     const mats=new Set();
     obstacleGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)}});
-    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];dynamicLooseRocks=[];mineFlashes=[];sarlaccVisuals=[];wallMeshes=[];
+    mats.forEach(m=>m.dispose());obstacleGroup.clear();dynamicRollers=[];dynamicLooseRocks=[];mineFlashes=[];sarlaccVisuals=[];surfaceVisuals=[];wallMeshes=[];
     floor.position.z=-.02;grid.visible=true;
   }
   function populateObstacles(obs){
@@ -371,12 +371,17 @@ async function main(){
       const beak=new THREE.Mesh(new THREE.ConeGeometry(rMaw*.28,.22,12),new THREE.MeshStandardMaterial({color:0x522119,roughness:.6}));
       beak.rotation.x=Math.PI/2;beak.position.set(0,0,.09);g.add(beak);
       const toothMat=new THREE.MeshStandardMaterial({color:0xe8dcc2,roughness:.55});
+      const teeth=[];
       for(let ti=0;ti<16;ti++){
         const ang=(ti/16)*Math.PI*2;
         const tooth=new THREE.Mesh(new THREE.ConeGeometry(.045,.19,6),toothMat);
         tooth.position.set(Math.cos(ang)*rMaw*.92,Math.sin(ang)*rMaw*.92,.055);
         tooth.rotation.order='ZYX';tooth.rotation.z=ang+Math.PI/2;tooth.rotation.x=-.68;g.add(tooth);
+        teeth.push({mesh:tooth,ang});
       }
+      const sandBurstMat=new THREE.MeshBasicMaterial({color:0xd9a86c,side:THREE.DoubleSide,transparent:true,opacity:0});
+      const sandBurst=new THREE.Mesh(new THREE.RingGeometry(rMaw*.45,rMaw*1.18,28),sandBurstMat);
+      sandBurst.position.set(0,0,.045);sandBurst.visible=false;g.add(sandBurst);
       const tentMat=new THREE.MeshStandardMaterial({color:0x9c3e30,roughness:.48,metalness:.08});
       const tipMat=new THREE.MeshStandardMaterial({color:0xc45342,roughness:.42,metalness:.06});
       const idleTents=[];
@@ -405,7 +410,28 @@ async function main(){
         seg.visible=false;obstacleGroup.add(seg);grabSegs.push(seg);
       }
       obstacleGroup.add(g);
-      sarlaccVisuals.push({x:sl.x,y:sl.y,z:zTop,idleTents,grabSegs,events:sl.grab_events||[]});
+      sarlaccVisuals.push({x:sl.x,y:sl.y,z:zTop,rMaw,beak,teeth,sandBurst,sandBurstMat,idleTents,grabSegs,events:sl.grab_events||[],swallowEvent:sl.swallow_event||null});
+    }
+    for(const sp of obs.surface_patches||[]){
+      const sx=sp.size_x||2.6,sy=sp.size_y||2.6,kind=sp.kind||'thick_ice',zt=sp.z_top!=null?Number(sp.z_top):0;
+      const g=new THREE.Group();g.position.set(sp.x,sp.y,zt);g.rotation.z=sp.yaw||0;
+      if(kind==='thick_ice'||kind==='thin_ice'){
+        const sheetMat=new THREE.MeshStandardMaterial({color:kind==='thick_ice'?0x9be2ff:0xbbeeff,roughness:.08,metalness:.25,transparent:true,opacity:kind==='thick_ice'?.82:.68});
+        const sheet=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,.022),sheetMat);sheet.position.z=.006;g.add(sheet);
+        const water=new THREE.Mesh(new THREE.PlaneGeometry(sx*.92,sy*.92),new THREE.MeshStandardMaterial({color:0x0a2b44,roughness:.18,metalness:.35}));
+        water.position.z=-.015;water.visible=false;g.add(water);
+        surfaceVisuals.push({kind,sheet,water,brokenTime:sp.broken_time!=null?Number(sp.broken_time):null});
+      }else if(kind==='sand'||kind==='quicksand'){
+        const pad=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,.024),new THREE.MeshStandardMaterial({color:kind==='sand'?0xd8b26e:0xa87c3b,roughness:.96}));
+        pad.position.z=.005;g.add(pad);
+        let swirl=null;
+        if(kind==='quicksand'){
+          swirl=new THREE.Mesh(new THREE.RingGeometry(sx*.12,sx*.42,24),new THREE.MeshBasicMaterial({color:0x6d4a1e,side:THREE.DoubleSide,transparent:true,opacity:.65}));
+          swirl.position.z=.021;g.add(swirl);
+        }
+        surfaceVisuals.push({kind,swirl});
+      }
+      obstacleGroup.add(g);
     }
   }
   const transform=new THREE.Object3D(),a=new THREE.Vector3(),b=new THREE.Vector3(),direction=new THREE.Vector3(),zAxis=new THREE.Vector3(0,0,1);
@@ -619,8 +645,9 @@ async function main(){
             forceLabel=`Push ${index+1}/${list.length} · ${(list[index]?.location||'pelvis').replaceAll('_',' ')} · ${magnitude.toFixed(magnitude<10?1:0)} N`;
           }else{
             const hitMine=mineFlashes.some(mf=>mf.t0!=null&&time>=mf.t0-0.02&&time<=mf.t0+0.25);
+            const hitSwallow=sarlaccVisuals.some(sv=>sv.swallowEvent&&time>=Number(sv.swallowEvent.start_time)-0.02&&time<=Number(sv.swallowEvent.end_time)+0.05);
             const hitSar=sarlaccVisuals.some(sv=>(sv.events||[]).some(e=>time>=Number(e.start_time)-0.02&&time<=Number(e.end_time)+0.02));
-            forceLabel=hitMine?`Landmine blast · ${magnitude.toFixed(0)} N`:hitSar?`Sarlacc tentacle pull · ${magnitude.toFixed(0)} N`:`External force · ${magnitude.toFixed(magnitude<10?1:0)} N`;
+            forceLabel=hitSwallow?'Sarlacc DEVOURING Fly-Man!':hitMine?`Landmine blast · ${magnitude.toFixed(0)} N`:hitSar?`Sarlacc tentacle pull · ${magnitude.toFixed(0)} N`:`External force · ${magnitude.toFixed(magnitude<10?1:0)} N`;
           }
         }
       }
@@ -711,18 +738,53 @@ async function main(){
         mf.mesh.visible=true;mf.mesh.scale.setScalar(1.0+4.2*u);mf.mat.opacity=.92*(1-u);
       }else{mf.mesh.visible=false}
     }
-    for(const sv of sarlaccVisuals){
-      for(const it of sv.idleTents){
-        const ph=time*it.freq+it.phase;
-        it.seg1.rotation.z=it.baseAng+.42*Math.sin(ph*.72);
-        it.seg1.rotation.y=.52+.32*Math.sin(ph);
-        it.seg1.rotation.x=.22*Math.cos(ph*1.15);
-        it.seg2.rotation.y=.38+.36*Math.sin(ph-0.85);
-        it.seg2.rotation.x=.28*Math.cos(ph*1.3-0.7);
-        it.seg3.rotation.y=.42+.40*Math.sin(ph-1.7);
-        it.seg3.rotation.x=.34*Math.sin(ph*1.5-1.2);
+    for(const sv of surfaceVisuals){
+      if(sv.kind==='thin_ice'){
+        const brk=sv.brokenTime!=null&&time>=sv.brokenTime;
+        sv.sheet.visible=!brk;sv.water.visible=brk;
+      }else if(sv.kind==='quicksand'&&sv.swirl){
+        sv.swirl.rotation.z=time*1.2;
       }
-      const ev=(sv.events||[]).find(e=>time>=Number(e.start_time)-1e-8&&time<=Number(e.end_time)+1e-8);
+    }
+    for(const sv of sarlaccVisuals){
+      const se=sv.swallowEvent;
+      const inSwallow=!!(se&&time>=Number(se.start_time)-1e-8&&time<=Number(se.end_time)+.05);
+      if(inSwallow){
+        const uSw=THREE.MathUtils.clamp((time-Number(se.start_time))/Math.max(.1,Number(se.end_time)-Number(se.start_time)),0,1);
+        const chomp=Math.abs(Math.sin(time*17.0));
+        if(sv.beak){sv.beak.scale.set(1+.38*chomp,1+.38*chomp,1+.55*chomp);sv.beak.position.z=.09+.08*chomp}
+        for(const th of sv.teeth||[]){th.mesh.rotation.x=-.68-.52*chomp;th.mesh.position.z=.055+.03*chomp}
+        if(sv.sandBurst){
+          const pBurst=(time*2.2)%1.0;
+          sv.sandBurst.visible=true;sv.sandBurst.scale.setScalar(.8+1.8*pBurst);sv.sandBurstMat.opacity=.72*(1-pBurst)*(1-.3*uSw);
+        }
+        // Wrap all 6 tentacles violently inward over Fly-Man as he is dragged down into the maw!
+        for(const it of sv.idleTents){
+          const ph=time*it.freq*2.6+it.phase;
+          it.seg1.rotation.z=it.baseAng+.22*Math.sin(ph);
+          it.seg1.rotation.y=-.18+.22*Math.sin(ph*.9);
+          it.seg1.rotation.x=.18*Math.cos(ph*1.2);
+          it.seg2.rotation.y=-.58+.28*Math.sin(ph-0.6);
+          it.seg2.rotation.x=.22*Math.cos(ph*1.4);
+          it.seg3.rotation.y=-.75+.30*Math.sin(ph-1.2);
+          it.seg3.rotation.x=.26*Math.sin(ph*1.6);
+        }
+      }else{
+        if(sv.beak){sv.beak.scale.set(1,1,1);sv.beak.position.z=.09}
+        for(const th of sv.teeth||[]){th.mesh.rotation.x=-.68;th.mesh.position.z=.055}
+        if(sv.sandBurst)sv.sandBurst.visible=false;
+        for(const it of sv.idleTents){
+          const ph=time*it.freq+it.phase;
+          it.seg1.rotation.z=it.baseAng+.42*Math.sin(ph*.72);
+          it.seg1.rotation.y=.52+.32*Math.sin(ph);
+          it.seg1.rotation.x=.22*Math.cos(ph*1.15);
+          it.seg2.rotation.y=.38+.36*Math.sin(ph-0.85);
+          it.seg2.rotation.x=.28*Math.cos(ph*1.3-0.7);
+          it.seg3.rotation.y=.42+.40*Math.sin(ph-1.7);
+          it.seg3.rotation.x=.34*Math.sin(ph*1.5-1.2);
+        }
+      }
+      const ev=inSwallow?se:(sv.events||[]).find(e=>time>=Number(e.start_time)-1e-8&&time<=Number(e.end_time)+1e-8);
       if(ev){
         const bid=ev.body_index!=null&&bodies[ev.body_index]?ev.body_index:run().pelvis;
         a.set(sv.x,sv.y,sv.z+.04);b.copy(bodies[bid].position);

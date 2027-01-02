@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111e28' stroke='%2357f0cf' stroke-width='3'/%3E%3Ccircle cx='11' cy='13' r='4' fill='%23e63946'/%3E%3Ccircle cx='21' cy='13' r='4' fill='%23e63946'/%3E%3C/svg%3E">
+<title>Live 50 Hz Interactive Fly-Man · MuJoCo + FlyWire Binary-DAC</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0e1922;color:#e6edf1;font:13px/1.4 system-ui,-apple-system,sans-serif}
+  #viewport{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+  .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:10}
+  .card{background:rgba(15,27,36,.84);backdrop-filter:blur(8px);border:1px solid rgba(114,166,184,.28);border-radius:10px;padding:8px 12px;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .title{font-weight:700;color:#7ff5df;font-size:14px;letter-spacing:.2px}
+  .sub{font-size:11px;color:#9eb2c0}
+  select,button{background:#182b38;color:#e6edf1;border:1px solid #3c5d70;border-radius:6px;padding:5px 9px;font:12px system-ui;cursor:pointer}
+  button:hover,select:hover{border-color:#68d6be;background:#1f3848}
+  button.active{background:#1d5a53;border-color:#68e5cc;color:#effffc;font-weight:600}
+  button.swat-btn{background:#5a1e24;border-color:#e6515c;color:#ffe6e8;font-weight:600}
+  button.swat-btn:hover{background:#7b252e}
+  .hud-bot{position:fixed;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;z-index:10}
+  .bits-grid{display:grid;grid-template-columns:repeat(4,auto);gap:6px 12px;align-items:center;font-family:ui-monospace,monospace;font-size:11px}
+  .axis-lbl{color:#9eb2c0;font-weight:600}
+  .leds{display:flex;gap:3px}
+  .led{width:11px;height:11px;border-radius:3px;background:#1c2d38;border:1px solid #355061;transition:background .04s}
+  .led.on{background:#57f0cf;border-color:#9dffea;box-shadow:0 0 7px #57f0cf88}
+  .keys-help{display:flex;flex-wrap:wrap;gap:6px;max-width:520px;font-size:11.5px;color:#c2d4df}
+  kbd{background:#1a2e3b;border:1px solid #44667a;border-radius:4px;padding:1px 5px;font:600 11px ui-monospace,monospace;color:#7ff5df}
+  .banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(36,10,14,.92);border:2px solid #f05a5a;border-radius:14px;padding:18px 26px;text-align:center;z-index:20;display:none}
+  .banner h2{margin:0 0 6px;color:#ff8080;font-size:20px}
+  .stat-row{display:flex;gap:14px;font-family:ui-monospace,monospace;font-size:12px;color:#d2e3ed}
+  .stat-row b{color:#7ff5df}
+  .dot-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4df2b2;margin-right:6px;box-shadow:0 0 8px #4df2b2}
+  .dot-live.off{background:#f25c5c;box-shadow:0 0 8px #f25c5c}
+</style>
+</head>
+<body>
+<canvas id="viewport"></canvas>
+
+<div class="hud-top">
+  <div class="card">
+    <div class="title"><span id="conn-dot" class="dot-live off"></span>LIVE 50 Hz FLY-MAN</div>
+    <div class="sub">Real MS-Human-700 MuJoCo · Unmodified FlyWire v783 Binary-DAC</div>
+  </div>
+  <div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <select id="arena-select" title="Switch live arena (keys 1-9)"></select>
+    <button id="mode-human" class="active" title="Control Fly-Man with WASD (Tab)">Human WASD</button>
+    <button id="mode-vision" title="Autonomous FlyWire Vision S->L_pre->U (Tab)">Auto Vision</button>
+    <button id="btn-swat" class="swat-btn" title="Smack Fly-Man with a 210 N Flyswatter (F or Right-Click)">🪰 Swat! (F)</button>
+    <button id="btn-heavy" class="swat-btn" title="Heavy 330 N Knockdown Swat (G or Shift+F)">💥 Heavy (G)</button>
+    <button id="btn-reset" title="Respawn Fly-Man (R)">↺ Reset (R)</button>
+  </div>
+  <div class="card stat-row">
+    <span>t: <b id="st-time">0.00s</b></span>
+    <span>v: <b id="st-spd">0.00 m/s</b></span>
+    <span>z: <b id="st-z">0.92 m</b></span>
+    <span>sim: <b id="st-ms">-- ms</b></span>
+    <span id="st-cmd" style="color:#f2bf78">cmd [0,0,0,0]</span>
+  </div>
+</div>
+
+<div class="hud-bot">
+  <div class="card">
+    <div style="font-size:11px;color:#7ff5df;font-weight:700;margin-bottom:5px">LIVE 24-BIT FLYWIRE TRIGGER NEURONS (U ∈ {0,1}²⁴)</div>
+    <div class="bits-grid" id="bits-grid"></div>
+  </div>
+  <div class="card keys-help">
+    <span><kbd>W</kbd><kbd>S</kbd> Walk/Back</span>
+    <span><kbd>Shift</kbd> Jog</span>
+    <span><kbd>A</kbd><kbd>D</kbd> Turn</span>
+    <span><kbd>Q</kbd><kbd>E</kbd> Strafe</span>
+    <span><kbd>Ctrl</kbd>/<kbd>C</kbd> Crouch</span>
+    <span><kbd>V</kbd> Step-Over</span>
+    <span><kbd>Space</kbd> Dive-Roll</span>
+    <span><kbd>F</kbd>/<kbd>G</kbd> Flyswatter</span>
+    <span><kbd>Tab</kbd> Human/Auto</span>
+    <span><kbd>R</kbd> Reset</span>
+    <span><b>Mouse Drag</b> Orbit · <b>Wheel</b> Zoom</span>
+  </div>
+</div>
+
+<div id="death-banner" class="banner">
+  <h2 id="death-title">WASTED</h2>
+  <div id="death-msg" style="margin-bottom:12px;color:#ffd0d0"></div>
+  <button id="death-respawn" style="font-size:14px;padding:7px 16px">↺ Respawn (R)</button>
+</div>
+
+<script src="dist/play.js"></script>
+</body>
+</html>

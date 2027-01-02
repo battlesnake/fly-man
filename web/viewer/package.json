@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild viewer.js --bundle --format=iife --target=chrome110 --minify --outfile=dist/viewer.js",
+    "build:play": "NODE_PATH=./node_modules esbuild ../play/play.js --bundle --format=iife --target=chrome110 --minify --outfile=../play/dist/play.js",
     "build:game": "esbuild ../game/game.js --bundle --format=iife --target=chrome110 --alias:three=./node_modules/three/build/three.module.js --outfile=../game/dist/game.js"
   },
   "dependencies": {"three": "0.180.0"},

@@ -162,7 +162,7 @@ class TestFlyWireDACPolicy(unittest.TestCase):
         self.assertLess(abs(float(cmd_6b[0, 1])), 0.05)
         self.assertFalse(info_6b['at_finish'])
 
-        # 3. vis-06 landmines are ALL marked avoid=True and trigger lateral avoidance when directly ahead
+        # 3. vis-06 landmines are ALL marked avoid=True and trigger lateral avoidance + Stage 15 downward gaze when directly ahead
         sc6 = VISION_SCENARIO_SPECS['vis-06-debris-gauntlet']
         self.assertTrue(all(lm.get('avoid', False) for lm in sc6['landmines']))
         _, cmd_6m, info_6m, _ = eval_vision_scenario_step(
@@ -170,7 +170,15 @@ class TestFlyWireDACPolicy(unittest.TestCase):
             origin_xy=np.array([0.0, 0.0]), origin_ch=1.0, origin_sh=0.0, wp_idx=0,
         )
         self.assertGreater(abs(float(cmd_6m[0, 1])), 0.35)
-        self.assertEqual(float(info_6m['gaze_cue'][2]), 0.0)
+        self.assertEqual(float(info_6m['gaze_cue'][2]), 1.0)
+        self.assertLess(float(info_6m['gaze_cue'][0]), -0.15)
+        # Solid vertical pillars (vis-03) still keep flat-ground gaze_cue[2] == 0.0
+        _, _, info_pil, _ = eval_vision_scenario_step(
+            VISION_SCENARIO_SPECS['vis-03-obstacle-sidestep-hit'],
+            pelvis_xy=np.array([4.5, 0.0]), c_h=1.0, s_h=0.0,
+            origin_xy=np.array([0.0, 0.0]), origin_ch=1.0, origin_sh=0.0, wp_idx=0,
+        )
+        self.assertEqual(float(info_pil['gaze_cue'][2]), 0.0)
 
         # 4. vis-05 distinguishes ascending (height_cmd > 0) vs descending (height_cmd < 0) steps and activates elevated-terrain gaze
         sc5 = VISION_SCENARIO_SPECS['vis-05-stairs-up-down']

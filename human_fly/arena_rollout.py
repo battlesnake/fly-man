@@ -23,12 +23,16 @@ DEFAULT_COURSE_TIME_TARGETS_S: dict[str, float] = {
     'vis-15-sarlacc-pit-gauntlet': 28.0,
     'vis-16-wallmine-maze-sprint': 24.0,
     'vis-17-ultimate-kitchen-sink-gauntlet': 44.0,
+    'vis-18-hazard-combos-gauntlet': 38.0,
+    'vis-19-multipath-labyrinth-60s': 56.0,
 }
 
 WALL_MINE_BODY_NAMES: tuple[str, ...] = (
     'pelvis', 'thoracic1', 'hand_r', 'hand_l',
     'humerus_r', 'humerus_l', 'ulna_r', 'ulna_l', 'head_neck',
+    'femur_r', 'femur_l', 'tibia_r', 'tibia_l',
 )
+MINE_CONTACT_BODY_NAMES = WALL_MINE_BODY_NAMES
 
 
 def scenario_time_target_s(scenario: dict[str, Any]) -> float:

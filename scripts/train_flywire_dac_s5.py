@@ -784,16 +784,16 @@ def _train_dac_main(a):
             elif a.arena_curriculum:
                 p_ar = float(a.arena_prob)
                 r_ar = rng.random(len(idx))
-                # Stage 13 6-mode non-flat mix: 22% stairs up/down, 16% curbs/rollers, 16% roughness-scaled rocks, 12% loose scree, 16% curved hills, 18% stair descent
+                # Stage 15 6-mode non-flat mix: 50% straight stairs (26% up/down + 24% descent!), 14% curbs+mines, 14% rough rocks+mines, 12% loose scree+mines, 10% curved hills
                 kinds_np = np.where(
-                    r_ar < 0.22 * p_ar, 1,
+                    r_ar < 0.26 * p_ar, 1,
                     np.where(
-                        r_ar < 0.38 * p_ar, 2,
+                        r_ar < 0.40 * p_ar, 2,
                         np.where(
                             r_ar < 0.54 * p_ar, 3,
                             np.where(
                                 r_ar < 0.66 * p_ar, 4,
-                                np.where(r_ar < 0.82 * p_ar, 5, np.where(r_ar < p_ar, 6, 0)),
+                                np.where(r_ar < 0.76 * p_ar, 5, np.where(r_ar < p_ar, 6, 0)),
                             ),
                         ),
                     ),
@@ -827,14 +827,14 @@ def _train_dac_main(a):
                     tier_u = rng.choice([0.62, 0.95, 1.38], size=n_ar, p=[0.35, 0.45, 0.20]).astype(np.float32)
                     vf_tier = torch.from_numpy(tier_u).to(dev)
                     vf_ar = torch.where(
-                        is_rgh | is_desc,
-                        torch.from_numpy(rng.uniform(0.56, 0.80, size=n_ar).astype(np.float32)).to(dev),
-                        torch.where(is_hill, vf_tier.clamp(0.76, 1.42), vf_tier.clamp(0.62, 1.15)),
+                        is_desc,
+                        torch.from_numpy(rng.uniform(0.56, 0.78, size=n_ar).astype(np.float32)).to(dev),
+                        torch.where(is_rgh, torch.from_numpy(rng.uniform(0.66, 0.92, size=n_ar).astype(np.float32)).to(dev), torch.where(is_hill, vf_tier.clamp(0.76, 1.42), vf_tier.clamp(0.62, 1.15))),
                     )
                     hc_ar = torch.where(
-                        is_rgh | is_desc,
+                        is_desc,
                         torch.full_like(vf_ar, -0.095),
-                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
+                        torch.where(is_stp | is_rgh, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
                     )
                     comb_ar = torch.from_numpy((rng.random(n_ar) < 0.45)).to(dev) & (~is_desc)
                     vl_ar = torch.where(comb_ar, torch.from_numpy(rng.uniform(-0.32, 0.32, size=n_ar).astype(np.float32)).to(dev), torch.zeros_like(vf_ar))
@@ -1496,17 +1496,17 @@ def _train_dac_main(a):
                         step_cue = arena_curr.active_step_mask(qpos_live) & ar_on & (~desc_cue)
                         rgh_cue = arena_curr.active_rough_mask(qpos_live) & ar_on & (~desc_cue)
                         clear_cue = ar_on & (~step_cue) & (~rgh_cue) & (~desc_cue) & ((cmd4_tgt[:, 3] > 0.02) | (cmd4_tgt[:, 3] < -0.05))
-                        if bool((rgh_cue | desc_cue).any()):
-                            rg_idx = torch.nonzero(rgh_cue | desc_cue, as_tuple=False).flatten()
+                        if bool(desc_cue.any()):
+                            rg_idx = torch.nonzero(desc_cue, as_tuple=False).flatten()
                             c_rg = cmd4_tgt[rg_idx].clone()
-                            c_rg[:, 0] = torch.where(desc_cue[rg_idx], c_rg[:, 0].clamp(0.55, 0.72), c_rg[:, 0].clamp(0.58, 0.78))
+                            c_rg[:, 0] = c_rg[:, 0].clamp(0.55, 0.75)
                             c_rg[:, 3] = -0.095
                             _assign_cmd_rows(rg_idx, c_rg)
-                        if bool(step_cue.any()):
-                            st_idx = torch.nonzero(step_cue & (~rgh_cue), as_tuple=False).flatten()
+                        if bool((step_cue | rgh_cue).any()):
+                            st_idx = torch.nonzero((step_cue | rgh_cue) & (~desc_cue), as_tuple=False).flatten()
                             if len(st_idx):
                                 c_st = cmd4_tgt[st_idx].clone()
-                                c_st[:, 0] = c_st[:, 0].clamp(0.58, 0.78)
+                                c_st[:, 0] = torch.where(rgh_cue[st_idx], c_st[:, 0].clamp(0.66, 0.92), c_st[:, 0].clamp(0.58, 0.80))
                                 c_st[:, 3] = 0.054
                                 _assign_cmd_rows(st_idx, c_st)
                         if bool(clear_cue.any()):
@@ -1714,6 +1714,13 @@ def _train_dac_main(a):
                     )
                     pred_700 = torch.tanh(pre_700)
                     loss_orig, err_act = _bc_loss(pre_700, pred_700, yb)
+                    # Stage 15: Explicit fallen-posture supervision on ascending postural shunt P -| H (0 when fallen, 1 when upright!)
+                    loss_shunt = torch.zeros((), device=dev, dtype=torch.float32)
+                    if policy.shunt_proj is not None and getattr(policy, '_last_shunt_gate', None) is not None:
+                        pz_est = xb[:, 0] * policy.scale[0] + policy.mean[0]
+                        up_est = xb[:, 6] * policy.scale[6] + policy.mean[6]
+                        shunt_tgt = ((pz_est >= 0.56) & (up_est >= 0.68)).float().unsqueeze(-1).expand_as(policy._last_shunt_gate)
+                        loss_shunt = F.binary_cross_entropy(policy._last_shunt_gate.clamp(1e-5, 1.0 - 1e-5), shunt_tgt)
                     if a.mirror_augment:
                         xb_m = xb[:, raw_p_t] * raw_s_t
                         db_m = db[:, d_p_t] * d_s_t
@@ -1725,9 +1732,11 @@ def _train_dac_main(a):
                         )
                         pred_700_m = torch.tanh(pre_700_m)
                         loss_mir, _ = _bc_loss(pre_700_m, pred_700_m, yb_m)
-                        loss = 0.5 * (loss_orig + loss_mir)
+                        if policy.shunt_proj is not None and getattr(policy, '_last_shunt_gate', None) is not None:
+                            loss_shunt = 0.5 * (loss_shunt + F.binary_cross_entropy(policy._last_shunt_gate.clamp(1e-5, 1.0 - 1e-5), shunt_tgt))
+                        loss = 0.5 * (loss_orig + loss_mir) + 0.05 * loss_shunt
                     else:
-                        loss = loss_orig
+                        loss = loss_orig + 0.05 * loss_shunt
                     opt.zero_grad(set_to_none=True)
                     loss.backward()
                     nn.utils.clip_grad_norm_(trainable, 1.0)

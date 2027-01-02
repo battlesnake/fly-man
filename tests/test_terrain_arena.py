@@ -283,9 +283,9 @@ class TestTerrainArena(unittest.TestCase):
         self.assertGreater(float(cmd_b3[0, 3]), 0.03)
         self.assertLess(abs(float(cmd_b3[0, 1])), 0.05)
 
-        # Rough rock field has 2 armed landmines and LandmineController blasts foot + pelvis
+        # Rough rock field has 3 early armed landmines and LandmineController blasts foot + pelvis
         sc_c1 = VISION_SCENARIO_SPECS['vis-08-rough-rock-field']
-        self.assertEqual(len(sc_c1['landmines']), 2)
+        self.assertGreaterEqual(len(sc_c1['landmines']), 3)
         lc = LandmineController([{'x': 5.2, 'y': 0.12, 'radius': 0.15, 'triggered_time': None}], floor_z=floor_z)
         pf, fbid, ff = lc.step_multibody(
             sim_time=2.5,
@@ -464,6 +464,147 @@ class TestTerrainArena(unittest.TestCase):
         sc_dead_1 = compute_course_score(pace_tier='casual', time_target_s=20.0, survived_s=10.0, completed_finish=False, fall_penalty=10.5, mines_triggered=0, pit_or_sarlacc_death=True, unrecovered_falls=1)
         # Pit/Sarlacc death is NOT double-penalized when unrecovered_falls is already 1
         self.assertAlmostEqual(sc_dead_0, sc_dead_1, delta=12.0)
+
+    def test_stage15_zero_overlaps_combos_labyrinth_swallow_and_shunt(self) -> None:
+        import math
+        from human_fly.flywire_dac_vision import VISION_SCENARIO_SPECS, eval_vision_scenario_step
+        from human_fly.terrain_arena import (
+            BAR_UP_COUNT,
+            DEBRIS_COUNT,
+            LOOSE_COUNT,
+            MINE_COUNT,
+            RAMP_COUNT,
+            ROCK_COUNT,
+            ROLLER_COUNT,
+            STEP_COUNT,
+            WALL_COUNT,
+            SarlaccController,
+            _ramp_surface_z,
+            set_floor_collision_enabled,
+            validate_no_hazard_overlaps,
+        )
+
+        # 1. Zero clipping/overlaps & exact model slot bounds across ALL 20 vision scenarios!
+        for slug, sc in VISION_SCENARIO_SPECS.items():
+            ov = validate_no_hazard_overlaps(sc)
+            self.assertEqual(ov, [], msg=f'{slug} has overlapping floor hazards: {ov}')
+            self.assertLessEqual(len(sc.get('ramps', ())), RAMP_COUNT, msg=f'{slug} ramps exceed RAMP_COUNT')
+            self.assertLessEqual(len(sc.get('walls', ())), WALL_COUNT, msg=f'{slug} walls exceed WALL_COUNT')
+            self.assertLessEqual(len(sc.get('landmines', ())), MINE_COUNT, msg=f'{slug} mines exceed MINE_COUNT')
+            self.assertLessEqual(len(sc.get('steps', ())), STEP_COUNT, msg=f'{slug} steps exceed STEP_COUNT')
+            self.assertLessEqual(len(sc.get('rocks', ())), ROCK_COUNT, msg=f'{slug} rocks exceed ROCK_COUNT')
+            self.assertLessEqual(len(sc.get('loose_rocks', ())), LOOSE_COUNT, msg=f'{slug} loose_rocks exceed LOOSE_COUNT')
+            self.assertLessEqual(len(sc.get('rollers', ())), ROLLER_COUNT, msg=f'{slug} rollers exceed ROLLER_COUNT')
+            self.assertLessEqual(len(sc.get('debris', ())), DEBRIS_COUNT, msg=f'{slug} debris exceed DEBRIS_COUNT')
+            self.assertLessEqual(len(sc.get('low_bars', ())), BAR_UP_COUNT, msg=f'{slug} low_bars exceed BAR_UP_COUNT')
+
+        # 2. [C1] & [C2] have early armed landmines + active downward gaze + confident step-over
+        for slug in ('vis-08-rough-rock-field', 'vis-09-loose-rock-scree'):
+            sc = VISION_SCENARIO_SPECS[slug]
+            self.assertGreaterEqual(len(sc['landmines']), 2)
+            self.assertLess(min(float(m['x']) for m in sc['landmines']), 2.6)
+            _, cmd4, info, _ = eval_vision_scenario_step(
+                sc, pelvis_xy=np.array([1.2, 0.0]), c_h=1.0, s_h=0.0,
+                origin_xy=np.zeros(2), origin_ch=1.0, origin_sh=0.0, wp_idx=0,
+            )
+            self.assertGreater(float(info['gaze_cue'][2]), 0.5)
+            self.assertGreater(float(cmd4[0, 3]), 0.02)
+
+        # 3. [G3] staircase now enclosed by solid walls + wall-mounted mines
+        sc_g3 = VISION_SCENARIO_SPECS['vis-13-scurve-marathon']
+        self.assertTrue(any('wall_normal' in lm for lm in sc_g3['landmines']))
+
+        # 4. [P5] Hazard Combos & [G4] 60s Multi-Path Labyrinth have zero deck gaps along their guided paths!
+        for slug in ('vis-18-hazard-combos-gauntlet', 'vis-19-multipath-labyrinth-60s'):
+            sc = VISION_SCENARIO_SPECS[slug]
+            lw = transform_layout_to_world(sc, np.zeros(2), 1.0, 0.0, floor_z=0.0)
+            pts = [(0.0, 0.0)] + list(sc['waypoints'])
+            for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+                steps_n = max(4, int(math.hypot(x1 - x0, y1 - y0) / 0.25))
+                for k in range(steps_n + 1):
+                    t = k / steps_n
+                    qx, qy = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+                    on_deck = any(_ramp_surface_z(rp, qx, qy) is not None for rp in lw['ramps'])
+                    self.assertTrue(on_deck, msg=f'{slug} deck gap along path at ({qx:.2f}, {qy:.2f})!')
+            # Also verify every pit center has NO deck slab covering it (real bottomless opening!)
+            for pi, pt in enumerate(lw['pits']):
+                covered = any(_ramp_surface_z(rp, float(pt['x']), float(pt['y'])) is not None for rp in lw['ramps'])
+                self.assertFalse(covered, msg=f'{slug} pit[{pi}] at ({pt["x"]:.2f},{pt["y"]:.2f}) is covered by a deck slab!')
+
+        # 5. Lateral pit-channel blast_dir launches sideways toward the pit
+        lc_lat = LandmineController([{'x': 3.70, 'y': 0.92, 'radius': 0.15, 'blast_dir': [0.10, -1.0], 'triggered_time': None}], floor_z=0.0)
+        pf_l, _, bf_l = lc_lat.step_multibody(
+            sim_time=2.0,
+            foot_positions=np.array([[3.70, 0.92, 0.03]]),
+            pelvis_xy=np.array([3.60, 0.92]),
+            foot_body_ids=[11],
+        )
+        self.assertLess(float(pf_l[1]), -450.0)
+        self.assertLess(float(bf_l[1]), -400.0)
+
+        # 6. SarlaccController 2.5 s (125-tick) cinematic swallow lifecycle + safe floor toggle
+        sl_cin = [{'x': 5.0, 'y': 0.0, 'radius': 1.35, 'maw_radius': 0.50, 'grab_prob': 1.0, 'grab_events': []}]
+        sc_cin = SarlaccController(sl_cin, floor_z=0.0, seed=11, swallow_duration_ticks=125)
+        pf1, _, bf1 = sc_cin.step(sim_time=5.0, pelvis_xyz=np.array([5.10, 0.0, 0.45]), foot_positions=np.array([[5.10, 0.0, 0.05]]), foot_body_ids=[11])
+        self.assertTrue(sc_cin.swallowing)
+        self.assertFalse(sc_cin.swallow_done)
+        self.assertIn('swallow_event', sl_cin[0])
+        self.assertLess(float(pf1[2]), -300.0)
+        for ti in range(1, 130):
+            sc_cin.step(sim_time=5.0 + 0.02 * ti, pelvis_xyz=np.array([5.02, 0.0, 0.30 - 0.01 * ti]), foot_positions=np.array([[5.02, 0.0, 0.05]]), foot_body_ids=[11])
+            if sc_cin.swallow_done:
+                break
+        self.assertTrue(sc_cin.swallow_done)
+        self.assertGreater(sl_cin[0]['swallow_event']['end_time'] - sl_cin[0]['swallow_event']['start_time'], 2.0)
+
+        floor_gid = int(self.arena_model.geom('floor').id)
+        ct_orig = int(self.arena_model.geom_contype[floor_gid])
+        set_floor_collision_enabled(self.arena_model, False)
+        self.assertEqual(int(self.arena_model.geom_contype[floor_gid]), 0)
+        set_floor_collision_enabled(self.arena_model, True)
+        self.assertEqual(int(self.arena_model.geom_contype[floor_gid]), ct_orig)
+
+        # 7. Full-body floor landmine detonation (torso/head/hand falling onto mine triggers it!)
+        lc_body = LandmineController([{'x': 2.0, 'y': 0.0, 'radius': 0.15, 'triggered_time': None}], floor_z=0.0)
+        pf_b, bid_b, bf_b = lc_body.step_multibody(
+            sim_time=4.0,
+            foot_positions=np.array([[1.2, 0.0, 0.04], [1.1, 0.2, 0.04]]),
+            pelvis_xy=np.array([1.95, 0.0]),
+            foot_body_ids=[11, 12],
+            extra_body_positions=np.array([[2.02, 0.01, 0.14]]),
+            extra_body_ids=[1],
+        )
+        self.assertEqual(bid_b, 1)
+        self.assertGreater(float(bf_b[2]), 800.0)
+
+        # 8. SurfacePatchController: Thick Ice slip, Thin Ice crack->shatter+buoyancy, Sand drag, Quicksand sink!
+        from human_fly.terrain_arena import SurfacePatchController
+        sp_list = [
+            {'x': 3.0, 'y': 0.0, 'size_x': 2.4, 'size_y': 2.4, 'kind': 'thick_ice', 'yaw': 0.0},
+            {'x': 7.0, 'y': 0.0, 'size_x': 2.4, 'size_y': 2.4, 'kind': 'thin_ice', 'yaw': 0.0, 'crack_threshold': 0.30, 'stress': 0.0, 'broken_time': None},
+            {'x': 11.0, 'y': 0.0, 'size_x': 2.4, 'size_y': 2.4, 'kind': 'sand', 'yaw': 0.0},
+            {'x': 15.0, 'y': 0.0, 'size_x': 2.4, 'size_y': 2.4, 'kind': 'quicksand', 'yaw': 0.0, 'sink_depth': 0.0},
+        ]
+        spc = SurfacePatchController(sp_list, floor_z=0.0)
+        # Thick ice imparts slip along velocity
+        _, bfs_ice, cut_ice = spc.step(sim_time=1.0, pelvis_xyz=np.array([3.0, 0.0, 0.9]), pelvis_vel=np.array([1.2, 0.0, 0.0]), foot_positions=np.array([[3.0, 0.0, 0.03]]), foot_body_ids=[11])
+        self.assertFalse(cut_ice)
+        self.assertGreater(float(bfs_ice[0][1][0]), 40.0)
+        # Thin ice cracks & shatters under sustained load -> opens water cutout with upward buoyancy!
+        for ti in range(40):
+            pf_ti, _, cut_ti = spc.step(sim_time=2.0 + 0.02 * ti, pelvis_xyz=np.array([7.0, 0.0, -0.20 if sp_list[1]['broken_time'] else 0.90]), pelvis_vel=np.array([0.8, 0.0, -0.3]), foot_positions=np.array([[7.0, 0.0, 0.03]]), foot_body_ids=[11])
+        self.assertIsNotNone(sp_list[1]['broken_time'])
+        self.assertTrue(cut_ti)
+        self.assertGreater(float(pf_ti[2]), 100.0)
+        # Sand resists forward velocity
+        pf_sd, _, cut_sd = spc.step(sim_time=3.0, pelvis_xyz=np.array([11.0, 0.0, 0.9]), pelvis_vel=np.array([1.0, 0.0, 0.0]), foot_positions=np.array([[11.0, 0.0, 0.03]]), foot_body_ids=[11])
+        self.assertFalse(cut_sd)
+        self.assertLess(float(pf_sd[0]), -50.0)
+        # Quicksand progressively sinks pelvis and activates floor cutout
+        for ti in range(60):
+            pf_qs, _, cut_qs = spc.step(sim_time=4.0 + 0.02 * ti, pelvis_xyz=np.array([15.0, 0.0, 0.65]), pelvis_vel=np.array([0.05, 0.0, 0.0]), foot_positions=np.array([[15.0, 0.0, 0.03]]), foot_body_ids=[11])
+        self.assertTrue(cut_qs)
+        self.assertGreater(float(sp_list[3]['sink_depth']), 0.20)
 
 
 if __name__ == '__main__':

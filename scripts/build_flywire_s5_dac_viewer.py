@@ -77,6 +77,7 @@ from human_fly.terrain_arena import (
     read_roller_poses,
     sample_lookdown_heightmap_cpu,
     sample_tactile_and_golgi_cpu,
+    set_floor_collision_enabled,
     transform_layout_to_world,
 )
 from human_fly.three_export import PackedArrays, geometry
@@ -580,6 +581,8 @@ def record_dac_viewer_episode(
                 foot_positions=foot_xyz,
                 foot_body_ids=f_bids_v,
             )
+            if sarlacc_ctrl.swallowing:
+                set_floor_collision_enabled(m, False)
             if sar_pf is not None:
                 blast_f = sar_pf if blast_f is None else (blast_f + sar_pf)
             if sar_bid is not None and sar_bf is not None:
@@ -602,7 +605,15 @@ def record_dac_viewer_episode(
             roller_poses_flat.extend(read_roller_poses(d, roller_body_ids))
         if loose_body_ids:
             loose_poses_flat.extend(read_loose_poses(d, loose_body_ids))
-        if (has_pits and float(d.xpos[pelvis_id, 2]) < floor_z - 0.55) or (sarlacc_ctrl is not None and sarlacc_ctrl.swallowed):
+        if sarlacc_ctrl is not None and sarlacc_ctrl.swallowing:
+            pit_or_sarlacc_death = True
+            if first_fall_tick is None:
+                world.first_failure = float(times[-1])
+                first_fall_tick = tick
+            if sarlacc_ctrl.swallow_done:
+                break
+            continue
+        if has_pits and float(d.xpos[pelvis_id, 2]) < floor_z - 0.55:
             pit_or_sarlacc_death = True
             if first_fall_tick is None:
                 world.first_failure = float(times[-1])
@@ -1100,9 +1111,9 @@ def build_dac_review_html(
         )
 
     review_path.write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Human Fly · Stage 14 Yaw-Invariant FlyWire Binary-DAC — Confined Get-Up, Ukemi Roll, Stairs &amp; Ultimate Gauntlet</title>
+<title>Human Fly · Stage 15 FlyWire Binary-DAC — Roll-to-Stand, Vision Mine Placement, Combos, 60s Labyrinth &amp; Cinematic Sarlacc</title>
 <style>body{{font:16px/1.6 system-ui,sans-serif;max-width:1360px;margin:2.5rem auto;padding:0 1.2rem;background:#0d141b;color:#e1ecf2}}a{{color:#7be1ca}}h1,h2{{letter-spacing:-.02em}}table{{border-collapse:collapse;width:100%;margin:1rem 0 2rem;font-size:.90rem}}th,td{{text-align:left;padding:.55rem .7rem;border-bottom:1px solid #2a3c49;vertical-align:top}}.cta{{display:inline-block;padding:.65rem 1.1rem;background:#234e49;border:1px solid #5cc9b4;border-radius:8px;color:#ddfff7;text-decoration:none;font-weight:600;margin:.25rem 0}}</style>
-<h1>Human Fly · Stage 14 Yaw-Invariant FlyWire Binary-DAC — Confined Get-Up, Ukemi Roll, Stairs &amp; Kitchen-Sink Gauntlet</h1>
+<h1>Human Fly · Stage 15 FlyWire Binary-DAC — Roll-to-Stand, Vision Mine Avoidance, Hazard Combos &amp; 60s Labyrinth</h1>
 <p><a class="cta" href="{viewer_rel}">▶ Open {len(runs)}-Run Interactive 3D Binary-Neuron Replay Viewer</a></p>
 <p>Unmodified FlyWire v783 4-axis binary-to-continuous hub architecture: binary stimulation on 24 interior trigger neurons <code>U</code> flows through frozen FlyWire synapses (<code>0</code> inter-axis cross-talk) into axis integrators <code>H = [h_fwd, h_lat, h_turn, h_height]</code> and 2 hops downstream to motor readout <code>M</code>, while <code>S = 512</code> sensory/vision nodes drive all 24 triggers autonomously in 2 hops.</p>
 <h2>Mined FlyWire v783 Interior Trigger -> Axis Hub Circuit (<code>unmodified signed_counts.npz</code>)</h2>
@@ -1325,8 +1336,8 @@ def main():
     template = (ROOT / 'web/viewer/index.html').read_text()
     template = template.replace(
         '<h1>Walking lab</h1><p class="intro">Watch the gait. Follow the push. Inspect where tracking breaks.</p>',
-        '<h1>Walking lab · Stage 14 Yaw-Invariant FlyWire Binary-DAC</h1>'
-        '<p class="intro">Strictly binary {0,1}^24 stimulation on unmodified FlyWire v783 interior trigger neurons with singularity-free SO(3) yaw invariance, ascending postural shunt, 7-environment confined get-up, ukemi dive-roll, stairs, "300" bottomless well pits, sinuous Sarlaccs, and the 22-episode ultimate kitchen-sink gauntlet.</p>',
+        '<h1>Walking lab · Stage 15 FlyWire Binary-DAC (24 Episodes)</h1>'
+        '<p class="intro">Strictly binary {0,1}^24 stimulation on unmodified FlyWire v783 interior trigger neurons with supervised fallen-posture shunt (P -| H), autonomous double-bar dive-roll-to-stand ([C4]), vision-driven mine/debris foot placement, full-body landmines, 2.5 s cinematic Sarlacc swallow, devious hazard combos ([P5]), and a 60s multi-path labyrinth ([G4]).</p>',
     )
     template = template.replace('<option value="load">Foot loads</option>', '<option value="load" selected>Foot loads</option>')
     template = template.replace('../review/index.html', html.escape(os.path.relpath(args.review, args.output), quote=True))

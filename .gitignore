@@ -7,5 +7,6 @@ vendor/
 web/viewer/node_modules/
 web/viewer/dist/
 web/game/dist/
+web/play/dist/
 MUJOCO_LOG.TXT
 

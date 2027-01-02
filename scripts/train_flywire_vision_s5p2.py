@@ -181,6 +181,7 @@ def eval_closed_loop_vision_scenarios(
         local_ground_z,
         sample_lookdown_heightmap_cpu,
         sample_tactile_and_golgi_cpu,
+        set_floor_collision_enabled,
         transform_layout_to_world,
     )
     from scripts.build_bal4_viewer import raw_input
@@ -395,6 +396,8 @@ def eval_closed_loop_vision_scenarios(
                 foot_positions=foot_xyz,
                 foot_body_ids=foot_bids,
             )
+            if sarlacc_ctrl.swallowing and m_path != BODY:
+                set_floor_collision_enabled(world.model, False)
             tot_pf = None
             if blast_pf is not None or sar_pf is not None:
                 tot_pf = (blast_pf if blast_pf is not None else np.zeros(3)) + (sar_pf if sar_pf is not None else np.zeros(3))
@@ -407,7 +410,12 @@ def eval_closed_loop_vision_scenarios(
             survived_ticks = tick + 1
             pz_post = float(world.data.xpos[pelvis_id, 2])
             up_post = float(world.data.xmat[pelvis_id, 7])
-            if (has_pits and pz_post < floor_z_v - 0.55) or sarlacc_ctrl.swallowed:
+            if sarlacc_ctrl.swallowing:
+                pit_death = True
+                if sarlacc_ctrl.swallow_done:
+                    break
+                continue
+            if has_pits and pz_post < floor_z_v - 0.55:
                 pit_death = True
                 break
             gz_post = local_ground_z(layout_world, float(world.data.xpos[pelvis_id, 0]), float(world.data.xpos[pelvis_id, 1]), floor_z=floor_z_v)

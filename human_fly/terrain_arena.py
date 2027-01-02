@@ -406,6 +406,12 @@ def transform_layout_to_world(
                 round(origin_sh * wnx + origin_ch * wny, 4),
                 round(wnz, 4),
             ]
+        if 'blast_dir' in lm and lm['blast_dir'] is not None:
+            bdx, bdy = float(lm['blast_dir'][0]), float(lm['blast_dir'][1])
+            lm_d['blast_dir'] = [
+                round(origin_ch * bdx - origin_sh * bdy, 4),
+                round(origin_sh * bdx + origin_ch * bdy, 4),
+            ]
         out['landmines'].append(lm_d)
     for rl in scenario.get('rollers', ()):
         rx, ry = _loc_to_world(rl['x'], rl['y'], origin_xy, origin_ch, origin_sh)
@@ -435,6 +441,21 @@ def transform_layout_to_world(
             'maw_radius': float(sl.get('maw_radius', 0.50)),
             'grab_prob': float(sl.get('grab_prob', 0.65)),
             'grab_events': [],
+        })
+    out['surface_patches'] = []
+    for sp in scenario.get('surface_patches', ()):
+        px, py = _loc_to_world(sp['x'], sp['y'], origin_xy, origin_ch, origin_sh)
+        out['surface_patches'].append({
+            'x': round(px, 3), 'y': round(py, 3),
+            'z_top': round(float(floor_z) + float(sp.get('z_top', 0.0)), 4),
+            'kind': str(sp.get('kind', 'thick_ice')),  # thick_ice | thin_ice | sand | quicksand
+            'size_x': float(sp.get('size_x', 2.4)),
+            'size_y': float(sp.get('size_y', 2.0)),
+            'yaw': round(yaw0 + float(sp.get('yaw', 0.0)), 4),
+            'crack_threshold': float(sp.get('crack_threshold', 0.70)),
+            'stress': 0.0,
+            'broken_time': None,
+            'sink_depth': 0.0,
         })
     return out
 
@@ -598,6 +619,83 @@ def apply_arena_layout(
     return active_roller_bids
 
 
+def set_floor_collision_enabled(model: mujoco.MjModel, enabled: bool) -> None:
+    """Safely toggle global `floor` geom collision bits while preserving original upper-body/foot masks."""
+    floor_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, 'floor')
+    if floor_gid < 0:
+        return
+    orig_ct = int(model.geom_contype[floor_gid])
+    orig_ca = int(model.geom_conaffinity[floor_gid])
+    cache = getattr(apply_arena_layout, '_floor_bits', None)
+    if cache is None:
+        cache = {}
+        setattr(apply_arena_layout, '_floor_bits', cache)
+    m_key = id(model)
+    if m_key not in cache and (orig_ct != 0 or orig_ca != 0):
+        cache[m_key] = (orig_ct, orig_ca)
+    rest_ct, rest_ca = cache.get(m_key, (5, 3))
+    if enabled:
+        model.geom_contype[floor_gid] = rest_ct
+        model.geom_conaffinity[floor_gid] = rest_ca
+    else:
+        model.geom_contype[floor_gid] = 0
+        model.geom_conaffinity[floor_gid] = 0
+
+
+def validate_no_hazard_overlaps(scenario: dict[str, Any], *, min_clearance: float = 0.02) -> list[str]:
+    """Check that floor rocks, loose rocks, debris, rollers, banana peels, and floor landmines do not clip each other."""
+    items: list[tuple[str, float, float, float]] = []
+    for i, rk in enumerate(scenario.get('rocks', ())):
+        rx = 0.5 * float(rk.get('size_x', 2.0 * _ROCK_SIZE_BANK[i % ROCK_COUNT][0]))
+        ry = 0.5 * float(rk.get('size_y', 2.0 * _ROCK_SIZE_BANK[i % ROCK_COUNT][1]))
+        items.append((f'rock[{i}]', float(rk['x']), float(rk['y']), 0.85 * max(rx, ry)))
+    for i, lr in enumerate(scenario.get('loose_rocks', ())):
+        lx = 0.5 * float(lr.get('size_x', 2.0 * _LOOSE_SIZE_BANK[i % LOOSE_COUNT][0]))
+        ly = 0.5 * float(lr.get('size_y', 2.0 * _LOOSE_SIZE_BANK[i % LOOSE_COUNT][1]))
+        items.append((f'loose_rock[{i}]', float(lr['x']), float(lr['y']), max(lx, ly)))
+    for i, lm in enumerate(scenario.get('landmines', ())):
+        if lm.get('wall_normal') is not None:
+            continue
+        items.append((f'landmine[{i}]', float(lm['x']), float(lm['y']), float(lm.get('radius', MINE_RADIUS))))
+    for i, bp in enumerate(scenario.get('banana_peels', ())):
+        items.append((f'banana[{i}]', float(bp['x']), float(bp['y']), float(bp.get('radius', BANANA_RADIUS))))
+    # Also check circular floor items against axis-oriented rollers and curbs
+    overlaps: list[str] = []
+    for a_i in range(len(items)):
+        na, ax, ay, ra = items[a_i]
+        for b_i in range(a_i + 1, len(items)):
+            nb, bx, by, rb = items[b_i]
+            d = math.hypot(ax - bx, ay - by)
+            req = ra + rb + float(min_clearance)
+            if d < req:
+                overlaps.append(f'{na} ({ax:.2f},{ay:.2f}) clips {nb} ({bx:.2f},{by:.2f}): dist={d:.3f} < {req:.3f}')
+    for ri, rl in enumerate(scenario.get('rollers', ())):
+        rx, ry = float(rl['x']), float(rl['y'])
+        ryaw = float(rl.get('yaw', 0.0))
+        cr, sr = math.cos(ryaw), math.sin(ryaw)
+        hr_x = float(rl.get('radius', ROLLER_RADIUS))
+        hr_y = 0.5 * float(rl.get('length', 2.0 * ROLLER_HALF_LEN))
+        for na, ax, ay, ra in items:
+            dx, dy = ax - rx, ay - ry
+            lx = abs(cr * dx + sr * dy)
+            ly = abs(-sr * dx + cr * dy)
+            if lx < (hr_x + ra + float(min_clearance)) and ly < (hr_y + ra + float(min_clearance)):
+                overlaps.append(f'{na} ({ax:.2f},{ay:.2f}) clips roller[{ri}] ({rx:.2f},{ry:.2f})')
+    for di, db in enumerate(scenario.get('debris', ())):
+        dx0, dy0 = float(db['x']), float(db['y'])
+        dyaw = float(db.get('yaw', 0.0))
+        cd, sd = math.cos(dyaw), math.sin(dyaw)
+        hd_x = 0.5 * float(db.get('size_x', 2.0 * DEBRIS_HALF[0]))
+        hd_y = 0.5 * float(db.get('size_y', 2.0 * DEBRIS_HALF[1]))
+        for na, ax, ay, ra in items:
+            dx, dy = ax - dx0, ay - dy0
+            lx = abs(cd * dx + sd * dy)
+            ly = abs(-sd * dx + cd * dy)
+            if lx < (hd_x + ra + float(min_clearance)) and ly < (hd_y + ra + float(min_clearance)):
+                overlaps.append(f'{na} ({ax:.2f},{ay:.2f}) clips debris[{di}] ({dx0:.2f},{dy0:.2f})')
+    return overlaps
+
+
 def read_roller_poses(data: mujoco.MjData, roller_body_ids: list[int]) -> list[float]:
     """Flatten `[x, y, z, qw, qx, qy, qz]` for every active dynamic body on the current frame."""
     out: list[float] = []
@@ -715,8 +813,8 @@ def sample_lookdown_heightmap_cpu(
                 if lm.get('triggered_time') is None and lm.get('wall_normal') is None:
                     dx, dy = wx - float(lm['x']), wy - float(lm['y'])
                     if dx * dx + dy * dy <= (float(lm.get('radius', MINE_RADIUS)) + 0.08) ** 2:
-                        # Mark armed floor mine as an elevated step-over hazard in the foveated look-down heightmap
-                        zb = max(zb, float(floor_z) + 0.14)
+                        # Mark armed floor mine as a distinct +0.18 m hazard spike in the foveated look-down heightmap
+                        zb = max(zb, float(floor_z) + 0.18)
             in_pit = False
             for pt in pits:
                 pyaw = float(pt.get('yaw', 0.0))
@@ -959,21 +1057,40 @@ class LandmineController:
                             self._remaining = self.blast_ticks
                             break
                 else:
+                    # Floor landmine: triggered by feet (dz < 0.095 m) OR ANY body part (pelvis, torso, hands, knees, head)
+                    # falling/rolling/crawling onto the mine (dz < 0.19 m)!
                     rad = float(lm.get('radius', MINE_RADIUS)) + 0.06
                     mz_base = float(lm.get('z', self.floor_z))
-                    for fi, fp in enumerate(foot_positions):
-                        # 0.095 m above mine base catches heel strikes squarely on top of 0.024 m mines (calcn z ≈ 0.082 m)
-                        if (float(fp[2]) - mz_base) < 0.095 and math.hypot(float(fp[0]) - mx, float(fp[1]) - my) <= rad:
+                    cand_pos = list(foot_positions)
+                    cand_ids = list(foot_body_ids) if foot_body_ids else [None] * len(foot_positions)
+                    cand_dz_lim = [0.095] * len(foot_positions)
+                    if extra_body_positions is not None:
+                        cand_pos.extend(extra_body_positions)
+                        if extra_body_ids:
+                            cand_ids.extend(extra_body_ids)
+                        else:
+                            cand_ids.extend([None] * len(extra_body_positions))
+                        cand_dz_lim.extend([0.19] * len(extra_body_positions))
+                    for bi, bp in enumerate(cand_pos):
+                        if (float(bp[2]) - mz_base) < cand_dz_lim[bi] and math.hypot(float(bp[0]) - mx, float(bp[1]) - my) <= rad:
                             lm['triggered_time'] = round(float(sim_time), 4)
-                            dx = float(pelvis_xy[0]) - mx
-                            dy = float(pelvis_xy[1]) - my
-                            nrm = math.hypot(dx, dy)
-                            if nrm < 1e-4:
-                                dx, dy, nrm = -1.0, 0.25, math.hypot(1.0, 0.25)
-                            ux, uy = dx / nrm, dy / nrm
-                            self._force_body = np.array([320.0 * ux, 320.0 * uy, 980.0], dtype=np.float64)
-                            self._force_pelvis = np.array([340.0 * ux, 340.0 * uy, 560.0], dtype=np.float64)
-                            self._hit_bid = int(foot_body_ids[fi]) if (foot_body_ids and fi < len(foot_body_ids)) else None
+                            bdir = lm.get('blast_dir')
+                            if bdir is not None and len(bdir) >= 2:
+                                bx, by = float(bdir[0]), float(bdir[1])
+                                bnrm = max(1e-4, math.hypot(bx, by))
+                                ux, uy = bx / bnrm, by / bnrm
+                                self._force_body = np.array([540.0 * ux, 540.0 * uy, 920.0], dtype=np.float64)
+                                self._force_pelvis = np.array([580.0 * ux, 580.0 * uy, 480.0], dtype=np.float64)
+                            else:
+                                dx = float(pelvis_xy[0]) - mx
+                                dy = float(pelvis_xy[1]) - my
+                                nrm = math.hypot(dx, dy)
+                                if nrm < 1e-4:
+                                    dx, dy, nrm = -1.0, 0.25, math.hypot(1.0, 0.25)
+                                ux, uy = dx / nrm, dy / nrm
+                                self._force_body = np.array([320.0 * ux, 320.0 * uy, 980.0], dtype=np.float64)
+                                self._force_pelvis = np.array([340.0 * ux, 340.0 * uy, 560.0], dtype=np.float64)
+                            self._hit_bid = int(cand_ids[bi]) if cand_ids[bi] is not None else None
                             self._remaining = self.blast_ticks
                             break
                 if self._remaining > 0:
@@ -982,6 +1099,7 @@ class LandmineController:
             self._remaining -= 1
             return self._force_pelvis.copy(), self._hit_bid, self._force_body.copy()
         return None, None, None
+
 
     def step(
         self,
@@ -996,17 +1114,29 @@ class LandmineController:
 
 
 class SarlaccController:
-    """Interactive Sarlacc pit: stepping too close risks a physical tentacle grab pulling Fly-Man toward the maw."""
+    """Interactive Sarlacc pit: stepping too close risks a physical tentacle grab and 2.5 s cinematic swallow."""
 
-    def __init__(self, sarlaccs_world: list[dict[str, Any]], *, floor_z: float = 0.0, seed: int = 20261231):
+    def __init__(
+        self,
+        sarlaccs_world: list[dict[str, Any]],
+        *,
+        floor_z: float = 0.0,
+        seed: int = 20261231,
+        swallow_duration_ticks: int = 125,
+    ):
         self.sarlaccs = sarlaccs_world
         self.floor_z = float(floor_z)
         self.rng = np.random.default_rng(seed)
+        self.swallow_duration_ticks = max(1, int(swallow_duration_ticks))
         self._active_idx = -1
         self._grab_bid: int | None = None
         self._grab_rem = 0
         self._cooldown = 0
         self.swallowed = False
+        self.swallowing = False
+        self.swallow_done = False
+        self.swallow_ticks = 0
+        self._swallow_idx = -1
         self.swallowed_time: float | None = None
         self.grab_count = 0
         self.escape_count = 0
@@ -1019,17 +1149,62 @@ class SarlaccController:
         foot_positions: np.ndarray,
         foot_body_ids: list[int] | None = None,
     ) -> tuple[np.ndarray | None, int | None, np.ndarray | None]:
-        """Return `(pelvis_pull_force, grabbed_body_id, limb_pull_force)` during an active tentacle grab."""
+        """Return `(pelvis_pull_force, grabbed_body_id, limb_pull_force)` during tentacle grab or swallow."""
         if self._cooldown > 0:
             self._cooldown -= 1
-        px, py = float(pelvis_xyz[0]), float(pelvis_xyz[1])
-        # Check swallowed condition (dragged into inner maw)
-        for sl in self.sarlaccs:
+        px, py, pz = float(pelvis_xyz[0]), float(pelvis_xyz[1]), float(pelvis_xyz[2])
+
+        # Stage 15: Active 2.5 s cinematic "dragged in and eaten" phase
+        if self.swallowing:
+            self.swallow_ticks += 1
+            sl = self.sarlaccs[self._swallow_idx] if 0 <= self._swallow_idx < len(self.sarlaccs) else None
+            if sl is not None:
+                ev_s = sl.get('swallow_event')
+                if ev_s is not None:
+                    ev_s['end_time'] = round(float(sim_time), 4)
+                sx, sy = float(sl['x']), float(sl['y'])
+                dx, dy = sx - px, sy - py
+                nrm = max(1e-4, math.hypot(dx, dy))
+                ux, uy = dx / nrm, dy / nrm
+                # Pull strongly inward & straight down into the subterranean maw
+                in_pull = min(320.0, 260.0 * nrm + 90.0)
+                f_pel = np.array([in_pull * ux, in_pull * uy, -380.0], dtype=np.float64)
+                f_limb = np.array([220.0 * ux, 220.0 * uy, -260.0], dtype=np.float64)
+                if self.swallow_ticks >= self.swallow_duration_ticks or (pz - self.floor_z) < -1.75:
+                    self.swallow_done = True
+                return f_pel, self._grab_bid, f_limb
+            self.swallow_done = True
+            return None, None, None
+
+
+        # Check swallowed trigger (dragged into inner maw -> begin 2.5 s cinematic swallow!)
+        for si, sl in enumerate(self.sarlaccs):
             d_maw = math.hypot(px - float(sl['x']), py - float(sl['y']))
-            if d_maw < float(sl.get('maw_radius', 0.50)) and (float(pelvis_xyz[2]) - self.floor_z) < 0.78:
+            if d_maw < float(sl.get('maw_radius', 0.50)) and (pz - self.floor_z) < 0.78:
                 self.swallowed = True
+                self.swallowing = True
+                self._swallow_idx = si
+                self.swallow_ticks = 1
                 if self.swallowed_time is None:
                     self.swallowed_time = round(float(sim_time), 4)
+                if self._grab_bid is None and foot_body_ids:
+                    self._grab_bid = int(foot_body_ids[0])
+                sl['swallow_event'] = {
+                    'start_time': round(float(sim_time), 4),
+                    'end_time': round(float(sim_time), 4),
+                    'body_index': self._grab_bid,
+                }
+                if sl.get('grab_events'):
+                    sl['grab_events'][-1]['end_time'] = round(float(sim_time), 4)
+                    sl['grab_events'][-1]['escaped'] = False
+                dx, dy = float(sl['x']) - px, float(sl['y']) - py
+                nrm = max(1e-4, math.hypot(dx, dy))
+                ux, uy = dx / nrm, dy / nrm
+                return (
+                    np.array([240.0 * ux, 240.0 * uy, -380.0], dtype=np.float64),
+                    self._grab_bid,
+                    np.array([220.0 * ux, 220.0 * uy, -260.0], dtype=np.float64),
+                )
         # Update active grab or check for new tentacle latch
         if self._grab_rem > 0 and 0 <= self._active_idx < len(self.sarlaccs):
             sl = self.sarlaccs[self._active_idx]
@@ -1047,6 +1222,7 @@ class SarlaccController:
                 self._active_idx = -1
                 self._cooldown = 45
                 return None, None, None
+
             self._grab_rem -= 1
             if ev is not None:
                 ev['end_time'] = round(float(sim_time), 4)
@@ -1110,6 +1286,151 @@ class SarlaccController:
         return None, None, None
 
 
+class SurfacePatchController:
+    """Physics controller for Thick Ice, Thin Breakable Ice (with water plunge & climb-out), Soft Sand, and Quicksand."""
+
+    def __init__(self, patches_world: list[dict[str, Any]], *, floor_z: float = 0.0, dt: float = 0.02):
+        self.patches = patches_world
+        self.floor_z = float(floor_z)
+        self.dt = float(dt)
+        self._prev_foot_xy: np.ndarray | None = None
+        self.floor_cutout_active = False
+        self.quicksand_swallowed = False
+        self.active_patch_kind: str = ''
+
+    @staticmethod
+    def _in_patch(sp: dict[str, Any], x: float, y: float, margin: float = 0.0) -> tuple[bool, float, float]:
+        yaw = float(sp.get('yaw', 0.0))
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        dx, dy = float(x) - float(sp['x']), float(y) - float(sp['y'])
+        lx = cy * dx + sy * dy
+        ly = -sy * dx + cy * dy
+        hx = 0.5 * float(sp.get('size_x', 2.4)) + margin
+        hy = 0.5 * float(sp.get('size_y', 2.0)) + margin
+        return (abs(lx) <= hx and abs(ly) <= hy), lx, ly
+
+    def step(
+        self,
+        *,
+        sim_time: float,
+        pelvis_xyz: np.ndarray,
+        pelvis_vel: np.ndarray,
+        foot_positions: np.ndarray,
+        foot_body_ids: list[int],
+    ) -> tuple[np.ndarray | None, list[tuple[int, np.ndarray]], bool]:
+        """Return `(pelvis_force, body_forces, want_floor_cutout)` for active ice/sand/quicksand patches."""
+        if not self.patches:
+            return None, [], False
+        px, py, pz = float(pelvis_xyz[0]), float(pelvis_xyz[1]), float(pelvis_xyz[2])
+        vx, vy, vz = float(pelvis_vel[0]), float(pelvis_vel[1]), float(pelvis_vel[2])
+        f_xy = np.asarray(foot_positions[:, :2], dtype=np.float64)
+        if self._prev_foot_xy is None or self._prev_foot_xy.shape != f_xy.shape:
+            f_vxy = np.zeros_like(f_xy)
+        else:
+            f_vxy = (f_xy - self._prev_foot_xy) / max(1e-4, self.dt)
+        self._prev_foot_xy = f_xy.copy()
+
+        pel_f = np.zeros(3, dtype=np.float64)
+        body_fs: list[tuple[int, np.ndarray]] = []
+        want_cutout = False
+        self.active_patch_kind = ''
+
+        for sp in self.patches:
+            kind = str(sp.get('kind', 'thick_ice'))
+            pel_in, lx_p, ly_p = self._in_patch(sp, px, py)
+            any_foot_in = False
+            for fi, fp in enumerate(foot_positions):
+                f_in, _, _ = self._in_patch(sp, float(fp[0]), float(fp[1]))
+                if not f_in:
+                    continue
+                any_foot_in = True
+                planted = (float(fp[2]) - self.floor_z) < 0.085
+                if kind == 'thick_ice' and planted:
+                    # Ultra-low friction glide: forward/lateral slip along pelvis/foot motion + mild lateral instability
+                    spd = math.hypot(vx, vy)
+                    if spd > 0.12:
+                        ux, uy = vx / spd, vy / spd
+                        # Counteracts floor friction so feet slide out on abrupt cuts/stops
+                        slip_mag = min(140.0, 52.0 * spd)
+                        sway = 22.0 * math.sin(sim_time * 5.2 + fi * 1.7)
+                        body_fs.append((int(foot_body_ids[fi]), np.array([slip_mag * ux - sway * uy, slip_mag * uy + sway * ux, 0.0])))
+                elif kind == 'thin_ice':
+                    if sp.get('broken_time') is None and planted:
+                        # Slippery like ice AND accumulates cracking stress (faster under hard impact / running!)
+                        spd = math.hypot(vx, vy)
+                        if spd > 0.12:
+                            ux, uy = vx / spd, vy / spd
+                            body_fs.append((int(foot_body_ids[fi]), np.array([42.0 * spd * ux, 42.0 * spd * uy, 0.0])))
+                        impact = 1.0 + 0.85 * spd + max(0.0, -vz) * 1.4
+                        sp['stress'] = min(1.0, float(sp.get('stress', 0.0)) + self.dt * 0.42 * impact)
+                        if sp['stress'] >= float(sp.get('crack_threshold', 0.70)):
+                            sp['broken_time'] = round(float(sim_time), 4)
+                elif kind == 'sand' and planted:
+                    # Soft loose sand: heavy viscous foot drag + slight sinking traction drag
+                    fvx, fvy = float(f_vxy[fi, 0]), float(f_vxy[fi, 1])
+                    body_fs.append((int(foot_body_ids[fi]), np.array([
+                        float(np.clip(-165.0 * fvx, -180.0, 180.0)),
+                        float(np.clip(-165.0 * fvy, -180.0, 180.0)),
+                        -38.0,
+                    ])))
+                elif kind == 'quicksand':
+                    fvx, fvy = float(f_vxy[fi, 0]), float(f_vxy[fi, 1])
+                    body_fs.append((int(foot_body_ids[fi]), np.array([
+                        float(np.clip(-260.0 * fvx, -240.0, 240.0)),
+                        float(np.clip(-260.0 * fvy, -240.0, 240.0)),
+                        -75.0,
+                    ])))
+
+            if pel_in or any_foot_in:
+                self.active_patch_kind = kind
+
+            if kind == 'thin_ice' and sp.get('broken_time') is not None and pel_in:
+                # Shattered thin ice -> icy water hole! Cut floor while inside hole, apply water buoyancy + rim climb-out!
+                want_cutout = True
+                hx = 0.5 * float(sp.get('size_x', 2.4))
+                hy = 0.5 * float(sp.get('size_y', 2.0))
+                edge_dist = min(hx - abs(lx_p), hy - abs(ly_p))
+                sub = (self.floor_z + 0.12) - pz  # positive once pelvis drops below chest/waist level into water
+                # Buoyancy keeps Fly-Man bobbing in freezing chest-deep water (~ -0.55 m) instead of bottomless fall
+                f_buoy = float(np.clip(820.0 * max(0.0, sub) - 180.0 * vz, -200.0, 920.0))
+                f_drag_x = float(np.clip(-130.0 * vx, -220.0, 220.0))
+                f_drag_y = float(np.clip(-130.0 * vy, -220.0, 220.0))
+                # Rim climb-out assist when scrambling against the solid ice edge!
+                if edge_dist < 0.35 and math.hypot(vx, vy) > 0.18:
+                    f_buoy += 320.0
+                pel_f += np.array([f_drag_x, f_drag_y, f_buoy])
+            elif kind == 'sand' and pel_in:
+                pel_f += np.array([
+                    float(np.clip(-65.0 * vx, -120.0, 120.0)),
+                    float(np.clip(-65.0 * vy, -120.0, 120.0)),
+                    0.0,
+                ])
+            elif kind == 'quicksand' and pel_in:
+                # Non-Newtonian quicksand: standing still or thrashing sinks progressively deeper into buoyant sludge!
+                spd = math.hypot(vx, vy)
+                sink_rate = 0.18 + 0.08 * max(0.0, 0.55 - spd) + 0.14 * max(0.0, spd - 1.15)
+                sp['sink_depth'] = min(1.15, float(sp.get('sink_depth', 0.0)) + self.dt * sink_rate)
+                sd = float(sp['sink_depth'])
+                if sd > 0.14:
+                    want_cutout = True
+                # Viscous sludge holds pelvis gently around (floor_z + 0.85 - sd) so he visibly sinks down slowly!
+                target_z = self.floor_z + 0.86 - sd
+                fz_sludge = float(np.clip(760.0 * (target_z - pz) - 240.0 * vz, -360.0, 860.0))
+                pel_f += np.array([
+                    float(np.clip(-220.0 * vx, -260.0, 260.0)),
+                    float(np.clip(-220.0 * vy, -260.0, 260.0)),
+                    fz_sludge,
+                ])
+                if (pz - self.floor_z) < -0.35 and sd >= 1.05:
+                    self.quicksand_swallowed = True
+            elif kind == 'quicksand' and not pel_in:
+                sp['sink_depth'] = max(0.0, float(sp.get('sink_depth', 0.0)) - self.dt * 0.25)
+
+        self.floor_cutout_active = want_cutout
+        has_pf = bool(np.linalg.norm(pel_f) > 1e-4)
+        return (pel_f if has_pf else None), body_fs, want_cutout
+
+
 class ArenaWarpCurriculum:
     """Vectorized GPU helper placing Stage 10 steps, curbs, rocks, loose scree & double bars in Warp."""
 
@@ -1125,6 +1446,9 @@ class ArenaWarpCurriculum:
         self.hazard_z = torch.zeros((nworld, 8), device=device, dtype=torch.float32)
         self.hazard_is_desc = torch.zeros((nworld, 8), device=device, dtype=torch.bool)
         self.hazard_count = torch.zeros((nworld,), device=device, dtype=torch.int64)
+        # Stage 15: Armed floor landmines in GPU curriculum (Modes 2, 3, 4) for vision-driven foot placement!
+        self.mine_xy = torch.zeros((nworld, 4, 2), device=device, dtype=torch.float32)
+        self.mine_active = torch.zeros((nworld, 4), device=device, dtype=torch.bool)
         self.rough_span = torch.zeros((nworld, 4), device=device, dtype=torch.float32)  # origin_x, origin_y, c_h, s_h
         self.spawn_surface_z = torch.full((nworld,), self.floor_z, device=device, dtype=torch.float32)
 
@@ -1137,6 +1461,11 @@ class ArenaWarpCurriculum:
         self.step_mids = _mids('arena_step', 7)
         self.debris_mids = _mids('arena_debris', 3)
         self.rock_mids = _mids('arena_rock', min(16, ROCK_COUNT))
+        self.mine_mids = [
+            int(model.body_mocapid[bid])
+            for i in range(min(4, MINE_COUNT))
+            if (bid := mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f'arena_mine_{i}')) >= 0
+        ]
         self.bar_up_mid = _mids('arena_bar_up', 1)[0]
         self.bar_lo_mid = _mids('arena_bar_lo', 1)[0]
         self.pillar_mids = _mids('arena_pillar', 4)
@@ -1185,6 +1514,8 @@ class ArenaWarpCurriculum:
         self.hazard_z[idx] = 0.0
         self.hazard_is_desc[idx] = False
         self.hazard_count[idx] = 0
+        self.mine_xy[idx] = 0.0
+        self.mine_active[idx] = False
         self.rough_span[idx] = 0.0
         self.spawn_surface_z[idx] = self.floor_z
 
@@ -1303,8 +1634,19 @@ class ArenaWarpCurriculum:
                     self.hazard_xy[w_db, 2, 1] = ry_d
                     self.hazard_z[w_db, 2] = 2.0 * ROLLER_RADIUS
                     self.hazard_count[w_db] = 3
+                # Stage 15: Place 2 non-overlapping floor landmines between curbs in Mode 2
+                if len(self.mine_mids) >= 2:
+                    for km, (md_off, mlat_s) in enumerate(((d1 + 0.52, -0.26), (d2 - 0.55, 0.24))):
+                        mx_m = px_d + cx * md_off - cy * mlat_s
+                        my_m = py_d + cy * md_off + cx * mlat_s
+                        mpos[w_db, self.mine_mids[km], 0] = mx_m
+                        mpos[w_db, self.mine_mids[km], 1] = my_m
+                        mpos[w_db, self.mine_mids[km], 2] = self.floor_z + MINE_HALF_H
+                        self.mine_xy[w_db, km, 0] = mx_m
+                        self.mine_xy[w_db, km, 1] = my_m
+                        self.mine_active[w_db, km] = True
 
-            # Mode 3: Roughness-scaled irregular tilted rock field (mild cobblestones -> jagged rocks)
+            # Mode 3: Roughness-scaled irregular tilted rock field + 3 non-overlapping armed floor landmines
             rk_mask = act_kinds == 3
             if bool(rk_mask.any()):
                 w_rk = act_idx[rk_mask]
@@ -1316,8 +1658,8 @@ class ArenaWarpCurriculum:
                 for k_r, mid in enumerate(self.rock_mids):
                     if mid < 0:
                         continue
-                    dist_r = 1.45 + 0.40 * k_r + float(rng.uniform(-0.10, 0.10))
-                    lat_r = (-0.54 + 0.27 * (k_r % 5)) + float(rng.uniform(-0.08, 0.08))
+                    dist_r = 1.45 + 0.44 * k_r + float(rng.uniform(-0.06, 0.06))
+                    lat_r = (-0.54 + 0.27 * (k_r % 5)) + float(rng.uniform(-0.05, 0.05))
                     z_top = float(np.clip(rng.uniform(0.036, 0.082) * r_scale, 0.024, 0.135))
                     wx = px_r + cx * dist_r - cy * lat_r
                     wy = py_r + cy * dist_r + cx * lat_r
@@ -1332,8 +1674,18 @@ class ArenaWarpCurriculum:
                     mquat[w_rk, mid, 1] = qw_r * tqx - qz_r * tqy
                     mquat[w_rk, mid, 2] = qw_r * tqy + qz_r * tqx
                     mquat[w_rk, mid, 3] = qw_r * tqz + qz_r * tq0
+                if len(self.mine_mids) >= 3:
+                    for km, (md_r, mlat_r) in enumerate(((1.12, 0.16), (2.78, -0.18), (4.55, 0.20))):
+                        mx_m = px_r + cx * md_r - cy * mlat_r
+                        my_m = py_r + cy * md_r + cx * mlat_r
+                        mpos[w_rk, self.mine_mids[km], 0] = mx_m
+                        mpos[w_rk, self.mine_mids[km], 1] = my_m
+                        mpos[w_rk, self.mine_mids[km], 2] = self.floor_z + MINE_HALF_H
+                        self.mine_xy[w_rk, km, 0] = mx_m
+                        self.mine_xy[w_rk, km, 1] = my_m
+                        self.mine_active[w_rk, km] = True
 
-            # Mode 4: Loose shifting dynamic free-joint rocks + sparse fixed rocks
+            # Mode 4: Loose shifting dynamic free-joint rocks + sparse fixed rocks + 2 armed floor landmines
             ls_mask = act_kinds == 4
             if bool(ls_mask.any()):
                 w_ls = act_idx[ls_mask]
@@ -1346,7 +1698,7 @@ class ArenaWarpCurriculum:
                     if mid < 0:
                         continue
                     dist_r = 1.75 + 0.72 * k_r
-                    lat_r = (-0.42 if (k_r % 2 == 0) else 0.42) + float(rng.uniform(-0.12, 0.12))
+                    lat_r = (-0.42 if (k_r % 2 == 0) else 0.42) + float(rng.uniform(-0.10, 0.10))
                     z_top = float(rng.uniform(0.050, 0.095))
                     mpos[w_ls, mid, 0] = px_l + cx * dist_r - cy * lat_r
                     mpos[w_ls, mid, 1] = py_l + cy * dist_r + cx * lat_r
@@ -1356,13 +1708,23 @@ class ArenaWarpCurriculum:
                 if self.has_free_arena:
                     for k_l in range(LOOSE_COUNT):
                         qa = 86 + 7 * (ROLLER_COUNT + k_l)
-                        dist_l = 2.0 + 0.68 * k_l + float(rng.uniform(-0.10, 0.10))
-                        lat_l = (-0.28 + 0.18 * (k_l % 4)) + float(rng.uniform(-0.08, 0.08))
+                        dist_l = 2.0 + 0.68 * k_l + float(rng.uniform(-0.08, 0.08))
+                        lat_l = (-0.28 + 0.18 * (k_l % 4)) + float(rng.uniform(-0.06, 0.06))
                         qpos[w_ls, qa] = px_l + cx * dist_l - cy * lat_l
                         qpos[w_ls, qa + 1] = py_l + cy * dist_l + cx * lat_l
                         qpos[w_ls, qa + 2] = self.floor_z + _LOOSE_SIZE_BANK[k_l][2] + 0.008
                         qpos[w_ls, qa + 3] = qw_l
                         qpos[w_ls, qa + 6] = qz_l
+                if len(self.mine_mids) >= 2:
+                    for km, (md_l, mlat_l) in enumerate(((1.22, -0.12), (3.10, 0.16))):
+                        mx_m = px_l + cx * md_l - cy * mlat_l
+                        my_m = py_l + cy * md_l + cx * mlat_l
+                        mpos[w_ls, self.mine_mids[km], 0] = mx_m
+                        mpos[w_ls, self.mine_mids[km], 1] = my_m
+                        mpos[w_ls, self.mine_mids[km], 2] = self.floor_z + MINE_HALF_H
+                        self.mine_xy[w_ls, km, 0] = mx_m
+                        self.mine_xy[w_ls, km, 1] = my_m
+                        self.mine_active[w_ls, km] = True
 
             # Mode 5: Smooth curved hills & cambered/banked terrain using tilted arena_ramp slabs
             rm_mask = (act_kinds == 5)
@@ -1764,6 +2126,16 @@ class ArenaWarpCurriculum:
         )
         _accum_boxes(self.rock_mids, self.rock_half_x, self.rock_half_y, self.rock_half_z)
 
+        # Stage 15: Inject distinct +0.18 m heightmap spikes for armed GPU floor landmines (matching CPU!)
+        if bool(self.mine_active.any()):
+            mx = self.mine_xy[:, :, 0:1]  # (N, 4, 1)
+            my = self.mine_xy[:, :, 1:2]
+            d2 = (wx.unsqueeze(1) - mx).square() + (wy.unsqueeze(1) - my).square()
+            m_rad2 = (MINE_RADIUS + 0.08) ** 2
+            m_hit = self.mine_active.unsqueeze(2) & (d2 <= m_rad2)
+            m_z = torch.where(m_hit, torch.full_like(d2, self.floor_z + 0.18), torch.full_like(d2, self.floor_z - 10.0)).max(dim=1).values
+            z_best = torch.maximum(z_best, m_z)
+
         if self.has_free_arena:
             for i in range(ROLLER_COUNT):
                 qa = 86 + 7 * i
@@ -1795,6 +2167,24 @@ class ArenaWarpCurriculum:
         # Unified [-0.80, 0.45] clamp matching sample_lookdown_heightmap_cpu (including deep pit/stair drops)
         dz = (z_best - support_z.unsqueeze(-1)).clamp(-0.80, 0.45) * clarity
         return torch.where(active.unsqueeze(-1), dz, out)
+
+    def active_mine_foot_penalty(self, xpos_live, foot_bids: list[int]):
+        """Return `(nworld,)` non-negative penalty when any foot steps onto/within 0.22 m of an armed GPU mine."""
+        import torch
+
+        n = int(xpos_live.shape[0])
+        pen = torch.zeros((n,), device=self.device, dtype=torch.float32)
+        if not bool(self.mine_active.any()):
+            return pen
+        fpos = xpos_live[:, foot_bids[:4], :].float()  # (N, 4, 3)
+        low_f = (fpos[:, :, 2] - self.floor_z) < 0.11  # (N, 4)
+        # Pairwise XY distances between 4 foot parts and 4 mines -> (N, 4, 4)
+        dx = fpos[:, :, 0:1] - self.mine_xy[:, :, 0].unsqueeze(1)
+        dy = fpos[:, :, 1:2] - self.mine_xy[:, :, 1].unsqueeze(1)
+        dist = torch.hypot(dx, dy)
+        hit = low_f.unsqueeze(2) & self.mine_active.unsqueeze(1) & (dist < 0.23)
+        prox = ((0.23 - dist) / 0.23).clamp(0.0, 1.0)
+        return torch.where(hit, prox, torch.zeros_like(prox)).amax(dim=(1, 2))
 
     def sample_gaze_cue_gpu(self, qpos_live, support_z, terrain_24, *, is_roll_or_down=None, swatter_xy_alert=None):
         """Compute `(nworld, 4)` active hazard gaze cue on GPU matching `compute_hazard_gaze_cue`."""

@@ -517,7 +517,10 @@ class FlyWireDACPolicy(nn.Module):
         else:
             if self.shunt_proj is not None:
                 g_shunt = torch.sigmoid(self.shunt_proj(p_act.T)).T  # (|M|, B)
+                self._last_shunt_gate = g_shunt.T  # (B, |M|) for explicit fallen-posture supervision
                 hub_branch = g_shunt * hub_branch
+            else:
+                self._last_shunt_gate = None
             m_msg = prop_msg1 * (1.0 + self.hub_m_mod * torch.tanh(hub_branch)) + hub_branch
         m_act = torch.tanh((F.softplus(self.raw_gain_m) + 0.1) * m_msg + self.bias_m)
         readout = F.layer_norm(m_act.T, (len(self.m_nodes),))

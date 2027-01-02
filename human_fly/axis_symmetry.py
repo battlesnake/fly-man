@@ -420,3 +420,36 @@ def symmetrize_raw2289_norm_(
     v = s * s
     policy.mean.data.copy_(0.5 * (m + m[perm] * sgn))
     policy.scale.data.copy_(torch.sqrt((0.5 * (v + v[perm])).clamp_min(1e-8)))
+
+
+def pelvis_heading_cs(raw: torch.Tensor | np.ndarray):
+    """Singularity-free horizontal heading `(c, s)` immune to 360-degree sagittal pitch & side-lying rolls.
+
+    Uses `col2 = col0 x col1` (pelvis local right axis): `(-col2_y, +col2_x)` stays constant `(cos yaw, sin yaw)`
+    across the entire 360° pitch circle (prone, supine, inverted mid-dive-roll), smoothly blending to pelvis
+    forward `(r00, r10)` only near pure ±90° side-lying rolls where `col2` is vertical and `(r00, r10)` is horizontal.
+    Exact identity `(1.0, 0.0)` when facing +X upright.
+    """
+    is_np = isinstance(raw, np.ndarray)
+    t = torch.as_tensor(raw, dtype=torch.float32) if is_np else raw
+    r00, r01 = t[..., 1], t[..., 2]
+    r10, r11 = t[..., 3], t[..., 4]
+    r20, r21 = t[..., 5], t[..., 6]
+    c2x = r10 * r21 - r20 * r11
+    c2y = r20 * r01 - r00 * r21
+    hx_alt = -c2y
+    hy_alt = c2x
+    alt_n = torch.hypot(hx_alt, hy_alt)
+    alt_u_x = hx_alt / alt_n.clamp_min(1e-6)
+    alt_u_y = hy_alt / alt_n.clamp_min(1e-6)
+    x_n = torch.hypot(r00, r10)
+    x_u_x = r00 / x_n.clamp_min(1e-6)
+    x_u_y = r10 / x_n.clamp_min(1e-6)
+    w_lat = ((alt_n - 0.15) / 0.20).clamp(0.0, 1.0)
+    hx = w_lat * alt_u_x + (1.0 - w_lat) * x_u_x
+    hy = w_lat * alt_u_y + (1.0 - w_lat) * x_u_y
+    hn = torch.hypot(hx, hy).clamp_min(1e-6)
+    ch, sh = hx / hn, hy / hn
+    if is_np:
+        return ch.numpy(), sh.numpy()
+    return ch, sh

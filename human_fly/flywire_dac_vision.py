@@ -95,20 +95,20 @@ def encode_egocentric_scene_128(
         in_goal,
         (pace_mode / 2.0).clamp(0.0, 1.2),
         (pace_mode < 0.1).to(dtype),
-        (pace_mode >= 1.4).to(dtype),
+        (pace_mode >= 1.20).to(dtype),
     ), dim=1)
 
-    # 3. Overhead low-clearance bar (7 scalars + 16 2D-RBFs = 23 dims)
+    # 3. Overhead low-clearance bar & double-bar roll gate (7 scalars + 16 2D-RBFs = 23 dims)
     approaching_bar = ((bar_active > 0.5) & (bar_dx > -0.2) & (bar_dx < 2.2) & (bar_dy.abs() < 1.35)).to(dtype)
-    under_bar = ((bar_active > 0.5) & (bar_dx > -0.60) & (bar_dx < 0.60) & (bar_dy.abs() < 1.25)).to(dtype)
-    should_duck = ((bar_active > 0.5) & (bar_h < 0.90) & (bar_dx > -0.60) & (bar_dx < 1.80) & (bar_dy.abs() < 1.25)).to(dtype)
+    roll_win_sig = ((bar_active > 0.5) & (bar_h < 0.58) & (bar_dx > -0.15) & (bar_dx < 1.35) & (bar_dy.abs() < 1.35)).to(dtype)
+    should_duck = ((bar_active > 0.5) & (bar_h >= 0.58) & (bar_h < 0.90) & (bar_dx > -0.60) & (bar_dx < 1.80) & (bar_dy.abs() < 1.25)).to(dtype)
     bar_scalars = torch.stack((
         bar_active,
         (bar_dx / 6.0).clamp(-1.0, 2.0),
         (bar_dy / 3.0).clamp(-1.0, 1.0),
         ((bar_h - 0.92) / 0.25).clamp(-2.5, 2.0),
         approaching_bar,
-        under_bar,
+        roll_win_sig,
         should_duck,
     ), dim=1)
     bx_c = torch.as_tensor(_BAR_DX_CENTERS, device=dev, dtype=dtype)
@@ -119,17 +119,17 @@ def encode_egocentric_scene_128(
         - ((bar_h.unsqueeze(1) - gh_b.reshape(1, -1)) / 0.08).square()
     )
 
-    # 4. Lateral blocking pillar (9 scalars + 16 2D-RBFs = 25 dims)
+    # 4. Lateral blocking pillar / pit / Sarlacc (9 scalars + 16 2D-RBFs = 25 dims)
     obs_blocking = ((obs_active > 0.5) & (obs_dx > -0.30) & (obs_dx < 2.20) & (obs_dy.abs() < (obs_r + 0.44))).to(dtype)
-    pass_left = (obs_dy <= 0.02).to(dtype)
-    pass_right = (obs_dy > 0.02).to(dtype)
+    pass_left = (obs_dy <= 0.16).to(dtype)
+    pass_right = (obs_dy > 0.16).to(dtype)
     should_step_l = obs_blocking * pass_left
     should_step_r = obs_blocking * pass_right
     obs_scalars = torch.stack((
         obs_active,
         (obs_dx / 6.0).clamp(-1.0, 2.0),
         (obs_dy / 3.0).clamp(-1.0, 1.0),
-        (obs_r / 0.6).clamp(0.0, 1.5),
+        (obs_r / 0.6).clamp(0.0, 3.0),
         pass_left * obs_active,
         pass_right * obs_active,
         obs_blocking,
@@ -223,7 +223,7 @@ def scene_target_cmd4(
         torch.minimum(bar_step_entry, bar_step_exit),
         torch.zeros_like(vf_base),
     )
-    roll_in_win = is_roll_bar & (bar_dx > -0.15) & (bar_dx < 1.05)
+    roll_in_win = is_roll_bar & (bar_dx > -0.15) & (bar_dx < 1.35)
     roll_approach = is_roll_bar & (bar_dx >= -0.15) & (bar_dx < 3.80)
     height_cmd = torch.where(
         roll_in_win,
@@ -711,34 +711,36 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         short_id='P1',
         section=SEC_P,
         pace_tier='careful',
-        time_target_s=26.0,
-        title='[P1] Bottomless Pit Walkway (Fall In = Instant Death)',
-        reason='Elevated deck panels frame two real bottomless chasm cutouts (zero floor beneath); Fly-Man must curve cleanly around each rim without stepping off the ledge.',
+        time_target_s=28.0,
+        title='[P1] "300" Bottomless Well Pits Walkway (Fall In = Instant Death)',
+        reason='Solid elevated deck panels frame two real bottomless Sparta-style stone wells (zero floor beneath); Fly-Man must curve cleanly around each stone rim without stepping off into the abyss.',
         horizon_ticks=1800,
-        pace_mode=0.88,
-        waypoints=[(4.2, 0.6), (8.2, -0.7), (12.6, 0.0), (16.5, 0.0)],
+        pace_mode=0.76,
+        waypoints=[(4.2, 0.75), (8.2, -0.75), (12.6, 0.0), (16.5, 0.0)],
         low_bars=[],
         pillars=[],
         walls=[],
-        # Solid deck slabs at z_top=0.0 surrounding two real open chasm cutouts at (4.4,-0.8) and (9.6,0.5)
+        # Solid deck slabs at z_top=0.0 (including start slab x=-0.50 so trailing foot never drops at tick 0!)
         ramps=[
-            dict(x=0.6, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=2.0, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=3.4, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=4.8, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=6.2, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=7.6, y=-0.4, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=9.0, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=10.4, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=11.8, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=13.2, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=14.6, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=16.0, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
-            dict(x=17.4, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=-0.55, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=0.75, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=2.05, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=3.40, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=4.80, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=6.20, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=7.60, y=-0.4, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=9.00, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=10.40, y=-1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=11.80, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=13.20, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=14.60, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=16.00, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=17.40, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
         ],
+        # Non-overlapping with ramps[3,4] (y >= -0.30) and ramps[7,8] (y <= +0.30)
         pits=[
-            dict(x=4.1, y=-1.20, size_x=2.6, size_y=1.9, yaw=0.0),
-            dict(x=9.7, y=1.15, size_x=2.6, size_y=1.9, yaw=0.0),
+            dict(x=4.1, y=-1.35, size_x=2.4, size_y=1.9, yaw=0.0, shape='well'),
+            dict(x=9.7, y=1.35, size_x=2.4, size_y=1.9, yaw=0.0, shape='well'),
         ],
         steps=[],
         debris=[],
@@ -754,18 +756,18 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         section=SEC_P,
         pace_tier='casual',
         time_target_s=28.0,
-        title='[P2] Sarlacc Pit Gauntlet (Tentacle Grabs + Cobblestones + Swatter)',
-        reason='Two tooth-lined Sarlacc pits flank a cobblestone path; straying near the rim triggers a real physical tentacle grab pulling Fly-Man toward the maw unless he fights free.',
+        title='[P2] Sarlacc Pit Gauntlet (Sinuous Tentacles + Cobblestones + Swatter)',
+        reason='Two tooth-lined Sarlacc pits with live whipping tentacles flank a cobblestone path; straying near the rim triggers a physical tentacle grab pulling Fly-Man toward the maw unless he fights free.',
         horizon_ticks=1900,
-        pace_mode=0.95,
+        pace_mode=0.98,
         waypoints=[(5.5, 0.8), (10.5, -0.7), (16.0, 0.0)],
         low_bars=[],
         pillars=[],
         walls=[],
         ramps=[],
         sarlaccs=[
-            dict(x=5.0, y=-0.95, radius=1.35, maw_radius=0.50, grab_prob=0.75),
-            dict(x=10.2, y=0.85, radius=1.35, maw_radius=0.50, grab_prob=0.75),
+            dict(x=5.0, y=-0.95, radius=1.35, maw_radius=0.50, grab_prob=0.72),
+            dict(x=10.2, y=0.85, radius=1.35, maw_radius=0.50, grab_prob=0.72),
         ],
         rocks=[
             dict(x=2.8, y=0.1, z_top=0.048, roll=0.06, pitch=-0.05, yaw=0.3),
@@ -784,11 +786,11 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         short_id='P3',
         section=SEC_P,
         pace_tier='reckless',
-        time_target_s=26.0,
+        time_target_s=24.0,
         title='[P3] Tight Wall-Mine S-Maze Sprint (100% Yaw-Invariant Cornering)',
         reason='Fast tight 90-degree left-then-right walled maze lined with 4 wall-mounted corner mines (anti-wall-bouncing) and rough cobblestones under a reckless time target.',
         horizon_ticks=2000,
-        pace_mode=1.18,
+        pace_mode=1.35,
         waypoints=[(5.4, 0.0), (5.8, 4.6), (11.2, 5.0), (15.5, 5.0)],
         low_bars=[],
         pillars=[],
@@ -818,6 +820,79 @@ VISION_SCENARIO_SPECS: dict[str, dict[str, Any]] = {
         rollers=[],
         pulses=[],
     ),
+    'vis-17-ultimate-kitchen-sink-gauntlet': dict(
+        slug='vis-17-ultimate-kitchen-sink-gauntlet',
+        short_id='P4',
+        section=SEC_P,
+        pace_tier='casual',
+        time_target_s=44.0,
+        title='[P4] Ultimate All-Hazards Gauntlet (300 Pit -> Wall-Mined 90° -> Duck Bar -> Floor Mines -> Sarlacc -> Swatter)',
+        reason='Everything in one non-linear gauntlet: bypasses a "300" bottomless well pit, rounds a solid 90° wall-mined corner, ducks a 1.56 m low barrier, steps over unavoidable floor mines & roller, survives a swatter strike, and fights past a Sarlacc pit to finish.',
+        horizon_ticks=2500,
+        pace_mode=0.98,
+        waypoints=[(4.2, 0.75), (8.6, 0.0), (9.2, 5.2), (9.2, 10.6), (13.6, 10.6)],
+        low_bars=[dict(x=9.2, y=3.6, yaw=1.5708, height=0.76, bar_bottom_z=1.56, width_y=2.6, depth_x=0.22)],
+        pillars=[],
+        walls=[
+            *_wall_run(6.6, -1.55, 10.75, -1.55),
+            *_wall_run(10.75, -1.55, 10.75, 9.2),
+            *_wall_run(7.65, 1.55, 7.65, 9.2),
+        ],
+        # 20 solid deck slabs tiling the entire path (leaving a real open "300" chasm at (4.1, -1.35)!)
+        ramps=[
+            dict(x=-0.55, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=0.75, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=2.05, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=3.40, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=4.80, y=1.35, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=6.20, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=7.60, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=9.00, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=10.20, y=0.0, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            # North leg deck slabs (yaw=pi/2 so 3.30 m spans X around x=9.2, 1.44 m spans Y; 1.43 m pitch = zero gaps!)
+            dict(x=9.2, y=1.90, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.2, y=3.33, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.2, y=4.76, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.2, y=6.20, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.2, y=7.63, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.2, y=9.06, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            dict(x=9.2, y=10.50, z_top=0.0, pitch=0.0, roll=0.0, yaw=1.5708),
+            # Final East straight deck slabs past Sarlacc pit (overlapping corner at x=9.2, y=10.6 with zero gaps!)
+            dict(x=10.1, y=10.6, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=11.5, y=10.6, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=12.9, y=10.6, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+            dict(x=14.3, y=10.6, z_top=0.0, pitch=0.0, roll=0.0, yaw=0.0),
+        ],
+        pits=[
+            dict(x=4.1, y=-1.35, size_x=2.4, size_y=1.9, yaw=0.0, shape='well'),
+        ],
+        sarlaccs=[
+            dict(x=11.6, y=11.55, radius=1.30, maw_radius=0.48, grab_prob=0.72),
+        ],
+        steps=[
+            dict(x=6.6, y=0.0, z_top=0.09, size_x=1.05, size_y=2.40, size_z=0.09),
+        ],
+        debris=[],
+        rocks=[
+            dict(x=1.6, y=-0.1, z_top=0.048, roll=0.06, pitch=-0.05, yaw=0.2),
+        ],
+        landmines=[
+            # Wall-mounted corner mines on outer 90-deg corner wall
+            dict(x=10.59, y=-0.15, z=0.92, wall_normal=[-1.0, 0.0, 0.0], radius=0.16, avoid=False),
+            dict(x=10.59, y=1.30, z=0.92, wall_normal=[-1.0, 0.0, 0.0], radius=0.16, avoid=False),
+            # Unavoidable floor mines across north chute
+            dict(x=8.75, y=6.2, radius=0.15, avoid=False, unavoidable=True),
+            dict(x=9.20, y=6.2, radius=0.15, avoid=False, unavoidable=True),
+            dict(x=9.65, y=6.2, radius=0.15, avoid=False, unavoidable=True),
+        ],
+        rollers=[
+            dict(x=9.2, y=8.0, yaw=1.5708, radius=0.055, length=0.84, avoid=False, unavoidable=True),
+        ],
+        banana_peels=[],
+        pulses=[
+            dict(start_tick=1100, duration_ticks=8, body='thoracic1', force=[0.0, -110.0, 0.0]),
+        ],
+    ),
 }
 
 
@@ -835,6 +910,7 @@ def eval_vision_scenario_step(
     live_rollers_xy: list[tuple[float, float]] | None = None,
     sim_tick: int | None = None,
     is_fallen: bool = False,
+    roll_state: dict[str, Any] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, dict[str, Any], int]:
     """Compute `(vis_128, oracle_cmd4, info, next_wp_idx)` for one live scenario tick."""
     rel_x = float(pelvis_xy[0] - origin_xy[0])
@@ -848,7 +924,7 @@ def eval_vision_scenario_step(
     wx_loc, wy_loc = wps[wp_idx]
     prev_wx, prev_wy = wps[wp_idx - 1] if wp_idx > 0 else (0.0, 0.0)
     seg_is_straight_x = (wx_loc > prev_wx + 0.5) and (abs(wy_loc - prev_wy) < 0.6)
-    if (math.hypot(wx_loc - loc_x, wy_loc - loc_y) < 1.15 or (seg_is_straight_x and loc_x > wx_loc + 0.95)) and wp_idx < len(wps) - 1:
+    if (math.hypot(wx_loc - loc_x, wy_loc - loc_y) < 1.15 or (seg_is_straight_x and loc_x > wx_loc + 0.95 and abs(wy_loc - loc_y) <= 2.2)) and wp_idx < len(wps) - 1:
         wp_idx += 1
         wx_loc, wy_loc = wps[wp_idx]
         prev_wx, prev_wy = wps[wp_idx - 1]
@@ -860,8 +936,7 @@ def eval_vision_scenario_step(
         world_y = float(origin_xy[1]) + origin_sh * lx + origin_ch * ly
         return world_to_ego(world_x, world_y, float(pelvis_xy[0]), float(pelvis_xy[1]), c_h, s_h)
 
-    # Smooth solid-wall centering for straight AND non-linear turning corridors:
-    # nudge aim gently away from any wall within 1.00 m without triggering panic sideways strafes.
+    # Smooth solid-wall & wall-mine centering for straight AND non-linear turning corridors
     aim_x, aim_y = float(wx_loc), float(wy_loc)
     for wl in scenario.get('walls', ()):
         wyaw = float(wl.get('yaw', 0.0))
@@ -869,46 +944,75 @@ def eval_vision_scenario_step(
         dxw, dyw = loc_x - float(wl['x']), loc_y - float(wl['y'])
         lu = cw * dxw + sw * dyw
         lv = -sw * dxw + cw * dyw
-        if abs(lu) <= 0.5 * float(wl.get('size_x', 3.0)) + 0.35 and 0.05 < abs(lv) < 1.02:
-            push = (1.02 - abs(lv)) * 0.65 * (1.0 if lv >= 0.0 else -1.0)
+        if abs(lu) <= 0.5 * float(wl.get('size_x', 3.0)) + 0.35 and 0.05 < abs(lv) < 1.05:
+            push = (1.05 - abs(lv)) * 0.68 * (1.0 if lv >= 0.0 else -1.0)
             aim_x += -sw * push
             aim_y += cw * push
+    for lm in scenario.get('landmines', ()):
+        wn = lm.get('wall_normal')
+        if wn is not None and len(wn) >= 2:
+            dmx, dmy = loc_x - float(lm['x']), loc_y - float(lm['y'])
+            dm = math.hypot(dmx, dmy)
+            if dm < 1.45:
+                push_m = (1.45 - dm) * 0.85
+                aim_x += float(wn[0]) * push_m
+                aim_y += float(wn[1]) * push_m
     has_corridor = any(bool(p.get('corridor_wall', False)) for p in scenario.get('pillars', ()))
     if has_corridor and abs(loc_y) > 0.45 and (wx_loc - loc_x) > 1.0:
         aim_y = float(np.clip(aim_y - 0.55 * loc_y, -0.55, 0.55))
     gdx, gdy = _loc_to_ego(aim_x, aim_y)
 
-    # Nearest low bar / double-bar roll gate / ascending step / descending drop / curved ramp / unavoidable floor hazard
+    # Nearest low bar / double-bar roll gate (with strict lateral |ey| guard & bounded roll_state!)
     bar_act, bdx, bdy, bh, bar_half_w = 0.0, 12.0, 0.0, 2.0, 1.2
     bar_roll_gate = False
     bar_bot_z, bar_low_z, bar_loc_x = 1.56, 0.0, 0.0
-    for bar in scenario.get('low_bars', ()):
+    in_committed_roll = False
+    for bi_bar, bar in enumerate(scenario.get('low_bars', ())):
         is_rg = bool(bar.get('is_roll_gate', False) or bar.get('lower_bar_top_z', 0.0) > 0.0)
         byaw = float(bar.get('yaw', 0.0))
         prog_bar = math.cos(byaw) * (loc_x - float(bar['x'])) + math.sin(byaw) * (loc_y - float(bar['y']))
-        if is_rg and (prog_bar > 0.15 or (is_fallen and prog_bar > -0.60)):
-            continue
         ex, ey = _loc_to_ego(float(bar['x']), float(bar['y']))
+        hw_b = 0.5 * float(bar.get('width_y', 2.4))
+        # Lateral corridor guard prevents distant off-axis bars (e.g. [G2] East bar) from hijacking bar_act!
+        if abs(ey) > (hw_b + 0.90):
+            continue
+        if is_rg:
+            done_set = roll_state.setdefault('done', set()) if roll_state is not None else set()
+            r_ticks = int(roll_state.get('active_ticks', 0)) if roll_state is not None else 0
+            if bi_bar in done_set or prog_bar > 0.25 or r_ticks >= 58:
+                if roll_state is not None:
+                    done_set.add(bi_bar)
+                    roll_state['active_ticks'] = 0
+                continue
+            # If fallen BEFORE dive commitment, release immediately so get-up runs instead of locking roll!
+            if is_fallen and r_ticks == 0:
+                continue
+            if -0.15 < ex < 1.35:
+                in_committed_roll = True
+                if roll_state is not None:
+                    roll_state['active_ticks'] = r_ticks + 1
         if -1.95 <= ex <= 6.0 and (not bar_act or abs(ex) < abs(bdx)):
             bar_act, bdx, bdy, bh = 1.0, ex, ey, float(bar['height'])
-            bar_half_w = 0.5 * float(bar.get('width_y', 2.4))
+            bar_half_w = hw_b
             bar_roll_gate = is_rg
             bar_bot_z = float(bar.get('bar_bottom_z', 1.56))
             bar_low_z = float(bar.get('lower_bar_top_z', 0.0))
             bar_loc_x = float(bar['x'])
 
-    # Estimate current step surface elevation at (loc_x, loc_y) using each step's own yaw
+    # Estimate current step surface elevation ONLY after pelvis crosses 8 cm past front riser onto tread!
     cur_step_z = float(support_z_rel)
     for st in scenario.get('steps', ()):
         syaw = float(st.get('yaw', 0.0))
         cs, ss = math.cos(syaw), math.sin(syaw)
         dxs, dys = loc_x - float(st['x']), loc_y - float(st['y'])
-        hx_s = 0.5 * float(st.get('size_x', 1.10)) + 0.05
+        hx_s = max(0.15, 0.5 * float(st.get('size_x', 1.10)) - 0.08)
         hy_s = 0.5 * float(st.get('size_y', 2.20)) + 0.05
         if abs(cs * dxs + ss * dys) <= hx_s and abs(-ss * dxs + cs * dys) <= hy_s:
             cur_step_z = max(cur_step_z, float(st.get('z_top', 0.08)))
 
     if bar_act < 0.5:
+        best_asc = None  # (abs_ex, ex_eff, ey, cand_h) — ascending steps ALWAYS take priority over tread-edge crouch!
+        best_other = None
         for obj_key in ('steps', 'debris'):
             for it in scenario.get(obj_key, ()):
                 ex, ey = _loc_to_ego(float(it['x']), float(it['y']))
@@ -923,20 +1027,31 @@ def eval_vision_scenario_step(
                     if is_asc:
                         in_win = (-0.30 <= ex_front <= 1.55)
                         cand_h = 1.08
+                        ex_eff = ex_front
                     elif is_desc:
-                        in_win = (-0.35 <= ex_front <= 1.20)
-                        cand_h = 0.93  # controlled cautious descent
-                    else:
-                        in_win = (cur_step_z > 0.04) and (-0.20 <= ex_back <= 1.10)
+                        in_win = (-0.35 <= ex_front <= 1.25)
                         cand_h = 0.93
-                    ex_eff = ex_front if (is_asc or is_desc) else ex_back
+                        ex_eff = ex_front
+                    else:
+                        in_win = False
+                        cand_h = 0.93
+                        ex_eff = ex_back
                 else:
-                    in_win = (ex_back >= -0.25 and ex_front <= 2.35)
+                    in_win = (ex_back >= -0.25 and ex_front <= 1.45)
                     cand_h = 1.08
                     ex_eff = max(0.25, ex_front) if ex_front > 0.0 else max(-0.20, ex_front)
+                    is_asc = True
                 if in_win and abs(ey) < 1.65:
-                    if (not bar_act) or abs(ex_eff) < abs(bdx):
-                        bar_act, bdx, bdy, bh = 1.0, ex_eff, ey, cand_h
+                    cand = (abs(ex_eff), ex_eff, ey, cand_h)
+                    if is_asc:
+                        if best_asc is None or cand[0] < best_asc[0]:
+                            best_asc = cand
+                    else:
+                        if best_other is None or cand[0] < best_other[0]:
+                            best_other = cand
+        chosen = best_asc if best_asc is not None else best_other
+        if chosen is not None:
+            bar_act, bdx, bdy, bh = 1.0, chosen[1], chosen[2], chosen[3]
 
         # Unavoidable floor hazards (landmines, rocks, rollers between solid walls): force high step-over clearance!
         for u_key in ('landmines', 'rollers', 'rocks'):
@@ -948,7 +1063,7 @@ def eval_vision_scenario_step(
                     ex, ey = world_to_ego(rx_w, ry_w, float(pelvis_xy[0]), float(pelvis_xy[1]), c_h, s_h)
                 else:
                     ex, ey = _loc_to_ego(float(hz['x']), float(hz['y']))
-                if -0.35 <= ex <= 2.15 and abs(ey) < 1.35:
+                if -0.35 <= ex <= 1.65 and abs(ey) < 1.35:
                     if (not bar_act) or abs(ex) < abs(bdx):
                         bar_act, bdx, bdy, bh = 1.0, ex, ey, 1.08
 
@@ -1063,9 +1178,15 @@ def eval_vision_scenario_step(
             gaze_z_rel = -0.05
 
     real_goal_dist = math.hypot(wx_loc - loc_x, wy_loc - loc_y)
-    at_finish = (wp_idx == len(wps) - 1) and (real_goal_dist < 0.95 or (seg_is_straight_x and loc_x >= wx_loc - 0.35))
+    at_finish = (wp_idx == len(wps) - 1) and (real_goal_dist < 0.85 or (seg_is_straight_x and loc_x >= wx_loc - 0.35 and abs(wy_loc - loc_y) <= 2.2))
     pace = 0.0 if at_finish else float(scenario.get('pace_mode', 1.0))
     vis_gdx, vis_gdy = (0.15, 0.0) if at_finish else (gdx, gdy)
+    # Fallen get-up protection: when fallen and NOT actively inside a committed mid-air dive roll,
+    # clear bar/obs triggers so S -> L_pre -> U emits neutral upright get-up drive (h_height=0, h_lat=0)!
+    if is_fallen and not in_committed_roll:
+        bar_act, bdx, bdy, bh = 0.0, 12.0, 0.0, 2.0
+        obs_act, odx, ody, orad = 0.0, 12.0, 0.0, 0.0
+        vis_gdx, vis_gdy, pace = 2.5, 0.0, 0.65
     kw = dict(
         goal_dx=torch.tensor([vis_gdx], dtype=torch.float32),
         goal_dy=torch.tensor([vis_gdy], dtype=torch.float32),

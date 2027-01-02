@@ -157,25 +157,20 @@ def mirror_u_binary(
     return torch.cat((u_bin[:, 0:6], lut_lat[lat_idx], lut_turn[turn_idx], u_bin[:, 18:24]), dim=-1)
 
 
-def to_yaw_invariant_raw(raw_2304: torch.Tensor) -> torch.Tensor:
+def to_yaw_invariant_raw(raw_2304: torch.Tensor, *, zero_oracle_linvel: bool = False) -> torch.Tensor:
     """Rotate world-space root orientation, velocities, and landmark offsets into heading-local ego frame.
 
-    Makes all 2289 physical proprioception channels strictly invariant to world compass heading (yaw),
-    so yaw sensitivity comes strictly from egocentric vision `S -> L_pre -> U -> H`.
-    At `yaw == 0` (facing +X), this transform is the exact identity so existing checkpoints warm-start cleanly.
+    Uses singularity-free SO(3) `pelvis_heading_cs` (`col2 = col0 x col1`) so prone, supine, side-lying,
+    and inverted dive-roll poses never suffer ±90°/180° heading snaps.
+    At `yaw == 0` (facing +X upright), this transform is the exact identity so existing checkpoints warm-start cleanly.
+    When `zero_oracle_linvel=True`, world linear velocity `raw_2304[..., 86:89]` is unconditionally zeroed BEFORE
+    normalization and `causal_delta_step` so zero oracle linear velocity can ever leak into `x_norm` or `d_feat`.
     """
-    r00 = raw_2304[..., 1]
-    r01 = raw_2304[..., 2]
-    r10 = raw_2304[..., 3]
-    r11 = raw_2304[..., 4]
-    # Primary heading from pelvis +X projected onto XY; smooth fallback to rotated pelvis +Y when pitched vertically mid-roll
-    n_x = torch.hypot(r00, r10)
-    use_x = n_x > 0.15
-    hx = torch.where(use_x, r00, r11)
-    hy = torch.where(use_x, r10, -r01)
-    hn = torch.hypot(hx, hy).clamp_min(1e-6)
-    ch = hx / hn
-    sh = hy / hn
+    from human_fly.axis_symmetry import pelvis_heading_cs
+
+    ch, sh = pelvis_heading_cs(raw_2304)
+    r00, r01 = raw_2304[..., 1], raw_2304[..., 2]
+    r10, r11 = raw_2304[..., 3], raw_2304[..., 4]
 
     out = raw_2304.clone()
     # Pelvis X-axis (r00, r10) & Y-axis (r01, r11) in heading-local XY
@@ -183,10 +178,14 @@ def to_yaw_invariant_raw(raw_2304: torch.Tensor) -> torch.Tensor:
     out[..., 3] = -sh * r00 + ch * r10
     out[..., 2] = ch * r01 + sh * r11
     out[..., 4] = -sh * r01 + ch * r11
-    # Pelvis linear velocity (86, 87) & angular velocity / gyro (89, 90) in heading-local XY
-    vx, vy = raw_2304[..., 86], raw_2304[..., 87]
-    out[..., 86] = ch * vx + sh * vy
-    out[..., 87] = -sh * vx + ch * vy
+    # Pelvis linear velocity (86:89) — zeroed when zero_oracle_linvel=True, else heading-local XY + world Z
+    if zero_oracle_linvel:
+        out[..., 86:89] = 0.0
+    else:
+        vx, vy = raw_2304[..., 86], raw_2304[..., 87]
+        out[..., 86] = ch * vx + sh * vy
+        out[..., 87] = -sh * vx + ch * vy
+    # Pelvis angular velocity / gyro (89, 90) in heading-local XY
     wx, wy = raw_2304[..., 89], raw_2304[..., 90]
     out[..., 89] = ch * wx + sh * wy
     out[..., 90] = -sh * wx + ch * wy
@@ -211,6 +210,7 @@ class FlyWireDACPolicy(nn.Module):
         *,
         arithmetic: str = 'dense',
         vision_dim: int = 128,
+        vision_hidden: int = 0,
         decoder_hidden: int = 384,
         decoder_layers: int = 1,
         prop_hidden: int = 0,
@@ -218,6 +218,8 @@ class FlyWireDACPolicy(nn.Module):
         seed: int = 20261217,
         norm_mode: str = 'clamp',
         yaw_invariant_prop: bool = False,
+        zero_oracle_linvel: bool = False,
+        postural_shunt: bool = False,
     ):
         super().__init__()
         if arithmetic not in ('sparse', 'dense'):
@@ -227,9 +229,12 @@ class FlyWireDACPolicy(nn.Module):
         self.arithmetic = arithmetic
         self.norm_mode = str(norm_mode)
         self.yaw_invariant_prop = bool(yaw_invariant_prop)
+        self.zero_oracle_linvel = bool(zero_oracle_linvel)
+        self.postural_shunt = bool(postural_shunt)
         self.dac_cfg = dac_cfg
         self.axis_names = list(dac_cfg['axis_names'])
         self.vision_dim = int(vision_dim)
+        self.vision_hidden = int(vision_hidden)
         self.decoder_hidden = int(decoder_hidden)
         self.decoder_layers = int(decoder_layers)
         self.prop_hidden = int(prop_hidden)
@@ -289,9 +294,21 @@ class FlyWireDACPolicy(nn.Module):
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             # Sensory / visual interface (for Phase 2 visual control through S -> L_pre -> U)
-            self.vision_encoder = nn.Linear(self.vision_dim, len(s_nodes))
-            nn.init.orthogonal_(self.vision_encoder.weight, gain=0.5)
-            nn.init.zeros_(self.vision_encoder.bias)
+            if self.vision_hidden > 0:
+                self.vision_encoder = nn.Sequential(
+                    nn.Linear(self.vision_dim, self.vision_hidden),
+                    nn.LayerNorm(self.vision_hidden),
+                    nn.SiLU(),
+                    nn.Linear(self.vision_hidden, len(s_nodes)),
+                )
+                nn.init.orthogonal_(self.vision_encoder[0].weight, gain=1.0)
+                nn.init.zeros_(self.vision_encoder[0].bias)
+                nn.init.orthogonal_(self.vision_encoder[3].weight, gain=0.5)
+                nn.init.zeros_(self.vision_encoder[3].bias)
+            else:
+                self.vision_encoder = nn.Linear(self.vision_dim, len(s_nodes))
+                nn.init.orthogonal_(self.vision_encoder.weight, gain=0.5)
+                nn.init.zeros_(self.vision_encoder.bias)
 
             # Fast proprioceptive reflex encoder (`0` command inputs ever enter P)
             if self.prop_hidden > 0:
@@ -341,6 +358,13 @@ class FlyWireDACPolicy(nn.Module):
             self.hub_m_mod = nn.Parameter(torch.full((len(m_nodes), 1), 0.25))
             self.raw_gain_m = nn.Parameter(torch.full((len(m_nodes), 1), g0))
             self.bias_m = nn.Parameter(torch.zeros(len(m_nodes), 1))
+            if self.postural_shunt:
+                # Zero-drift ascending postural dominance shunt P -| H at M (initialized g_shunt ≈ 0.971)
+                self.shunt_proj = nn.Linear(len(p_nodes), len(m_nodes))
+                nn.init.zeros_(self.shunt_proj.weight)
+                nn.init.constant_(self.shunt_proj.bias, 3.5)
+            else:
+                self.shunt_proj = None
 
             if self.decoder_layers >= 2:
                 self.motor_decoder_700 = nn.Sequential(
@@ -378,7 +402,10 @@ class FlyWireDACPolicy(nn.Module):
             arithmetic=arithmetic,
             norm_mode=self.norm_mode,
             yaw_invariant_prop=self.yaw_invariant_prop,
+            zero_oracle_linvel=self.zero_oracle_linvel,
+            postural_shunt=self.postural_shunt,
             vision_dim=self.vision_dim,
+            vision_hidden=self.vision_hidden,
             decoder_hidden=self.decoder_hidden,
             decoder_layers=self.decoder_layers,
             prop_hidden=self.prop_hidden,
@@ -393,7 +420,10 @@ class FlyWireDACPolicy(nn.Module):
 
     def normalize(self, raw_2304: torch.Tensor) -> torch.Tensor:
         if self.yaw_invariant_prop:
-            raw_2304 = to_yaw_invariant_raw(raw_2304)
+            raw_2304 = to_yaw_invariant_raw(raw_2304, zero_oracle_linvel=self.zero_oracle_linvel)
+        elif self.zero_oracle_linvel:
+            raw_2304 = raw_2304.clone()
+            raw_2304[..., 86:89] = 0.0
         z = (raw_2304[..., :2289] - self.mean) / self.scale
         if self.norm_mode == 'soft_tail':
             az = z.abs()
@@ -479,12 +509,15 @@ class FlyWireDACPolicy(nn.Module):
         lprop_act = torch.tanh((F.softplus(self.raw_gain_lprop) + 0.1) * prop_msg0 + self.bias_lprop)
         prop_msg1 = _mm_op(self.pm_op1, self.pm_op1_t, self.pm_d1, lprop_act)
 
-        # 5. Convergent Motor Readout M (dendritic gain modulation + additive bias) -> 700-muscle logits
+        # 5. Convergent Motor Readout M (dendritic gain modulation + additive bias + optional P -| H shunt) -> 700-muscle logits
         hub_branch = (F.softplus(self.hub_m_scale) + 0.05) * post_msg1
         if silence_hubs:
             hub_branch = torch.zeros_like(hub_branch)
             m_msg = prop_msg1
         else:
+            if self.shunt_proj is not None:
+                g_shunt = torch.sigmoid(self.shunt_proj(p_act.T)).T  # (|M|, B)
+                hub_branch = g_shunt * hub_branch
             m_msg = prop_msg1 * (1.0 + self.hub_m_mod * torch.tanh(hub_branch)) + hub_branch
         m_act = torch.tanh((F.softplus(self.raw_gain_m) + 0.1) * m_msg + self.bias_m)
         readout = F.layer_norm(m_act.T, (len(self.m_nodes),))
@@ -527,6 +560,7 @@ def build_flywire_dac_policy(
     connectome_path: Path | None = None,
     arithmetic: str = 'dense',
     vision_dim: int = 128,
+    vision_hidden: int = 0,
     decoder_hidden: int = 384,
     decoder_layers: int = 1,
     prop_hidden: int = 0,
@@ -534,6 +568,8 @@ def build_flywire_dac_policy(
     seed: int = 20261217,
     norm_mode: str = 'clamp',
     yaw_invariant_prop: bool = False,
+    zero_oracle_linvel: bool = False,
+    postural_shunt: bool = False,
 ) -> FlyWireDACPolicy:
     """Construct a fresh `FlyWireDACPolicy` reusing physical obs normalization from `ref_ckpt` or args."""
     if mean is None or scale is None:
@@ -548,9 +584,11 @@ def build_flywire_dac_policy(
     matrix = sparse.load_npz(op_path)
     return FlyWireDACPolicy(
         matrix, dac_cfg, mean, scale,
-        arithmetic=arithmetic, vision_dim=vision_dim, decoder_hidden=decoder_hidden,
-        decoder_layers=decoder_layers, prop_hidden=prop_hidden, terrain_dim=terrain_dim, seed=seed,
+        arithmetic=arithmetic, vision_dim=vision_dim, vision_hidden=vision_hidden,
+        decoder_hidden=decoder_hidden, decoder_layers=decoder_layers,
+        prop_hidden=prop_hidden, terrain_dim=terrain_dim, seed=seed,
         norm_mode=norm_mode, yaw_invariant_prop=yaw_invariant_prop,
+        zero_oracle_linvel=zero_oracle_linvel, postural_shunt=postural_shunt,
     )
 
 
@@ -594,6 +632,7 @@ def load_flywire_dac_policy(
         matrix, dac_cfg, sd['mean'].numpy(), sd['scale'].numpy(),
         arithmetic=arithmetic,
         vision_dim=int(pc.get('vision_dim', 128)),
+        vision_hidden=int(pc.get('vision_hidden', 0)),
         decoder_hidden=int(pc.get('decoder_hidden', 384)),
         decoder_layers=int(pc.get('decoder_layers', 1)),
         prop_hidden=int(pc.get('prop_hidden', 0)),
@@ -601,6 +640,8 @@ def load_flywire_dac_policy(
         seed=int(pc.get('seed', 20261217)),
         norm_mode=str(pc.get('norm_mode', 'clamp')),
         yaw_invariant_prop=bool(pc.get('yaw_invariant_prop', False)),
+        zero_oracle_linvel=bool(pc.get('zero_oracle_linvel', False)),
+        postural_shunt=bool(pc.get('postural_shunt', False)),
     )
     if 'hub_m_mod' not in sd:
         sd = dict(sd)

@@ -317,12 +317,18 @@ def _train_dac_main(a):
         seed=a.seed,
         norm_mode=a.norm_mode,
         yaw_invariant_prop=bool(a.yaw_invariant_prop),
+        zero_oracle_linvel=bool(a.zero_oracle_linvel),
+        postural_shunt=bool(a.postural_shunt),
     ).to(dev)
     if a.resume is not None and a.resume.exists():
         ck_res = torch.load(a.resume, map_location='cpu', weights_only=False)
         sd_res = dict(ck_res['state_dict'])
         if 'hub_m_mod' not in sd_res:
             sd_res['hub_m_mod'] = torch.zeros((len(policy.m_nodes), 1), dtype=torch.float32)
+        if policy.shunt_proj is not None and 'shunt_proj.weight' not in sd_res:
+            sd_res['shunt_proj.weight'] = torch.zeros_like(policy.shunt_proj.weight, device='cpu')
+            sd_res['shunt_proj.bias'] = torch.full_like(policy.shunt_proj.bias, 3.5, device='cpu')
+            print(f'[DAC Phase 1 Resume] Zero-drift initialized postural_shunt onto {a.resume.name}', flush=True)
         if policy.terrain_encoder is not None and 'terrain_encoder.weight' not in sd_res:
             # Zero-drift warm start when adding Stage 11 terrain+gaze input channel onto a Stage 10 checkpoint
             sd_res['terrain_encoder.weight'] = torch.zeros_like(policy.terrain_encoder.weight, device='cpu')
@@ -335,7 +341,7 @@ def _train_dac_main(a):
             sd_res['terrain_encoder.weight'] = w_new
             print(f'[DAC Phase 1 Resume] Expanded terrain_encoder {w_old.shape[1]} -> {w_new.shape[1]}-D onto {a.resume.name}', flush=True)
         policy.load_state_dict({k: v.to(dev) for k, v in sd_res.items()}, strict=True)
-        print(f'[DAC Phase 1 Resume] Loaded weights from {a.resume} (yaw_invariant_prop={policy.yaw_invariant_prop})', flush=True)
+        print(f'[DAC Phase 1 Resume] Loaded weights from {a.resume} (yaw_inv={policy.yaw_invariant_prop}, zero_lv={policy.zero_oracle_linvel}, shunt={policy.postural_shunt})', flush=True)
     need_terr_sensory = bool(
         policy.terrain_dim > 0
         or t_obs_dim > OBS_DIM_AXIS
@@ -370,8 +376,9 @@ def _train_dac_main(a):
     act700_p_t = torch.from_numpy(rm_maps['act700_perm']).to(dev)
     dac_cfg_dict = json.loads(Path(a.dac_config).read_text())
     u_lut_lat, u_lut_turn = build_dac_u_mirror_lut(dac_cfg_dict, device=dev)
+    # Always symmetrize mean/scale buffers cleanly so no asymmetric L/R mocap bias persists
+    symmetrize_raw2289_norm_(policy, raw_p_t, raw_s_t)
     if a.mirror_augment:
-        symmetrize_raw2289_norm_(policy, raw_p_t, raw_s_t)
         print('[DAC Mirror] Enabled exact L/R mirror-paired DAgger loss + symmetrized norm', flush=True)
     # Phase 1 trains downstream H->L_post->M, reflex P->L_prop->M, and readout->700 decoder;
     # keep upstream S->L_pre->U parameters frozen for Phase 2 sensory/vision training.
@@ -582,7 +589,8 @@ def _train_dac_main(a):
         if a.recoverable_falls and n_fallen_tpl > 0 and has_getup_support and float(a.getup_prob) > 0.0:
             fa_lo = n_walk_tpl + n_stand_tpl
             p_fl = float(a.getup_prob)
-            use_fl = (c_sub[:, 3] >= -0.04) & (c_sub[:, 0] >= 0.0) & (torch.rand((len(idx),), device=dev) < p_fl)
+            # Do NOT gate by stale previous-episode cmd4 (fixes 40% get-up starvation!)
+            use_fl = torch.rand((len(idx),), device=dev) < p_fl
             if flat_gt_t is not None and mid_gt_t is not None:
                 pick_fl = torch.rand((len(idx),), device=dev) < 0.85
                 fl_k = torch.where(
@@ -793,12 +801,18 @@ def _train_dac_main(a):
                 kinds = torch.from_numpy(kinds_np.astype(np.int64)).to(dev)
                 fl_m = world_is_fallen[idx]
                 kinds = torch.where(fl_m, torch.zeros_like(kinds), kinds)
+                # Reserve 12% flat physical-bar roll resets BEFORE arena_prob overwrites them!
+                if roll_enabled:
+                    pre_rl = (~fl_m) & (torch.rand((len(idx),), device=dev) < 0.12)
+                    kinds = torch.where(pre_rl, torch.zeros_like(kinds), kinds)
                 arena_curr.configure_worlds(wp, mjw, wm, wd, idx, kinds, rng)
+                support_tr.reset(idx, init_z=arena_curr.spawn_surface_z[idx])
                 if bool(fl_m.any()):
                     fl_idx = idx[fl_m]
-                    uneven_sel = fl_idx[torch.rand((len(fl_idx),), device=dev) < 0.55]
+                    uneven_sel = fl_idx[torch.rand((len(fl_idx),), device=dev) < 0.72]
                     if len(uneven_sel):
-                        arena_curr.configure_uneven_getup(wp, mjw, wm, wd, uneven_sel, rng)
+                        sp_z_u = arena_curr.configure_uneven_getup(wp, mjw, wm, wd, uneven_sel, rng)
+                        support_tr.reset(uneven_sel, init_z=sp_z_u)
         if resample_cmd:
             c_new = sample_axis_commands(len(idx), rng, dev, roll_prob=roll_prob_eff)
             if arena_curr is not None and a.arena_curriculum and not is_eval_mode[0]:
@@ -818,15 +832,17 @@ def _train_dac_main(a):
                         torch.where(is_hill, vf_tier.clamp(0.76, 1.42), vf_tier.clamp(0.62, 1.15)),
                     )
                     hc_ar = torch.where(
-                        is_rgh,
+                        is_rgh | is_desc,
                         torch.full_like(vf_ar, -0.095),
-                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.where(is_desc, torch.full_like(vf_ar, -0.055), torch.zeros_like(vf_ar))),
+                        torch.where(is_stp, torch.full_like(vf_ar, 0.054), torch.zeros_like(vf_ar)),
                     )
-                    c_new[ar_mask] = torch.stack((vf_ar, torch.zeros_like(vf_ar), torch.zeros_like(vf_ar), hc_ar), dim=-1)
+                    comb_ar = torch.from_numpy((rng.random(n_ar) < 0.45)).to(dev) & (~is_desc)
+                    vl_ar = torch.where(comb_ar, torch.from_numpy(rng.uniform(-0.32, 0.32, size=n_ar).astype(np.float32)).to(dev), torch.zeros_like(vf_ar))
+                    yr_ar = torch.where(comb_ar, torch.from_numpy(rng.uniform(-0.78, 0.78, size=n_ar).astype(np.float32)).to(dev), torch.zeros_like(vf_ar))
+                    c_new[ar_mask] = torch.stack((vf_ar, vl_ar, yr_ar, hc_ar), dim=-1)
             if bool(world_is_fallen[idx].any()):
                 n_fl_c = int(world_is_fallen[idx].sum())
-                # Mix canonical [0.65, 0, 0, 0] with arbitrary strafe/turn hub codes so flat-floor get-up
-                # succeeds even when vision sees sideways corridor pillars/waypoints while lying on the floor.
+                # Randomize ALL 4 command axes incl. hc on fallen worlds so P -| H postural shunt learns command-invariant get-up!
                 vf_fl = torch.from_numpy(rng.uniform(0.35, 1.35, size=n_fl_c).astype(np.float32)).to(dev)
                 vl_fl = torch.where(
                     torch.rand((n_fl_c,), device=dev) < 0.45,
@@ -838,7 +854,8 @@ def _train_dac_main(a):
                     torch.zeros_like(vf_fl),
                     torch.from_numpy(rng.uniform(-0.95, 0.95, size=n_fl_c).astype(np.float32)).to(dev),
                 )
-                c_fl = torch.stack((vf_fl, vl_fl, yr_fl, torch.zeros_like(vf_fl)), dim=-1)
+                hc_choices = torch.from_numpy(rng.choice([0.0, 0.054, -0.095, -0.16, -0.23], size=n_fl_c, p=[0.45, 0.20, 0.15, 0.10, 0.10]).astype(np.float32)).to(dev)
+                c_fl = torch.stack((vf_fl, vl_fl, yr_fl, hc_choices), dim=-1)
                 canon_m = torch.rand((n_fl_c,), device=dev) < 0.35
                 c_fl[canon_m] = torch.tensor([0.65, 0.0, 0.0, 0.0], device=dev)
                 c_new[world_is_fallen[idx]] = c_fl
@@ -1355,6 +1372,9 @@ def _train_dac_main(a):
                 if a.recoverable_falls:
                     roll_grace_buf.fill_(True)
                 raw_adj_c = _adj_raw(raw_cur)
+                if policy.yaw_invariant_prop:
+                    from human_fly.flywire_dac_policy import to_yaw_invariant_raw
+                    raw_adj_c = to_yaw_invariant_raw(raw_adj_c, zero_oracle_linvel=policy.zero_oracle_linvel)
                 x_c = raw_adj_c[:, :2289].double()
                 cal_s1 += x_c.sum(dim=0)
                 cal_s2 += (x_c * x_c).sum(dim=0)
@@ -1472,25 +1492,35 @@ def _train_dac_main(a):
                 if arena_curr is not None and a.arena_curriculum:
                     ar_on = arena_curr.world_kind > 0
                     if bool(ar_on.any()):
-                        step_cue = arena_curr.active_step_mask(qpos_live) & ar_on
-                        rgh_cue = arena_curr.active_rough_mask(qpos_live) & ar_on
-                        clear_cue = ar_on & (~step_cue) & (~rgh_cue) & ((cmd4_tgt[:, 3] > 0.02) | (cmd4_tgt[:, 3] < -0.05))
-                        if bool(rgh_cue.any()):
-                            rg_idx = torch.nonzero(rgh_cue, as_tuple=False).flatten()
-                            _assign_cmd_rows(rg_idx, torch.tensor([0.70, 0.0, 0.0, -0.095], device=dev).unsqueeze(0).expand(len(rg_idx), -1))
+                        desc_cue = arena_curr.active_descent_mask(qpos_live) & ar_on
+                        step_cue = arena_curr.active_step_mask(qpos_live) & ar_on & (~desc_cue)
+                        rgh_cue = arena_curr.active_rough_mask(qpos_live) & ar_on & (~desc_cue)
+                        clear_cue = ar_on & (~step_cue) & (~rgh_cue) & (~desc_cue) & ((cmd4_tgt[:, 3] > 0.02) | (cmd4_tgt[:, 3] < -0.05))
+                        if bool((rgh_cue | desc_cue).any()):
+                            rg_idx = torch.nonzero(rgh_cue | desc_cue, as_tuple=False).flatten()
+                            c_rg = cmd4_tgt[rg_idx].clone()
+                            c_rg[:, 0] = torch.where(desc_cue[rg_idx], c_rg[:, 0].clamp(0.55, 0.72), c_rg[:, 0].clamp(0.58, 0.78))
+                            c_rg[:, 3] = -0.095
+                            _assign_cmd_rows(rg_idx, c_rg)
                         if bool(step_cue.any()):
                             st_idx = torch.nonzero(step_cue & (~rgh_cue), as_tuple=False).flatten()
                             if len(st_idx):
-                                _assign_cmd_rows(st_idx, torch.tensor([0.70, 0.0, 0.0, 0.054], device=dev).unsqueeze(0).expand(len(st_idx), -1))
+                                c_st = cmd4_tgt[st_idx].clone()
+                                c_st[:, 0] = c_st[:, 0].clamp(0.58, 0.78)
+                                c_st[:, 3] = 0.054
+                                _assign_cmd_rows(st_idx, c_st)
                         if bool(clear_cue.any()):
                             cl_idx = torch.nonzero(clear_cue, as_tuple=False).flatten()
-                            _assign_cmd_rows(cl_idx, torch.tensor([0.82, 0.0, 0.0, 0.0], device=dev).unsqueeze(0).expand(len(cl_idx), -1))
+                            c_cl = cmd4_tgt[cl_idx].clone()
+                            c_cl[:, 0] = c_cl[:, 0].clamp(0.68, 1.38)
+                            c_cl[:, 3] = 0.0
+                            _assign_cmd_rows(cl_idx, c_cl)
                 past_b_d_flag = torch.zeros((n,), device=dev, dtype=torch.bool)
                 if roll_enabled and bool((roll_seq_tick >= 0).any()):
                     in_r = roll_seq_tick >= 0
                     has_bar_d = in_r & ((roll_bar_xy[:, 2].abs() + roll_bar_xy[:, 3].abs()) > 0.1)
                     bar_dx_d = roll_bar_xy[:, 2] * (roll_bar_xy[:, 0] - qpos_live[:, 0]) + roll_bar_xy[:, 3] * (roll_bar_xy[:, 1] - qpos_live[:, 1])
-                    in_b_d = has_bar_d & (bar_dx_d >= -0.15) & (bar_dx_d <= 1.05) & (roll_seq_tick < 115)
+                    in_b_d = has_bar_d & (bar_dx_d >= -0.15) & (bar_dx_d <= 1.35) & (roll_seq_tick < 115)
                     past_b_d = has_bar_d & ((bar_dx_d < -0.15) | (roll_seq_tick >= 115))
                     past_b_d_flag = past_b_d | (in_r & (~has_bar_d) & (roll_seq_tick >= 100))
                     trig_s = (in_r & (~has_bar_d) & (roll_seq_tick == 45)) | in_b_d
@@ -1569,11 +1599,16 @@ def _train_dac_main(a):
                         )
                         exit_gt = (pz_e >= 0.76) & (up_e >= 0.84)
                         in_getup_mode.copy_(((in_getup_mode & (~exit_gt)) | enter_gt) & (~use_roll_t))
-                        use_gt_t = in_getup_mode
+                        # On spawned-fallen worlds with randomized hc (incl. -0.23), STILL route to gt_t_actor so shunt learns!
+                        use_gt_t = in_getup_mode | (world_is_fallen & (~exit_gt) & (backend.ticks < 220))
                         if bool(use_gt_t.any()):
+                            # Zero impulse channels 2304:2314 matching gt_t_actor specialist training distribution!
+                            r2314_gt = raw2314[use_gt_t].clone()
+                            r2314_gt[:, 2304:2314] = 0.0
                             obs164_gt = obs164[use_gt_t].clone()
                             obs164_gt[:, 148] = 0.65
                             obs164_gt[:, 149:151] = 0.0
+                            obs164_gt[:, 153:163] = 0.0
                             obs164_gt[:, 163] = 0.0
                             obs_gt = _teacher_obs(obs164_gt, (terr_cur[use_gt_t] if terr_cur is not None else None), gt_t_obs_dim)
                             a_cmd[use_gt_t] = gt_t_actor.mean_only(gt_t_norm(obs_gt)).clamp(-1.0, 1.0)
@@ -1601,9 +1636,9 @@ def _train_dac_main(a):
 
                 use_t_1d = torch.as_tensor(world_use_teacher, device=dev, dtype=torch.bool)
                 if a.recoverable_falls and has_getup_support and float(a.getup_prob) > 0.0:
-                    max_dt = torch.where(world_is_fallen | past_b_d_flag, torch.full_like(down_ticks_buf, 140), torch.full_like(down_ticks_buf, 85))
-                    ok_upright = (~in_getup_mode) & (raw_adj[:, 6] > 0.70) & (raw_adj[:, 0] > 0.56)
-                    ok_getup = in_getup_mode & (raw_adj[:, 0] > 0.06) & (down_ticks_buf < max_dt)
+                    # Raised max_dt to 220 ticks (4.4 s) for BOTH spawned-fallen & mid-episode uneven falls!
+                    ok_upright = (~use_gt_t) & (raw_adj[:, 6] > 0.70) & (raw_adj[:, 0] > 0.56)
+                    ok_getup = use_gt_t & (raw_adj[:, 0] > 0.05) & (down_ticks_buf < 220)
                     ok_dive = use_roll_t & (raw_adj[:, 0] > 0.06) & (roll_seq_tick < 115)
                     ok_add = ok_upright | ok_getup | ok_dive
                 else:
@@ -1627,7 +1662,11 @@ def _train_dac_main(a):
                 support_tr.update(xpos_live[:, pel_bid, 2], _foot_z4(), floor_z=floor_z)
                 total_steps += n
 
-                done_idx = torch.nonzero(term | trunc, as_tuple=False).flatten()
+                # Early-reset spawned-fallen worlds 45 ticks after standing so BinaryDACRing gets ~4x more get-up transitions!
+                gt_early_done = world_is_fallen & (up_streak_buf >= 45) & (backend.ticks >= 80)
+                if bool(gt_early_done.any()):
+                    backend.needs_reset[gt_early_done] = True
+                done_idx = torch.nonzero(term | trunc | gt_early_done, as_tuple=False).flatten()
                 if len(done_idx):
                     for i_d in done_idx.tolist():
                         if not world_use_teacher[i_d]:
@@ -1651,21 +1690,25 @@ def _train_dac_main(a):
                     e_pre = F.smooth_l1_loss(pre_l, p_targ)
                     return e_act + 0.5 * e_exc + 0.05 * e_pre, e_act
 
-                lv_drop_p = float(a.linvel_drop_prob) if float(a.linvel_drop_prob) >= 0.0 else (0.30 if a.yaw_invariant_prop else 0.0)
+                lv_drop_p = 0.0 if policy.zero_oracle_linvel else (float(a.linvel_drop_prob) if float(a.linvel_drop_prob) >= 0.0 else (0.20 if a.yaw_invariant_prop else 0.0))
+                x_zero_lv2 = (-policy.mean[86:88] / policy.scale[86:88]).view(1, 2)
                 for _ in range(a.dagger_updates):
                     xb, db, ub, yb, tb = ring.sample(a.dagger_batch)
                     if lv_drop_p > 0.0:
-                        # Progressive linear-velocity attenuation/dropout: gradually reduce reliance on pelvis linear velocity
-                        # so P->L_prop->M leans on gyro (89:92), gravity (1:7), muscles, and 48-D tactile/Golgi/CX memory
+                        # Coherent pre-norm horizontal v_xy attenuation (NEVER drop v_z at 88, NEVER hallucinate +0.94 m/s mean,
+                        # and consistently scale temporal velocity deltas db[:, 86:88] & db[:, 275:277]!)
                         m_lv = torch.rand((xb.shape[0], 1), device=dev) < lv_drop_p
                         if bool(m_lv.any()):
                             xb = xb.clone()
+                            db = db.clone()
                             lv_scale = torch.where(
                                 torch.rand((xb.shape[0], 1), device=dev) < 0.50,
                                 torch.zeros((xb.shape[0], 1), device=dev),
-                                torch.empty((xb.shape[0], 1), device=dev).uniform_(0.10, 0.45),
+                                torch.empty((xb.shape[0], 1), device=dev).uniform_(0.15, 0.50),
                             )
-                            xb[:, 86:89] = torch.where(m_lv, xb[:, 86:89] * lv_scale, xb[:, 86:89])
+                            xb[:, 86:88] = torch.where(m_lv, x_zero_lv2 + (xb[:, 86:88] - x_zero_lv2) * lv_scale, xb[:, 86:88])
+                            db[:, 86:88] = torch.where(m_lv, db[:, 86:88] * lv_scale, db[:, 86:88])
+                            db[:, 275:277] = torch.where(m_lv, db[:, 275:277] * lv_scale, db[:, 275:277])
                     pre_700, _, _ = policy.forward_pre_tanh(
                         xb, u_binary=ub, terrain_obs=tb, optogenetic_clamp=True, x_norm=xb, d_feat=db,
                     )
@@ -1769,6 +1812,8 @@ def parse_args():
     p.add_argument('--terrain-dim', type=int, default=0)
     p.add_argument('--norm-mode', choices=('clamp', 'soft_tail'), default='clamp')
     p.add_argument('--yaw-invariant-prop', action='store_true')
+    p.add_argument('--zero-oracle-linvel', action='store_true')
+    p.add_argument('--postural-shunt', action='store_true')
     p.add_argument('--linvel-drop-prob', type=float, default=-1.0)
     p.add_argument('--recalibrate-obs-norm', action='store_true')
     # Off by default: L/R mirrored templates + commands already balance MuJoCo physics cleanly, whereas

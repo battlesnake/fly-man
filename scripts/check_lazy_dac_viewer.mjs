@@ -96,7 +96,7 @@ try {
   const manifest = JSON.parse(await readFile(join(artifactsRoot, viewerDir, 'manifest.json'), 'utf8'));
   const epList = Array.isArray(manifest.runs) ? manifest.runs : manifest.episodes;
   const epSlugs = epList.map((e) => e.slug);
-  assert(epSlugs.length >= 18, `Expected >=18 viewer episodes, got ${epSlugs.length}`);
+  assert(epSlugs.length >= 22, `Expected >=22 viewer episodes, got ${epSlugs.length}`);
   for (const ep of epList) {
     const dataUrl = ep.data_url || `episodes/${ep.slug}/run.json.gz`;
     const gzBuf = await readFile(join(artifactsRoot, viewerDir, dataUrl));
@@ -119,6 +119,8 @@ try {
     '?ep=vis-14-bottomless-pit-ledge',
     '?ep=vis-15-sarlacc-pit-gauntlet',
     '?ep=vis-16-wallmine-maze-sprint',
+    '?ep=vis-17-ultimate-kitchen-sink-gauntlet',
+    '?ep=dac-09-double-bar-roll',
   ]) {
     if (epQuery && !epSlugs.includes(epQuery.slice(4))) continue;
     await send('Page.navigate', {url: `${baseUrl}/${viewerDir}/index.html${epQuery}`}, s);
@@ -142,28 +144,49 @@ try {
     assert.equal(check.hasNavUi, true, `Missing Prev/Next/Grid navigation controls on ${epQuery}`);
     assert(check.state.geometryCount > 0, 'Missing geometry in WebGL scene');
     if (epQuery === '') {
-      // Verify Stage 13 UX: Close Chase left-click+drag auto-switches to Mouse Orbit, and +/- keys adjust speed.
+      // Verify Stage 14 UX: slightly-behind angled course-visible Close Chase camera, wheel & drag chase->orbit, Ctrl+/- zoom non-hijack, button-focus non-trap!
       const ux = await evaluate(s, `(() => {
         const cvs = document.querySelector('#stage canvas') || document.querySelector('canvas');
         const activeCam = () => document.querySelector('[data-camera][aria-pressed="true"]')?.dataset?.camera || '';
-        const activeSpeed = () => parseFloat((document.querySelector('#speed-pills button[aria-pressed="true"]')?.textContent || '1').replace('x', ''));
+        const activeSpeed = () => parseFloat((document.querySelector('#speed-pills button[aria-pressed="true"]')?.textContent || '1').replace('×', '').replace('x', ''));
         document.querySelector('[data-camera="chase"]')?.click();
+        const stChase = window.__viewer.state();
+        const [hx, hy] = stChase.chaseHeading || [1, 0];
+        const camRelDot = (stChase.camera[0] - stChase.bodyTarget[0]) * hx + (stChase.camera[1] - stChase.bodyTarget[1]) * hy;
+        const tgtRelDot = (stChase.target[0] - stChase.bodyTarget[0]) * hx + (stChase.target[1] - stChase.bodyTarget[1]) * hy;
         const beforeCam = activeCam();
+        // Wheel in chase auto-switches to orbit
+        if (cvs) {
+          cvs.dispatchEvent(new WheelEvent('wheel', {bubbles: true, deltaY: -100}));
+        }
+        const afterWheelCam = activeCam();
+        // Re-enter chase and test pointerdown -> orbit
+        document.querySelector('[data-camera="chase"]')?.click();
         if (cvs) {
           cvs.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, clientX: 400, clientY: 300, pointerId: 1}));
           cvs.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, button: 0, clientX: 400, clientY: 300, pointerId: 1}));
         }
         const afterCam = activeCam();
+        // Ctrl+ must NOT hijack browser zoom / change playback speed
         const s0 = activeSpeed();
-        document.dispatchEvent(new KeyboardEvent('keydown', {key: '+', code: 'Equal', bubbles: true}));
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: '+', code: 'Equal', ctrlKey: true, bubbles: true}));
+        const sCtrl = activeSpeed();
+        // Button focus must NOT trap +/- speed hotkeys
+        const playBtn = document.querySelector('#play');
+        if (playBtn) playBtn.focus();
+        (playBtn || document).dispatchEvent(new KeyboardEvent('keydown', {key: '+', code: 'Equal', bubbles: true}));
         const sUp = activeSpeed();
-        document.dispatchEvent(new KeyboardEvent('keydown', {key: '-', code: 'Minus', bubbles: true}));
+        (playBtn || document).dispatchEvent(new KeyboardEvent('keydown', {key: '-', code: 'Minus', bubbles: true}));
         const sBack = activeSpeed();
-        return {beforeCam, afterCam, s0, sUp, sBack};
+        return {beforeCam, afterWheelCam, afterCam, camRelDot, tgtRelDot, s0, sCtrl, sUp, sBack};
       })()`);
       assert.equal(ux.beforeCam, 'chase', `Expected chase camera before drag, got ${ux.beforeCam}`);
+      assert(ux.camRelDot < -1.5, `Expected Close Chase camera behind pelvis along heading, got camRelDot=${ux.camRelDot}`);
+      assert(ux.tgtRelDot > 0.8, `Expected Close Chase look-target ahead down course, got tgtRelDot=${ux.tgtRelDot}`);
+      assert.equal(ux.afterWheelCam, 'orbit', `Close Chase wheel did not auto-switch to orbit: ${JSON.stringify(ux)}`);
       assert.equal(ux.afterCam, 'orbit', `Close Chase pointerdown did not auto-switch to orbit: ${JSON.stringify(ux)}`);
-      assert(ux.sUp > ux.s0, `+ hotkey did not increase speed: ${JSON.stringify(ux)}`);
+      assert.equal(ux.sCtrl, ux.s0, `Ctrl+ hijacked playback speed instead of leaving browser zoom alone: ${JSON.stringify(ux)}`);
+      assert(ux.sUp > ux.s0, `+ hotkey did not increase speed while button focused: ${JSON.stringify(ux)}`);
       assert(Math.abs(ux.sBack - ux.s0) < 1e-6, `- hotkey did not step speed back: ${JSON.stringify(ux)}`);
     }
   }

@@ -325,7 +325,7 @@ def transform_layout_to_world(
     for b in scenario.get('low_bars', ()):
         bx, by = _loc_to_world(b['x'], b['y'], origin_xy, origin_ch, origin_sh)
         bar_d = {
-            'x': round(bx, 3), 'y': round(by, 3), 'yaw': round(yaw0, 4),
+            'x': round(bx, 3), 'y': round(by, 3), 'yaw': round(yaw0 + float(b.get('yaw', 0.0)), 4),
             'bar_bottom_z': float(b.get('bar_bottom_z', 1.56)),
             'width_y': float(b.get('width_y', 2.8)),
             'depth_x': float(b.get('depth_x', 0.22)),
@@ -424,6 +424,7 @@ def transform_layout_to_world(
             'size_x': float(pt.get('size_x', 2.2)),
             'size_y': float(pt.get('size_y', 2.2)),
             'yaw': round(yaw0 + float(pt.get('yaw', 0.0)), 4),
+            'shape': str(pt.get('shape', 'box')),
         })
     for sl in scenario.get('sarlaccs', ()):
         sx, sy = _loc_to_world(sl['x'], sl['y'], origin_xy, origin_ch, origin_sh)
@@ -532,10 +533,27 @@ def apply_arena_layout(
         lambda _i, it: float(it['z']) if 'z' in it else (float(floor_z) + MINE_HALF_H),
         quat_fn=_mine_quat,
     )
-    # Physical bottomless pit cutouts: drop global floor plane below deck when `pits` are active (restored otherwise)
+    # Physical bottomless pit cutouts: disable global floor collision cleanly via contype/conaffinity=0
+    # WITHOUT mutating model.geom_pos[floor_gid, 2] and preserving original upper-body+foot collision bits (e.g. 5/3 or 7/7)!
     floor_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, 'floor')
     if floor_gid >= 0:
-        model.geom_pos[floor_gid, 2] = float(floor_z) - 5.0 if layout_world.get('pits') else float(floor_z)
+        orig_ct = int(model.geom_contype[floor_gid])
+        orig_ca = int(model.geom_conaffinity[floor_gid])
+        cache = getattr(apply_arena_layout, '_floor_bits', None)
+        if cache is None:
+            cache = {}
+            setattr(apply_arena_layout, '_floor_bits', cache)
+        m_key = id(model)
+        if m_key not in cache and (orig_ct != 0 or orig_ca != 0):
+            cache[m_key] = (orig_ct, orig_ca)
+        rest_ct, rest_ca = cache.get(m_key, (5, 3))
+        if layout_world.get('pits'):
+            model.geom_contype[floor_gid] = 0
+            model.geom_conaffinity[floor_gid] = 0
+        else:
+            model.geom_contype[floor_gid] = rest_ct
+            model.geom_conaffinity[floor_gid] = rest_ca
+        model.geom_pos[floor_gid, 2] = float(floor_z)
 
     active_roller_bids: list[int] = []
     rollers = layout_world.get('rollers', [])
@@ -576,7 +594,7 @@ def apply_arena_layout(
             data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
             data.qvel[dadr:dadr + 6] = 0.0
 
-    mujoco.mj_fwdPosition(model, data)
+    mujoco.mj_forward(model, data)
     return active_roller_bids
 
 
@@ -668,8 +686,9 @@ def sample_lookdown_heightmap_cpu(
     mines = layout_world.get('landmines', ())
     pits = layout_world.get('pits', ())
     sarlaccs = layout_world.get('sarlaccs', ())
+    roller_yaws = [float(rl.get('yaw', 0.0)) for rl in layout_world.get('rollers', ())]
     rollers = live_rollers_xy if live_rollers_xy is not None else [
-        (float(rl['x']), float(rl['y']), float(floor_z) + 2.0 * float(rl.get('radius', ROLLER_RADIUS)))
+        (float(rl['x']), float(rl['y']), float(floor_z) + 2.0 * float(rl.get('radius', ROLLER_RADIUS)), float(rl.get('yaw', 0.0)))
         for rl in layout_world.get('rollers', ())
     ]
     loose = live_loose_xy if live_loose_xy is not None else [
@@ -724,9 +743,13 @@ def sample_lookdown_heightmap_cpu(
                 dx, dy = wx - float(rk['x']), wy - float(rk['y'])
                 if abs(cy * dx + sy * dy) <= 0.5 * float(rk.get('size_x', 0.36)) + 0.04 and abs(-sy * dx + cy * dy) <= 0.5 * float(rk.get('size_y', 0.36)) + 0.04:
                     zb = max(zb, float(rk['z_top']))
-            for rx, ry, rz in rollers:
-                if abs(wx - rx) <= 0.16 and abs(wy - ry) <= 0.46:
-                    zb = max(zb, float(rz))
+            for ri_r, r_item in enumerate(rollers):
+                rx, ry, rz = float(r_item[0]), float(r_item[1]), float(r_item[2])
+                ryaw = float(r_item[3]) if len(r_item) >= 4 else (roller_yaws[ri_r] if ri_r < len(roller_yaws) else 0.0)
+                cr, sr = math.cos(ryaw), math.sin(ryaw)
+                drx, dry = wx - rx, wy - ry
+                if abs(cr * drx + sr * dry) <= 0.16 and abs(-sr * drx + cr * dry) <= 0.46:
+                    zb = max(zb, rz)
             for lx, ly, lz in loose:
                 if (wx - lx) * (wx - lx) + (wy - ly) * (wy - ly) <= 0.16 * 0.16:
                     zb = max(zb, float(lz))
@@ -793,8 +816,16 @@ def sample_tactile_and_golgi_cpu(
 
 
 def get_leg_actuator_indices(model: mujoco.MjModel) -> tuple[np.ndarray, np.ndarray]:
-    """Identify right/left lower-limb actuator indices for bilateral Golgi leg tension readout."""
-    leg_keys = ('hip', 'knee', 'ankle', 'subtalar', 'mtp', 'glut', 'vas', 'rect_fem', 'bifem', 'semimem', 'semiten', 'soleus', 'gas', 'tib', 'per', 'add_', 'psoas', 'iliacus', 'sart', 'tfl', 'grac', 'piri', 'pect', 'quad_fem')
+    """Identify ALL right/left lower-limb actuator indices (39/side) for bilateral Golgi leg tension readout."""
+    leg_keys = (
+        'hip', 'knee', 'ankle', 'subtalar', 'mtp',
+        'glut', 'glmax', 'glmed', 'glmin',
+        'vas', 'rect_fem', 'recfem', 'bifem', 'bflh', 'bfsh',
+        'semimem', 'semiten', 'soleus', 'gas', 'tib', 'per',
+        'edl', 'ehl', 'fdl', 'fhl',
+        'add_', 'addbrev', 'addlong', 'addmag',
+        'psoas', 'ps_l', 'iliacus', 'sart', 'tfl', 'grac', 'piri', 'pect', 'quad_fem', 'gem', 'obt',
+    )
     r_idx, l_idx = [], []
     for i in range(int(model.nu)):
         nm = (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, i) or '').lower()
@@ -835,7 +866,9 @@ class CentralComplexHazardMemory:
                 self._state[2] = min(1.0, l_old + (-shift) * float(self._state[0]))
         grid = terrain_24.reshape(6, 4)
         ahead_pos = float(np.clip(np.max(grid[:4, 1:3]) / 0.16, 0.0, 1.0))
-        bump_x = float(np.clip(max(-tactile_16[4], -tactile_16[10], -tactile_16[1], -tactile_16[7]) / 0.35, 0.0, 1.0))
+        # Threshold above normal flat-ground heel-strike braking GRF (~0.25-0.40) so empty floors stay quiet
+        raw_bump = max(-float(tactile_16[4]), -float(tactile_16[10]), -float(tactile_16[1]), -float(tactile_16[7]))
+        bump_x = float(np.clip((raw_bump - 0.48) / 0.45, 0.0, 1.0))
         drop_neg = float(np.clip(-np.min(grid[:5, :]) / 0.30, 0.0, 1.0))
         left_h = float(np.clip(max(float(np.max(grid[:4, 2:])), -float(np.min(grid[:4, 2:]))) / 0.18, 0.0, 1.0))
         right_h = float(np.clip(max(float(np.max(grid[:4, :2])), -float(np.min(grid[:4, :2]))) / 0.18, 0.0, 1.0))
@@ -866,7 +899,7 @@ def compute_hazard_gaze_cue(
     yaw = float(np.clip(math.atan2(float(target_dy), dist_x), -0.28, 0.28))
     if swatter_alert > 0.5:
         pitch = float(np.clip(math.atan2(float(target_z_rel), dist_x), -0.35, 0.30))
-    elif hazard_alert > 0.5:
+    elif hazard_alert > 0.5 or float(target_z_rel) < -0.15:
         pitch = float(np.clip(math.atan2(float(target_z_rel), dist_x), -0.44, 0.28))
     else:
         pitch = -0.05
@@ -927,8 +960,10 @@ class LandmineController:
                             break
                 else:
                     rad = float(lm.get('radius', MINE_RADIUS)) + 0.06
+                    mz_base = float(lm.get('z', self.floor_z))
                     for fi, fp in enumerate(foot_positions):
-                        if (fp[2] - self.floor_z) < 0.070 and math.hypot(float(fp[0]) - mx, float(fp[1]) - my) <= rad:
+                        # 0.095 m above mine base catches heel strikes squarely on top of 0.024 m mines (calcn z ≈ 0.082 m)
+                        if (float(fp[2]) - mz_base) < 0.095 and math.hypot(float(fp[0]) - mx, float(fp[1]) - my) <= rad:
                             lm['triggered_time'] = round(float(sim_time), 4)
                             dx = float(pelvis_xy[0]) - mx
                             dy = float(pelvis_xy[1]) - my
@@ -1015,13 +1050,25 @@ class SarlaccController:
             self._grab_rem -= 1
             if ev is not None:
                 ev['end_time'] = round(float(sim_time), 4)
+            # Compute limb pull vector from grabbed foot position (not pelvis!) and pelvis pull from pelvis
+            fx_g, fy_g = px, py
+            if self._grab_bid is not None and foot_body_ids:
+                for fi, fbid in enumerate(foot_body_ids):
+                    if int(fbid) == int(self._grab_bid) and fi < len(foot_positions):
+                        fx_g, fy_g = float(foot_positions[fi][0]), float(foot_positions[fi][1])
+                        break
+            dlx, dly = sx - fx_g, sy - fy_g
+            lnrm = max(1e-4, math.hypot(dlx, dly))
+            ulx, uly = dlx / lnrm, dly / lnrm
             dx, dy = sx - px, sy - py
             nrm = max(1e-4, math.hypot(dx, dy))
             ux, uy = dx / nrm, dy / nrm
-            f_limb = np.array([210.0 * ux, 210.0 * uy, -75.0], dtype=np.float64)
-            f_pel = np.array([95.0 * ux, 95.0 * uy, -35.0], dtype=np.float64)
+            # Calibrated 250 N total horizontal + -70 N down (matches training tug-of-war distribution cleanly)
+            f_limb = np.array([185.0 * ulx, 185.0 * uly, -50.0], dtype=np.float64)
+            f_pel = np.array([65.0 * ux, 65.0 * uy, -20.0], dtype=np.float64)
             if self._grab_rem == 0:
-                if ev is not None and not self.swallowed:
+                standing_or_far = ((float(pelvis_xyz[2]) - self.floor_z) >= 0.65) or (d_pel >= 0.95)
+                if ev is not None and not self.swallowed and standing_or_far:
                     ev['escaped'] = True
                     self.escape_count += 1
                 self._active_idx = -1
@@ -1032,14 +1079,19 @@ class SarlaccController:
             for si, sl in enumerate(self.sarlaccs):
                 sx, sy = float(sl['x']), float(sl['y'])
                 r_zone = float(sl.get('radius', 1.32))
-                # Closest foot or pelvis inside danger rim
-                best_d = math.hypot(px - sx, py - sy)
-                best_bid = None
+                # Always select closest foot body for tentacle latch (never None when foot_body_ids provided!)
+                d_pel_c = math.hypot(px - sx, py - sy)
+                best_d = d_pel_c
+                best_bid = int(foot_body_ids[0]) if (foot_body_ids and len(foot_body_ids) > 0) else None
+                best_foot_d = 1e9
                 for fi, fp in enumerate(foot_positions):
                     df = math.hypot(float(fp[0]) - sx, float(fp[1]) - sy)
+                    if df < best_foot_d:
+                        best_foot_d = df
+                        if foot_body_ids and fi < len(foot_body_ids):
+                            best_bid = int(foot_body_ids[fi])
                     if df < best_d:
                         best_d = df
-                        best_bid = int(foot_body_ids[fi]) if (foot_body_ids and fi < len(foot_body_ids)) else None
                 if best_d < r_zone:
                     # Probabilistic grab per 20 ms tick (higher closer to the maw; certain inside 0.85 m)
                     p_tick = 1.0 if best_d < 0.85 else float(sl.get('grab_prob', 0.65)) * 0.04
@@ -1071,8 +1123,10 @@ class ArenaWarpCurriculum:
         self.world_kind = torch.zeros((nworld,), device=device, dtype=torch.int64)
         self.hazard_xy = torch.zeros((nworld, 8, 2), device=device, dtype=torch.float32)
         self.hazard_z = torch.zeros((nworld, 8), device=device, dtype=torch.float32)
+        self.hazard_is_desc = torch.zeros((nworld, 8), device=device, dtype=torch.bool)
         self.hazard_count = torch.zeros((nworld,), device=device, dtype=torch.int64)
         self.rough_span = torch.zeros((nworld, 4), device=device, dtype=torch.float32)  # origin_x, origin_y, c_h, s_h
+        self.spawn_surface_z = torch.full((nworld,), self.floor_z, device=device, dtype=torch.float32)
 
         def _mids(prefix: str, count: int) -> list[int]:
             return [
@@ -1129,8 +1183,10 @@ class ArenaWarpCurriculum:
         mquat[idx, :, 1:] = 0.0
         self.hazard_xy[idx] = 0.0
         self.hazard_z[idx] = 0.0
+        self.hazard_is_desc[idx] = False
         self.hazard_count[idx] = 0
         self.rough_span[idx] = 0.0
+        self.spawn_surface_z[idx] = self.floor_z
 
         qpos = wp.to_torch(wd.qpos)
         qvel = wp.to_torch(wd.qvel)
@@ -1197,6 +1253,8 @@ class ArenaWarpCurriculum:
                     self.hazard_xy[w_st, k_s, 0] = wx
                     self.hazard_xy[w_st, k_s, 1] = wy
                     self.hazard_z[w_st, k_s] = z_top
+                    # Steps 4, 5, 6 descend (0.38 -> 0.28 -> 0.18 -> 0.08): mark descending so active_descent_mask routes -0.095!
+                    self.hazard_is_desc[w_st, k_s] = (k_s >= 4)
                 self.hazard_count[w_st] = 7
 
             # Mode 2: Corridor curbs + banana slick + dynamic roller
@@ -1233,11 +1291,18 @@ class ArenaWarpCurriculum:
                 if self.has_free_arena:
                     drl = d2 + 0.90
                     lat_r = torch.from_numpy(rng.uniform(-0.22, 0.22, size=n_db).astype(np.float32)).to(self.device)
-                    qpos[w_db, 86] = px_d + cx * drl - cy * lat_r
-                    qpos[w_db, 87] = py_d + cy * drl + cx * lat_r
+                    rx_d = px_d + cx * drl - cy * lat_r
+                    ry_d = py_d + cy * drl + cx * lat_r
+                    qpos[w_db, 86] = rx_d
+                    qpos[w_db, 87] = ry_d
                     qpos[w_db, 88] = self.floor_z + ROLLER_RADIUS + 0.002
                     qpos[w_db, 89] = qw_d
                     qpos[w_db, 92] = qz_d
+                    # Register roller as hazard #2 so step_over stays active over dynamic rollers too
+                    self.hazard_xy[w_db, 2, 0] = rx_d
+                    self.hazard_xy[w_db, 2, 1] = ry_d
+                    self.hazard_z[w_db, 2] = 2.0 * ROLLER_RADIUS
+                    self.hazard_count[w_db] = 3
 
             # Mode 3: Roughness-scaled irregular tilted rock field (mild cobblestones -> jagged rocks)
             rk_mask = act_kinds == 3
@@ -1367,28 +1432,36 @@ class ArenaWarpCurriculum:
                     self.hazard_xy[w_dn, k_n, 0] = wx
                     self.hazard_xy[w_dn, k_n, 1] = wy
                     self.hazard_z[w_dn, k_n] = zt_n
+                    self.hazard_is_desc[w_dn, k_n] = True
                 self.hazard_count[w_dn] = 5
-                # Lift body spawn height cleanly onto the elevated 0.36 m deck
-                qpos[w_dn, 2] = qpos[w_dn, 2] + float(0.36 * dn_scale)
+                # Lift body spawn height cleanly onto the elevated 0.36 m deck & record spawn elevation for StanceSupportTracker
+                deck_h = float(0.36 * dn_scale)
+                qpos[w_dn, 2] = qpos[w_dn, 2] + deck_h
+                self.spawn_surface_z[w_dn] = self.floor_z + deck_h
 
         wp.synchronize()
         mjw.fwd_position(wm, wd)
         wp.synchronize()
 
-    def configure_uneven_getup(self, wp, mjw, wm, wd, idx, rng: np.random.Generator) -> None:
-        """Place stairs, tilted rocks, curbs, or sloped curved ramps beneath fallen get-up worlds."""
+    def configure_uneven_getup(self, wp, mjw, wm, wd, idx, rng: np.random.Generator):
+        """Place 7 diverse get-up environments (flat, step, rocks, slope, tight wall, overhead low bar, loose scree).
+
+        Returns `(len(idx),)` tensor of spawn surface elevations so `StanceSupportTracker` initializes without bias.
+        """
         import torch
 
         if len(idx) == 0:
-            return
+            return torch.empty((0,), device=self.device, dtype=torch.float32)
         mpos = wp.to_torch(wd.mocap_pos)
         mquat = wp.to_torch(wd.mocap_quat)
+        spawn_z = torch.full((len(idx),), self.floor_z, device=self.device, dtype=torch.float32)
         if mpos.ndim < 3:
-            return
+            return spawn_z
         qpos = wp.to_torch(wd.qpos)
         px = qpos[idx, 0].float()
         py = qpos[idx, 1].float()
-        sub = rng.integers(0, 4, size=len(idx))  # 0=flat, 1=step ledge, 2=rough rocks, 3=sloped hill
+        # 0=flat, 1=step ledge, 2=rough rocks, 3=sloped hill, 4=confined wall beside/front, 5=overhead low bar, 6=loose scree
+        sub = rng.integers(0, 7, size=len(idx))
         mpos[idx, :, 0] = 0.0
         mpos[idx, :, 1] = 0.0
         mpos[idx, :, 2] = self.floor_z - 20.0
@@ -1401,6 +1474,7 @@ class ArenaWarpCurriculum:
                 mpos[wi, self.step_mids[0], 1] = float(py[loc_i])
                 mpos[wi, self.step_mids[0], 2] = self.floor_z + 0.10 - STEP_HALF[2]
                 qpos[wi, 2] = qpos[wi, 2] + 0.11
+                spawn_z[loc_i] = self.floor_z + 0.10
             elif sk == 2 and len(self.rock_mids) >= 6:
                 # Fallen directly on an uneven bed of tilted rocks
                 for kr in range(6):
@@ -1413,6 +1487,7 @@ class ArenaWarpCurriculum:
                     tq = _euler_zyx_quat(float(rng.uniform(-0.14, 0.14)), float(rng.uniform(-0.14, 0.14)), float(rng.uniform(-1.5, 1.5)))
                     mquat[wi, self.rock_mids[kr]] = torch.tensor(tq, device=self.device, dtype=mquat.dtype)
                 qpos[wi, 2] = qpos[wi, 2] + 0.095
+                spawn_z[loc_i] = self.floor_z + 0.065
             elif sk == 3 and len(self.ramp_mids) >= 1:
                 # Fallen on a pitched/cambered hill slope
                 pt = float(rng.uniform(-0.14, 0.14))
@@ -1424,9 +1499,47 @@ class ArenaWarpCurriculum:
                 tq = _euler_zyx_quat(rl, pt, float(rng.uniform(-math.pi, math.pi)))
                 mquat[wi, self.ramp_mids[0]] = torch.tensor(tq, device=self.device, dtype=mquat.dtype)
                 qpos[wi, 2] = qpos[wi, 2] + zt + 0.08
+                spawn_z[loc_i] = self.floor_z + zt
+            elif sk == 4 and len(self.wall_mids) >= 2:
+                # Fallen right against a solid corridor wall (side or front-oblique, like [B3] & [G2]!)
+                ang = float(rng.uniform(-math.pi, math.pi))
+                wall_d = float(rng.uniform(0.42, 0.72))
+                mpos[wi, self.wall_mids[0], 0] = float(px[loc_i]) + math.cos(ang) * wall_d
+                mpos[wi, self.wall_mids[0], 1] = float(py[loc_i]) + math.sin(ang) * wall_d
+                mpos[wi, self.wall_mids[0], 2] = self.floor_z + WALL_HALF[2]
+                wq = _yaw_quat(ang + 0.5 * math.pi)
+                mquat[wi, self.wall_mids[0]] = torch.tensor(wq, device=self.device, dtype=mquat.dtype)
+                # Optional opposite wall forming a tight 1.6-2.0 m confined chute
+                if float(rng.random()) < 0.5:
+                    mpos[wi, self.wall_mids[1], 0] = float(px[loc_i]) - math.cos(ang) * 1.15
+                    mpos[wi, self.wall_mids[1], 1] = float(py[loc_i]) - math.sin(ang) * 1.15
+                    mpos[wi, self.wall_mids[1], 2] = self.floor_z + WALL_HALF[2]
+                    mquat[wi, self.wall_mids[1]] = torch.tensor(wq, device=self.device, dtype=mquat.dtype)
+            elif sk == 5 and self.bar_up_mid >= 0:
+                # Fallen beneath/near an overhead low bar (0.90-1.22 m) + optional side curb
+                ang = float(rng.uniform(-math.pi, math.pi))
+                bar_z = float(rng.uniform(0.92, 1.24))
+                mpos[wi, self.bar_up_mid, 0] = float(px[loc_i]) + float(rng.uniform(-0.25, 0.35))
+                mpos[wi, self.bar_up_mid, 1] = float(py[loc_i]) + float(rng.uniform(-0.20, 0.20))
+                mpos[wi, self.bar_up_mid, 2] = self.floor_z + bar_z + BAR_UP_HALF[2]
+                bq = _yaw_quat(ang)
+                mquat[wi, self.bar_up_mid] = torch.tensor(bq, device=self.device, dtype=mquat.dtype)
+            elif sk == 6 and self.has_free_arena:
+                # Fallen on dynamic loose shifting rocks (like [C2] loose scree!)
+                for kl in range(min(6, LOOSE_COUNT)):
+                    qa = 86 + 7 * (ROLLER_COUNT + kl)
+                    ox = float(rng.uniform(-0.65, 0.65))
+                    oy = float(rng.uniform(-0.55, 0.55))
+                    qpos[wi, qa] = float(px[loc_i]) + ox
+                    qpos[wi, qa + 1] = float(py[loc_i]) + oy
+                    qpos[wi, qa + 2] = self.floor_z + _LOOSE_SIZE_BANK[kl][2] + 0.01
+                qpos[wi, 2] = qpos[wi, 2] + 0.08
+                spawn_z[loc_i] = self.floor_z + 0.05
+        self.spawn_surface_z[idx] = spawn_z
         wp.synchronize()
         mjw.fwd_position(wm, wd)
         wp.synchronize()
+        return spawn_z
 
     def configure_double_bar_roll(
         self,
@@ -1508,7 +1621,7 @@ class ArenaWarpCurriculum:
         return torch.stack((bx, by, c_h, s_h), dim=-1)
 
     def active_step_mask(self, qpos_live):
-        """Return `(n,)` boolean mask when world pelvis is approaching/stepping onto a placed step or curb."""
+        """Return `(n,)` boolean mask when world pelvis is approaching/stepping onto an ASCENDING step, curb, or roller."""
         import torch
 
         active = (self.world_kind == 1) | (self.world_kind == 2)
@@ -1530,15 +1643,42 @@ class ArenaWarpCurriculum:
         ego_x = c_h * dx + s_h * dy
         ego_y = -s_h * dx + c_h * dy
         k_idx = torch.arange(self.hazard_xy.shape[1], device=self.device).unsqueeze(0)
-        valid = k_idx < self.hazard_count.unsqueeze(1)
+        valid = (k_idx < self.hazard_count.unsqueeze(1)) & (~self.hazard_is_desc)
         near = valid & (ego_x > -0.45) & (ego_x < 1.35) & (ego_y.abs() < 1.35)
         return active & near.any(dim=1)
 
-    def active_rough_mask(self, qpos_live):
-        """Return `(n,)` boolean mask when world pelvis is approaching/traversing rough or loose rocks."""
+    def active_descent_mask(self, qpos_live):
+        """Return `(n,)` boolean mask when world pelvis is descending stairs (Mode 6 + descending half of Mode 1)."""
         import torch
 
-        active = (self.world_kind == 3) | (self.world_kind == 4) | (self.world_kind == 5)
+        active = (self.world_kind == 6) | (self.world_kind == 1)
+        if not bool(active.any()):
+            return torch.zeros((self.nworld,), device=self.device, dtype=torch.bool)
+        px = qpos_live[:, 0:1].float()
+        py = qpos_live[:, 1:2].float()
+        qw = qpos_live[:, 3].float()
+        qx = qpos_live[:, 4].float()
+        qy = qpos_live[:, 5].float()
+        qz = qpos_live[:, 6].float()
+        c_h = (1.0 - 2.0 * (qy * qy + qz * qz)).unsqueeze(1)
+        s_h = (2.0 * (qx * qy + qw * qz)).unsqueeze(1)
+        nrm = torch.hypot(c_h, s_h).clamp_min(1e-6)
+        c_h = c_h / nrm
+        s_h = s_h / nrm
+        dx = self.hazard_xy[:, :, 0] - px
+        dy = self.hazard_xy[:, :, 1] - py
+        ego_x = c_h * dx + s_h * dy
+        ego_y = -s_h * dx + c_h * dy
+        k_idx = torch.arange(self.hazard_xy.shape[1], device=self.device).unsqueeze(0)
+        valid = (k_idx < self.hazard_count.unsqueeze(1)) & self.hazard_is_desc
+        near = valid & (ego_x > -0.55) & (ego_x < 1.65) & (ego_y.abs() < 1.35)
+        return (self.world_kind == 6) | (active & near.any(dim=1))
+
+    def active_rough_mask(self, qpos_live):
+        """Return `(n,)` boolean mask when world pelvis is traversing rough/loose rocks (Mode 5 curved hills stay upright!)."""
+        import torch
+
+        active = (self.world_kind == 3) | (self.world_kind == 4)
         if not bool(active.any()):
             return torch.zeros((self.nworld,), device=self.device, dtype=torch.bool)
         dx = qpos_live[:, 0].float() - self.rough_span[:, 0]
@@ -1630,7 +1770,18 @@ class ArenaWarpCurriculum:
                 rx = qpos_live[:, qa:qa + 1].float()
                 ry = qpos_live[:, qa + 1:qa + 2].float()
                 rz = qpos_live[:, qa + 2:qa + 3].float() + ROLLER_RADIUS
-                near = ((wx - rx).abs() <= 0.16) & ((wy - ry).abs() <= 0.46) & (rx.abs() < 50.0)
+                rqw = qpos_live[:, qa + 3:qa + 4].float()
+                rqx = qpos_live[:, qa + 4:qa + 5].float()
+                rqy = qpos_live[:, qa + 5:qa + 6].float()
+                rqz = qpos_live[:, qa + 6:qa + 7].float()
+                cr = 1.0 - 2.0 * (rqy * rqy + rqz * rqz)
+                sr = 2.0 * (rqx * rqy + rqw * rqz)
+                rn = torch.hypot(cr, sr).clamp_min(1e-6)
+                cr, sr = cr / rn, sr / rn
+                drx, dry = wx - rx, wy - ry
+                rlx = cr * drx + sr * dry
+                rly = -sr * drx + cr * dry
+                near = (rlx.abs() <= 0.16) & (rly.abs() <= 0.46) & (rx.abs() < 50.0)
                 z_best = torch.where(near, torch.maximum(z_best, rz.expand_as(z_best)), z_best)
             for i in range(LOOSE_COUNT):
                 qa = 86 + 7 * (ROLLER_COUNT + i)
@@ -1641,7 +1792,8 @@ class ArenaWarpCurriculum:
                 z_best = torch.where(near, torch.maximum(z_best, lz.expand_as(z_best)), z_best)
 
         clarity = lookdown_fovea_clarity(head_pitch_rad).unsqueeze(-1)
-        dz = (z_best - support_z.unsqueeze(-1)).clamp(-0.35, 0.45) * clarity
+        # Unified [-0.80, 0.45] clamp matching sample_lookdown_heightmap_cpu (including deep pit/stair drops)
+        dz = (z_best - support_z.unsqueeze(-1)).clamp(-0.80, 0.45) * clarity
         return torch.where(active.unsqueeze(-1), dz, out)
 
     def sample_gaze_cue_gpu(self, qpos_live, support_z, terrain_24, *, is_roll_or_down=None, swatter_xy_alert=None):
@@ -1689,22 +1841,22 @@ class StanceSupportTracker:
         else:
             self.support_z = self.floor_z
 
-    def reset(self, idx=None) -> None:
+    def reset(self, idx=None, init_z=None) -> None:
         if self.device is not None:
             if idx is None:
-                self.support_z.fill_(self.floor_z)
+                self.support_z.fill_(self.floor_z if init_z is None else float(init_z))
                 if self.prev_foot_z is not None:
                     self.prev_foot_z.zero_()
             else:
-                self.support_z[idx] = self.floor_z
+                self.support_z[idx] = self.floor_z if init_z is None else init_z
                 if self.prev_foot_z is not None:
                     self.prev_foot_z[idx] = 0.0
         else:
-            self.support_z = self.floor_z
+            self.support_z = self.floor_z if init_z is None else float(init_z)
             self.prev_foot_z = None
 
     def update(self, pelvis_z, foot_z4, foot_vz4=None, floor_z: float | None = None):
-        """Update and return causal support elevation `(n,)` tensor or scalar float."""
+        """Update and return causal support elevation `(n,)` tensor or scalar float (never freezes when fallen!)."""
         fz = self.floor_z if floor_z is None else float(floor_z)
         if self.device is not None:
             import torch
@@ -1726,11 +1878,14 @@ class StanceSupportTracker:
             min_z = z_masked.min(dim=-1).values
             z_cand = (min_z - 0.020).clamp(fz, fz + 0.50)
             z_cand = torch.where(z_cand <= fz + 0.005, torch.full_like(z_cand, fz), z_cand)
-            nxt = torch.where(
-                any_p,
-                torch.where(z_cand <= fz + 0.002, torch.full_like(self.support_z, fz), 0.70 * self.support_z + 0.30 * z_cand),
-                self.support_z,
-            )
+            # Smooth EMA (no instant snap-down discontinuity when one foot dangles off a +0.38 m ledge)
+            ema_upr = torch.where(z_cand < self.support_z, 0.60 * self.support_z + 0.40 * z_cand, 0.70 * self.support_z + 0.30 * z_cand)
+            # When fallen/kneeling on elevated stairs/ramps/rocks, track surface gently instead of freezing!
+            min_f4 = foot_z4.min(dim=-1).values
+            fallen_low = (~any_p) & ((pelvis_z - min_f4) <= 0.48) & (pelvis_z >= fz - 0.10)
+            z_fall = torch.minimum(pelvis_z - 0.12, min_f4 - 0.02).clamp(fz, fz + 0.50)
+            ema_fall = 0.85 * self.support_z + 0.15 * z_fall
+            nxt = torch.where(any_p, ema_upr, torch.where(fallen_low, ema_fall, self.support_z))
             self.support_z.copy_(nxt)
             return self.support_z
         z4 = np.asarray(foot_z4, dtype=np.float64).reshape(-1)
@@ -1748,9 +1903,14 @@ class StanceSupportTracker:
             min_z = float(np.min(z4[planted]))
             z_cand = float(np.clip(min_z - 0.020, fz, fz + 0.50))
             if z_cand <= fz + 0.005:
+                z_cand = fz
+            w_old = 0.60 if z_cand < float(self.support_z) else 0.70
+            self.support_z = w_old * float(self.support_z) + (1.0 - w_old) * z_cand
+            if abs(self.support_z - fz) < 0.002 and z_cand <= fz + 0.002:
                 self.support_z = fz
-            else:
-                self.support_z = 0.70 * float(self.support_z) + 0.30 * z_cand
+        elif (float(pelvis_z) - float(np.min(z4))) <= 0.48 and float(pelvis_z) >= fz - 0.10:
+            z_fall = float(np.clip(min(float(pelvis_z) - 0.12, float(np.min(z4)) - 0.02), fz, fz + 0.50))
+            self.support_z = 0.85 * float(self.support_z) + 0.15 * z_fall
         return float(self.support_z)
 
 
@@ -1786,11 +1946,9 @@ def sample_tactile_and_golgi_gpu(
         for hi, bid in enumerate(hand_bids[:2]):
             out[:, 12 + hi] = (torch.linalg.norm(cfrc[:, bid, 3:6], dim=-1) / 400.0).clamp(0.0, 2.0)
     else:
-        # Smooth kinematic contact-load + horizontal deceleration proxy when cfrc_ext isn't populated
+        # Calibrated kinematic contact-load + braking/riser-bump proxy matching CPU mj_contactForce / 750 scale
         fpos = xpos[:, foot_bids[:4], :]  # (N, 4, 3)
         hpos = xpos[:, hand_bids[:2], :]  # (N, 2, 3)
-        clr = (fpos[:, :, 2] - support_z.unsqueeze(-1)).clamp_min(0.0)
-        load = ((0.085 - clr) / 0.085).clamp(0.0, 1.0)
         if prev_foot_pos is not None:
             fvel = (fpos - prev_foot_pos) * 50.0
         else:
@@ -1799,9 +1957,13 @@ def sample_tactile_and_golgi_gpu(
             facc = (fvel - prev_foot_vel) * 50.0
         else:
             facc = torch.zeros_like(fpos)
+        # Detect planted foot even on elevated +10..18 cm stair risers via near-zero vertical velocity!
+        clr = (fpos[:, :, 2] - support_z.unsqueeze(-1)).clamp_min(0.0)
+        low_clr_load = ((0.068 - clr) / 0.050).clamp(0.0, 1.0)
+        elev_stance = (fvel[:, :, 2].abs() < 0.14) & (fvel[:, :, :2].norm(dim=-1) < 0.45) & (clr <= 0.24)
+        load = torch.maximum(low_clr_load, elev_stance.float() * 0.85)
         for fi in range(4):
-            out[:, 3 * fi + 0] = load[:, fi] * 0.65
-            # Riser bump / braking shear from rapid ego deceleration while near surface
+            out[:, 3 * fi + 0] = (load[:, fi] * 1.05).clamp(0.0, 2.0)
             ax_e = c_h * facc[:, fi, 0] + s_h * facc[:, fi, 1]
             ay_e = -s_h * facc[:, fi, 0] + c_h * facc[:, fi, 1]
             out[:, 3 * fi + 1] = (load[:, fi] * (ax_e / 35.0)).clamp(-2.0, 2.0)
@@ -1847,7 +2009,8 @@ class CentralComplexHazardMemoryGPU:
             self.state[:, 2] = (self.state[:, 2] + neg_s * self.state[:, 0]).clamp_max(1.0)
         grid = terrain_24.reshape(-1, 6, 4)
         ahead_pos = (grid[:, :4, 1:3].amax(dim=(1, 2)) / 0.16).clamp(0.0, 1.0)
-        bump_x = (torch.stack((-tactile_16[:, 4], -tactile_16[:, 10], -tactile_16[:, 1], -tactile_16[:, 7]), dim=-1).amax(dim=-1) / 0.35).clamp(0.0, 1.0)
+        raw_bump = torch.stack((-tactile_16[:, 4], -tactile_16[:, 10], -tactile_16[:, 1], -tactile_16[:, 7]), dim=-1).amax(dim=-1)
+        bump_x = ((raw_bump - 0.48) / 0.45).clamp(0.0, 1.0)
         drop_neg = (-grid[:, :5, :].amin(dim=(1, 2)) / 0.30).clamp(0.0, 1.0)
         left_h = (grid[:, :4, 2:].abs().amax(dim=(1, 2)) / 0.18).clamp(0.0, 1.0)
         right_h = (grid[:, :4, :2].abs().amax(dim=(1, 2)) / 0.18).clamp(0.0, 1.0)

@@ -23,6 +23,8 @@ help:
 
 py-compile:
 	$(CONFINED) compile -- $(PYTHON) -m py_compile \
+		human_fly/axis_symmetry.py \
+		human_fly/arena_rollout.py \
 		human_fly/muscle_mapper.py \
 		human_fly/terrain_arena.py \
 		human_fly/flywire_dac_policy.py \

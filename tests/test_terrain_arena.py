@@ -213,10 +213,10 @@ class TestTerrainArena(unittest.TestCase):
         for _ in range(15):
             sz38 = tr_cpu.update(pelvis_z=1.30, foot_z4=[0.40, 0.40, 0.30, 0.30], foot_vz4=[0.01, 0.01, 0.6, 0.6])
         self.assertAlmostEqual(sz38, 0.38, delta=0.005)
-        # Stepping back down onto flat floor restores exact floor_z=0.0
-        for _ in range(5):
+        # Stepping back down onto flat floor converges smoothly to floor_z=0.0 without instant snap-spike
+        for _ in range(15):
             sz0 = tr_cpu.update(pelvis_z=0.92, foot_z4=[0.015, 0.019, 0.20, 0.22], foot_vz4=[0.0, 0.0, -0.5, -0.5])
-        self.assertEqual(sz0, 0.0)
+        self.assertAlmostEqual(sz0, 0.0, delta=0.005)
 
         # Batched PyTorch mode
         tr_gpu = StanceSupportTracker(nworld=2, floor_z=0.0, device=torch.device('cpu'))
@@ -384,6 +384,86 @@ class TestTerrainArena(unittest.TestCase):
         self.assertEqual(bid_s, 11)
         self.assertLess(float(bf_s[0]), -100.0)
         self.assertEqual(len(sl_list[0]['grab_events']), 1)
+
+    def test_stage14_real_pit_drop_restore_p4_kitchen_sink_and_sarlacc_branches(self) -> None:
+        from human_fly.arena_rollout import compute_course_score, scenario_time_target_s
+        from human_fly.flywire_dac_vision import VISION_SCENARIO_SPECS
+        from human_fly.terrain_arena import SarlaccController
+
+        # 1. Real physical bottomless pit drop on [P1] + sequential flat-floor restoration parity on [P3]
+        d = mujoco.MjData(self.arena_model)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        floor_gid = int(self.arena_model.geom('floor').id)
+        pel_bid = int(self.arena_model.body('pelvis').id)
+        sc_p1 = VISION_SCENARIO_SPECS['vis-14-bottomless-pit-ledge']
+        lw_p1 = transform_layout_to_world(sc_p1, np.zeros(2), 1.0, 0.0, floor_z=0.0)
+        apply_arena_layout(self.arena_model, d, lw_p1, floor_z=0.0)
+        self.assertEqual(int(self.arena_model.geom_contype[floor_gid]), 0)
+        self.assertAlmostEqual(float(self.arena_model.geom_pos[floor_gid, 2]), 0.0, places=6)
+        # Drop pelvis directly over pit #1 at (4.5, -1.25) -> falls cleanly below z = -0.55 m!
+        d.qpos[0], d.qpos[1], d.qpos[2] = 4.5, -1.25, 0.90
+        d.qvel[:] = 0.0
+        mujoco.mj_forward(self.arena_model, d)
+        for _ in range(300):
+            mujoco.mj_step(self.arena_model, d)
+        self.assertLess(float(d.xpos[pel_bid, 2]), -0.55)
+        # Sequential non-pit scenario [P3] restores solid floor collision (incl. upper-body get-up bits) with zero geom_pos mutation!
+        sc_p3 = VISION_SCENARIO_SPECS['vis-16-wallmine-maze-sprint']
+        lw_p3 = transform_layout_to_world(sc_p3, np.zeros(2), 1.0, 0.0, floor_z=0.0)
+        apply_arena_layout(self.arena_model, d, lw_p3, floor_z=0.0)
+        self.assertGreater(int(self.arena_model.geom_contype[floor_gid]), 0)
+        self.assertAlmostEqual(float(self.arena_model.geom_pos[floor_gid, 2]), 0.0, places=6)
+        d.qpos[:86] = self.base_model.qpos0[:86]
+        d.qpos[0], d.qpos[1], d.qpos[2] = 0.0, 0.0, 0.90
+        d.qvel[:] = 0.0
+        mujoco.mj_forward(self.arena_model, d)
+        for _ in range(200):
+            mujoco.mj_step(self.arena_model, d)
+        self.assertGreater(float(d.xpos[pel_bid, 2]), 0.0)
+        apply_arena_layout(self.arena_model, d, {}, floor_z=0.0)
+
+        # 2. [P4] Ultimate Kitchen-Sink Gauntlet combines pit, wall mines, floor mines, low bar, stairs, roller, Sarlacc & swatter
+        sc_p4 = VISION_SCENARIO_SPECS['vis-17-ultimate-kitchen-sink-gauntlet']
+        self.assertEqual(sc_p4['short_id'], 'P4')
+        self.assertTrue(sc_p4['pits'] and sc_p4['sarlaccs'] and sc_p4['low_bars'] and sc_p4['steps'] and sc_p4['rollers'] and sc_p4['pulses'])
+        self.assertTrue(any('wall_normal' in lm for lm in sc_p4['landmines']))
+        self.assertTrue(any('wall_normal' not in lm for lm in sc_p4['landmines']))
+        lw_p4 = transform_layout_to_world(sc_p4, np.zeros(2), 1.0, 0.0, floor_z=0.0)
+        self.assertEqual(lw_p4['pits'][0]['shape'], 'well')
+        # Starting position (0,0) and corner (9.2, 0.0) rest on solid deck, while pit (4.1, -1.35) shows a deep cliff in heightmap!
+        self.assertAlmostEqual(local_ground_z(lw_p4, 0.0, 0.0, floor_z=0.0), 0.0, places=4)
+        self.assertAlmostEqual(local_ground_z(lw_p4, 9.2, 0.0, floor_z=0.0), 0.0, places=4)
+        hm_p4 = sample_lookdown_heightmap_cpu(lw_p4, (3.1, -1.35), 1.0, 0.0, 0.0, head_pitch_rad=-0.40)
+        self.assertLess(float(hm_p4.min()), -0.40)
+
+        # 3. SarlaccController escape AND swallow branches + closest-foot selection + no false escape while collapsed
+        sl_esc = [{'x': 5.0, 'y': 0.0, 'radius': 1.35, 'maw_radius': 0.50, 'grab_prob': 1.0, 'grab_events': []}]
+        sc_esc = SarlaccController(sl_esc, seed=7)
+        # Picks closer foot (bid=12 at x=5.55 vs bid=11 at x=6.05)
+        sc_esc.step(sim_time=1.0, pelvis_xyz=np.array([5.80, 0.0, 0.90]), foot_positions=np.array([[6.05, 0.0, 0.04], [5.55, 0.0, 0.04]]), foot_body_ids=[11, 12])
+        _, bid_g, _ = sc_esc.step(sim_time=1.02, pelvis_xyz=np.array([5.80, 0.0, 0.90]), foot_positions=np.array([[6.05, 0.0, 0.04], [5.55, 0.0, 0.04]]), foot_body_ids=[11, 12])
+        self.assertEqual(bid_g, 12)
+        # Pulling away while upright beyond r_outer + 0.25 escapes cleanly
+        sc_esc.step(sim_time=1.04, pelvis_xyz=np.array([6.75, 0.0, 0.88]), foot_positions=np.array([[6.8, 0.0, 0.04], [6.7, 0.0, 0.04]]), foot_body_ids=[11, 12])
+        self.assertEqual(sc_esc.escape_count, 1)
+        self.assertFalse(sc_esc.swallowed)
+        # Collapsed at maw center triggers swallow (not false escape)
+        sl_sw = [{'x': 5.0, 'y': 0.0, 'radius': 1.35, 'maw_radius': 0.50, 'grab_prob': 1.0, 'grab_events': []}]
+        sc_sw = SarlaccController(sl_sw, seed=9)
+        for ti in range(45):
+            sc_sw.step(sim_time=1.0 + 0.02 * ti, pelvis_xyz=np.array([5.15, 0.0, 0.40]), foot_positions=np.array([[5.10, 0.0, 0.05]]), foot_body_ids=[11])
+        self.assertTrue(sc_sw.swallowed)
+        self.assertEqual(sc_sw.escape_count, 0)
+
+        # 4. Canonical compute_course_score single-counts pit/Sarlacc death cleanly & scales targets by pace_tier
+        t_care = scenario_time_target_s({'short_id': 'P1', 'pace_tier': 'careful'})
+        t_reck = scenario_time_target_s({'short_id': 'P3', 'pace_tier': 'reckless'})
+        self.assertGreater(t_care, 0.0)
+        self.assertGreater(t_reck, 0.0)
+        sc_dead_0 = compute_course_score(pace_tier='casual', time_target_s=20.0, survived_s=10.0, completed_finish=False, fall_penalty=0.0, mines_triggered=0, pit_or_sarlacc_death=True, unrecovered_falls=0)
+        sc_dead_1 = compute_course_score(pace_tier='casual', time_target_s=20.0, survived_s=10.0, completed_finish=False, fall_penalty=10.5, mines_triggered=0, pit_or_sarlacc_death=True, unrecovered_falls=1)
+        # Pit/Sarlacc death is NOT double-penalized when unrecovered_falls is already 1
+        self.assertAlmostEqual(sc_dead_0, sc_dead_1, delta=12.0)
 
 
 if __name__ == '__main__':

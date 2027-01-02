@@ -76,7 +76,17 @@ def sample_vision_dataset(
     goal_dx = (dist * np.cos(ang)).astype(np.float32)
     goal_dy = (dist * np.sin(ang)).astype(np.float32)
 
-    pace_choices = rng.choice([0.0, 0.55, 1.0, 1.45, 1.65], size=n_samples, p=[0.08, 0.12, 0.50, 0.18, 0.12]).astype(np.float32)
+    # Continuous 3-tier pace sampling (careful ~0.72, casual ~1.00, reckless ~1.35-1.65) + explicit stand 0.0
+    u_pace = rng.random(n_samples)
+    pace_choices = np.where(
+        u_pace < 0.08,
+        0.0,
+        np.where(
+            u_pace < 0.32,
+            rng.uniform(0.58, 0.86, size=n_samples),
+            np.where(u_pace < 0.72, rng.uniform(0.88, 1.16, size=n_samples), rng.uniform(1.18, 1.70, size=n_samples)),
+        ),
+    ).astype(np.float32)
     pace_choices = np.where(cats == 'stop_goal', np.float32(0.0), pace_choices)
     pace_choices = np.where((cats != 'stop_goal') & (pace_choices == 0.0), np.float32(1.0), pace_choices)
 
@@ -108,9 +118,14 @@ def sample_vision_dataset(
     ).astype(np.float32)
 
     obs_active = ((cats == 'pillar') | (cats == 'combo_course') | (cats == 'combo_step') | (cats == 'combo_rough')).astype(np.float32)
-    obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.5, 5.2, size=n_samples), 12.0).astype(np.float32)
-    obs_dy = np.where(obs_active > 0.5, rng.uniform(-1.05, 1.05, size=n_samples), 0.0).astype(np.float32)
-    obs_r = np.where(obs_active > 0.5, rng.uniform(0.24, 0.62, size=n_samples), 0.0).astype(np.float32)
+    obs_dx = np.where(obs_active > 0.5, rng.uniform(-0.6, 5.8, size=n_samples), 12.0).astype(np.float32)
+    # Widened obs_dy [-2.2, 2.2] & obs_r [0.15, 1.80] so wide Pits & Sarlaccs (r ~ 1.47 m) are 100% in-distribution!
+    obs_dy = np.where(obs_active > 0.5, rng.uniform(-2.20, 2.20, size=n_samples), 0.0).astype(np.float32)
+    obs_r = np.where(
+        obs_active > 0.5,
+        np.where(rng.random(n_samples) < 0.35, rng.uniform(0.95, 1.80, size=n_samples), rng.uniform(0.15, 0.72, size=n_samples)),
+        0.0,
+    ).astype(np.float32)
 
     kw = dict(
         goal_dx=torch.from_numpy(goal_dx).to(dev),
@@ -146,7 +161,8 @@ def eval_closed_loop_vision_scenarios(
     max_down_s: float = 6.0,
 ) -> dict[str, dict]:
     """Run closed-loop 20 s MuJoCo scenarios strictly via autonomous 128-D vision."""
-    from human_fly.axis_symmetry import build_symmetric_stand_qpos
+    from human_fly.arena_rollout import WALL_MINE_BODY_NAMES, compute_course_score, scenario_time_target_s
+    from human_fly.axis_symmetry import build_symmetric_stand_qpos, pelvis_heading_cs
     from human_fly.common_evaluation import RecoverableFallTracker, RollTolerantFallTracker
     from human_fly.disturbances import FallMonitor
     from human_fly.free_mocap import BODY
@@ -169,7 +185,6 @@ def eval_closed_loop_vision_scenarios(
     )
     from scripts.build_bal4_viewer import raw_input
     from scripts.build_flywire_s4_viewer import InitStateReviewWorld
-    from scripts.train_hier_omni_teacher import pelvis_heading_cs
     from types import SimpleNamespace
     import mujoco
 
@@ -183,8 +198,11 @@ def eval_closed_loop_vision_scenarios(
     neck_fe_qadr = int(world.model.jnt_qposadr[world.model.joint('T1_head_neck_FE').id])
     foot_bids = [int(world.model.body(k).id) for k in ('calcn_r', 'toes_r', 'calcn_l', 'toes_l')]
     hand_bids = [int(world.model.body(k).id) for k in ('hand_r', 'hand_l')]
-    thorax_id = int(world.model.body('thoracic1').id)
-    wall_mine_bids = [pelvis_id, thorax_id, hand_bids[0], hand_bids[1]]
+    wall_mine_bids = [
+        int(world.model.body(k).id)
+        for k in WALL_MINE_BODY_NAMES
+        if mujoco.mj_name2id(world.model, mujoco.mjtObj.mjOBJ_BODY, k) >= 0
+    ]
     leg_r_act_idx, leg_l_act_idx = get_leg_actuator_indices(world.model)
     floor_z_v = float(world.model.geom_pos[world.model.geom('floor').id, 2])
     stand_q, stand_v = build_symmetric_stand_qpos(world.model, floor_z=floor_z_v)
@@ -268,6 +286,7 @@ def eval_closed_loop_vision_scenarios(
         completed_finish = False
         support_tr = StanceSupportTracker(floor_z=floor_z_v)
 
+        roll_state: dict = {'done': set(), 'active_ticks': 0}
         for tick in range(max_ticks):
             t_next = round((tick + 1) * 0.02, 4)
             raw = raw_input(world)
@@ -296,12 +315,24 @@ def eval_closed_loop_vision_scenarios(
                 live_rollers_xy=live_rollers_xy,
                 sim_tick=tick,
                 is_fallen=is_fallen_now,
+                roll_state=roll_state,
             )
             last_info = info
             terr_in = None
             t_dim = int(getattr(policy, 'terrain_dim', 0))
             if t_dim >= EXTRA_SENSORY_DIM:
-                live_rollers_xyz = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1]), float(world.data.xpos[bid, 2]) + ROLLER_RADIUS) for bid in roller_bids]
+                live_rollers_xyz = [
+                    (
+                        float(world.data.xpos[bid, 0]),
+                        float(world.data.xpos[bid, 1]),
+                        float(world.data.xpos[bid, 2]) + ROLLER_RADIUS,
+                        math.atan2(
+                            2.0 * (float(world.data.xquat[bid, 0]) * float(world.data.xquat[bid, 3]) + float(world.data.xquat[bid, 1]) * float(world.data.xquat[bid, 2])),
+                            1.0 - 2.0 * (float(world.data.xquat[bid, 2]) ** 2 + float(world.data.xquat[bid, 3]) ** 2),
+                        ),
+                    )
+                    for bid in roller_bids
+                ]
                 live_loose_xyz = [(float(world.data.xpos[bid, 0]), float(world.data.xpos[bid, 1]), float(world.data.xpos[bid, 2]) + 0.04) for bid in loose_bids]
                 t24 = sample_lookdown_heightmap_cpu(
                     layout_world, pel_xy, c_h, s_h, sup_z,
@@ -432,9 +463,23 @@ def eval_closed_loop_vision_scenarios(
         if has_roll_gate:
             bar_x0 = float(sc['low_bars'][0]['x'])
             bar_clear_pass = bool((fell_t is None) and (float(last_info['loc_x']) >= bar_x0 + 0.60) and (end_pz >= 0.72) and (end_up >= 0.78))
-        t_tgt = float(sc.get('time_target_s', 30.0))
+        t_tgt = scenario_time_target_s(sc)
         t_surv = round(survived_ticks * 0.02, 2)
-        time_bonus = max(-5.0, min(10.0, t_tgt - t_surv)) if completed_finish else 0.0
+        c_score = compute_course_score(
+            pace_tier=str(sc.get('pace_tier', 'casual')),
+            time_target_s=t_tgt,
+            survived_s=t_surv,
+            completed_finish=bool(completed_finish),
+            fall_penalty=float(rec_sum['score_penalty']),
+            mines_triggered=len(mines_trig),
+            pit_or_sarlacc_death=bool(pit_death),
+            unrecovered_falls=int(rec_sum['unrecovered_falls']),
+        )
+        # Single-count fatal pit/Sarlacc death cleanly
+        eff_unrec = int(rec_sum['unrecovered_falls']) if (pit_death and int(rec_sum['unrecovered_falls']) > 0) else (int(rec_sum['unrecovered_falls']) + (1 if pit_death else 0))
+        eff_falls = int(rec_sum['fall_count']) if (pit_death and int(rec_sum['unrecovered_falls']) > 0) else (int(rec_sum['fall_count']) + (1 if pit_death else 0))
+        if m_path != BODY:
+            apply_arena_layout(world.model, world.data, {}, floor_z=floor_z_v)
         results[slug] = dict(
             short_id=str(sc.get('short_id', '')),
             pace_tier=str(sc.get('pace_tier', 'casual')),
@@ -442,14 +487,14 @@ def eval_closed_loop_vision_scenarios(
             survived_s=t_surv,
             completed_finish=bool(completed_finish),
             fell_at=None if fell_t is None else round(float(fell_t), 2),
-            fall_count=int(rec_sum['fall_count']) + (1 if pit_death else 0),
+            fall_count=eff_falls,
             recovered_falls=int(rec_sum['recovered_falls']),
-            unrecovered_falls=int(rec_sum['unrecovered_falls']) + (1 if pit_death else 0),
+            unrecovered_falls=eff_unrec,
             pit_or_sarlacc_death=bool(pit_death),
             sarlacc_grabs=int(sarlacc_ctrl.grab_count),
             sarlacc_escapes=int(sarlacc_ctrl.escape_count),
             score_penalty=round(float(rec_sum['score_penalty']) + mine_penalty + pit_penalty, 3),
-            course_score=round((20.0 if completed_finish else 0.0) + time_bonus - float(rec_sum['score_penalty']) - mine_penalty - pit_penalty, 2),
+            course_score=c_score,
             fall_events=rec_sum['events'],
             landmines_triggered=mines_trig,
             bar_clear_pass=bar_clear_pass,
@@ -487,6 +532,20 @@ def _train_vision_main(a):
         best_val_mae = float(ck_prev.get('val_hub_mae', ck_prev.get('extra', {}).get('val_hub_mae', 0.0)))
     else:
         policy = load_flywire_dac_policy(a.dac_ckpt, arithmetic=('dense' if a.device.startswith('cuda') else 'sparse')).to(dev)
+        if int(getattr(a, 'vision_hidden', 0)) > 0 and int(policy.vision_hidden) != int(a.vision_hidden):
+            vh = int(a.vision_hidden)
+            n_s = len(policy.s_nodes)
+            ve = nn.Sequential(
+                nn.Linear(policy.vision_dim, vh),
+                nn.LayerNorm(vh),
+                nn.SiLU(),
+                nn.Linear(vh, n_s),
+            ).to(dev)
+            nn.init.orthogonal_(ve[0].weight, gain=1.0); nn.init.zeros_(ve[0].bias)
+            nn.init.orthogonal_(ve[3].weight, gain=0.5); nn.init.zeros_(ve[3].bias)
+            policy.vision_encoder = ve
+            policy.vision_hidden = vh
+            policy.config['vision_hidden'] = vh
         policy.codec.to(dev)
 
         upstream_prefixes = ('vision_encoder.', 'raw_gain_lpre', 'bias_lpre', 'raw_gain_u', 'bias_u')
@@ -524,9 +583,12 @@ def _train_vision_main(a):
 
             loss_ste = ((h_ste - h_tgt).square() * axis_w).mean()
             loss_soft = ((h_soft - h_tgt).square() * axis_w).mean()
+            # Analytic bit-variance glitch penalty: penalizes opposing high-weight cancellation bits hovering near p=0.5!
+            w_eff_sq = (policy.W_uh * policy.hub_gains.unsqueeze(1)).square()
+            loss_glitch = (((u_prob * (1.0 - u_prob)) @ w_eff_sq.T) * axis_w).mean()
             loss_bce = F.binary_cross_entropy(u_prob.clamp(1e-5, 1.0 - 1e-5), u_tgt)
             loss_no_back = F.relu(-h_ste[:, 0]).square().mean() + F.relu(-h_soft[:, 0]).square().mean()
-            loss = 4.0 * loss_ste + 1.5 * loss_soft + 0.80 * loss_bce + 2.0 * loss_no_back
+            loss = 4.5 * loss_ste + 1.5 * loss_soft + 0.16 * loss_glitch + 0.12 * loss_bce + 2.0 * loss_no_back
 
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -625,6 +687,7 @@ def parse_args():
     p.add_argument('--arena-model', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--recoverable-falls', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--gentle-pause-ms', type=float, default=0.0)
+    p.add_argument('--vision-hidden', type=int, default=0)
     p.add_argument('--train-only', action='store_true')
     p.add_argument('--eval-only', action='store_true')
     return p.parse_args()

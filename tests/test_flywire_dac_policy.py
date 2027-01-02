@@ -201,6 +201,77 @@ class TestFlyWireDACPolicy(unittest.TestCase):
         )
         self.assertTrue(info_fin['at_finish'])
 
+    def test_stage14_so3_yaw_continuity_zero_linvel_postural_shunt_and_vision_hidden(self):
+        import math
+        from human_fly.axis_symmetry import pelvis_heading_cs
+        from human_fly.flywire_dac_policy import to_yaw_invariant_raw
+
+        # 1. Singularity-free 360-deg pitch x 360-deg yaw continuity of pelvis_heading_cs & to_yaw_invariant_raw!
+        raw_base = torch.randn((1, 2304), dtype=torch.float32) * 0.1
+        for pitch_deg in range(0, 360, 15):
+            p = math.radians(pitch_deg)
+            cp, sp = math.cos(p), math.sin(p)
+            # Ry(pitch): col0=(cp, 0, -sp), col1=(0, 1, 0)
+            r0 = raw_base.clone()
+            r0[0, 1], r0[0, 3], r0[0, 5] = cp, 0.0, -sp
+            r0[0, 2], r0[0, 4], r0[0, 6] = 0.0, 1.0, 0.0
+            inv0 = to_yaw_invariant_raw(r0)
+            for yaw_deg in (45, 90, 135, 180, -110):
+                y = math.radians(yaw_deg)
+                cy, sy = math.cos(y), math.sin(y)
+                ry = r0.clone()
+                ry[0, 1] = cy * r0[0, 1] - sy * r0[0, 3]
+                ry[0, 3] = sy * r0[0, 1] + cy * r0[0, 3]
+                ry[0, 2] = cy * r0[0, 2] - sy * r0[0, 4]
+                ry[0, 4] = sy * r0[0, 2] + cy * r0[0, 4]
+                for b in (86, 89, 2271, 2274, 2277, 2280, 2283, 2286):
+                    ry[0, b] = cy * r0[0, b] - sy * r0[0, b + 1]
+                    ry[0, b + 1] = sy * r0[0, b] + cy * r0[0, b + 1]
+                inv_y = to_yaw_invariant_raw(ry)
+                self.assertLess(float((inv_y - inv0).abs().max()), 1e-4)
+                ch, sh = pelvis_heading_cs(ry)
+                self.assertAlmostEqual(float(torch.hypot(ch, sh)), 1.0, places=5)
+
+        # 2. zero_oracle_linvel=True gives BIT-EXACT 0.0 diff when raw[..., 86:89] = +/-999.0
+        pol_z = build_flywire_dac_policy(
+            ref_ckpt=SKILL_V3_CKPT, dac_config_path=DEFAULT_DAC_CONFIG, arithmetic='dense',
+            terrain_dim=48, yaw_invariant_prop=True, zero_oracle_linvel=True,
+            postural_shunt=True, vision_hidden=256, seed=99,
+        ).eval()
+        pol_zs = build_flywire_dac_policy(
+            ref_ckpt=SKILL_V3_CKPT, dac_config_path=DEFAULT_DAC_CONFIG, arithmetic='sparse',
+            terrain_dim=48, yaw_invariant_prop=True, zero_oracle_linvel=True,
+            postural_shunt=True, vision_hidden=256, seed=99,
+        ).eval()
+        u_bin, _, _ = pol_z.codec.encode_cmd4(torch.tensor([[1.05, 0.0, 0.0, 0.0]], dtype=torch.float32))
+        raw_a = torch.randn((1, 2304), dtype=torch.float32) * 0.1
+        raw_a[0, 1], raw_a[0, 2], raw_a[0, 3], raw_a[0, 4] = 1.0, 0.0, 0.0, 1.0
+        raw_b = raw_a.clone()
+        raw_b[0, 86:89] = torch.tensor([999.0, -999.0, 999.0])
+        terr = torch.randn((1, 48), dtype=torch.float32) * 0.1
+        vis = torch.randn((1, VISION_DIM), dtype=torch.float32) * 0.2
+        with torch.inference_mode():
+            ya, _ = pol_z.step(raw_a, u_binary=u_bin, terrain_obs=terr, optogenetic_clamp=True)
+            yb, _ = pol_z.step(raw_b, u_binary=u_bin, terrain_obs=terr, optogenetic_clamp=True)
+            ys, _ = pol_zs.step(raw_a, u_binary=u_bin, terrain_obs=terr, optogenetic_clamp=True)
+            yv_d, _ = pol_z.step(raw_a, vision_obs=vis, terrain_obs=terr, optogenetic_clamp=False, binary_ste=True)
+            yv_s, _ = pol_zs.step(raw_a, vision_obs=vis, terrain_obs=terr, optogenetic_clamp=False, binary_ste=True)
+        self.assertEqual(float((ya - yb).abs().max()), 0.0)
+        self.assertLess(float((ya - ys).abs().max()), 1e-4)
+        self.assertLess(float((yv_d - yv_s).abs().max()), 1e-4)
+
+        # 3. Checkpoint save/load roundtrip preserves zero_oracle_linvel, postural_shunt & vision_hidden=256!
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'dac_s14.pt'
+            save_flywire_dac_checkpoint(pol_z, p, phase='vision_s5p2', iteration=5, steps=512)
+            pol_ld = load_flywire_dac_policy(p, arithmetic='sparse').eval()
+            self.assertTrue(pol_ld.zero_oracle_linvel)
+            self.assertTrue(pol_ld.postural_shunt)
+            self.assertEqual(pol_ld.vision_hidden, 256)
+            with torch.inference_mode():
+                y_ld, _ = pol_ld.step(raw_b, vision_obs=vis, terrain_obs=terr, optogenetic_clamp=False, binary_ste=True)
+            self.assertLess(float((y_ld - yv_d).abs().max()), 1e-4)
+
 
 if __name__ == '__main__':
     unittest.main()

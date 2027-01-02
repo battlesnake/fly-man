@@ -24,7 +24,8 @@ import mujoco
 import numpy as np
 import torch
 
-from human_fly.axis_symmetry import build_symmetric_stand_qpos
+from human_fly.arena_rollout import WALL_MINE_BODY_NAMES, compute_course_score, scenario_time_target_s
+from human_fly.axis_symmetry import build_symmetric_stand_qpos, pelvis_heading_cs
 from human_fly.common_evaluation import (
     DT,
     HORIZON,
@@ -79,7 +80,6 @@ from human_fly.terrain_arena import (
     transform_layout_to_world,
 )
 from human_fly.three_export import PackedArrays, geometry
-from scripts.train_hier_omni_teacher import pelvis_heading_cs
 from scripts.build_bal4_viewer import raw_input, shift_aligned_times
 from scripts.build_flywire_s4_viewer import (
     DEFAULT_INIT_STATES_NPZ,
@@ -194,13 +194,22 @@ def make_dac_viewer_specs(ckpt: str, steps: int, *, include_dac_roll: bool = Fal
             algo='interior_binary_dac',
             steps=steps,
             group=g_dac,
-            base_label='[D4] Scripted DAC · Extreme U_height Dive Roll & Walk Recovery',
-            reason='Binary stimulation on U_height=-0.23 m (h_height=-0.90) at t=4.0-5.1 s triggers forward dive roll before returning to upright walk.',
+            base_label='[D4] Scripted DAC · Physical Double-Bar Dive Roll & Walk Recovery',
+            reason='Binary stimulation on U_height=-0.23 m (h_height=-0.90) dives through a real physical [0.32 m, 1.25 m] double-bar corridor gate before rolling back to upright walk.',
             horizon_ticks=1000,
             quiet_start=False,
             preroll_ticks=40,
             roll_grace_s=6.0,
-            roll_zone_window=(3.8, 10.5),
+            roll_zone_window=(3.6, 10.5),
+            static_layout=dict(
+                low_bars=[
+                    dict(x=5.6, y=0.0, height=0.45, bar_bottom_z=1.25, lower_bar_top_z=0.32, width_y=2.4, depth_x=0.22, is_roll_gate=True),
+                ],
+                walls=[
+                    dict(x=5.6, y=1.35, yaw=0.0, size_x=3.0, size_y=0.26, size_z=1.8),
+                    dict(x=5.6, y=-1.35, yaw=0.0, size_x=3.0, size_y=0.26, size_z=1.8),
+                ],
+            ),
             schedule=[
                 (0.0, 2.5, 'normal_walk', [1.05, 0.0, 0.0, 0.0]),
                 (2.5, 4.0, 'roll_approach', [1.80, 0.0, 0.0, 0.0]),
@@ -252,13 +261,22 @@ def record_dac_viewer_episode(
     elb_r_q = int(m.jnt_qposadr[m.joint('elbow_flexion_r').id])
     elb_l_q = int(m.jnt_qposadr[m.joint('elbow_flexion_l').id])
     neck_fe_qadr = int(m.jnt_qposadr[m.joint('T1_head_neck_FE').id])
-    floor_z = float(m.geom_pos[m.geom('floor').id, 2])
+    wall_bids_v = [
+        int(m.body(k).id)
+        for k in WALL_MINE_BODY_NAMES
+        if mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, k) >= 0
+    ]
+    n_human = sum(1 for i in range(m.nbody) if not m.body(i).name.startswith('arena_'))
+    floor_z = 0.0
+    render_view = mujoco.MjData(m)
     terr_neutral = torch.zeros((1, int(getattr(policy, 'terrain_dim', 0))), dtype=torch.float32)
     if terr_neutral.shape[1] >= EXTRA_SENSORY_DIM:
         terr_neutral[0, 24] = -0.05
     case = dict(base_case)
     case['pulses'] = list(spec.get('pulses', []))
     world.set_case(case)
+    apply_arena_layout(m, d, {}, floor_z=floor_z)
+    world.refresh()
     if stand_pose is not None and spec.get('quiet_start'):
         nq_sp = min(len(stand_pose), m.nq)
         d.qpos[:nq_sp] = stand_pose[:nq_sp]
@@ -326,14 +344,17 @@ def record_dac_viewer_episode(
         nonlocal geometry_data
         t_rel = round(float(d.time - rollout_start), 6)
         times.append(t_rel)
-        mujoco.mj_copyData(world.view, m, d)
-        mujoco.mj_forward(m, world.view)
+        mujoco.mj_copyData(render_view, m, d)
+        mujoco.mj_forward(m, render_view)
         if geometry_data is None or not hide_tendons:
-            mujoco.mjv_updateScene(m, world.view, option, None, camera, mujoco.mjtCatBit.mjCAT_ALL, scene)
+            mujoco.mjv_updateScene(m, render_view, option, None, camera, mujoco.mjtCatBit.mjCAT_ALL, scene)
         if geometry_data is None:
-            geometry_data = geometry(m, scene)
-        bodies.append(np.concatenate([world.view.xpos, world.view.xquat], axis=1).astype(np.float32))
-        references.append(world.view.xpos.astype(np.float32).copy())
+            g_raw = geometry(m, scene)
+            g_raw['geoms'] = [g for g in g_raw['geoms'] if int(g['body']) < n_human]
+            g_raw['parents'] = g_raw['parents'][:n_human]
+            g_raw['body_names'] = g_raw['body_names'][:n_human]
+            geometry_data = g_raw
+        bodies.append(np.concatenate([render_view.xpos[:n_human], render_view.xquat[:n_human]], axis=1).astype(np.float32))
         if hide_tendons:
             muscles.append(np.zeros((0, 7), dtype=np.float32))
             offsets.append(offsets[-1])
@@ -365,6 +386,8 @@ def record_dac_viewer_episode(
     prev_yaw_val: float | None = None
     leg_r_act_idx, leg_l_act_idx = get_leg_actuator_indices(m)
     has_pits = False
+    pit_or_sarlacc_death = False
+    static_layout = spec.get('static_layout')
     if scenario is not None:
         raw0 = raw_input(world)
         origin_xy = world.data.xpos[pelvis_id, :2].astype(np.float64).copy()
@@ -376,6 +399,14 @@ def record_dac_viewer_episode(
         mine_ctrl = LandmineController(layout_world['landmines'], floor_z=floor_z)
         sarlacc_ctrl = SarlaccController(layout_world.get('sarlaccs', []), floor_z=floor_z)
         has_pits = bool(layout_world.get('pits'))
+        world.refresh()
+    elif static_layout is not None:
+        raw0 = raw_input(world)
+        origin_xy = world.data.xpos[pelvis_id, :2].astype(np.float64).copy()
+        ch0_t, sh0_t = pelvis_heading_cs(torch.from_numpy(raw0).float())
+        origin_ch, origin_sh = float(ch0_t), float(sh0_t)
+        layout_world = transform_layout_to_world(static_layout, origin_xy, origin_ch, origin_sh, floor_z=floor_z)
+        roller_body_ids = apply_arena_layout(m, d, layout_world, floor_z=floor_z)
         world.refresh()
     else:
         apply_arena_layout(m, d, {}, floor_z=floor_z)
@@ -390,8 +421,10 @@ def record_dac_viewer_episode(
     finish_dwell = 0
     completed_finish = False
     support_tr = StanceSupportTracker(floor_z=floor_z)
+    roll_state: dict = {'done': set(), 'active_ticks': 0}
 
-    while should_continue(tick, first_fall_tick, horizon_ticks):
+    try:
+      while should_continue(tick, first_fall_tick, horizon_ticks):
         t_s = tick * DT
         raw = raw_input(world)
         sup_z = support_tr.update(
@@ -421,6 +454,7 @@ def record_dac_viewer_episode(
                 live_rollers_xy=live_rollers_xy,
                 sim_tick=tick,
                 is_fallen=is_fallen_now,
+                roll_state=roll_state,
             )
             vis_last_info = info_v
             in_roll_zone_now = bool(info_v.get('in_roll_zone', False))
@@ -430,7 +464,18 @@ def record_dac_viewer_episode(
             terr_in = None
             t_dim = int(getattr(policy, 'terrain_dim', 0))
             if t_dim >= EXTRA_SENSORY_DIM and layout_world is not None:
-                live_rollers_xyz = [(float(d.xpos[bid, 0]), float(d.xpos[bid, 1]), float(d.xpos[bid, 2]) + ROLLER_RADIUS) for bid in roller_body_ids]
+                live_rollers_xyz = [
+                    (
+                        float(d.xpos[bid, 0]),
+                        float(d.xpos[bid, 1]),
+                        float(d.xpos[bid, 2]) + ROLLER_RADIUS,
+                        math.atan2(
+                            2.0 * (float(d.xquat[bid, 0]) * float(d.xquat[bid, 3]) + float(d.xquat[bid, 1]) * float(d.xquat[bid, 2])),
+                            1.0 - 2.0 * (float(d.xquat[bid, 2]) ** 2 + float(d.xquat[bid, 3]) ** 2),
+                        ),
+                    )
+                    for bid in roller_body_ids
+                ]
                 live_loose_xyz = [(float(d.xpos[bid, 0]), float(d.xpos[bid, 1]), float(d.xpos[bid, 2]) + 0.04) for bid in loose_body_ids]
                 t24 = sample_lookdown_heightmap_cpu(
                     layout_world, pel_xy, c_hv, s_hv, sup_z,
@@ -514,7 +559,6 @@ def record_dac_viewer_episode(
         f_bids_v = [cr_id, tr_id, cl_id, tl_id]
         foot_xyz = np.asarray([d.xpos[b] for b in f_bids_v], dtype=np.float64)
         if mine_ctrl is not None:
-            wall_bids_v = [pelvis_id, thor_id, hr_id, hl_id]
             wall_xyz = np.asarray([d.xpos[b] for b in wall_bids_v], dtype=np.float64)
             blast_f, blast_fbid, blast_ff = mine_ctrl.step_multibody(
                 sim_time=t_s,
@@ -559,41 +603,43 @@ def record_dac_viewer_episode(
         if loose_body_ids:
             loose_poses_flat.extend(read_loose_poses(d, loose_body_ids))
         if (has_pits and float(d.xpos[pelvis_id, 2]) < floor_z - 0.55) or (sarlacc_ctrl is not None and sarlacc_ctrl.swallowed):
+            pit_or_sarlacc_death = True
             if first_fall_tick is None:
                 world.first_failure = float(times[-1])
                 first_fall_tick = tick
             break
         gz_cur = local_ground_z(layout_world, float(d.xpos[pelvis_id, 0]), float(d.xpos[pelvis_id, 1]), floor_z=floor_z) if layout_world is not None else floor_z
-        if roll_grace_s > 0.0:
-            if world.first_failure is not None:
+        if first_fall_tick is None:
+            if roll_grace_s > 0.0:
+                if world.first_failure is not None:
+                    world.first_failure = None
+                f_rt = roll_tracker.update(
+                    sim_time=round(float(times[-1]), 4),
+                    pelvis_z=float(world.data.xpos[pelvis_id, 2]) - gz_cur,
+                    upright=float(world.data.xmat[pelvis_id, 7]),
+                    monitor_failure=False,
+                    in_roll_zone=in_roll_zone_now,
+                )
+                if f_rt is not None:
+                    world.first_failure = f_rt
+                    first_fall_tick = tick
+            elif recoverable_falls:
+                mon_fail = bool(world.first_failure is not None)
                 world.first_failure = None
-            f_rt = roll_tracker.update(
-                sim_time=round(float(times[-1]), 4),
-                pelvis_z=float(world.data.xpos[pelvis_id, 2]),
-                upright=float(world.data.xmat[pelvis_id, 7]),
-                monitor_failure=False,
-                in_roll_zone=in_roll_zone_now,
-            )
-            if f_rt is not None and first_fall_tick is None:
-                world.first_failure = f_rt
+                world.monitor.first = None
+                st_ft = fall_tracker.update(
+                    sim_time=round(float(times[-1]), 4),
+                    pelvis_z=float(world.data.xpos[pelvis_id, 2]),
+                    upright=float(world.data.xmat[pelvis_id, 7]),
+                    monitor_failure=mon_fail,
+                    local_ground_z=gz_cur,
+                )
+                if st_ft['timed_out']:
+                    unrec_t = fall_tracker.summary()['first_unrecovered_time']
+                    world.first_failure = unrec_t if unrec_t is not None else float(times[-1])
+                    first_fall_tick = tick
+            elif world.first_failure is not None:
                 first_fall_tick = tick
-        elif recoverable_falls:
-            mon_fail = bool(world.first_failure is not None)
-            world.first_failure = None
-            world.monitor.first = None
-            st_ft = fall_tracker.update(
-                sim_time=round(float(times[-1]), 4),
-                pelvis_z=float(world.data.xpos[pelvis_id, 2]),
-                upright=float(world.data.xmat[pelvis_id, 7]),
-                monitor_failure=mon_fail,
-                local_ground_z=gz_cur,
-            )
-            if st_ft['timed_out'] and first_fall_tick is None:
-                unrec_t = fall_tracker.summary()['first_unrecovered_time']
-                world.first_failure = unrec_t if unrec_t is not None else float(times[-1])
-                first_fall_tick = tick
-        elif first_fall_tick is None and world.first_failure is not None:
-            first_fall_tick = tick
 
         if scenario is not None and first_fall_tick is None:
             pz_chk = float(world.data.xpos[pelvis_id, 2]) - gz_cur
@@ -680,6 +726,8 @@ def record_dac_viewer_episode(
         if scenario is not None and finish_dwell >= 100 and first_fall_tick is None:
             completed_finish = True
             break
+    finally:
+        apply_arena_layout(m, d, {}, floor_z=floor_z)
 
     forces.append(np.zeros((2, 3), dtype=np.float32))
     points.append(np.zeros((2, 3), dtype=np.float32))
@@ -840,19 +888,40 @@ def record_dac_viewer_episode(
         ))
 
     obstacles_world = None
-    if scenario is not None and layout_world is not None:
+    if layout_world is not None:
         obstacles_world = dict(layout_world)
         obstacles_world['waypoints'] = [
             dict(wp, index=idx) for idx, wp in enumerate(layout_world.get('waypoints', ()))
         ]
-        src_bars = list(scenario.get('low_bars', ()))
+        src_bars = list((scenario or static_layout or {}).get('low_bars', ()))
         obstacles_world['low_bars'] = [
             dict(bar_w, is_roll_gate=bool(src_bars[bi].get('is_roll_gate', False)) if bi < len(src_bars) else False)
             for bi, bar_w in enumerate(layout_world.get('low_bars', ()))
         ]
 
+    mines_trig = [float(lm['triggered_time']) for lm in (layout_world or {}).get('landmines', []) if lm.get('triggered_time') is not None]
+    pace_tier = str(scenario.get('pace_tier', 'casual')) if scenario is not None else None
+    t_target_s = scenario_time_target_s(scenario) if scenario is not None else None
+    c_score = (
+        compute_course_score(
+            pace_tier=pace_tier,
+            time_target_s=t_target_s,
+            survived_s=float(times[-1]),
+            completed_finish=bool(completed_finish),
+            fall_penalty=float(fall_summary['score_penalty']),
+            mines_triggered=len(mines_trig),
+            pit_or_sarlacc_death=bool(pit_or_sarlacc_death),
+            unrecovered_falls=int(fall_summary['unrecovered_falls']),
+        )
+        if scenario is not None
+        else None
+    )
+    eff_unrec = int(fall_summary['unrecovered_falls']) if (pit_or_sarlacc_death and int(fall_summary['unrecovered_falls']) > 0) else (int(fall_summary['unrecovered_falls']) + (1 if pit_or_sarlacc_death else 0))
+    eff_falls = int(fall_summary['fall_count']) if (pit_or_sarlacc_death and int(fall_summary['unrecovered_falls']) > 0) else (int(fall_summary['fall_count']) + (1 if pit_or_sarlacc_death else 0))
+
     metrics = dict(
         case_id=case['id'],
+        short_id=str(spec.get('short_id', '')),
         condition='autonomous_vision' if scenario is not None else 'dac_binary',
         checkpoint=spec['ckpt'],
         controller_type=spec['controller_type'],
@@ -863,6 +932,13 @@ def record_dac_viewer_episode(
         reference_cycles=15,
         control_dt=DT,
         simulation_seconds=float(times[-1]),
+        pace_tier=pace_tier,
+        time_target_s=t_target_s,
+        course_score=c_score,
+        landmines_triggered=mines_trig,
+        pit_or_sarlacc_death=bool(pit_or_sarlacc_death),
+        sarlacc_grabs=int(sarlacc_ctrl.grab_count) if sarlacc_ctrl is not None else 0,
+        sarlacc_escapes=int(sarlacc_ctrl.escape_count) if sarlacc_ctrl is not None else 0,
         pelvis_displacement=disp,
         end_pz=round(end_pz, 3),
         end_up=round(end_up, 3),
@@ -873,10 +949,10 @@ def record_dac_viewer_episode(
         first_tracking_failure_seconds=None,
         physical_fall=None if world.first_failure is None else dict(time=float(world.first_failure)),
         fall_events=fall_summary['events'],
-        fall_count=int(fall_summary['fall_count']),
+        fall_count=eff_falls,
         recovered_falls=int(fall_summary['recovered_falls']),
-        unrecovered_falls=int(fall_summary['unrecovered_falls']),
-        falls_count=int(fall_summary['fall_count']),
+        unrecovered_falls=eff_unrec,
+        falls_count=eff_falls,
         falls_recovered=int(fall_summary['recovered_falls']),
         fall_penalty=float(fall_summary['score_penalty']),
         recoverable_falls=bool(recoverable_falls),
@@ -912,7 +988,6 @@ def record_dac_viewer_episode(
 
     packed = PackedArrays()
     packed.add('bodies', np.asarray(bodies, dtype=np.float32))
-    packed.add('references', np.asarray(references, dtype=np.float32))
     packed.add('muscles', np.concatenate(muscles) if muscles else np.zeros((0, 7), dtype=np.float32))
     packed.add('muscle_offsets', np.asarray(offsets, dtype=np.uint32), '<u4')
     packed.add('forces', np.asarray(forces, dtype=np.float32))
@@ -929,7 +1004,7 @@ def record_dac_viewer_episode(
         times=times,
         telemetry=telemetry,
         packed=packed.finish(),
-        body_count=int(m.nbody),
+        body_count=int(n_human),
         pelvis=pelvis_id,
         max_muscles=int(max(np.diff(offsets))) if len(offsets) > 1 else 0,
         threshold_frame=None,
@@ -1025,9 +1100,9 @@ def build_dac_review_html(
         )
 
     review_path.write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Human Fly · Stage 11 Active Hazard Gaze, Quiet Standing, Tucked Roll &amp; Terrain — FlyWire Binary-DAC Circuit</title>
+<title>Human Fly · Stage 14 Yaw-Invariant FlyWire Binary-DAC — Confined Get-Up, Ukemi Roll, Stairs &amp; Ultimate Gauntlet</title>
 <style>body{{font:16px/1.6 system-ui,sans-serif;max-width:1360px;margin:2.5rem auto;padding:0 1.2rem;background:#0d141b;color:#e1ecf2}}a{{color:#7be1ca}}h1,h2{{letter-spacing:-.02em}}table{{border-collapse:collapse;width:100%;margin:1rem 0 2rem;font-size:.90rem}}th,td{{text-align:left;padding:.55rem .7rem;border-bottom:1px solid #2a3c49;vertical-align:top}}.cta{{display:inline-block;padding:.65rem 1.1rem;background:#234e49;border:1px solid #5cc9b4;border-radius:8px;color:#ddfff7;text-decoration:none;font-weight:600;margin:.25rem 0}}</style>
-<h1>Human Fly · Stage 11 Active Hazard Gaze, Quiet Standing, Tucked Forward Roll &amp; Obstacle Courses</h1>
+<h1>Human Fly · Stage 14 Yaw-Invariant FlyWire Binary-DAC — Confined Get-Up, Ukemi Roll, Stairs &amp; Kitchen-Sink Gauntlet</h1>
 <p><a class="cta" href="{viewer_rel}">▶ Open {len(runs)}-Run Interactive 3D Binary-Neuron Replay Viewer</a></p>
 <p>Unmodified FlyWire v783 4-axis binary-to-continuous hub architecture: binary stimulation on 24 interior trigger neurons <code>U</code> flows through frozen FlyWire synapses (<code>0</code> inter-axis cross-talk) into axis integrators <code>H = [h_fwd, h_lat, h_turn, h_height]</code> and 2 hops downstream to motor readout <code>M</code>, while <code>S = 512</code> sensory/vision nodes drive all 24 triggers autonomously in 2 hops.</p>
 <h2>Mined FlyWire v783 Interior Trigger -> Axis Hub Circuit (<code>unmodified signed_counts.npz</code>)</h2>
@@ -1250,8 +1325,8 @@ def main():
     template = (ROOT / 'web/viewer/index.html').read_text()
     template = template.replace(
         '<h1>Walking lab</h1><p class="intro">Watch the gait. Follow the push. Inspect where tracking breaks.</p>',
-        '<h1>Walking lab · Stage 11 Active Hazard Gaze, Quiet Standing &amp; Tucked Roll — FlyWire Binary-DAC</h1>'
-        '<p class="intro">Strictly binary {0,1}^24 stimulation on unmodified FlyWire v783 interior trigger neurons with active head/eye hazard tracking, foveated look-down terrain heightmap, quiet standing, tucked forward dive-roll, and strict 0.0 N flat-floor get-up.</p>',
+        '<h1>Walking lab · Stage 14 Yaw-Invariant FlyWire Binary-DAC</h1>'
+        '<p class="intro">Strictly binary {0,1}^24 stimulation on unmodified FlyWire v783 interior trigger neurons with singularity-free SO(3) yaw invariance, ascending postural shunt, 7-environment confined get-up, ukemi dive-roll, stairs, "300" bottomless well pits, sinuous Sarlaccs, and the 22-episode ultimate kitchen-sink gauntlet.</p>',
     )
     template = template.replace('<option value="load">Foot loads</option>', '<option value="load" selected>Foot loads</option>')
     template = template.replace('../review/index.html', html.escape(os.path.relpath(args.review, args.output), quote=True))
